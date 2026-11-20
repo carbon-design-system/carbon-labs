@@ -40,7 +40,9 @@ vi.mock('@carbon-labs/motion-gpu', () => {
   return {};
 });
 
-describe('the root entry', () => {
+// Each test compiles or imports the entry cold. On a busy CI runner that can
+// take longer than the 5s default, so these get room; a real hang still fails.
+describe('the root entry', { timeout: 30_000 }, () => {
   it('imports nothing of the plot runtime, through any package', async () => {
     const reached: string[] = [];
     const result = await build({

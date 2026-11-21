@@ -1,6 +1,6 @@
 {
   "V12/AboutModal": {
-    "title": "About modal",
+    "title": "AboutModal",
     "summary": "A small passive modal that says what a product is and which version runs. It\nshows a logo over the title, the content, a row of links, additional information\nand a copyright line. One additional information item shows as a block; several\nshow as tabs. It follows `open` and closes itself unless `onClose` returns\n`false`. The close button, Escape or a press outside closes it, and focus goes\nback to the launcher.",
     "sections": [
       {
@@ -54,7 +54,7 @@
     }
   },
   "V12/AppShell": {
-    "title": "App shell",
+    "title": "AppShell",
     "summary": "The frame an app sits in: a header, a nav, the page, and an optional side panel.\n`AppShell` takes the header, the nav (a SideNav) and a `panel`; the page is its\nchildren.\n\nThe shell sizes itself from its own width, not the window's:\n\n| Size class | Width          | Nav                           | Panel            |\n| ---------- | -------------- | ----------------------------- | ---------------- |\n| Compact    | under 672px    | overlay, from the menu button | full-width sheet |\n| Medium     | 672 to 1055px  | rail of icons                 | covers the page  |\n| Expanded   | 1056 to 1311px | column                        | pushes the page  |\n| Large      | 1312px and up  | column                        | pushes the page  |\n\n- `scope=\"page\"` fixes the header and scrolls the page with the window;\n  `scope=\"container\"` fills its container.\n- `frame=\"inset\"` puts the page on a rounded workspace, and\n  `headerPlacement=\"nav\"` puts the header at the top of the nav column.\n- The header and nav are ghost by default, on chrome that is dark in every theme\n  (`chromeTheme`). The page follows the theme; `mainTheme` gives it one of its\n  own, and `inverse` is the opposite of the theme's.\n- `Header` is the 48px global header, `NavOverlay` the overlay nav alone, and\n  `Region` one area of a screen, with its surface, corners and scroll.",
     "sections": [
       {
@@ -164,7 +164,7 @@
     }
   },
   "V12/Chat": {
-    "title": "Chat shell",
+    "title": "ChatShell",
     "summary": "A chat with an assistant: the conversation, the prompt below it, and what docks\nround the prompt. Use it as a page of its own, or in a pane beside a page.\n\n- `ChatShell` holds the header, the conversation and the prompt. It sets the\n  look of the parts inside (`variant`, `corners`) and caps them at a reading\n  width (`column`).\n- `ChatTranscript` is the conversation: the turns, and for each reply the line\n  that says what it's doing and the steps it took.\n- `PromptInput` is the prompt: a field that grows, its footer controls, Stop,\n  attachments and a notice.\n- `ChatDock` puts a follow-up question (`FollowUpCard`) above the prompt and\n  suggestions (`Suggestions`) below it.\n- `ChatTurnNavigator` lists the questions in a long chat and scrolls to the one\n  you choose.\n- `ChatPane` opens the chat beside a page.\n- `ChatMessage` and `FileChips` are the smaller parts, for building your own.\n\nA reply's status row and its steps, `TurnStatus` and `StepList`, have their own\npages.",
     "sections": [
       {
@@ -376,7 +376,7 @@
     }
   },
   "V12/ContextualBar": {
-    "title": "Contextual bar",
+    "title": "ContextualBar",
     "summary": "A bar that appears while something is true, such as a selection or unsaved\nchanges, and goes when it isn't. It follows `open`, and `label` names its\nregion. `placement=\"inline\"`, the default, sits in the flow and opens room for\nitself, so the content below glides. `overlay` floats over the content as a pill\nand never takes room. `toolbar` lies over the first line of its positioned\ncontainer, in a toolbar row's place. It isn't sticky, takes no room, and hides\nthe row's other children while it is there. Inline and overlay bars are sticky,\n8px below `--cds-contextual-bar-top`, 3rem by default. `variant=\"tonal\"`, the\ndefault on the page, is a fill one lightness step off its backdrop, with a\nhairline. `inverse`, the default in an inset workspace, takes the page's\nopposite theme. `kind` is a status. On tonal it colors the outline, solved to\n3:1 against the fill. On inverse it fills the bar, stepped in lightness until\nthe text holds 4.5:1. A tonal bar is info unless `kind` says otherwise, and\n`null` gives none. What's in it steps up one layer. Filled and outlined controls\nin it step their corners down from the bar's, and ghost controls hover full\nround. `ContextualBar.Count` is a number that rolls, and `ContextualBar.Swap`\nswaps its content out, then in, by `swapKey`.",
     "sections": [
       {
@@ -430,7 +430,7 @@
     }
   },
   "V12/DatePicker": {
-    "title": "Date picker",
+    "title": "DatePicker",
     "summary": "A date picker is a text field for a date with, in `single` and `range`, a\ncalendar under it. `DatePicker` holds the state and the calendar; its children\nare `DatePickerInput`s, one for `simple` and `single`, two for `range`. Prop\nnames follow Carbon React's `DatePicker`, but this is its own implementation and\nnot every Carbon prop is supported: see [Component API](#component-api).\n\n### Simple date picker\n\n`datePickerType=\"simple\"` renders the text field with no calendar and no\ncalendar icon.\n\n### Single date picker\n\n`datePickerType=\"single\"` pairs the text field with a calendar. Focusing or\nclicking the field opens the calendar; choosing a day fills the field.\n\n### Range date picker\n\n`datePickerType=\"range\"` takes two `DatePickerInput`s. The first holds the start\ndate and the second the end date. Until the end is chosen, the calendar shades\nthe days between the start and the focused day.\n\n### Skeleton state\n\n`DatePickerSkeleton` is the loading placeholder. `range` draws two fields.\n\n### AI label\n\n`DatePickerInput` takes an AI label through `decorator`. An `AILabel` is drawn\nat its `mini` size.",
     "sections": [
       {
@@ -480,7 +480,7 @@
     }
   },
   "V12/DatePickerV2": {
-    "title": "Date picker and time picker",
+    "title": "DatePickerV2",
     "summary": "A date field that opens the kit's own calendar, simple, single or range, and a time field with native selects. Parts: `DatePicker`, `DatePickerInput`, `Calendar`, `DatePickerSkeleton`, `TimePicker`, `TimePickerSelect`.",
     "sections": [
       {
@@ -668,7 +668,7 @@
     }
   },
   "V12/FilterPanel": {
-    "title": "Filter panel",
+    "title": "FilterPanel",
     "summary": "Narrow a long list. Filters opens a side panel with one section per field\n(status, region, environment and so on). Each option shows how many items it\nwould match. Apply filters the list; the filters in use show as tags above it,\nwhere each can be removed. `FilterPanel` is the panel, on the kit's SidePanel;\n`FilterSummary` is the row of tags.",
     "sections": [
       {
@@ -682,7 +682,7 @@
     }
   },
   "V12/FormLayout": {
-    "title": "Form layout",
+    "title": "FormLayout",
     "summary": "One layout for settings, create and edit forms. `FormLayout` is the form and its\nwidest: narrow 320px, medium 640px by default, wide 960px or full. `as=\"div\"`\nputs it inside another form. `FormSection` is a title, a description 8px under\nit and its fields 24px below, in a fieldset. `FormRow` puts fields side by side\nfrom a 480px form, 16px apart, and stacks them under it; `columns` sets how\nmany. Sections are 48px apart and fields 32px, the room a field's message line\nopens into. A layout's or a section's `disabled` and `readOnly` reach every\nfield in it: the kit's fields read them with `useFormFieldState`, and a disabled\nsection also disables any other control in it. `UnsavedChangesBar` holds Save\nand Discard at the bottom of its scroll while the form has changes, with\n`useDirtyForm` to track them. `SavingStatus` shows where a save stands.",
     "sections": [
       {
@@ -977,7 +977,7 @@
     }
   },
   "V12/MotionIcons": {
-    "title": "Motion icons",
+    "title": "MotionIcons",
     "summary": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size. It moves on hover; a toggle switches between two Carbon drawings; some icons take a status mark or play an action.",
     "sections": [
       {
@@ -1045,7 +1045,7 @@
     }
   },
   "V12/OptionsTile": {
-    "title": "Options tile",
+    "title": "OptionsTile",
     "summary": "A tile for one group of settings. The heading is a button that holds the\nchevron, the title and a one-line `summary` of what the settings are set to.\n`enabled` adds a switch over the heading's end that turns the group on or off;\n`onChange` hears it. The body opens to show the settings, its children. Without\nchildren the tile doesn't open, and the heading is plain text. `invalid`, `warn`\nand `locked` put a status, with its text, in the summary's place, in that order.\nOpen, the summary goes, but a status stays. Locked makes the switch read-only.\n`open` is the initial state, followed whenever it changes, and `onToggle` hears\neach toggle. `size` sets the heading: lg 48px (default) or xl 64px.",
     "sections": [
       {
@@ -1063,7 +1063,7 @@
     }
   },
   "V12/PageHeader": {
-    "title": "Page header",
+    "title": "PageHeader",
     "summary": "The top of a page: a breadcrumb, a title, a subtitle, `children`, tags, page\nactions, an action bar and tabs (`navigation`). It sticks to the top of its\nscroll container, `pageHeaderOffset` below it. Past 16px of scroll it collapses\nto one 48px row of the breadcrumb, the title, the page actions and the action\nbar, then the tabs. Back at the top it expands. `collapseHeader` holds it\ncollapsed, and `hasCollapseHeaderToggle` adds a button for it. Its layout\nfollows its own width, not the window's. Below 672px the page actions go under\nthe title, and the collapsed row has no breadcrumb. Each row is split 60/40\nbetween the title or breadcrumb and the actions from 672px up, and 75/25 below.\nPage actions given as descriptions fold as a set into a \"Page actions\" menu\nbutton when they don't fit; a node of your own stays as it is. The action bar\ngives its trailing items to an overflow menu. The title truncates on one line,\nwith its full text in a tooltip. Its controls sit one size down from the density\naround it. `frame=\"flush\"`, the default, is the quiet surface and its hairline;\n`ghost` paints the ground it sits on, with no hairline. `corners=\"rounded\"`\nrounds it in the page or in a card.",
     "sections": [
       {
@@ -1265,7 +1265,7 @@
     }
   },
   "V12/RecipeRenderer": {
-    "title": "Recipes",
+    "title": "RecipeRenderer",
     "summary": "> **Problem statement:** a layout, a flow or a small widget built from Carbon\n> components is today either prose in a guideline or code someone copies. A\n> **recipe** is the same composition written as data, so a person can preview it\n> here, a tool can check it, and an agent can assemble a screen from it without\n> anyone writing freeform UI.",
     "sections": [
       {
@@ -1442,7 +1442,7 @@
     }
   },
   "V12/ShimmerText": {
-    "title": "Shimmer text",
+    "title": "ShimmerText",
     "summary": "A label that shows live work: a band in the primary text sweeps through words\nthat rest a step quieter. It runs on the skeleton wave's angle.",
     "sections": [
       {
@@ -1456,7 +1456,7 @@
     }
   },
   "V12/SideNav": {
-    "title": "Side nav",
+    "title": "SideNav",
     "summary": "The app's page navigation, on the selection family's look and motion. It is a\n`<nav>` of real links, not a tablist: each `SideNavLink` is an `<a href>`, or a\nrouter link through `as`, and the current page is `aria-current=\"page\"`.\n`SideNavGroup` is a collapsible group of links under a header. A group opens\nwhen you go to one of its pages and never shuts on its own. With `collapsed`,\n`defaultCollapsed` or `collapsible`, and an icon on every top-level row, the nav\nfolds to a rail of icons. In an AppShell the shell draws the fold toggle;\nelsewhere it sits at the nav's foot. `filter` pins a field at the top that\nnarrows the nav to the matching links; in a ghost nav the field is ghost too,\nand hovers as a row does. Every link and group header is a tab stop.",
     "sections": [
       {
@@ -1474,7 +1474,7 @@
     }
   },
   "V12/SidePanel": {
-    "title": "Side panel",
+    "title": "SidePanel",
     "summary": "A panel at the side of the page, for a task beside it. It has a top bar with the\nclose button, a title block, an optional toolbar, a scrolling body and up to\nthree footer actions. It is controlled: every way of closing calls\n`onRequestClose`, and only `open` closes it. `frame` sets what it stands on:\nflush against the edge, inset 8px from the edges, or floating over the page.\nWith `includeOverlay` the page dims and focus stays in the panel. With `slideIn`\nthe page makes room instead of being covered.",
     "sections": [
       {
@@ -1537,7 +1537,7 @@
     }
   },
   "V12/StepFlow": {
-    "title": "Step flow",
+    "title": "StepFlow",
     "summary": "A create flow in steps: a progress indicator, one step's heading and fields at a\ntime, and Back and Next, with Submit on the last step. `StepFlow` draws it all\nin place. `useStepFlow` returns the flow, so its parts can go anywhere:\n`StepFlowProgress` for the indicator, `StepFlowBody` for the steps, and\n`StepFlowActions` for the buttons, or `stepFlowActions(flow)` for a tearsheet's\n`actions`. Back always moves. Next and Submit move only past valid steps; a\nstep's `invalid` holds Next on it, and its `disableSubmit` disables Next or\nSubmit. `onCancel` adds Cancel before Back. Each step is a region named by its\nheading. Steps stay mounted while hidden, so Back keeps what was entered. Once\nthe old step has gone, focus moves to the new heading and the step is announced,\n\"Step 2 of 3: Access\" by default.",
     "sections": [
       {
@@ -1555,7 +1555,7 @@
     }
   },
   "V12/StepList": {
-    "title": "Step list",
+    "title": "StepList",
     "summary": "The steps the machine takes, as they happen: one row per step with its status\nmark, its words and its time, joined by a rule. Use it for a reply's steps, an\nagent's workflow or a job's stages. A step is queued, running, waiting, done,\nfailed or cancelled; a tool call with `input` or `output` opens to show them.\n`collapsible` adds a counter line that opens and shuts the rows.\n\nScreen readers hear an ordered list named by `label`, each mark named by its\nstatus, and one polite announcement per settled step. Every word is its own\nprop.",
     "sections": [
       {
@@ -1725,7 +1725,7 @@
     }
   },
   "V12/ThemeZone": {
-    "title": "Theme zone",
+    "title": "ThemeZone",
     "summary": "An area of the page in a theme of its own, through Carbon's `Theme`: `light` or\n`dark`, `page` (no zone of its own) or `inverse` (the opposite of the theme\nround it). On a page in a v12 theme, `light` and `dark` are v12 light and v12\ndark (the zone classes `cds--v12-light` and `cds--v12-dark`), and `inverse`\ninside v12 light is v12 dark, and the reverse. Elsewhere they are white and g100\n(`cds--white`, `cds--g100`).",
     "sections": [],
     "facts": {
@@ -1860,7 +1860,7 @@
     }
   },
   "V12/TurnStatus": {
-    "title": "Turn status",
+    "title": "TurnStatus",
     "summary": "A live status row for work the machine does: the working mark, the stage's words\nand the elapsed seconds while it works, then a one-line summary that opens its\ndetails. Use it above a reply, a job, a long action or an agent's run. The\nstages (`status`, `label`) are the host's real ones and the time is real time\n(`startedAt`, `endedAt`), with no percentage.\n\nScreen readers hear one polite announcement per settled stage, never the\nseconds; the mark is hidden from them. `useTurnRelease(startedAt)` holds a\nhost's words until the row has collapsed.",
     "sections": [
       {

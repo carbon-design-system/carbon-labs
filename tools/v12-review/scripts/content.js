@@ -13,6 +13,10 @@
 // the labs status its row in the manifest records. The app runs in the browser
 // and cannot read the docs pages' text, so it reads this map. `--check` writes
 // nothing and exits 1 when the committed map is out of date.
+//
+// A page's title is its component's name as it is imported (`ComboButton`,
+// not `Combo button`): the page's own name, or the one its stories' title
+// gives. Both modes list a page that breaks it, and `--check` fails on it.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -31,6 +35,19 @@ const CONTENT_PATH = resolve(HERE, '../src/content.json');
 
 /** Sections the app draws from the stories themselves, or that only list the page. */
 const LEFT_OUT = /^(props|table of contents)\b/i;
+
+/** Pages that aren't a component's, so their title isn't a component name. */
+const NOT_COMPONENTS = new Set(['Props']);
+
+/**
+ * The name a stories file gives its component: its title's `V12/<Name>`.
+ *
+ * @param {string} file The stories file.
+ * @returns {string | undefined}
+ */
+function storyName(file) {
+  return /title:\s*'V12\/([^'/]+)'/.exec(readFileSync(file, 'utf8'))?.[1];
+}
 
 /** A line that is only links and separators: a row of links under a title. */
 const LINK_ROW = /^\s*((\[[^\]]*\]\([^)]*\)|&nbsp;|\|)\s*)+$/;
@@ -149,7 +166,7 @@ function hasTests(folder) {
   );
 }
 
-/** Every component's text, by story title. */
+/** Every component's text, by story title; `misnamed` lists the pages whose title isn't a component name. */
 export function buildContent(root = ROOT) {
   const dir = join(root, COMPONENTS);
   const manifestPath = join(root, 'v12.manifest.json');
@@ -162,6 +179,19 @@ export function buildContent(root = ROOT) {
       : []
   );
   const out = {};
+  const misnamed = [];
+  /**
+   * Lists a page whose title isn't one of its component's names.
+   *
+   * @param {string} key The page's name.
+   * @param {string} title Its title.
+   * @param {string[]} names The names it may take.
+   */
+  const checkName = (key, title, names) => {
+    if (!NOT_COMPONENTS.has(key) && !names.includes(title)) {
+      misnamed.push(`V12/${key}: "${title}" (want ${names.join(' or ')})`);
+    }
+  };
   for (const name of readdirSync(dir).sort()) {
     const stories = join(dir, name, '__stories__');
     if (!existsSync(stories)) continue;
@@ -174,6 +204,14 @@ export function buildContent(root = ROOT) {
       ...readPage(readFileSync(join(stories, mdx), 'utf8')),
       facts,
     };
+    const own = join(stories, `${name}.stories.tsx`);
+    const first = readdirSync(stories).find((f) => f.endsWith('.stories.tsx'));
+    const file = existsSync(own) ? own : first && join(stories, first);
+    const titled = file ? storyName(file) : undefined;
+    checkName(name, out[`V12/${name}`].title, [
+      name,
+      ...(titled && titled !== name ? [titled] : []),
+    ]);
     // A component with its own page in another's folder: a further docs page
     // beside its own stories file (`TurnStatus.mdx`, `TurnStatus.stories.tsx`),
     // keyed by that name.
@@ -188,19 +226,30 @@ export function buildContent(root = ROOT) {
         ...readPage(readFileSync(join(stories, page), 'utf8')),
         facts,
       };
+      checkName(own, out[`V12/${own}`].title, [own]);
     }
   }
-  return Object.fromEntries(
+  const sorted = Object.fromEntries(
     Object.entries(out).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   );
+  // Not a page: left out of the JSON.
+  Object.defineProperty(sorted, 'misnamed', { value: misnamed });
+  return sorted;
 }
 
 if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const text = `${JSON.stringify(buildContent(), null, 2)}\n`;
+  const content = buildContent();
+  const text = `${JSON.stringify(content, null, 2)}\n`;
+  for (const m of content.misnamed) {
+    console.error(`content: a page's title isn't its component's name: ${m}`);
+  }
   if (process.argv.includes('--check')) {
+    if (content.misnamed.length) {
+      process.exit(1);
+    }
     const current = existsSync(CONTENT_PATH)
       ? readFileSync(CONTENT_PATH, 'utf8')
       : '';

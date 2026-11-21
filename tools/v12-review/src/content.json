@@ -977,7 +977,7 @@
     }
   },
   "V12/MotionIcons": {
-    "title": "MotionIcons",
+    "title": "Motion icons",
     "summary": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size. It moves on hover; a toggle switches between two Carbon drawings; some icons take a status mark or play an action.",
     "sections": [
       {

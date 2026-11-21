@@ -37,7 +37,7 @@ const CONTENT_PATH = resolve(HERE, '../src/content.json');
 const LEFT_OUT = /^(props|table of contents)\b/i;
 
 /** Pages that aren't a component's, so their title isn't a component name. */
-const NOT_COMPONENTS = new Set(['Props']);
+const NOT_COMPONENTS = new Set(['Props', 'MotionIcons']);
 
 /**
  * The name a stories file gives its component: its title's `V12/<Name>`.

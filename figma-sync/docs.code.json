@@ -843,7 +843,7 @@
       "key": "v12/package/motion-icons",
       "id": "package/motion-icons",
       "title": "V12/Motion Icons/Gallery",
-      "name": "MotionIcons",
+      "name": "Motion icons",
       "status": "draft",
       "docs": "v12-motion-icons-gallery--overview",
       "firstSentence": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size.",

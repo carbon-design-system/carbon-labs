@@ -1,0 +1,512 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import {
+  baselineOf,
+  checksOf,
+  extraTypes,
+  growthOf,
+  isPageLevel,
+  judge,
+  tally,
+  unusedAllowances,
+} from '../src/budgets/compare.js';
+import { animationRatio } from '../src/budgets/measure.js';
+import {
+  mappingCount,
+  ownerOf,
+  parseFrame,
+  splitByOwner,
+} from '../src/budgets/owners.js';
+import { PROBES } from '../src/budgets/probes.js';
+import { firstOfEachTitle, storiesOf } from '../src/budgets/run.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+const BUDGETS = {
+  pageLevel: ['V12/AppShell'],
+  counts: {
+    'rest.resizeObservers': { component: 4, page: 16 },
+    'rest.mutationObservers': { component: 4, page: 20 },
+    'rest.framesPerSecond': 0,
+    'rest.layoutsPerSecond': 0,
+    'hover.readsPerMove': 6,
+    'hover.renders': 0,
+    'typing.forcedLayoutsPerKey': 1,
+    'overlay.closedWindowListeners': 0,
+    'overlay.openForcedLayouts': 16,
+    'overlay.openReads': 300,
+    'overlay.openCommits': 6,
+    'overlay.growth': 0,
+  },
+  times: {
+    'overlay.firstOpenMs': { warn: 60 },
+    'overlay.openScriptMs4x': { warn: 100, fail: 150 },
+  },
+  allowances: [],
+};
+
+const BASELINE = {
+  resizeObservers: 1,
+  mutationObservers: 3,
+  windowListeners: 19,
+  documentListeners: 5,
+};
+
+const story = (o = {}) => ({
+  id: 'v12-tag--default',
+  title: 'V12/Tag',
+  observed: true,
+  resizeObservers: 1,
+  mutationObservers: 3,
+  windowListeners: 19,
+  documentListeners: 5,
+  framesPerSecond: 0,
+  layoutsPerSecond: 0,
+  ...o,
+});
+
+const live = (o = {}) => ({ ...BASELINE, ...o });
+const open = (o = {}) => ({
+  live: live(),
+  forced: { component: 4, preview: 1, runner: 0 },
+  reads: { component: 120, preview: 40, runner: 0 },
+  commits: 3,
+  ...o,
+});
+const overlay = (o = {}) => ({
+  id: 'overlay/modal',
+  kind: 'overlay',
+  closed: live(),
+  closedWindowTypes: { resize: 2 },
+  open1: open(),
+  close1: { live: live({ mutationObservers: 4 }) },
+  open2: open(),
+  close2: { live: live({ mutationObservers: 4 }) },
+  times: {
+    'overlay.firstOpenMs': [30],
+    'overlay.openScriptMs4x': [60],
+  },
+  ...o,
+});
+
+const run = (measured, budgets = BUDGETS) =>
+  judge(checksOf({ baseline: BASELINE, ...measured }, budgets), budgets);
+const find = (results, metric) => results.find((r) => r.metric === metric);
+
+describe('budget comparison', () => {
+  it('passes counts and times within their budgets', () => {
+    const results = run({ stories: [story()], probes: [overlay()] });
+    expect(results.every((r) => r.status === 'pass')).toBe(true);
+    expect(tally(results)).toEqual({ pass: results.length, warn: 0, fail: 0 });
+  });
+
+  it('nets observers at rest against the baseline', () => {
+    const r = find(
+      run({ stories: [story({ resizeObservers: 5 })] }),
+      'rest.resizeObservers'
+    );
+    expect(r).toMatchObject({ value: 4, limit: 4, status: 'pass' });
+  });
+
+  it('fails a count over its limit', () => {
+    const results = run({ stories: [story({ resizeObservers: 6 })] });
+    expect(find(results, 'rest.resizeObservers')).toMatchObject({
+      value: 5,
+      limit: 4,
+      status: 'fail',
+    });
+    expect(tally(results).fail).toBe(1);
+  });
+
+  it('gives page-level stories their own limit', () => {
+    const r = find(
+      run({
+        stories: [
+          story({
+            id: 'v12-appshell--try-it',
+            title: 'V12/AppShell',
+            resizeObservers: 15,
+          }),
+        ],
+      }),
+      'rest.resizeObservers'
+    );
+    expect(r).toMatchObject({ level: 'page', limit: 16, status: 'pass' });
+    expect(isPageLevel('V12/AppShellish', ['V12/AppShell'])).toBe(false);
+  });
+
+  it('checks observers only on the stories marked observed', () => {
+    const results = run({
+      stories: [story({ observed: false, resizeObservers: 9 })],
+    });
+    expect(find(results, 'rest.resizeObservers')).toBeUndefined();
+    expect(find(results, 'rest.framesPerSecond')).toBeDefined();
+  });
+
+  it('warns on a time over its warning, without failing', () => {
+    const results = run({
+      probes: [overlay({ times: { 'overlay.firstOpenMs': [80, 72] } })],
+    });
+    expect(find(results, 'overlay.firstOpenMs')).toMatchObject({
+      value: 72,
+      warn: 60,
+      status: 'warn',
+    });
+    expect(tally(results).fail).toBe(0);
+  });
+
+  it('takes the retry when it is within the warning', () => {
+    const r = find(
+      run({
+        probes: [overlay({ times: { 'overlay.firstOpenMs': [80, 40] } })],
+      }),
+      'overlay.firstOpenMs'
+    );
+    expect(r).toMatchObject({ value: 40, status: 'pass', attempts: [80, 40] });
+  });
+
+  it('fails a time over its fail limit on both attempts', () => {
+    const r = find(
+      run({
+        probes: [overlay({ times: { 'overlay.openScriptMs4x': [170, 160] } })],
+      }),
+      'overlay.openScriptMs4x'
+    );
+    expect(r).toMatchObject({ value: 160, status: 'fail' });
+  });
+
+  it('applies an allowance as the target limit for that count only', () => {
+    const budgets = {
+      ...BUDGETS,
+      allowances: [
+        {
+          target: 'v12-jobstray--default',
+          metric: 'rest.framesPerSecond',
+          max: 61,
+          reason: 'its progress loop runs while a job runs',
+        },
+      ],
+    };
+    const tray = story({ id: 'v12-jobstray--default', framesPerSecond: 60 });
+    const results = run(
+      { stories: [tray, story({ framesPerSecond: 60 })] },
+      budgets
+    );
+    const [allowed, other] = results.filter(
+      (r) => r.metric === 'rest.framesPerSecond'
+    );
+    expect(allowed).toMatchObject({
+      limit: 61,
+      status: 'pass',
+      allowance: 'its progress loop runs while a job runs',
+    });
+    expect(other).toMatchObject({ limit: 0, status: 'fail' });
+    const worse = run(
+      {
+        stories: [story({ id: 'v12-jobstray--default', framesPerSecond: 90 })],
+      },
+      budgets
+    );
+    expect(find(worse, 'rest.framesPerSecond').status).toBe('fail');
+  });
+
+  it('marks an allowance stale once the count is within the budget', () => {
+    const budgets = {
+      ...BUDGETS,
+      allowances: [
+        {
+          target: 'v12-tag--default',
+          metric: 'rest.layoutsPerSecond',
+          max: 30,
+          reason: 'x',
+        },
+        {
+          target: 'v12-gone--default',
+          metric: 'rest.layoutsPerSecond',
+          max: 3,
+          reason: 'y',
+        },
+      ],
+    };
+    const checks = checksOf(
+      { baseline: BASELINE, stories: [story()] },
+      budgets
+    );
+    const r = find(judge(checks, budgets), 'rest.layoutsPerSecond');
+    expect(r).toMatchObject({ status: 'pass', stale: true });
+    expect(unusedAllowances(checks, budgets.allowances)).toEqual([
+      budgets.allowances[1],
+    ]);
+  });
+
+  it('requires the counts after the second close to equal the first', () => {
+    expect(growthOf(live(), live())).toBe(0);
+    expect(
+      growthOf(live(), live({ resizeObservers: 3, documentListeners: 3 }))
+    ).toBe(2);
+    const flat = find(run({ probes: [overlay()] }), 'overlay.growth');
+    expect(flat).toMatchObject({ value: 0, status: 'pass' });
+    const growing = find(
+      run({
+        probes: [
+          overlay({
+            close2: {
+              live: live({ mutationObservers: 5, documentListeners: 6 }),
+            },
+          }),
+        ],
+      }),
+      'overlay.growth'
+    );
+    expect(growing).toMatchObject({ value: 2, status: 'fail' });
+  });
+
+  it('judges an overlay open by its heavier open', () => {
+    const results = run({
+      probes: [
+        overlay({
+          open2: open({ forced: { component: 18, preview: 0, runner: 0 } }),
+        }),
+      ],
+    });
+    expect(find(results, 'overlay.openForcedLayouts')).toMatchObject({
+      value: 18,
+      status: 'fail',
+    });
+    expect(find(results, 'overlay.closedWindowListeners').value).toBe(0);
+  });
+
+  it('counts window listeners held while closed over the baseline', () => {
+    const r = find(
+      run(
+        {
+          probes: [
+            overlay({
+              closed: live({ windowListeners: 21 }),
+              closedWindowTypes: { resize: 2, keydown: 2 },
+            }),
+          ],
+        },
+        BUDGETS
+      ),
+      'overlay.closedWindowListeners'
+    );
+    expect(r).toMatchObject({ value: 2, status: 'fail' });
+    expect(extraTypes({ resize: 2, keydown: 2 }, { resize: 2 })).toBe(
+      'keydown +2'
+    );
+  });
+
+  it('measures hover and typing per move and per key', () => {
+    const results = run({
+      probes: [
+        {
+          id: 'hover/tabs',
+          kind: 'hover',
+          textOnly: true,
+          moves: 60,
+          reads: { component: 300, preview: 900, runner: 0 },
+          renders: 0,
+        },
+        {
+          id: 'typing/slider',
+          kind: 'typing',
+          keys: 10,
+          forced: { component: 14, preview: 0, runner: 0 },
+        },
+      ],
+    });
+    expect(find(results, 'hover.readsPerMove')).toMatchObject({
+      value: 5,
+      status: 'pass',
+    });
+    expect(find(results, 'hover.renders').status).toBe('pass');
+    expect(find(results, 'typing.forcedLayoutsPerKey')).toMatchObject({
+      value: 1.4,
+      status: 'fail',
+    });
+  });
+
+  it('fails what could not be measured, and a metric with no budget', () => {
+    const results = run({
+      stories: [
+        {
+          id: 'v12-x--y',
+          title: 'V12/X',
+          error: 'Storybook shows errordisplay',
+        },
+      ],
+    });
+    expect(results).toEqual([
+      expect.objectContaining({ metric: 'measured', status: 'fail' }),
+    ]);
+    const [r] = judge(
+      [{ target: 't', metric: 'rest.nothing', value: 1 }],
+      BUDGETS
+    );
+    expect(r.status).toBe('fail');
+  });
+
+  it('takes the lowest of each baseline count', () => {
+    expect(
+      baselineOf([
+        live({ mutationObservers: 4, windowTypes: { resize: 1, keydown: 1 } }),
+        live({ windowListeners: 18, windowTypes: { resize: 2 } }),
+      ])
+    ).toEqual(
+      live({ windowListeners: 18, windowTypes: { resize: 1, keydown: 0 } })
+    );
+  });
+});
+
+describe('call-site owners', () => {
+  const base = 'http://127.0.0.1:5000';
+  const sources = {
+    [`${base}/1.iframe.bundle.js:1:10`]:
+      'webpack://x/./src/v12/components/Tabs/Tabs.tsx',
+    [`${base}/1.iframe.bundle.js:1:90`]:
+      'webpack://x/../node_modules/axe-core/axe.js',
+  };
+  const sourceOf = (f) => sources[f] ?? parseFrame(f)?.file ?? null;
+
+  it('reads a frame', () => {
+    expect(parseFrame(`${base}/sb-preview/runtime.js:38857:13`)).toEqual({
+      file: '/sb-preview/runtime.js',
+      line: 38857,
+      column: 13,
+    });
+    expect(parseFrame('nonsense')).toBeNull();
+  });
+
+  it('gives the preview a site with a preview frame near its top', () => {
+    expect(ownerOf(`${base}/sb-preview/runtime.js:1:1`, sourceOf)).toBe(
+      'preview'
+    );
+    expect(
+      ownerOf(
+        [
+          `${base}/1.iframe.bundle.js:1:10`,
+          `${base}/1.iframe.bundle.js:1:90`,
+        ].join('\n'),
+        sourceOf
+      )
+    ).toBe('preview');
+  });
+
+  it('gives the component the rest, and the runner an empty site', () => {
+    expect(ownerOf(`${base}/1.iframe.bundle.js:1:10`, sourceOf)).toBe(
+      'component'
+    );
+    expect(ownerOf(`${base}/main.iframe.bundle.js:1:500`, sourceOf)).toBe(
+      'component'
+    );
+    expect(ownerOf('', sourceOf)).toBe('runner');
+  });
+
+  it('splits counts by owner', () => {
+    expect(
+      splitByOwner({ a: 3, b: 2, '': 1 }, (k) =>
+        k === 'a' ? 'preview' : k ? 'component' : 'runner'
+      )
+    ).toEqual({ component: 2, preview: 3, runner: 1 });
+  });
+
+  it('counts a source map’s mappings', () => {
+    expect(mappingCount('AAAA')).toBe(1);
+    expect(mappingCount('AAAA,CAAC;;EAAE')).toBe(3);
+  });
+});
+
+describe('animation lateness', () => {
+  it('takes the slowest finished animation started in the phase', () => {
+    const rows = [
+      { start: 100, end: 200, done: 340, canceled: false },
+      { start: 100, end: 400, done: 900, canceled: false },
+      { start: 120, end: 300, done: 200, canceled: true },
+      { start: 50, end: 300, done: 2000, canceled: false },
+      { start: 110, end: 100, done: 600, canceled: false },
+    ];
+    expect(animationRatio(rows, 90)).toBe(2);
+    expect(animationRatio([], 0)).toBeNull();
+  });
+});
+
+describe('picking stories and probes', () => {
+  const index = {
+    entries: {
+      'v12-tabs--docs': {
+        type: 'docs',
+        id: 'v12-tabs--docs',
+        title: 'V12/Tabs',
+      },
+      'v12-tabs--default': {
+        type: 'story',
+        id: 'v12-tabs--default',
+        title: 'V12/Tabs',
+        name: 'Default',
+      },
+      'v12-tabs--overflow': {
+        type: 'story',
+        id: 'v12-tabs--overflow',
+        title: 'V12/Tabs',
+        name: 'Overflow',
+      },
+      'v12-modal--default': {
+        type: 'story',
+        id: 'v12-modal--default',
+        title: 'V12/Modal',
+        name: 'Default',
+      },
+      'other--x': { type: 'story', id: 'other--x', title: 'Other', name: 'X' },
+    },
+  };
+
+  it('takes the v12 stories, or the components asked for', () => {
+    expect(storiesOf(index, null).map((s) => s.id)).toEqual([
+      'v12-tabs--default',
+      'v12-tabs--overflow',
+      'v12-modal--default',
+    ]);
+    expect(storiesOf(index, ['Modal']).map((s) => s.id)).toEqual([
+      'v12-modal--default',
+    ]);
+  });
+
+  it('applies the observer budget to the first story of each title', () => {
+    expect([...firstOfEachTitle(storiesOf(index, null))]).toEqual([
+      'v12-tabs--default',
+      'v12-modal--default',
+    ]);
+  });
+
+  it('gives each probe a unique id and a known kind', () => {
+    const ids = PROBES.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of PROBES) {
+      expect(['hover', 'typing', 'overlay']).toContain(p.kind);
+      expect(p.id.startsWith(`${p.kind}/`)).toBe(true);
+    }
+  });
+
+  it('keeps the committed budgets file well formed', () => {
+    const file = JSON.parse(
+      fs.readFileSync(path.join(here, '../budgets.json'), 'utf8')
+    );
+    for (const a of file.allowances) {
+      expect(Object.keys(file.counts)).toContain(a.metric);
+      expect(typeof a.max).toBe('number');
+      expect(a.reason.length).toBeGreaterThan(10);
+    }
+    const keys = file.allowances.map((a) => `${a.target} ${a.metric}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});

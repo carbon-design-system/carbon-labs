@@ -1,0 +1,57 @@
+{
+  "baseline": [
+    "v12-link--default",
+    "v12-tag--default",
+    "v12-util--default",
+    "v12-kitdefaults--default"
+  ],
+  "pageLevel": [
+    "V12/AppShell",
+    "V12/Catalog",
+    "V12/ChatShell",
+    "V12/Experiences",
+    "V12/RecipeRenderer",
+    "V12/Recipes",
+    "V12/Review",
+    "V12/Scenes",
+    "V12/StepFlow"
+  ],
+  "rest": {
+    "settleMs": 1500,
+    "windowMs": 2000,
+    "slices": 4
+  },
+  "counts": {
+    "rest.resizeObservers": {
+      "component": 4,
+      "page": 16
+    },
+    "rest.mutationObservers": {
+      "component": 4,
+      "page": 20
+    },
+    "rest.framesPerSecond": 0,
+    "rest.layoutsPerSecond": 0,
+    "hover.readsPerMove": 6,
+    "hover.renders": 0,
+    "typing.forcedLayoutsPerKey": 1,
+    "overlay.closedWindowListeners": 0,
+    "overlay.openForcedLayouts": 16,
+    "overlay.openReads": 300,
+    "overlay.openCommits": 6,
+    "overlay.growth": 0
+  },
+  "times": {
+    "overlay.firstOpenMs": {
+      "warn": 60
+    },
+    "overlay.openScriptMs4x": {
+      "warn": 100,
+      "fail": 150
+    },
+    "overlay.animationRatio4x": {
+      "warn": 1.5
+    }
+  },
+  "allowances": []
+}

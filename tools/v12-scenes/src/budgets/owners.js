@@ -195,6 +195,16 @@ export function mapProblem({ runtime, chunks }) {
       .map((c) => c.file)
       .join(', ')}), so their reads would count as the component's`;
   }
+  // A chunk whose map is missing altogether can't be found by its sources:
+  // require one usable map that names the a11y engine.
+  const seen = chunks.some(
+    (c) =>
+      usable(c) &&
+      c.map.sources.some((s) => CHUNKED_PREVIEW.some((re) => re.test(s)))
+  );
+  if (!seen) {
+    return "no chunk with a usable source map holds the a11y engine, so its reads would count as the component's";
+  }
   return null;
 }
 

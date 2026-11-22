@@ -501,6 +501,17 @@ describe('source map guard', () => {
       /a11y engine's chunk .*4\.iframe\.bundle\.js/
     );
   });
+
+  it('stops a build whose a11y chunk has no map file at all', () => {
+    const missing = [
+      mapped('1.iframe.bundle.js'),
+      { file: '2.iframe.bundle.js', map: null },
+      mapped('3.iframe.bundle.js'),
+    ];
+    expect(mapProblem({ runtime: true, chunks: missing })).toMatch(
+      /no chunk with a usable source map holds the a11y engine/
+    );
+  });
 });
 
 describe('animation lateness', () => {

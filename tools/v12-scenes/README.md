@@ -159,7 +159,7 @@ many times over.
   rest: { settleMs, windowMs, slices },
   counts: { <metric>: limit | { component, page } },
   times: { <metric>: { warn, fail? } },
-  allowances: [{ target, metric, max, reason }] }
+  allowances: [{ target, metric, max, intermittent?, reason }] }
 ```
 
 Counts are hard limits; times only warn unless they pass `fail`. An allowance
@@ -168,4 +168,19 @@ value measured when it was added (a rate that runs every frame takes 61, the
 frame rate and one frame of jitter). Its `reason` says what the component does
 that costs it, in plain words. A new regression past `max` fails. When a count
 falls within the budget again the run reports the allowance as stale; take it
-out. To add a probe, add an entry to `src/budgets/probes.js`.
+out. An `intermittent` allowance, for a count that some runs measure at 0, is
+not reported stale. To add a probe, add an entry to `src/budgets/probes.js`.
+
+The run stops before measuring when the build has no `sb-preview/runtime.js`,
+when fewer than a quarter of its chunks have usable source maps, or when the
+a11y engine's (axe-core) chunk has none: the preview's calls would count as the
+component's.
+
+### Known limits
+
+- The counters see a listener go when `removeEventListener` is called. One
+  removed by `{ once: true }` after it fires, or by an `AbortSignal`, still
+  counts as live.
+- Chunks whose maps the minifier emptied count as the component's: the main
+  chunk, which holds the workbench decorator, and the large vendor chunk, which
+  holds the a11y addons' glue (the engine itself is mapped).

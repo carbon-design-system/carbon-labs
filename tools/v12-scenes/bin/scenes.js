@@ -305,6 +305,14 @@ async function runBudgetTier() {
   if (!stories.length) {
     return 0;
   }
+  // Without the maps, the preview's calls would count as the component's:
+  // stop before measuring anything.
+  const { mapProblem, readBuild } = await import('../src/budgets/owners.js');
+  const problem = mapProblem(readBuild(storybook));
+  if (problem) {
+    console.error(`budgets: cannot run: ${problem}`);
+    return 1;
+  }
   let ref = null;
   try {
     ref = git('rev-parse', 'HEAD');

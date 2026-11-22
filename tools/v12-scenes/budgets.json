@@ -124,7 +124,8 @@
       "target": "v12-progressbar--pulse",
       "metric": "rest.layoutsPerSecond",
       "max": 31,
-      "reason": "the pulse band animates a registered custom property that lays it out; the band rests between sweeps, so some runs measure 0"
+      "intermittent": true,
+      "reason": "the pulse band animates a registered custom property that lays it out; the band rests between sweeps, so a run can measure 0"
     },
     {
       "target": "v12-turnstatus--reply-status",
@@ -195,8 +196,8 @@
     {
       "target": "typing/side-nav-filter",
       "metric": "typing.forcedLayoutsPerKey",
-      "max": 1.43,
-      "reason": "filtering updates the list and measures it again in the same task, once or twice per key depending on frame timing"
+      "max": 2,
+      "reason": "filtering updates the list and measures it again in the same task, which forces a layout once or twice per key depending on whether a frame landed in between, so 2 per key is what it can reach"
     },
     {
       "target": "overlay/modal",

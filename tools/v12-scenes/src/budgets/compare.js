@@ -215,10 +215,10 @@ export function checksOf(measured, budgets) {
  * @param {{ counts: Record<string, number | Record<string, number>>,
  *   times: Record<string, { warn: number, fail?: number }>,
  *   allowances?: { target: string, metric: string, max: number,
- *     reason: string }[] }} budgets The budgets file.
+ *     reason: string, intermittent?: boolean }[] }} budgets The budgets file.
  * @returns {object[]} Each check with its `limit`, its `allowance` when one
  *   applied, and its `status`: pass, warn or fail. An allowance that is no
- *   longer needed is marked `stale`.
+ *   longer needed is marked `stale`, unless it is `intermittent`.
  */
 export function judge(checks, budgets) {
   const allowances = new Map(
@@ -257,7 +257,7 @@ export function judge(checks, budgets) {
     };
     if (allowance) {
       out.allowance = allowance.reason;
-      if (c.value != null && c.value <= base) {
+      if (c.value != null && c.value <= base && !allowance.intermittent) {
         out.stale = true;
       }
     }

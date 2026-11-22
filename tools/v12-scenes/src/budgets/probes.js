@@ -21,7 +21,7 @@
 //
 // An action is `{ click: selector }`, `{ hover: selector }`,
 // `{ key: name }` or `{ move: [x, y] }`. A selector's first visible match
-// is used; `setup` actions run before anything is measured.
+// is used.
 
 const esc = { key: 'Escape' };
 const overlay = (id, story, trigger, o = {}) => ({

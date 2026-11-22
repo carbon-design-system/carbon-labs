@@ -148,3 +148,83 @@ export function sourceMaps(storybook) {
   };
   return { sourceOf, owner };
 }
+
+/**
+ * The least share of the bundle's chunks whose maps must be usable. A build
+ * without its maps would count the preview's chunked code as the
+ * component's; this one has about 40%.
+ */
+export const MIN_MAPPED_SHARE = 0.25;
+
+/**
+ * Preview code that reads layout while a story is measured and lives in the
+ * bundle's chunks (the runtime is its own script): the a11y engine, which
+ * walks the page's rects and styles. The addons' glue that starts it only
+ * calls it.
+ */
+export const CHUNKED_PREVIEW = [/node_modules\/axe-core\//];
+
+/**
+ * Whether the build's maps can tell the preview's calls from the
+ * component's.
+ *
+ * @param {{ runtime: boolean, chunks: { file: string,
+ *   map: { mappings: string, sources: string[] } | null }[] }} build Whether
+ *   the preview runtime script is there, and each bundle chunk with its map.
+ * @returns {string | null} Why not, or null when they can.
+ */
+export function mapProblem({ runtime, chunks }) {
+  if (!runtime) {
+    return "the built Storybook has no sb-preview/runtime.js, so the preview's reads cannot be told from the component's";
+  }
+  const usable = (c) =>
+    c.map && mappingCount(c.map.mappings) >= c.map.sources.length;
+  const mapped = chunks.filter(usable).length;
+  if (!chunks.length || mapped / chunks.length < MIN_MAPPED_SHARE) {
+    return `${mapped} of ${chunks.length} bundle chunks have usable source maps (at least ${Math.round(
+      MIN_MAPPED_SHARE * 100
+    )}% are needed): build the Storybook with its source maps`;
+  }
+  const blind = chunks.filter(
+    (c) =>
+      c.map?.sources.some((s) => CHUNKED_PREVIEW.some((re) => re.test(s))) &&
+      !usable(c)
+  );
+  if (blind.length) {
+    return `the a11y engine's chunk has no usable source map (${blind
+      .map((c) => c.file)
+      .join(', ')}), so their reads would count as the component's`;
+  }
+  return null;
+}
+
+/**
+ * Reads the built Storybook's chunks and maps for `mapProblem`.
+ *
+ * @param {string} storybook The built Storybook's folder.
+ * @returns {{ runtime: boolean, chunks: object[] }} The build.
+ */
+export function readBuild(storybook) {
+  const chunks = fs
+    .readdirSync(storybook)
+    .filter((f) => f.endsWith('.iframe.bundle.js'))
+    .map((file) => {
+      let map = null;
+      try {
+        const payload = JSON.parse(
+          fs.readFileSync(path.join(storybook, `${file}.map`), 'utf8')
+        );
+        map = {
+          mappings: payload.mappings ?? '',
+          sources: payload.sources ?? [],
+        };
+      } catch {
+        map = null;
+      }
+      return { file, map };
+    });
+  return {
+    runtime: fs.existsSync(path.join(storybook, 'sb-preview/runtime.js')),
+    chunks,
+  };
+}

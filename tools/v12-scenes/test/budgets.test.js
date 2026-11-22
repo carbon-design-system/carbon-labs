@@ -21,6 +21,7 @@ import {
 } from '../src/budgets/compare.js';
 import { animationRatio } from '../src/budgets/measure.js';
 import {
+  mapProblem,
   mappingCount,
   ownerOf,
   parseFrame,
@@ -248,6 +249,32 @@ describe('budget comparison', () => {
     ]);
   });
 
+  it('does not call an intermittent allowance stale', () => {
+    const budgets = {
+      ...BUDGETS,
+      allowances: [
+        {
+          target: 'v12-tag--default',
+          metric: 'rest.layoutsPerSecond',
+          max: 30,
+          intermittent: true,
+          reason: 'x',
+        },
+      ],
+    };
+    const r = find(
+      run({ stories: [story()] }, budgets),
+      'rest.layoutsPerSecond'
+    );
+    expect(r.status).toBe('pass');
+    expect(r.stale).toBeUndefined();
+    const over = find(
+      run({ stories: [story({ layoutsPerSecond: 40 })] }, budgets),
+      'rest.layoutsPerSecond'
+    );
+    expect(over.status).toBe('fail');
+  });
+
   it('requires the counts after the second close to equal the first', () => {
     expect(growthOf(live(), live())).toBe(0);
     expect(
@@ -423,6 +450,56 @@ describe('call-site owners', () => {
   it('counts a source map’s mappings', () => {
     expect(mappingCount('AAAA')).toBe(1);
     expect(mappingCount('AAAA,CAAC;;EAAE')).toBe(3);
+  });
+});
+
+describe('source map guard', () => {
+  const mapped = (file, sources = [`webpack://x/${file}.ts`]) => ({
+    file,
+    map: { mappings: sources.map(() => 'AAAA').join(','), sources },
+  });
+  const empty = (file, sources) => ({
+    file,
+    map: { mappings: 'AAAA', sources },
+  });
+  const chunks = [
+    mapped('1.iframe.bundle.js'),
+    mapped('2.iframe.bundle.js', [
+      'webpack://x/../node_modules/axe-core/axe.js',
+    ]),
+    empty('main.iframe.bundle.js', ['a', 'b', 'c']),
+  ];
+
+  it('passes a build whose maps can tell the preview apart', () => {
+    expect(mapProblem({ runtime: true, chunks })).toBeNull();
+  });
+
+  it('stops a build without the preview runtime', () => {
+    expect(mapProblem({ runtime: false, chunks })).toMatch(
+      /sb-preview\/runtime\.js/
+    );
+  });
+
+  it('stops a build with too few usable maps', () => {
+    const bare = chunks.map((c) => ({ ...c, map: null }));
+    expect(mapProblem({ runtime: true, chunks: bare })).toMatch(
+      /0 of 3 bundle chunks/
+    );
+    expect(mapProblem({ runtime: true, chunks: [] })).toMatch(/0 of 0/);
+  });
+
+  it('stops a build whose a11y chunks are not mapped', () => {
+    const blind = [
+      ...chunks,
+      mapped('3.iframe.bundle.js'),
+      empty('4.iframe.bundle.js', [
+        'webpack://x/../node_modules/axe-core/axe.js',
+        'webpack://x/other.js',
+      ]),
+    ];
+    expect(mapProblem({ runtime: true, chunks: blind })).toMatch(
+      /a11y engine's chunk .*4\.iframe\.bundle\.js/
+    );
   });
 });
 

@@ -10,7 +10,6 @@
 @use '@carbon/styles/scss/type' as *;
 @use '@carbon/styles/scss/colors' as *;
 @use '@carbon/styles/scss/spacing' as *;
-@use '@carbon/react/scss/theme' as *;
 
 cds-custom-header-global-action.mcsp-header-user-profile {
   display: flex;
@@ -26,7 +25,7 @@ cds-custom-header-global-action clabs-global-header-user-profile-image {
   list-style: none;
 
   svg {
-    fill: $icon-on-color;
+    fill: var(--clabs-global-header-icon-color);
   }
 
   .ibm-automation-cds--text-truncate--end {
@@ -47,7 +46,7 @@ cds-custom-header-global-action clabs-global-header-user-profile-image {
 
 .automation-global-header__notification {
   svg {
-    fill: $icon-on-color;
+    fill: var(--clabs-global-header-icon-color);
 
     circle {
       fill: #d61f28;
@@ -57,7 +56,7 @@ cds-custom-header-global-action clabs-global-header-user-profile-image {
 
 .ibm-automation-cds__globalaction {
   svg {
-    fill: $icon-on-color;
+    fill: var(--clabs-global-header-icon-color);
   }
 }
 
@@ -75,7 +74,7 @@ cds-custom-header-global-action.mcsp-header-user-profile > div {
 
 .automation-global-header__divider::before {
   display: block;
-  background-color: $border-subtle;
+  background-color: var(--clabs-global-header-border-color);
   block-size: 2.5rem;
   content: '';
   inline-size: 0.0625rem;
@@ -145,7 +144,7 @@ cds-custom-header-global-action.mcsp-header-user-profile > div {
   }
 
   .trial-label {
-    color: #f4f4f4;
+    color: var(--clabs-global-header-text-color);
     padding-inline-start: 5px;
     text-align: center;
     white-space: nowrap;
@@ -188,13 +187,9 @@ cds-custom-header-global-action.mcsp-header-user-profile > div {
   }
 }
 
-.ibm-automation-cds--header__action:hover {
-  background-color: #393939;
-}
-
 .ibm-automation-cds--btn.ibm-automation-cds--btn--icon-only.ibm-automation-cds--header__action
   svg {
-  fill: $icon-on-color;
+  fill: var(--clabs-global-header-icon-color);
 }
 
 // for windows high contrast mode

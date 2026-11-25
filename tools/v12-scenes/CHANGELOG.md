@@ -1,0 +1,32 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [0.5.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-scenes%400.4.0...%40carbon-labs%2Fv12-scenes%400.5.0) (2026-11-22)
+
+### Features
+
+* **v12-scenes:** add a behavior tier that checks every frame ([#1539](https://github.com/carbon-design-system/carbon-labs/issues/1539)) ([9b9c237](https://github.com/carbon-design-system/carbon-labs/commit/9b9c237d32212914dbfe9df32fdadee4c233a86a))
+
+
+# [0.4.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-scenes%400.3.0...%40carbon-labs%2Fv12-scenes%400.4.0) (2026-11-12)
+
+**Note:** Version bump only for package @carbon-labs/v12-scenes
+
+
+
+
+
+# [0.3.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-scenes%400.2.0...%40carbon-labs%2Fv12-scenes%400.3.0) (2026-11-11)
+
+### Features
+
+* **v12:** only the v12 themes, with v12 zones and surface tokens ([#1489](https://github.com/carbon-design-system/carbon-labs/issues/1489)) ([6d03269](https://github.com/carbon-design-system/carbon-labs/commit/6d03269f97e98a9b127da062fe9ee4642154c103)), closes [#f4f4f4](https://github.com/carbon-design-system/carbon-labs/issues/f4f4f4)
+
+
+# 0.2.0 (2026-11-11)
+
+### Features
+
+* **v12-scenes:** a scene tier on the built v12 storybook ([#1483](https://github.com/carbon-design-system/carbon-labs/issues/1483)) ([5e4baeb](https://github.com/carbon-design-system/carbon-labs/commit/5e4baebb4875226a448882e96d275259f065f813)), closes [#fafafa](https://github.com/carbon-design-system/carbon-labs/issues/fafafa) [#0b0b0b](https://github.com/carbon-design-system/carbon-labs/issues/0b0b0b)

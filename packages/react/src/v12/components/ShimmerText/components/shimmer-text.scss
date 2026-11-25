@@ -1,0 +1,83 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/theme';
+
+/* ShimmerText (ShimmerText.tsx) and its reveal (reveal.ts).
+ *
+ * Banded (plain words, motion on), the label is one text layer: its fill is
+ * its background, clipped to the glyphs (`background-clip: text`, the text
+ * itself transparent), so the band is drawn on the letters and the weight
+ * never changes. Three layers, top first: a reveal's band
+ * (`--cds-shimmer-ride`, reveal.ts), the label's own band
+ * (`--cds-shimmer-at`, moved by the script; at rest 0, wholly before the
+ * words), and the words' own colour (`currentColor`).
+ *
+ * The band is `--cds-shimmer-band-color` if a host sets one, else
+ * `$text-primary`, `--cds-shimmer-band` wide along the sweep, soft on both
+ * sides. Active, the words rest at `--cds-shimmer-rest-color` if a host sets
+ * one, else `$text-secondary`: one step quieter than the band.
+ *
+ * Inactive, the words are in the host's color, the band at rest before them.
+ * Turning `active` on or off moves the words between the two on the rest's
+ * own token (`SHIMMER_TEXT.restToken`), set by the component for that change
+ * alone. Reduced motion and forced colors: plain text in the host's color. */
+
+/* The band, its middle `$b / 2` behind `$at`: eased stops (the rollover's
+ * 15.6 / 50 / 84.4), so there is no hard middle. */
+@function band($angle, $at, $b, $ink) {
+  $q: calc(#{$b} / 8);
+
+  @return linear-gradient(
+    $angle,
+    transparent calc(#{$at} - #{$b}),
+    color-mix(in srgb, #{$ink} 15.6%, transparent) calc(#{$at} - 7 * #{$q}),
+    color-mix(in srgb, #{$ink} 50%, transparent) calc(#{$at} - 6 * #{$q}),
+    color-mix(in srgb, #{$ink} 84.4%, transparent) calc(#{$at} - 5 * #{$q}),
+    #{$ink} calc(#{$at} - 4 * #{$q}),
+    color-mix(in srgb, #{$ink} 84.4%, transparent) calc(#{$at} - 3 * #{$q}),
+    color-mix(in srgb, #{$ink} 50%, transparent) calc(#{$at} - 2 * #{$q}),
+    color-mix(in srgb, #{$ink} 15.6%, transparent) calc(#{$at} - #{$q}),
+    transparent #{$at}
+  );
+}
+
+$angle: var(--cds-shimmer-angle, 135deg);
+$ink: var(--cds-shimmer-band-color, #{theme.$text-primary});
+$width: var(--cds-shimmer-band, 160px);
+
+.cds-shimmer-text--banded {
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image:
+    band(
+      $angle,
+      var(--cds-shimmer-ride, 0px),
+      var(--cds-shimmer-ride-band, #{$width}),
+      $ink
+    ),
+    band($angle, var(--cds-shimmer-at, 0px), $width, $ink),
+    linear-gradient(currentColor, currentColor);
+  -webkit-text-fill-color: transparent;
+}
+
+/* Two classes: the rest is the shimmer's own, over a host's color for its
+ * words (set `--cds-shimmer-rest-color` to change it). */
+.cds-shimmer-text.cds-shimmer-text--active {
+  color: var(--cds-shimmer-rest-color, #{theme.$text-secondary});
+}
+
+@media (forced-colors: active) {
+  .cds-shimmer-text.cds-shimmer-text--active {
+    color: inherit;
+  }
+
+  .cds-shimmer-text--banded {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

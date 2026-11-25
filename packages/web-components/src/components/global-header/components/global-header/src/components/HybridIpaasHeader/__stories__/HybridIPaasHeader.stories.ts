@@ -24,7 +24,6 @@ import {
   CUSTOM_EVENT_DETAIL_REFRESH_OPTIONS,
 } from '../../../constant';
 import mockHeaderOptions from './headeroptions.json';
-import mockHeaderOptionsForRebrand from './headeroptionsforrebrand.json';
 
 /*
  * Initializes MSW
@@ -34,8 +33,7 @@ import mockHeaderOptionsForRebrand from './headeroptionsforrebrand.json';
 initialize();
 
 const meta: Meta = {
-  title:
-    'Components/Global Header/Subcomponents/webMethods Hybrid Integration Header',
+  title: 'Components/Global Header/Subcomponents/IBM Integration Header',
   // This component will have an automatically generated Autodocs entry: https://storybook.js.org/docs/writing-docs/autodocs
   tags: ['autodocs'],
   render: () => new HybridIpaasHeader(),
@@ -77,13 +75,10 @@ export const Basic: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/header/options',
-          async () => {
-            await delay();
-            return HttpResponse.json(mockHeaderOptions);
-          }
-        ),
+        http.get('/hybrid-ipaas/v1/header/options', async () => {
+          await delay();
+          return HttpResponse.json(mockHeaderOptions);
+        }),
       ],
     },
   },
@@ -102,13 +97,10 @@ export const BasicWithTrial: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/header/options',
-          async () => {
-            await delay();
-            return HttpResponse.json({ ...mockHeaderOptions, trialConfigs });
-          }
-        ),
+        http.get('/hybrid-ipaas/v1/header/options', async () => {
+          await delay();
+          return HttpResponse.json({ ...mockHeaderOptions, trialConfigs });
+        }),
       ],
     },
   },
@@ -126,13 +118,10 @@ export const Platform: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/header/options',
-          async () => {
-            await delay();
-            return HttpResponse.json(mockHeaderOptions);
-          }
-        ),
+        http.get('/hybrid-ipaas/v1/header/options', async () => {
+          await delay();
+          return HttpResponse.json(mockHeaderOptions);
+        }),
       ],
     },
   },
@@ -149,7 +138,7 @@ export const WithAIChat: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json({ ...mockHeaderOptions, trialConfigs });
         }),
       ],
@@ -169,7 +158,7 @@ export const WithSolis: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json({ ...mockHeaderOptions, trialConfigs });
         }),
       ],
@@ -219,7 +208,7 @@ export const CustomFooter: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json(mockHeaderOptions);
         }),
       ],
@@ -239,7 +228,7 @@ export const LogoutCallback: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json(mockHeaderOptions);
         }),
       ],
@@ -263,7 +252,7 @@ export const WithCookiePrefs: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json(mockHeaderOptions);
         }),
       ],
@@ -283,7 +272,7 @@ export const WithYPCContentInjected: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json(mockHeaderOptions);
         }),
       ],
@@ -399,7 +388,7 @@ export const CustomActions: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json(mockHeaderOptions);
         }),
       ],
@@ -429,7 +418,7 @@ export const SearchCallback: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get('http://localhost:6007/hybrid-ipaas/v1/header/options', () => {
+        http.get('/hybrid-ipaas/v1/header/options', () => {
           return HttpResponse.json(mockHeaderOptions);
         }),
       ],
@@ -458,13 +447,10 @@ export const RefreshOptions: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/header/options',
-          async () => {
-            await delay();
-            return HttpResponse.json(mockHeaderOptions);
-          }
-        ),
+        http.get('/hybrid-ipaas/v1/header/options', async () => {
+          await delay();
+          return HttpResponse.json(mockHeaderOptions);
+        }),
       ],
     },
   },
@@ -485,13 +471,10 @@ export const Logo: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/header/options',
-          async () => {
-            await delay();
-            return HttpResponse.json(mockHeaderOptions);
-          }
-        ),
+        http.get('/hybrid-ipaas/v1/header/options', async () => {
+          await delay();
+          return HttpResponse.json(mockHeaderOptions);
+        }),
       ],
     },
   },
@@ -519,49 +502,19 @@ export const Logo: Story = {
   `,
 };
 
-export const IWHIRebrand: Story = {
-  parameters: {
-    msw: {
-      handlers: [
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/header/options',
-          async () => {
-            await delay();
-            return HttpResponse.json(mockHeaderOptionsForRebrand);
-          }
-        ),
-      ],
-    },
-  },
-  render: () => html`
-    <div role="main">
-      <clabs-global-header-hybrid-ipaas
-        productName="App Connect"
-        productKey="appconnect"
-        productVersion="2.3.4.5"
-        .notificationOpenCallback="${callback}"></clabs-global-header-hybrid-ipaas>
-    </div>
-  `,
-};
-
 export const WithSessionExpiryWarning: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/header/options',
-          async () => {
-            await delay();
-            return HttpResponse.json(mockHeaderOptions);
-          }
+        http.get('/hybrid-ipaas/v1/header/options', async () => {
+          await delay();
+          return HttpResponse.json(mockHeaderOptions);
+        }),
+        http.get('/hybrid-ipaas/v1/solis/session/session-status', () =>
+          HttpResponse.json({}, { status: 200 })
         ),
-        http.get(
-          'http://localhost:6007/hybrid-ipaas/v1/solis/session/session-status',
-          () => HttpResponse.json({}, { status: 200 })
-        ),
-        http.post(
-          'http://localhost:6007/hybrid-ipaas/v1/solis/session/logout',
-          () => HttpResponse.json({}, { status: 200 })
+        http.post('/hybrid-ipaas/v1/solis/session/logout', () =>
+          HttpResponse.json({}, { status: 200 })
         ),
       ],
     },

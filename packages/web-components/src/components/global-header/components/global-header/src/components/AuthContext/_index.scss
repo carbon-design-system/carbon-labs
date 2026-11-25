@@ -19,7 +19,7 @@
 
   &:not(:last-child)::after {
     position: absolute;
-    border-block-end: 1px solid $gray-80;
+    border-block-end: 1px solid var(--clabs-global-header-border-color);
     content: '';
     inline-size: 100%;
     inset-block-end: 0;
@@ -48,7 +48,7 @@
 }
 
 .automation-global-header__horizontal_section {
-  border: 0.25px solid $gray-80;
+  border: 0.25px solid var(--clabs-global-header-border-color);
   margin-inline: $spacing-03;
 }
 
@@ -86,7 +86,7 @@
 
   display: flex;
   padding: $spacing-05;
-  color: #ffffff;
+  color: var(--clabs-global-header-text-color);
   inline-size: 100%;
   text-decoration: none;
   transition:
@@ -122,7 +122,7 @@
 .automation--header__popover__profile__header__email {
   @include type-style('label-01');
 
-  color: $gray-30;
+  color: var(--clabs-global-header-text-secondary);
 }
 
 .#{$automation-prefix}instance_details {
@@ -132,7 +132,7 @@
 .#{$automation-prefix}title-bar__label {
   @include type-style('label-01');
 
-  color: $gray-30;
+  color: var(--clabs-global-header-text-secondary);
   margin-block-end: $spacing-02;
 }
 

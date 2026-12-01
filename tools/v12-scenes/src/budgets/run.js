@@ -48,6 +48,25 @@ export function storiesOf(index, components) {
 }
 
 /**
+ * The probes a run measures: those whose story is among `stories`. On a full
+ * run, a probe whose story is not there (renamed or removed) is `missing`:
+ * left alone it would drop out of the run without a word.
+ *
+ * @param {{ id: string, story: string }[]} probes Every probe.
+ * @param {{ id: string }[]} stories The stories the run measures.
+ * @param {boolean} full Whether the run is every story (no components).
+ * @returns {{ probes: object[], missing: object[] }} The probes to measure,
+ *   and on a full run the ones with no story.
+ */
+export function pickProbes(probes, stories, full) {
+  const present = new Set(stories.map((s) => s.id));
+  return {
+    probes: probes.filter((p) => present.has(p.story)),
+    missing: full ? probes.filter((p) => !present.has(p.story)) : [],
+  };
+}
+
+/**
  * The first story of each title: the one the observer budget applies to.
  *
  * @param {{ id: string, title: string }[]} stories The stories, in index

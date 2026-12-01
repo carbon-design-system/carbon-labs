@@ -5,7 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -28,7 +30,7 @@ import {
   splitByOwner,
 } from '../src/budgets/owners.js';
 import { PROBES } from '../src/budgets/probes.js';
-import { firstOfEachTitle, storiesOf } from '../src/budgets/run.js';
+import { firstOfEachTitle, pickProbes, storiesOf } from '../src/budgets/run.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -576,6 +578,24 @@ describe('picking stories and probes', () => {
     ]);
   });
 
+  it('names a probe whose story is gone on a full run only', () => {
+    const probes = [
+      { id: 'overlay/modal', story: 'v12-modal--default' },
+      { id: 'overlay/gone', story: 'v12-gone--default' },
+    ];
+    const all = storiesOf(index, null);
+    expect(pickProbes(probes, all, true)).toEqual({
+      probes: [probes[0]],
+      missing: [probes[1]],
+    });
+    // A selection that leaves a story out leaves its probe out, quietly.
+    const some = storiesOf(index, ['Tabs']);
+    expect(pickProbes(probes, some, false)).toEqual({
+      probes: [],
+      missing: [],
+    });
+  });
+
   it('gives each probe a unique id and a known kind', () => {
     const ids = PROBES.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -596,5 +616,61 @@ describe('picking stories and probes', () => {
     }
     const keys = file.allowances.map((a) => `${a.target} ${a.metric}`);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe('the command line', () => {
+  const bin = path.join(here, '../bin/scenes.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v12-scenes-'));
+  const entry = (id, title) => ({
+    type: 'story',
+    id,
+    title,
+    name: 'Default',
+  });
+  const build = (ids) => {
+    const title = (id) => {
+      const name = id.split('--')[0].slice(4);
+      return `V12/${name[0].toUpperCase()}${name.slice(1)}`;
+    };
+    const entries = Object.fromEntries(
+      ids.map((id) => [id, entry(id, title(id))])
+    );
+    const at = fs.mkdtempSync(path.join(dir, 'sb-'));
+    fs.writeFileSync(path.join(at, 'index.json'), JSON.stringify({ entries }));
+    return at;
+  };
+  const list = (storybook, ...args) =>
+    spawnSync(
+      process.execPath,
+      [bin, '--budgets', '--list', '--storybook', storybook, ...args],
+      { encoding: 'utf8' }
+    );
+  const stories = [...new Set(PROBES.map((p) => p.story))];
+
+  it('fails a full run when a probe has no story', () => {
+    const r = list(build(stories.filter((s) => s !== 'v12-modal--default')));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('overlay/modal (v12-modal--default)');
+    expect(r.stderr).not.toContain('overlay/tabs');
+  });
+
+  it('lists every probe when every probe story is there', () => {
+    const r = list(build(stories));
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain(`${PROBES.length} probes`);
+  });
+
+  it('leaves a probe out of a selection without failing', () => {
+    const r = list(build(stories), '--components', 'Tabs');
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('hover/tabs');
+    expect(r.stdout).not.toContain('overlay/modal');
+  });
+
+  it('fails a selection that matches no story', () => {
+    const r = list(build(stories), '--components', 'Typo');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('--components Typo matched no story');
   });
 });

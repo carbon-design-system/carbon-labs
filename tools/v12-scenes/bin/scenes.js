@@ -281,14 +281,30 @@ async function runBehaviorTier() {
  */
 async function runBudgetTier() {
   const { PROBES } = await import('../src/budgets/probes.js');
-  const { runBudgets, storiesOf } = await import('../src/budgets/run.js');
-  const components = value('components')
+  const { pickProbes, runBudgets, storiesOf } =
+    await import('../src/budgets/run.js');
+  const asked = value('components');
+  const components = asked
     ?.split(',')
     .map((c) => c.trim())
     .filter(Boolean);
   const stories = storiesOf(index, components?.length ? components : null);
-  const picked = new Set(stories.map((s) => s.id));
-  const probes = PROBES.filter((p) => picked.has(p.story));
+  if (asked != null && !stories.length) {
+    console.error(
+      `budgets: --components ${asked} matched no story (lane folder names, as in V12/<Name>)`
+    );
+    return 1;
+  }
+  // A probe whose story is gone must not drop out of a full run unseen.
+  const { probes, missing } = pickProbes(PROBES, stories, !components?.length);
+  if (missing.length) {
+    console.error(
+      `budgets: no story for ${missing.length} probe(s): ${missing
+        .map((p) => `${p.id} (${p.story})`)
+        .join(', ')}; rename the probe's story or remove the probe`
+    );
+    return 1;
+  }
   const file = path.resolve(
     value('budgets-file', path.join(tool, 'budgets.json'))
   );
@@ -300,9 +316,6 @@ async function runBudgetTier() {
     for (const p of probes) {
       console.log(`  ${p.id} ${p.story}`);
     }
-    return 0;
-  }
-  if (!stories.length) {
     return 0;
   }
   // Without the maps, the preview's calls would count as the component's:

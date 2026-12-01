@@ -158,6 +158,7 @@ many times over.
 { baseline: [story ids], pageLevel: [titles],
   rest: { settleMs, windowMs, slices },
   counts: { <metric>: limit | { component, page } },
+  minimums: { <metric>: floor },
   times: { <metric>: { warn, fail? } },
   allowances: [{ target, metric, max, intermittent?, reason }] }
 ```
@@ -169,7 +170,14 @@ frame rate and one frame of jitter). Its `reason` says what the component does
 that costs it, in plain words. A new regression past `max` fails. When a count
 falls within the budget again the run reports the allowance as stale; take it
 out. An `intermittent` allowance, for a count that some runs measure at 0, is
-not reported stale. To add a probe, add an entry to `src/budgets/probes.js`.
+not reported stale. To add a probe, add an entry to `src/budgets/probes.js`. An
+overlay probe names the surface its open must show (`opened`, a selector for its
+dialog, menu, listbox, tooltip or toast); `overlay.opened` is 1 when both opens
+made more of it visible, and the `minimums` entry in the file makes 0 a failure.
+
+A run fails, before measuring, when a probe's story is not in the built
+Storybook (a full run only: with `--components`, a probe whose story is outside
+the selection is left out) and when `--components` matches no story.
 
 The run stops before measuring when the build has no `sb-preview/runtime.js`,
 when fewer than a quarter of its chunks have usable source maps, or when the
@@ -184,3 +192,12 @@ component's.
 - Chunks whose maps the minifier emptied count as the component's: the main
   chunk, which holds the workbench decorator, and the large vendor chunk, which
   holds the a11y addons' glue (the engine itself is mapped).
+- Attribution has a depth: `OWNER_FRAMES = 4` in `src/budgets/owners.js`. A call
+  whose first four stack frames include a preview frame is the preview's, so a
+  component call routed through a preview-mapped helper (a wrapper in the
+  Storybook runtime or an addon) is not counted against the component.
+- Collected but not judged: document listeners at rest, window listeners at rest
+  for stories that are not overlay probes (an overlay's are judged while
+  closed), reads and commits while typing, commits on hover (hover judges reads
+  per move, and renders for text-only lists), and `setTimeout` or `setInterval`
+  loops, unless they force a layout (the rest check sees them only as layouts).

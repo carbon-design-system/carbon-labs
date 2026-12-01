@@ -124,13 +124,6 @@
       "reason": "its indeterminate bar animates registered custom properties that place the bar, so it lays out every frame"
     },
     {
-      "target": "v12-progressbar--pulse",
-      "metric": "rest.layoutsPerSecond",
-      "max": 31,
-      "intermittent": true,
-      "reason": "the pulse band animates a registered custom property that lays it out; the band rests between sweeps, so a run can measure 0"
-    },
-    {
       "target": "v12-turnstatus--reply-status",
       "metric": "rest.layoutsPerSecond",
       "max": 61,
@@ -199,8 +192,8 @@
     {
       "target": "typing/side-nav-filter",
       "metric": "typing.forcedLayoutsPerKey",
-      "max": 2,
-      "reason": "filtering updates the list and measures it again in the same task, which forces a layout once or twice per key depending on whether a frame landed in between, so 2 per key is what it can reach"
+      "max": 1.5,
+      "reason": "filtering updates the list and measures it again in the same task, which forces a layout on most keys but not all of them, depending on whether a frame landed in between; three runs measured 1.14 to 1.29 per key, so 1.5 holds with a little room"
     },
     {
       "target": "overlay/modal",

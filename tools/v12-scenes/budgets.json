@@ -41,6 +41,9 @@
     "overlay.openCommits": 6,
     "overlay.growth": 0
   },
+  "minimums": {
+    "overlay.opened": 1
+  },
   "times": {
     "overlay.firstOpenMs": {
       "warn": 60

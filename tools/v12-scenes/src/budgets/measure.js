@@ -98,6 +98,29 @@ export const windowTypes = (page) =>
   });
 
 /**
+ * How many elements match a selector and are visible: laid out, not
+ * `visibility: hidden` and not at zero opacity (the element's own or an
+ * ancestor's).
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {string} selector The selector.
+ * @returns {Promise<number>} The count.
+ */
+export const visibleCount = (page, selector) =>
+  page.evaluate(
+    (sel) =>
+      [...document.querySelectorAll(sel)].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+        );
+      }).length,
+    selector
+  );
+
+/**
  * The counts at rest over a quiet window: live observers and listeners, and
  * the frame-loop calls and layouts an idle animation keeps making. The
  * window is cut into `slices`; a rate is the lowest slice's, so a one-off

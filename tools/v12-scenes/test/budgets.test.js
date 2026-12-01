@@ -50,6 +50,7 @@ const BUDGETS = {
     'overlay.openCommits': 6,
     'overlay.growth': 0,
   },
+  minimums: { 'overlay.opened': 1 },
   times: {
     'overlay.firstOpenMs': { warn: 60 },
     'overlay.openScriptMs4x': { warn: 100, fail: 150 },
@@ -83,6 +84,7 @@ const open = (o = {}) => ({
   forced: { component: 4, preview: 1, runner: 0 },
   reads: { component: 120, preview: 40, runner: 0 },
   commits: 3,
+  opened: true,
   ...o,
 });
 const overlay = (o = {}) => ({
@@ -312,6 +314,37 @@ describe('budget comparison', () => {
       status: 'fail',
     });
     expect(find(results, 'overlay.closedWindowListeners').value).toBe(0);
+  });
+
+  it('fails an overlay whose open showed nothing', () => {
+    const shown = find(run({ probes: [overlay()] }), 'overlay.opened');
+    expect(shown).toMatchObject({ value: 1, min: 1, status: 'pass' });
+    const first = find(
+      run({
+        probes: [
+          overlay({ opened: '[role=dialog]', open1: open({ opened: false }) }),
+        ],
+      }),
+      'overlay.opened'
+    );
+    expect(first).toMatchObject({ value: 0, status: 'fail' });
+    expect(first.detail).toBe('no [role=dialog] showed after the first open');
+    const second = find(
+      run({ probes: [overlay({ open2: open({ opened: false }) })] }),
+      'overlay.opened'
+    );
+    expect(second).toMatchObject({ value: 0, status: 'fail' });
+    expect(second.detail).toContain('the second');
+  });
+
+  it('fails a floor with no value or under it, and not a file without one', () => {
+    const budgets = { ...BUDGETS, minimums: { 'overlay.opened': 1 } };
+    const results = run({ probes: [overlay()] }, budgets);
+    expect(results.every((r) => r.status === 'pass')).toBe(true);
+    const unset = { ...BUDGETS, minimums: undefined };
+    expect(
+      find(run({ probes: [overlay()] }, unset), 'overlay.opened')
+    ).toMatchObject({ status: 'fail', error: 'no budget for overlay.opened' });
   });
 
   it('counts window listeners held while closed over the baseline', () => {
@@ -594,6 +627,13 @@ describe('picking stories and probes', () => {
       probes: [],
       missing: [],
     });
+  });
+
+  it('gives each overlay probe a surface its open must show', () => {
+    for (const p of PROBES.filter((p) => p.kind === 'overlay')) {
+      expect(typeof p.opened).toBe('string');
+      expect(p.opened.length).toBeGreaterThan(0);
+    }
   });
 
   it('gives each probe a unique id and a known kind', () => {

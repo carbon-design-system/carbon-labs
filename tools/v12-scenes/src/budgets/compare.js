@@ -8,8 +8,9 @@
 // The budget tier's judgment, pure: what was measured, turned into checks,
 // each compared with the budgets file. A count over its limit fails the run;
 // a time over its warning warns, and fails only over its `fail` limit.
-// An allowance raises one target's limit for one count, to what it measured
-// when it was added.
+// A `minimums` entry is a floor: a check that must reach it (an overlay's open
+// must show the overlay). An allowance raises one target's limit for one
+// count, to what it measured when it was added.
 
 /**
  * Whether a story is page-level (its title starts with one of the file's
@@ -188,6 +189,19 @@ export function checksOf(measured, budgets) {
           target,
           metric: 'overlay.growth',
           value: growthOf(p.close1.live, p.close2.live),
+        },
+        {
+          target,
+          metric: 'overlay.opened',
+          value: opens.every((o) => o.opened) ? 1 : 0,
+          detail: opens.every((o) => o.opened)
+            ? undefined
+            : `no ${p.opened ?? 'overlay'} showed after ${[
+                p.open1 && !p.open1.opened && 'the first open',
+                p.open2 && !p.open2.opened && 'the second',
+              ]
+                .filter(Boolean)
+                .join(' or ')}`,
         }
       );
       const { error: timeError, ...times } = p.times ?? {};
@@ -213,6 +227,7 @@ export function checksOf(measured, budgets) {
  *
  * @param {object[]} checks The checks (`checksOf`).
  * @param {{ counts: Record<string, number | Record<string, number>>,
+ *   minimums?: Record<string, number>,
  *   times: Record<string, { warn: number, fail?: number }>,
  *   allowances?: { target: string, metric: string, max: number,
  *     reason: string, intermittent?: boolean }[] }} budgets The budgets file.
@@ -242,6 +257,14 @@ export function judge(checks, budgets) {
         status = 'warn';
       }
       return { ...c, warn: time.warn, fail: time.fail, status };
+    }
+    const least = budgets.minimums?.[c.metric];
+    if (least != null) {
+      return {
+        ...c,
+        min: least,
+        status: c.value != null && c.value >= least ? 'pass' : 'fail',
+      };
     }
     const budget = budgets.counts?.[c.metric];
     if (budget == null) {

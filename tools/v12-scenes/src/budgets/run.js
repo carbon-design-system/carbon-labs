@@ -24,6 +24,7 @@ import {
   measurePhase,
   measureRest,
   openMeasured,
+  visibleCount,
   windowTypes,
 } from './measure.js';
 import { sourceMaps } from './owners.js';
@@ -365,6 +366,9 @@ async function openProbe(browser, base, probe) {
 async function probeCounts(browser, base, probe, owner) {
   const p = await openProbe(browser, base, probe);
   const row = { id: probe.id, kind: probe.kind, story: probe.story };
+  if (probe.opened) {
+    row.opened = probe.opened;
+  }
   try {
     const { page, cdp } = p;
     if (probe.kind === 'hover') {
@@ -430,6 +434,9 @@ async function probeCounts(browser, base, probe, owner) {
       for (const step of ['open1', 'close1', 'open2', 'close2']) {
         const action = step.startsWith('open') ? probe.open : probe.close;
         const act = await prepare(page, action);
+        const seen = step.startsWith('open')
+          ? await visibleCount(page, probe.opened)
+          : null;
         const phase = await measurePhase(
           page,
           cdp,
@@ -445,6 +452,10 @@ async function probeCounts(browser, base, probe, owner) {
           reads: phase.reads,
           commits: phase.commits,
         };
+        if (seen != null) {
+          // The open did something only if more of the overlay shows now.
+          row[step].opened = (await visibleCount(page, probe.opened)) > seen;
+        }
       }
     }
     if (p.errors.length) {

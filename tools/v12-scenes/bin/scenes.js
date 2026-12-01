@@ -358,7 +358,10 @@ async function runBudgetTier() {
       r.limit ?? (r.status === 'fail' && r.fail != null ? r.fail : r.warn);
     console.log(
       `  ${r.status.padEnd(4)} ${r.target} ${r.metric}: ${
-        r.error ?? `${r.value} over ${limit}`
+        r.error ??
+        (r.min != null
+          ? `${r.value} under ${r.min}${r.detail ? ` (${r.detail})` : ''}`
+          : `${r.value} over ${limit}`)
       }${r.attempts?.length > 1 ? ` (attempts ${r.attempts.join(', ')})` : ''}`
     );
   }

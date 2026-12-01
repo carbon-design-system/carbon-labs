@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.10.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chat-input%400.9.0...%40carbon-labs%2Freact-chat-input%400.10.0) (2026-12-01)
+
+### Bug Fixes
+
+* **v12-chat-input:** shell fill in dark, 682 max width, menu widths ([#1532](https://github.com/carbon-design-system/carbon-labs/issues/1532)) ([f283ad8](https://github.com/carbon-design-system/carbon-labs/commit/f283ad820167098ee1992dd3b51e92a7c0cd11e9)), closes [#1489](https://github.com/carbon-design-system/carbon-labs/issues/1489)
+* **v12:** Tooltip and ChatInput follow-ups: hero tokens, v12 dark slot ([#1546](https://github.com/carbon-design-system/carbon-labs/issues/1546)) ([e7ab752](https://github.com/carbon-design-system/carbon-labs/commit/e7ab752dcefae7c57337c50496e3927b384fe745)), closes [#161616](https://github.com/carbon-design-system/carbon-labs/issues/161616)
+
+
 # [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chat-input%400.8.0...%40carbon-labs%2Freact-chat-input%400.9.0) (2026-11-21)
 
 **Note:** Version bump only for package @carbon-labs/react-chat-input

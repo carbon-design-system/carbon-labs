@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.32.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.31.0...%40carbon-labs%2Fv12-review%400.32.0) (2026-12-01)
+
+### Bug Fixes
+
+* **v12:** Tooltip and ChatInput follow-ups: hero tokens, v12 dark slot ([#1546](https://github.com/carbon-design-system/carbon-labs/issues/1546)) ([e7ab752](https://github.com/carbon-design-system/carbon-labs/commit/e7ab752dcefae7c57337c50496e3927b384fe745)), closes [#161616](https://github.com/carbon-design-system/carbon-labs/issues/161616)
+
+
 # [0.31.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.30.0...%40carbon-labs%2Fv12-review%400.31.0) (2026-11-22)
 
 **Note:** Version bump only for package @carbon-labs/v12-review

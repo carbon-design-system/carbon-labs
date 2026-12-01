@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-tooltip%400.20.0...%40carbon-labs%2Freact-tooltip%400.21.0) (2026-12-01)
+
+### Bug Fixes
+
+* **v12-tooltip:** use Carbon tokens, declare the proposals it makes ([#1530](https://github.com/carbon-design-system/carbon-labs/issues/1530)) ([d1a64ae](https://github.com/carbon-design-system/carbon-labs/commit/d1a64ae50f29f4168c1ce2d77e7fd522e550b7be)), closes [#0f62fe](https://github.com/carbon-design-system/carbon-labs/issues/0f62fe)
+* **v12:** Tooltip and ChatInput follow-ups: hero tokens, v12 dark slot ([#1546](https://github.com/carbon-design-system/carbon-labs/issues/1546)) ([e7ab752](https://github.com/carbon-design-system/carbon-labs/commit/e7ab752dcefae7c57337c50496e3927b384fe745)), closes [#161616](https://github.com/carbon-design-system/carbon-labs/issues/161616)
+
+
 # [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-tooltip%400.19.0...%40carbon-labs%2Freact-tooltip%400.20.0) (2026-11-13)
 
 **Note:** Version bump only for package @carbon-labs/react-tooltip

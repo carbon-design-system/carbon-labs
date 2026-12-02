@@ -50,6 +50,16 @@ The shell sizes itself from its own width, not the window's:
 
 <Canvas of={AppShellStories.Regions} />
 
+## Chrome
+
+The header bar, the nav and the frame round an inset workspace are the chrome,
+and the workspace is the canvas. In a theme of its own (`chromeTheme` dark, the
+default, light or inverse) the chrome keeps its own fills. In the page's theme
+(`chromeTheme="page"`) in v12 light and dark, the chrome is the quiet step off
+the page's ground and the canvas is the ground, so the header and the rail each
+stand 1.14:1 off the canvas. The header keeps its hairline, and the rail gets
+the same line at its canvas edge, each 1.27:1 off the chrome.
+
 ## Motion
 
 Most of the motion is the parts' own: the rail's fold is the SideNav's, and the

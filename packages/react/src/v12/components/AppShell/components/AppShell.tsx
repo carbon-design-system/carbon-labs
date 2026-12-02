@@ -127,7 +127,10 @@ import './app-shell.scss';
  *   chromeTheme      dark (default), light, page or inverse: the chrome's
  *                    theme (the header, the nav column, the page round an
  *                    inset workspace), dark on every theme as Carbon's UI
- *                    shell
+ *                    shell. In the page's theme
+ *                    (`page`), in v12 light and dark, the chrome is the quiet
+ *                    step off the page's ground and the workspace is the
+ *                    ground (app-shell.scss)
  *   mainTheme        page (default), light, dark or inverse (the opposite
  *                    of the page's): the workspace's theme, and the panel's.
  *                    Page is the theme round the shell, not the chrome's

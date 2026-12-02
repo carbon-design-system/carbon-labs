@@ -616,6 +616,90 @@ describe('the AppShell chrome in the page’s theme', () => {
     ).toEqual([]);
   });
 
+  /** The body of the first at-rule that starts with `query` (braces matched). */
+  const atRule = (text: string, query: string) => {
+    const at = text.indexOf(query);
+    expect(at, query).toBeGreaterThanOrEqual(0);
+    const open = text.indexOf('{', at);
+    let depth = 0;
+    let end = open;
+    for (; end < text.length; end++) {
+      if (text[end] === '{') {
+        depth++;
+      }
+      if (text[end] === '}' && --depth === 0) {
+        break;
+      }
+    }
+    return text.slice(open + 1, end);
+  };
+
+  it('in forced colors the header’s foot and the rail’s canvas edge are borders, which keep the layout', () => {
+    // Forced colors drop box shadows: the hairline and the edge line are borders in a system color there. The
+    // rail's is on a pseudo-element on the end of the column (logical, so mirrored right to left), so the
+    // column's width holds; the header is border-box, so its 48px does.
+    const forced = atRule(
+      compile(path.join(components, 'AppShell/components/app-shell.scss')),
+      '@media (forced-colors: active)'
+    );
+    const rules = [...forced.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      sel: m[1].replace(/\s+/g, ' ').trim(),
+      body: m[2],
+    }));
+    const at = (sel: string, prop: string) =>
+      rules
+        .filter((r) => r.sel === sel)
+        .flatMap((r) => [
+          ...r.body.matchAll(new RegExp(`${prop}:\\s*([^;]+);`, 'g')),
+        ])
+        .map((d) => d[1].trim());
+    expect(
+      at('.cds-app-header:not(.cds-app-header--ghost)', 'border-block-end')
+    ).toEqual(['1px solid CanvasText']);
+    const edge = `${column}::after`;
+    expect(at(edge, 'border-inline-end')).toEqual([
+      'var(--cds-app-shell-edge, 0px) solid CanvasText',
+    ]);
+    expect(at(edge, 'inset-inline-end')).toEqual(['0']);
+    expect(at(edge, 'inset-block')).toEqual(['0']);
+    expect(at(edge, 'position')).toEqual(['absolute']);
+    // The width is set in the v12 gate, on the column, so v11 and a chrome in a theme of its own have none.
+    expect(forced).toMatch(/--cds-app-shell-edge: 1px/);
+    expect(forced).toContain('@container style(--cds-ground-on: 1)');
+    expect(forced).not.toMatch(/border-inline-end: 1px/);
+    // The column holds it in a container; a floating rail's open panel has its own edge.
+    expect(
+      at(
+        `${shell}.cds-app-shell--container > .cds-app-shell__body > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav)`,
+        'position'
+      )
+    ).toEqual(['relative']);
+    expect(
+      at(
+        `${body} > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after`,
+        'content'
+      )
+    ).toEqual(['none']);
+  });
+
+  it('the page’s mat stops at the workspace, so the rail’s edge line shows under it', () => {
+    // On the page the mat is over the nav column's last 8px (z 7970): a line there would be under it.
+    const page = `${shell}.cds-app-shell--page[data-main-frame=inset] > .cds-app-shell__body > .cds-app-shell__main-col`;
+    expect(declared(css.relative, page, '--cds-app-shell-mat-clip')).toEqual([
+      'inset(calc(-1 * 1rem) calc(-1 * 1rem) calc(-1 * 1rem) 0)',
+    ]);
+    expect(
+      declared(css.relative, `${page}:dir(rtl)`, '--cds-app-shell-mat-clip')
+    ).toEqual(['inset(calc(-1 * 1rem) 0 calc(-1 * 1rem) calc(-1 * 1rem))']);
+    // The fixed clip is the one it was.
+    const fixed = compile(
+      path.join(components, 'AppShell/components/app-shell.scss')
+    );
+    expect(fixed).toMatch(
+      /clip-path: var\(--cds-app-shell-mat-clip, inset\(calc\(-1 \* 1rem\) calc\(-1 \* 1rem\) calc\(-1 \* 1rem\) calc\(-1 \* 0\.5rem\)\)\)/
+    );
+  });
+
   it('keeps the fixed fills for a chrome in a theme of its own, v11 and a browser without relative color', () => {
     // Nothing the chrome paints is declared outside the relative color block: the fixed fills are the ones they were.
     expect(css.fixed).not.toContain('--cds-app-shell-chrome');

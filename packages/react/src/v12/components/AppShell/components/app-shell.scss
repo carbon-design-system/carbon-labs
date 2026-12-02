@@ -741,9 +741,14 @@ $_fold-toggle: $spacing-09;
   &[data-main-frame='inset']
     > .cds-app-shell__body
     > .cds-app-shell__main-col[data-beside-nav]::before {
-    clip-path: inset(
-      calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
-        calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+    /* The chrome in the page's theme names its own (below): the mat stops at the workspace's edge,
+       so the rail's edge line, drawn at the column's end, stays in view under it. */
+    clip-path: var(
+      --cds-app-shell-mat-clip,
+      inset(
+        calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
+          calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+      )
     );
   }
 }
@@ -986,6 +991,26 @@ $_chrome: '.cds-app-shell:not([data-cds-theme])';
   > .cds-app-shell__body
   > .cds-app-shell__main-col {
   @include ground.paint(--cds-app-shell-mat, var(--cds-app-shell-chrome), null);
+  @include ground.paint(
+    --cds-app-shell-mat-clip,
+    inset(
+      calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
+        calc(-1 * #{$spacing-05}) 0
+    ),
+    null
+  );
+
+  /* The column is at the other side right to left: the mat stops at the workspace's end. */
+  &:dir(rtl) {
+    @include ground.paint(
+      --cds-app-shell-mat-clip,
+      inset(
+        calc(-1 * #{$spacing-05}) 0 calc(-1 * #{$spacing-05})
+          calc(-1 * #{$spacing-05})
+      ),
+      null
+    );
+  }
 }
 
 /* ── Region ─────────────────────────────────────────────────────────────── */
@@ -1049,5 +1074,50 @@ $_chrome: '.cds-app-shell:not([data-cds-theme])';
   .cds-region--quiet,
   .cds-region--raised {
     border: 1px solid CanvasText;
+  }
+
+  /* The header's hairline is a box-shadow, which forced colors drop: a bar's foot is a border (the
+     header is border-box, so its 48px holds). */
+  .cds-app-header:not(.cds-app-header--ghost) {
+    border-block-end: 1px solid CanvasText;
+  }
+
+  /* The rail's canvas edge (the chrome in the page's theme, v12: the line it draws as a box-shadow
+     otherwise) is a border on a pseudo-element on the end of the column, so the column keeps its
+     width. Mirrored right to left by the logical edge. The width is set where the line is drawn
+     (the v12 gate, on the element: a pseudo-element can't carry it), so v11 and a chrome in a theme
+     of its own have none. In a container the column is positioned to hold it; on the page it is
+     already sticky, and a floating one is relative. */
+  #{$_chrome}
+    > .cds-app-shell__body
+    > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
+    @supports #{ground.$supports} {
+      @include ground.v12 {
+        --cds-app-shell-edge: 1px;
+      }
+    }
+
+    &::after {
+      position: absolute;
+      z-index: 1;
+      border-inline-end: var(--cds-app-shell-edge, 0px) solid CanvasText;
+      content: '';
+      inset-block: 0;
+      inset-inline-end: 0;
+      pointer-events: none;
+    }
+  }
+
+  #{$_chrome}.cds-app-shell--container
+    > .cds-app-shell__body
+    > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
+    position: relative;
+  }
+
+  /* A floating rail's panel, open past the column, has its own edge. */
+  #{$_chrome}
+    > .cds-app-shell__body
+    > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after {
+    content: none;
   }
 }

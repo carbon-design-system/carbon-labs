@@ -57,8 +57,12 @@ and the workspace is the canvas. In a theme of its own (`chromeTheme` dark, the
 default, light or inverse) the chrome keeps its own fills. In the page's theme
 (`chromeTheme="page"`) in v12 light and dark, the chrome is the quiet step off
 the page's ground and the canvas is the ground, so the header and the rail each
-stand 1.14:1 off the canvas. The header keeps its hairline, and the rail gets
-the same line at its canvas edge, each 1.27:1 off the chrome.
+stand 1.14:1 off the canvas. The header keeps its hairline, 1.27:1 off the
+chrome. A flush layout's rail gets the same line at its canvas edge; an inset
+layout's rail does not, since the canvas is rounded and has no line on its other
+sides, so the fill alone is the seam. What is raised in an inset workspace (a
+card, a tile, a raised region) is the page's raised surface, the one a flush
+main's cards have, so both layouts share one ladder.
 
 ## Motion
 

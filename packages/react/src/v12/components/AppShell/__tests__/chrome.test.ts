@@ -444,15 +444,21 @@ const theme = (name: string) =>
 describe('the AppShell chrome in the page’s theme', () => {
   // The header bar, the nav column (the rail) and the frame round an inset workspace are the quiet step off the
   // page's ground (the inset step: away from the ink where there is room, toward it where there is none), and the
-  // canvas is the ground, so each seam is 1.14:1; the header's hairline and the rail's edge line are the line step
-  // off the chrome. Only a chrome in the page's theme (no zone of its own) takes them: a dark chrome, white, g10,
-  // g90 and g100 and a browser without relative color keep the fixed fills.
+  // canvas is the ground, so each seam is 1.14:1; the header's hairline and, in a flush layout, the rail's edge line
+  // are the line step off the chrome (an inset layout has no rail line: its canvas is rounded). Only a chrome in the
+  // page's theme (no zone of its own) takes them: a dark chrome, white, g10, g90 and g100 and a browser without
+  // relative color keep the fixed fills.
   const css = split(
     compile(path.join(components, 'AppShell/components/app-shell.scss'))
   );
   const shell = '.cds-app-shell:not([data-cds-theme])';
   const body = `${shell} > .cds-app-shell__body`;
   const column = `${body} > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav)`;
+  // A flush layout: where the rail's edge line is drawn.
+  const flushShell =
+    '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset])';
+  const flushBody = `${flushShell} > .cds-app-shell__body`;
+  const flushColumn = `${flushBody} > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav)`;
 
   it('the shell solves the chrome as the inset quiet step off the ground it stands on', () => {
     const [ground] = declared(css.relative, shell, '--cds-app-shell-ground');
@@ -529,7 +535,7 @@ describe('the AppShell chrome in the page’s theme', () => {
     ).toEqual([chrome]);
   });
 
-  it('the header keeps its hairline and the rail gets one at its canvas edge, the line step off the chrome', () => {
+  it('the header keeps its hairline, and a flush layout’s rail gets one at its canvas edge, the line step off the chrome', () => {
     const header = `${shell} > .cds-app-shell__header > .cds-app-header:not(.cds-app-header--ghost)`;
     const line = 'var(--cds-app-shell-line)';
     expect(
@@ -537,8 +543,8 @@ describe('the AppShell chrome in the page’s theme', () => {
     ).toEqual([`inset 0 -1px 0 ${line}`]);
     // At the end of the column, and of the scroller in it (which paints over the column's), mirrored right to left.
     for (const sel of [
-      column,
-      `${body} > .cds-app-shell__nav-col > .cds-scroller.cds-app-shell__nav`,
+      flushColumn,
+      `${flushBody} > .cds-app-shell__nav-col > .cds-scroller.cds-app-shell__nav`,
     ]) {
       expect(declared(css.relative, sel, 'box-shadow'), sel).toEqual([
         `inset -1px 0 0 ${line}`,
@@ -549,7 +555,7 @@ describe('the AppShell chrome in the page’s theme', () => {
       ).toEqual([`inset 1px 0 0 ${line}`]);
     }
     // A floating rail's track paints over both, with round corners: the line is its last pixel column.
-    const track = `${body} > .cds-app-shell__nav-col--float > .sidenav:not([data-floating]) > .sel.sidenav__track`;
+    const track = `${flushBody} > .cds-app-shell__nav-col--float > .sidenav:not([data-floating]) > .sel.sidenav__track`;
     expect(declared(css.relative, track, 'background-image')).toEqual([
       `linear-gradient(to right, transparent calc(100% - 1px), ${line} 0)`,
     ]);
@@ -557,6 +563,31 @@ describe('the AppShell chrome in the page’s theme', () => {
       declared(css.relative, `${track}:dir(rtl)`, 'background-image')
     ).toEqual([
       `linear-gradient(to left, transparent calc(100% - 1px), ${line} 0)`,
+    ]);
+  });
+
+  it('an inset layout draws no rail line: the canvas is rounded and has none on its other sides', () => {
+    // The page-themed column, its scroller and a floating rail's track carry no line outside the flush gate.
+    expect(declared(css.relative, column, 'box-shadow')).toEqual([]);
+    expect(declared(css.relative, `${column}:dir(rtl)`, 'box-shadow')).toEqual(
+      []
+    );
+    for (const r of walk(css.relative)) {
+      // The rail's own: the nav's column, its scroller and a floating rail's track (not the header's hairline).
+      if (!/--cds-app-shell-line/.test(r.body)) {
+        continue;
+      }
+      for (const sel of r.selectors) {
+        if (/nav-col|cds-app-shell__nav|sidenav__track/.test(sel)) {
+          expect(sel, 'a rail line outside a flush layout').toContain(
+            ':not([data-main-frame=inset])'
+          );
+        }
+      }
+    }
+    // The fill is the seam: the rail is the chrome and the canvas the ground, 1.14:1 apart.
+    expect(declared(css.relative, column, 'background-color')).toEqual([
+      'var(--cds-app-shell-chrome)',
     ]);
   });
 
@@ -634,10 +665,11 @@ describe('the AppShell chrome in the page’s theme', () => {
     return text.slice(open + 1, end);
   };
 
-  it('in forced colors the header’s foot and the rail’s canvas edge are borders, which keep the layout', () => {
+  it('in forced colors the header’s foot and a flush layout’s rail edge are borders, which keep the layout', () => {
     // Forced colors drop box shadows: the hairline and the edge line are borders in a system color there. The
     // rail's is on a pseudo-element on the end of the column (logical, so mirrored right to left), so the
-    // column's width holds; the header is border-box, so its 48px does.
+    // column's width holds; the header is border-box, so its 48px does. An inset layout draws no rail line, so
+    // it has no border either (its workspace has its own).
     const forced = atRule(
       compile(path.join(components, 'AppShell/components/app-shell.scss')),
       '@media (forced-colors: active)'
@@ -656,7 +688,7 @@ describe('the AppShell chrome in the page’s theme', () => {
     expect(
       at('.cds-app-header:not(.cds-app-header--ghost)', 'border-block-end')
     ).toEqual(['1px solid CanvasText']);
-    const edge = `${column}::after`;
+    const edge = `${flushColumn}::after`;
     expect(at(edge, 'border-inline-end')).toEqual([
       'var(--cds-app-shell-edge, 0px) solid CanvasText',
     ]);
@@ -670,20 +702,30 @@ describe('the AppShell chrome in the page’s theme', () => {
     // The column holds it in a container; a floating rail's open panel has its own edge.
     expect(
       at(
-        `${shell}.cds-app-shell--container > .cds-app-shell__body > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav)`,
+        `${flushShell}.cds-app-shell--container > .cds-app-shell__body > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav)`,
         'position'
       )
     ).toEqual(['relative']);
     expect(
       at(
-        `${body} > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after`,
+        `${flushBody} > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after`,
         'content'
       )
     ).toEqual(['none']);
+    // No rule in forced colors draws or positions a rail edge outside a flush layout.
+    for (const r of rules) {
+      if (/app-shell__nav/.test(r.sel)) {
+        expect(r.sel, 'a rail edge outside a flush layout').toContain(
+          ':not([data-main-frame=inset])'
+        );
+      }
+    }
+    expect(at(`${column}::after`, 'border-inline-end')).toEqual([]);
   });
 
-  it('the page’s mat stops at the workspace, so the rail’s edge line shows under it', () => {
-    // On the page the mat is over the nav column's last 8px (z 7970): a line there would be under it.
+  it('the page’s mat stops at the workspace on the nav’s side, mirrored right to left, and never reaches over the rail', () => {
+    // On the page the mat was over the nav column's last 8px (z 7970), by a physical clip (the wrong side right to
+    // left); it is logical now.
     const page = `${shell}.cds-app-shell--page[data-main-frame=inset] > .cds-app-shell__body > .cds-app-shell__main-col`;
     expect(declared(css.relative, page, '--cds-app-shell-mat-clip')).toEqual([
       'inset(calc(-1 * 1rem) calc(-1 * 1rem) calc(-1 * 1rem) 0)',
@@ -739,6 +781,72 @@ describe('the AppShell chrome in the page’s theme', () => {
         '--cds-workspace-fill'
       )
     ).toEqual([`var(--cds-surface, ${theme('$layer-01')})`]);
+  });
+
+  describe('what is raised in an inset workspace is the page’s raised surface, as in a flush main', () => {
+    // The inset workspace's content (a card, a tile, a raised region, a table's rows, the skeleton bars) reads
+    // `--cds-surface-up`, a fixed token that stood one step off the workspace's old fill. On the canvas, which is the
+    // ground now, it sat 1.088:1 lighter on v12 dark where a flush main's cards, which paint `--cds-surface`, are
+    // 1.167:1 off it. The inset workspace names `--cds-surface` as the surface up, so both layouts share a ladder.
+    const workspace = `${shell}[data-main-frame=inset] > .cds-app-shell__body > .cds-app-shell__main-col > .cds-app-shell__workspace[data-frame=inset]:not([data-cds-theme])`;
+
+    it('names the page’s surface as the surface up, in the v12 themes with relative color only', () => {
+      expect(declared(css.relative, workspace, '--cds-surface-up')).toEqual([
+        'var(--cds-surface)',
+      ]);
+      // Without relative color, and for white, g10, g90 and g100, the fixed token stays, and so does the fixed fill.
+      expect(declared(css.fixed, workspace, '--cds-surface-up')).toEqual([]);
+      const fixed = compile(
+        path.join(components, 'AppShell/components/app-shell.scss')
+      );
+      // (The fixed value comes first; the v12 themes' own follows it, in the gate.)
+      expect(
+        declared(
+          fixed,
+          '.cds-app-shell__workspace[data-frame=inset] > *',
+          '--cds-surface'
+        )[0]
+      ).toBe('var(--cds-surface-up)');
+    });
+
+    it('is declared nowhere else: a chrome in a theme of its own and an inset workspace in a zone keep the token', () => {
+      for (const r of walk(css.relative)) {
+        if (
+          /--cds-surface-up:/.test(r.body) &&
+          /--cds-surface-up:\s*var\(--cds-surface\)/.test(r.body)
+        ) {
+          for (const sel of r.selectors) {
+            expect(sel).toContain('.cds-app-shell:not([data-cds-theme])');
+            expect(sel).toContain('[data-main-frame=inset]');
+            expect(sel).toContain(':not([data-cds-theme])');
+          }
+        }
+      }
+      // The token itself is what it was on every theme scope.
+      for (const [theme, want] of [
+        ['v12-light', '#f4f5f8'],
+        ['v12-dark', '#161616'],
+      ]) {
+        expect(themeValue(theme, '--cds-surface-up')).toBe(want);
+      }
+    });
+
+    for (const theme of ['v12-light', 'v12-dark']) {
+      it(`the raised surface is the page's quiet surface off the canvas, the ratio a flush main has, ${theme}`, () => {
+        const canvas = rgb(themeValue(theme, '--cds-background'));
+        const raised = rgb(themeValue(theme, '--cds-surface'));
+        const old = rgb(themeValue(theme, '--cds-surface-up'));
+        const want = theme === 'v12-dark' ? 1.167 : 1.045;
+        expect(contrast(raised, canvas)).toBeCloseTo(want, 2);
+        // The surface up was the same on light and 1.088 off the new canvas on dark.
+        const was = theme === 'v12-dark' ? 1.088 : 1.045;
+        expect(contrast(old, canvas)).toBeCloseTo(was, 2);
+        // A step toward the ink, as every raised surface is: darker on light, lighter on dark.
+        expect(Math.sign(oklch(raised)[0] - oklch(canvas)[0])).toBe(
+          INK[theme].dir
+        );
+      });
+    }
   });
 
   // On every v12 ground a shell can stand on: the chrome is 1.14:1 off it, away from the ink where there is room

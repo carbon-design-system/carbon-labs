@@ -38,8 +38,10 @@
  * The chrome (the header bar, the nav column and the frame round an inset
  * workspace), in the page's theme (`chromeTheme="page"`), in the v12 themes: the
  * quiet step off the page's ground, the canvas (the workspace) the ground, the
- * header's hairline kept and the rail's at its canvas edge (the last section
- * before Region). A chrome in a theme of its own is what it was. */
+ * header's hairline kept and, in a flush layout, the rail's line at its canvas
+ * edge; what is raised in an inset workspace is the page's raised surface, as
+ * in a flush main (the last section before Region). A chrome in a theme of its
+ * own is what it was. */
 
 $_surface: var(--cds-surface, #{theme.$layer-01});
 $_rule: var(--cds-surface-rule, #{theme.$border-subtle-01});
@@ -742,7 +744,8 @@ $_fold-toggle: $spacing-09;
     > .cds-app-shell__body
     > .cds-app-shell__main-col[data-beside-nav]::before {
     /* The chrome in the page's theme names its own (below): the mat stops at the workspace's edge,
-       so the rail's edge line, drawn at the column's end, stays in view under it. */
+       on the nav's side too, so it never reaches over the rail (the clip is logical there, where this
+       one is physical). */
     clip-path: var(
       --cds-app-shell-mat-clip,
       inset(
@@ -789,8 +792,11 @@ $_fold-toggle: $spacing-09;
    of its own: `chromeTheme="page"`), in the v12 themes with relative color, the chrome is the quiet
    step off the page's ground (`ground.inset-step(quiet)`: away from the ink where there is room,
    toward it where there is none, as on both v12 pages: #eaebee on light, #1a1b1d on dark) and the
-   canvas is the page's ground, so each seam is 1.14:1. The header keeps its hairline, and the
-   rail gets the same line at its canvas edge, each the line step off the chrome (1.27:1).
+   canvas is the page's ground, so each seam is 1.14:1. The header keeps its hairline, and a flush
+   layout's rail gets the same line at its canvas edge, each the line step off the chrome (1.27:1).
+   An inset layout has no rail line: the canvas's corners are round and its other three sides have
+   no line, and the straight one ran up past the corner into the header's hairline; the fill alone
+   (1.14:1) is the seam there.
    What is in the chrome publishes it as the ground it stands on, so the nav's rows and the
    header's controls step off it. A chrome in a theme of its own (the stories' dark default),
    white, g10, g90 and g100, and a browser without relative color keep what they were above.
@@ -798,6 +804,10 @@ $_fold-toggle: $spacing-09;
    the ground it stands on (the page's, or the surface round the shell), the chrome's fill and its
    line, solved once on the shell, so the canvas, which publishes the ground itself, can name it. */
 $_chrome: '.cds-app-shell:not([data-cds-theme])';
+
+/* The same, in a flush layout: where the rail's edge line is drawn (an inset layout's canvas is rounded
+   and has no line on its other sides). */
+$_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset])';
 
 /* What stands on the chrome: the ground it publishes, and the ground a nav's ghost rows step off. */
 @mixin _on-chrome {
@@ -883,12 +893,13 @@ $_chrome: '.cds-app-shell:not([data-cds-theme])';
   @include _on-chrome;
 }
 
-/* The column's canvas edge carries the line, at the end of the column (mirrored right to left):
-   drawn on the column and on the scroller in it, which paints over the column's. */
-#{$_chrome}
+/* A flush layout's column carries the line at its canvas edge, at the end of the column (mirrored right
+   to left): drawn on the column and on the scroller in it, which paints over the column's. An inset
+   layout has none (above). */
+#{$_chrome-flush}
   > .cds-app-shell__body
   > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav),
-#{$_chrome}
+#{$_chrome-flush}
   > .cds-app-shell__body
   > .cds-app-shell__nav-col
   > .cds-scroller.cds-app-shell__nav {
@@ -909,8 +920,9 @@ $_chrome: '.cds-app-shell:not([data-cds-theme])';
 
 /* A floating rail's track paints over the column's too, and its corners are round: the line is its
    last pixel column as a background, which the corners clip short instead of curving it in. Open
-   (`data-floating`), the panel has its own edge. */
-#{$_chrome}
+   (`data-floating`), the panel has its own edge. In an inset layout the floating rail has no line,
+   the fill alone is its edge. */
+#{$_chrome-flush}
   > .cds-app-shell__body
   > .cds-app-shell__nav-col--float
   > .sidenav:not([data-floating])
@@ -974,6 +986,21 @@ $_chrome: '.cds-app-shell:not([data-cds-theme])';
     var(--cds-app-shell-ground),
     null
   );
+}
+
+/* What is raised in an inset workspace (a card, a tile, a raised region, a table's rows, the skeleton
+   bars: everything that reads `--cds-surface-up`, above) is the page's raised surface, the one a flush
+   main's cards paint, so an inset and a flush layout share one ladder on the same canvas: 1.045:1 off it
+   on v12 light (#f4f5f8 on #f9fafd) and 1.167:1 on v12 dark (#1c1d1f on #0a0b0d). `--cds-surface-up` was
+   the surface that stood one step off the workspace's old fill (the quiet surface, itself): fixed, and on
+   dark darker than that fill, so on the canvas, which is now the ground, it sat 1.088:1 lighter and not
+   1.167:1. It is read where it is the page's, on the workspace itself (what is in it re-names
+   `--cds-surface`). A table's header and stripes are a quiet step off its rows, so they follow them. */
+#{$_chrome}[data-main-frame='inset']
+  > .cds-app-shell__body
+  > .cds-app-shell__main-col
+  > .cds-app-shell__workspace[data-frame='inset']:not([data-cds-theme]) {
+  @include ground.paint(--cds-surface-up, var(--cds-surface), null);
 }
 
 /* An inset panel is a second canvas beside the workspace: the ground too, so what is in it steps off
@@ -1082,13 +1109,14 @@ $_chrome: '.cds-app-shell:not([data-cds-theme])';
     border-block-end: 1px solid CanvasText;
   }
 
-  /* The rail's canvas edge (the chrome in the page's theme, v12: the line it draws as a box-shadow
-     otherwise) is a border on a pseudo-element on the end of the column, so the column keeps its
-     width. Mirrored right to left by the logical edge. The width is set where the line is drawn
-     (the v12 gate, on the element: a pseudo-element can't carry it), so v11 and a chrome in a theme
-     of its own have none. In a container the column is positioned to hold it; on the page it is
-     already sticky, and a floating one is relative. */
-  #{$_chrome}
+  /* The rail's canvas edge, where it is drawn (a flush layout, the chrome in the page's theme, v12: the
+     line it draws as a box-shadow otherwise) is a border on a pseudo-element on the end of the column,
+     so the column keeps its width. Mirrored right to left by the logical edge. The width is set where
+     the line is drawn (the v12 gate, on the element: a pseudo-element can't carry it), so v11 and a
+     chrome in a theme of its own have none, and an inset layout, which draws no line, has no border
+     either (its workspace keeps its own, above). In a container the column is positioned to hold it;
+     on the page it is already sticky, and a floating one is relative. */
+  #{$_chrome-flush}
     > .cds-app-shell__body
     > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
     @supports #{ground.$supports} {
@@ -1108,14 +1136,14 @@ $_chrome: '.cds-app-shell:not([data-cds-theme])';
     }
   }
 
-  #{$_chrome}.cds-app-shell--container
+  #{$_chrome-flush}.cds-app-shell--container
     > .cds-app-shell__body
     > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
     position: relative;
   }
 
   /* A floating rail's panel, open past the column, has its own edge. */
-  #{$_chrome}
+  #{$_chrome-flush}
     > .cds-app-shell__body
     > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after {
     content: none;

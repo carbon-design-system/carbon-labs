@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react",
-  "version": "0.213.0",
+  "version": "0.260.0",
   "private": true,
   "type": "module",
   "description": "React components for Carbon Labs",
@@ -37,6 +37,8 @@
     "@babel/preset-env": "^7.26.0",
     "@babel/preset-react": "^7.26.3",
     "@babel/preset-typescript": "^7.26.0",
+    "@carbon-labs/v12-review": "workspace:*",
+    "@carbon-labs/v12-workbench": "workspace:*",
     "@mdx-js/react": "^3.1.0",
     "@rollup/plugin-babel": "^7.0.0",
     "@rollup/plugin-url": "^8.0.2",

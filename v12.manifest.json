@@ -1,0 +1,2746 @@
+{
+  "items": [
+    {
+      "id": "about-modal",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/AboutModal",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SurfaceShadowOption"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/about-modal",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "accordion",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Accordion",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "Leads",
+        "attachRollover",
+        "createLeads",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/accordion",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "activity-feed",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ActivityFeed",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SWAP",
+        "contentSwapClocks",
+        "motionTokens",
+        "playContentSwap",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/activity-feed",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "app-shell",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/AppShell",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DurationToken",
+        "afterLayout",
+        "attachRollover",
+        "durationStepForDistance",
+        "easingCss",
+        "inLayout",
+        "motionTokens",
+        "stepDown",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "testsWaiting": [
+        {
+          "file": "app-shell.test.tsx",
+          "waitingOn": [
+            "contextual-bar"
+          ]
+        }
+      ],
+      "figma": {
+        "key": "v12/app-shell",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "breadcrumb",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Breadcrumb",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "attachRollover",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/breadcrumb",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "button",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Button",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "TooltipMotionContext",
+        "attachRollover"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/button",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "card",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Card",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SurfaceShadowOption",
+        "attachCastShadow",
+        "mergeRefs"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/card",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "charts",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Charts",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "MotionLevel",
+        "STAGGER",
+        "bezierEase",
+        "cubicBezier",
+        "distanceTokens",
+        "motionTokens",
+        "reducedClock",
+        "staggerSteps",
+        "toEasing"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/charts",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "chat",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Chat",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SWAP",
+        "DURATION_FLOOR_MS",
+        "FeedbackMotion",
+        "LOADING_MOTION",
+        "LayoutTransaction",
+        "SKELETON_WAVE",
+        "SurfaceShadowOption",
+        "animateLayout",
+        "attachRollover",
+        "beginLayout",
+        "bezierEase",
+        "durationStepForDistance",
+        "motionTokens",
+        "paneMove",
+        "playContentSwap",
+        "playPaneContent",
+        "playSoftEdge",
+        "reduceTokens",
+        "stepDown",
+        "toEasing",
+        "useFeedbackMotion",
+        "watchTonal"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "4de90c46ff699ecade477457490e747a986e8a71"
+      },
+      "figma": {
+        "key": "v12/chat",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "checkbox",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Checkbox",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "attachRollover"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/checkbox",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "code-snippet",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/CodeSnippet",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "TooltipMotionContext",
+        "attachRollover",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/code-snippet",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "contained-list",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ContainedList",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SWAP",
+        "DURATION_FLOOR_MS",
+        "LayoutTransaction",
+        "afterLayout",
+        "animateLayout",
+        "attachRollover",
+        "cubicBezier",
+        "easingCss",
+        "inLayout",
+        "motionTokens",
+        "reflowTiming",
+        "usePrefersReducedMotion",
+        "useStagger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/contained-list",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "content-switcher",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ContentSwitcher",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP_FRAME",
+        "SelectionMoveInfo",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/content-switcher",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "contextual-bar",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ContextualBar",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DurationToken",
+        "SNAP_FRAME",
+        "SNAP_SLIVER_PX",
+        "SnapEase",
+        "SnapOrigin",
+        "SnapProfile",
+        "SurfaceShadowOption",
+        "animateLayout",
+        "cubicBezier",
+        "distanceTokens",
+        "durationStepForDistance",
+        "lightnessColors",
+        "lightnessStep",
+        "motionTokens",
+        "playContentSwap",
+        "snapEaseBezier",
+        "snapFadeFor",
+        "snapFades",
+        "snapSliverWindow",
+        "stepDown",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/contextual-bar",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "copy-button",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/CopyButton",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "TooltipMotionContext",
+        "motionTokens"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/copy-button",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "data-table",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/DataTable",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "BACKDROP",
+        "LOADING_MOTION",
+        "attachRollover",
+        "useFeedbackMotion",
+        "usePrefersReducedMotion",
+        "useStagger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "cc399cae4faca8121f33ee0848418247070756bd"
+      },
+      "figma": {
+        "key": "v12/data-table",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "date-picker",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/DatePickerV2",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP_FRAME",
+        "SurfaceShadowOption",
+        "attachRollover",
+        "fieldAria",
+        "hasText",
+        "motionTokens",
+        "normalizeFieldProps",
+        "placeOnAnchor",
+        "playContentSwap",
+        "snapAnimations",
+        "snapProfileFor",
+        "themeOf",
+        "useLateStatus",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b213ff86e0edb4632797a8d1c23eb1ad3c8ee1e3"
+      },
+      "figma": {
+        "key": "v12/date-picker",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "description-list",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/DescriptionList",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/description-list",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "disclosure",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Disclosure",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DurationToken",
+        "LayoutTransaction",
+        "REDUCED_MOTION",
+        "animateLayout",
+        "beginLayout",
+        "distanceTokens",
+        "durationStepForDistance",
+        "easingCss",
+        "inLayout",
+        "motionTokens",
+        "stepDown"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/disclosure",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "dropdown",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Dropdown",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SWAP",
+        "FIELD_TIMING",
+        "FieldStatus",
+        "NormalizedFieldProps",
+        "SNAP_FRAME",
+        "SurfaceShadowOption",
+        "afterLayout",
+        "animateLayout",
+        "cubicBezier",
+        "easingCss",
+        "fieldAria",
+        "hasText",
+        "inLayout",
+        "motionTokens",
+        "normalizeFieldProps",
+        "placeOnAnchor",
+        "snapAnimations",
+        "snapProfileFor",
+        "themeOf",
+        "useLateStatus",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/dropdown",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "duration-bar",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/DurationBar",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "db8a7637e319090df402ada3bfc0f4b3e30639d7"
+      },
+      "figma": {
+        "key": "v12/duration-bar",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "easing-graph",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/EasingGraph",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CubicBezier",
+        "attachRollover",
+        "clamp01"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "16a3b77a85ed09bbe646ee5f368167a23ae328e4"
+      },
+      "figma": {
+        "key": "v12/easing-graph",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "empty-state",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/EmptyState",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/empty-state",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "feedback",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Feedback",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "ArrivalGroup",
+        "CueSeverity",
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "LOADING_MOTION",
+        "REDUCED_MOTION",
+        "RELAYOUT",
+        "ReflowEntry",
+        "ReflowPiece",
+        "ReflowTiming",
+        "SKELETON_WAVE",
+        "SKELETON_WAVE_ATTR",
+        "SNAP",
+        "SNAP_COMPONENTS",
+        "ScreenfulOptions",
+        "SkeletonContrast",
+        "SkeletonHandoff",
+        "SkeletonWaveOptions",
+        "SnapProfile",
+        "Stack",
+        "StackSource",
+        "StackSwap",
+        "StackSwipe",
+        "afterLayout",
+        "animateLayout",
+        "attachRollover",
+        "attachSkeletonFallback",
+        "attachSkeletonWaveRoot",
+        "attachStack",
+        "createArrivalGroup",
+        "createReflow",
+        "cubicBezier",
+        "distanceTokens",
+        "durationStepForDistance",
+        "easingCss",
+        "inLayout",
+        "motionTokens",
+        "playContentSwap",
+        "playCue",
+        "playSkeletonHandoff",
+        "reducedClock",
+        "reflowFadeTiming",
+        "reflowTiming",
+        "screenfulCount",
+        "snapFadeFor",
+        "snapProfileFor",
+        "stepDown",
+        "toEasing",
+        "useFeedbackMotion",
+        "useLayoutTransaction"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/feedback",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "file-uploader",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/FileUploader",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "STAGGER",
+        "attachRollover",
+        "easingCss",
+        "motionTokens",
+        "playContentSwap",
+        "staggerMsForSize",
+        "staggerSteps",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/file-uploader",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "filter-panel",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/FilterPanel",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "usePrefersReducedMotion",
+        "useStagger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b213ff86e0edb4632797a8d1c23eb1ad3c8ee1e3"
+      },
+      "figma": {
+        "key": "v12/filter-panel",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "form-layout",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/FormLayout",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP_FRAME",
+        "SnapOrigin",
+        "SnapProfile",
+        "distanceTokens",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "testsWaiting": [
+        {
+          "file": "form-layout.test.tsx",
+          "waitingOn": [
+            "toggle"
+          ]
+        }
+      ],
+      "figma": {
+        "key": "v12/form-layout",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "full-page-error",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/FullPageError",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CubicBezier",
+        "DURATION_FLOOR_MS",
+        "LOADING_MOTION",
+        "cubicBezier",
+        "durationStepForDistance",
+        "evaluateCurve",
+        "motionTokens",
+        "reducedClock",
+        "snapFadeFor",
+        "staggerSteps",
+        "useFeedbackMotion",
+        "useStagger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/full-page-error",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "icon-motion",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/IconMotion",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "MotionProvider",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/icon-motion",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "illustrations",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Illustrations",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "clamp01"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "4f2a12b253ef68bbed31f80de38387b67d6fb582"
+      },
+      "figma": {
+        "key": "v12/illustrations",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "inline-edit",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/InlineEdit",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "ContentSwap",
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "SNAP",
+        "animateLayout",
+        "attachRollover",
+        "durationStepForDistance",
+        "motionTokens",
+        "playContentSwap",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/inline-edit",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "jobs-tray",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/JobsTray",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP",
+        "SNAP_FRAME",
+        "SnapProfile",
+        "SurfaceAlignment",
+        "SurfaceShadowOption",
+        "placeOnAnchor",
+        "playContentSwap",
+        "themeOf",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/jobs-tray",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "jump-to",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/JumpTo",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SELECTION_ARRIVAL",
+        "SNAP_FRAME",
+        "SnapProfile",
+        "arrivalRect",
+        "deriveCastShadowColor",
+        "durationStepForDistance",
+        "motionTokens",
+        "snapClocks",
+        "snapEaseAt",
+        "snapFadeFor",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/jump-to",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "kit-defaults",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/KitDefaults",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CastElevation"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "testsWaiting": [
+        {
+          "file": "kit-defaults.test.tsx",
+          "waitingOn": [
+            "accordion",
+            "app-shell",
+            "button",
+            "card",
+            "contained-list",
+            "data-table",
+            "date-picker",
+            "feedback",
+            "loading",
+            "number-input",
+            "pagination",
+            "progress-bar",
+            "progress-ring",
+            "side-nav",
+            "structured-list",
+            "tag",
+            "text-input",
+            "time-picker",
+            "tooltip",
+            "tree-view"
+          ]
+        },
+        {
+          "file": "kit-portal.test.tsx",
+          "waitingOn": [
+            "menu",
+            "modal",
+            "tearsheet"
+          ]
+        }
+      ],
+      "figma": {
+        "key": "v12/kit-defaults",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "labs/chat-input",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ChatInput",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/chat-input",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/chat-panels",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ChatPanels",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/chat-panels",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/chat-thread",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ChatThread",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/chat-thread",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/chats-panel",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ChatsPanel",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/chats-panel",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/code-snippet-alt",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/CodeSnippetAlt",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/code-snippet-alt",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/date-picker",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/DatePicker",
+      "labsStatus": null,
+      "publishable": true,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/date-picker",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/file-chip",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/FileChip",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/file-chip",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/history-rail",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/HistoryRail",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/history-rail",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/keyboard-shortcut",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/KeyboardShortcut",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/keyboard-shortcut",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/mega-button",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/MegaButton",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/mega-button",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/reasoning-trace",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ReasoningTrace",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/reasoning-trace",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/recipe-renderer",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/RecipeRenderer",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/recipe-renderer",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/session-switcher",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/SessionSwitcher",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/session-switcher",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/system-message",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/SystemMessage",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/system-message",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "link",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Link",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "TooltipMotionContext",
+        "attachRollover"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/link",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "list",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/List",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b82caeebe75f97e76601b460fcbc7eb40898316b"
+      },
+      "figma": {
+        "key": "v12/list",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "list-reflow",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ListReflow",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SLIDE_PX",
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "REDUCED_MOTION",
+        "RELAYOUT",
+        "animateLayout",
+        "cubicBezier",
+        "durationStepForDistance",
+        "motionTokens",
+        "toEasing"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/list-reflow",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "loading",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Loading",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SWAP",
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "SKELETON_WAVE",
+        "easingCss",
+        "motionTokens",
+        "reducedClock",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/loading",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "menu",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Menu",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CastElevation",
+        "EDGE",
+        "Placement",
+        "Range",
+        "SNAP_EXIT_FADE_ATTR",
+        "SNAP_FRAME",
+        "SelectionMoveInfo",
+        "SurfaceAlignment",
+        "SurfaceShadowOption",
+        "anchorInset",
+        "attachFloatingCastShadow",
+        "chain",
+        "cubicBezier",
+        "mergeRefs",
+        "originCause",
+        "placeAtPoint",
+        "placeBesideRow",
+        "placeOnAnchor",
+        "range",
+        "snapAnimations",
+        "snapProfileFor",
+        "themeOf",
+        "toEasing",
+        "useMenuTrigger",
+        "usePrefersReducedMotion",
+        "useSnapSurface",
+        "useTooltipTrigger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/menu",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "modal",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Modal",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "RGBA",
+        "SNAP_FRAME",
+        "SNAP_PROPOSED_EASE",
+        "SnapProfile",
+        "SurfaceShadowOption",
+        "deriveCastShadowColor",
+        "distanceTokens",
+        "easingCss",
+        "motionTokens",
+        "parseColor",
+        "playContentSwap",
+        "reducedClock",
+        "stepDown",
+        "themeOf",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "testsWaiting": [
+        {
+          "file": "modal.test.tsx",
+          "waitingOn": [
+            "accordion"
+          ]
+        }
+      ],
+      "figma": {
+        "key": "v12/modal",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "notification",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Notification",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CastElevation",
+        "DURATION_FLOOR_MS",
+        "FloatingCastShadow",
+        "SnapLive",
+        "StackSource",
+        "StackSwap",
+        "SurfaceShadowOption",
+        "animateLayout",
+        "attachFloatingCastShadow",
+        "attachRollover",
+        "durationStepForDistance",
+        "holdLayout",
+        "inLayout",
+        "motionTokens",
+        "playContentSwap",
+        "reducedClock",
+        "snapAnimations",
+        "snapDurationMs",
+        "snapEaseAt",
+        "snapEaseCss",
+        "snapIn",
+        "snapProfileFor",
+        "stepDown",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/notification",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "notifications-panel",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/NotificationsPanel",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "REDUCED_MOTION",
+        "SNAP",
+        "SNAP_FRAME",
+        "SnapProfile",
+        "SurfaceAlignment",
+        "SurfaceShadowOption",
+        "animateLayout",
+        "attachRollover",
+        "durationStepForDistance",
+        "motionTokens",
+        "placeOnAnchor",
+        "playContentSwap",
+        "staggerSteps",
+        "stepDown",
+        "themeOf",
+        "usePrefersReducedMotion",
+        "useSnapSurface",
+        "useStagger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/notifications-panel",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "number-input",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/NumberInput",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "FIELD_TIMING",
+        "fieldAria",
+        "hasText",
+        "motionTokens",
+        "normalizeFieldProps",
+        "useLateStatus",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/number-input",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "options-tile",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/OptionsTile",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CubicBezier",
+        "attachRollover",
+        "evaluateCurve",
+        "motionTokens",
+        "playContentSwap",
+        "snapFadeFor",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/options-tile",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "package/motion-icons",
+      "kind": "package",
+      "path": "packages/react/src/v12/components/MotionIcons",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "6f8b71c063976cdba7667b74b6291aacda5d9b7e",
+        "path": "packages/motion-icons"
+      },
+      "figma": {
+        "key": "v12/package/motion-icons",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "package/motion-icons-core",
+      "kind": "package",
+      "path": "packages/v12-motion-icons-core",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "6f8b71c063976cdba7667b74b6291aacda5d9b7e",
+        "path": "packages/motion-icons-core"
+      },
+      "figma": {
+        "key": "v12/package/motion-icons-core",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "package/motion-icons-wc",
+      "kind": "package",
+      "path": "packages/v12-motion-icons-wc",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "6f8b71c063976cdba7667b74b6291aacda5d9b7e",
+        "path": "packages/motion-icons-wc"
+      },
+      "figma": {
+        "key": "v12/package/motion-icons-wc",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "page-header",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/PageHeader",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "SNAP_FADE_SHORT",
+        "afterLayout",
+        "animateLayout",
+        "durationStepForDistance",
+        "inLayout",
+        "mergeRefs",
+        "motionTokens",
+        "onLayout",
+        "reflowTiming",
+        "stepDown",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/page-header",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "pagination",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Pagination",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "easingCss",
+        "playContentSwap",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/pagination",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "pagination-nav",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/PaginationNav",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SelectionMoveInfo",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/pagination-nav",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "popover",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Popover",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CastElevation",
+        "EDGE",
+        "GAP",
+        "SNAP_EXIT_FADE_ATTR",
+        "SNAP_FRAME",
+        "SelectionRect",
+        "SnapSurface",
+        "SurfaceShadowOption",
+        "anchorInset",
+        "mergeRefs",
+        "snapAnimations",
+        "snapProfileFor",
+        "softEdgeToken",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/popover",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "processing",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Processing",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DurationToken",
+        "EasingToken",
+        "SKELETON_WAVE",
+        "clamp01",
+        "easingCss",
+        "motionTokens",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/processing",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "progress-bar",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ProgressBar",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "SKELETON_WAVE",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "stepDown",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "testsWaiting": [
+        {
+          "file": "line.test.ts",
+          "waitingOn": [
+            "progress-ring"
+          ]
+        }
+      ],
+      "figma": {
+        "key": "v12/progress-bar",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "progress-indicator",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ProgressIndicator",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "Selection",
+        "attachRollover",
+        "attachSelection",
+        "durationStepForDistance",
+        "motionTokens",
+        "pitchAt",
+        "reachForLength",
+        "stretchForLength",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/progress-indicator",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "progress-ring",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ProgressRing",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/progress-ring",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "props",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Props",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/props",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "radio-button",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/RadioButton",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "attachRollover"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/radio-button",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "recipes",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Recipes",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "animateLayout",
+        "inLayout",
+        "reflowTiming",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "4de90c46ff699ecade477457490e747a986e8a71"
+      },
+      "figma": {
+        "key": "v12/recipes",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "roll-text",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/RollText",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "cubicBezier",
+        "motionTokens",
+        "toEasing",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/roll-text",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "scroller",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Scroller",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "Scroller",
+        "ScrollerOptions",
+        "ScrollerTrackInfo",
+        "attachScroller",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/scroller",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "search",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Search",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP",
+        "animateLayout",
+        "distanceTokens",
+        "easingCss",
+        "motionTokens",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/search",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "select",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Select",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "fieldAria",
+        "hasText",
+        "normalizeFieldProps",
+        "useLateStatus"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/select",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "select-list",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/SelectList",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "Selection",
+        "SelectionMoveInfo",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/select-list",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "selection-kit",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/SelectionKit",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SWAP",
+        "DURATION_FLOOR_MS",
+        "LIGHTNESS_STEPS",
+        "LightnessSteps",
+        "ResolvedSelectionStyle",
+        "SELECTION_ARRIVAL",
+        "SELECTION_LANDED_PX",
+        "Selection",
+        "SelectionMotion",
+        "SelectionRect",
+        "SelectionStyleProps",
+        "animateLayout",
+        "beginLayout",
+        "cubicBezier",
+        "easingCss",
+        "holdLayout",
+        "inLayout",
+        "motionTokens",
+        "playContentSwap",
+        "recentArrowDirection",
+        "registerTwin",
+        "resolveSelectionStyle",
+        "selectionDuration",
+        "setSelectionFont",
+        "toEasing",
+        "useFeedbackMotion",
+        "usePrefersReducedMotion",
+        "useSelectionEngine"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/selection-kit",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "shimmer-text",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ShimmerText",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "RGBA",
+        "SKELETON_WAVE",
+        "contrastRatio",
+        "cubicBezier",
+        "motionTokens",
+        "parseColor",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/shimmer-text",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "side-nav",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/SideNav",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "LayoutTransaction",
+        "Leads",
+        "SNAP_FRAME",
+        "Selection",
+        "SelectionMoveInfo",
+        "SurfaceShadowOption",
+        "attachCastShadow",
+        "beginLayout",
+        "bezierEase",
+        "centerCastShadow",
+        "clamp01",
+        "createLeads",
+        "cubicBezier",
+        "deriveCastShadowColor",
+        "deriveLightnessColors",
+        "durationStepForDistance",
+        "lightnessColors",
+        "lightnessStep",
+        "motionTokens",
+        "reducedClock",
+        "registerCastShadow",
+        "snapEaseCss",
+        "stepDown",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/side-nav",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "side-panel",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/SidePanel",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "SNAP",
+        "SNAP_FRAME",
+        "SnapOrigin",
+        "SnapProfile",
+        "SurfaceShadowOption",
+        "animateLayout",
+        "contentAfterMs",
+        "distanceTokens",
+        "easingCss",
+        "motionTokens",
+        "reducedClock",
+        "snapAnimations",
+        "snapAxisClock",
+        "snapClocks",
+        "snapCollapseAxis",
+        "snapEaseCss",
+        "snapFades",
+        "snapFloating",
+        "snapProfileOn",
+        "snapSliverTimes",
+        "stepDown",
+        "usePrefersReducedMotion",
+        "useSnapSurface"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/side-panel",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "slider",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Slider",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CubicBezier",
+        "DOT_BEHAVIORS",
+        "DOT_PHYSICS",
+        "DotBehaviors",
+        "DotField",
+        "DotFieldOptions",
+        "DotPhysics",
+        "SelectionMoveInfo",
+        "bezierEase",
+        "createDotField",
+        "easedStaggerAt",
+        "easingCss",
+        "motionTokens",
+        "selectionDuration",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/slider",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "snap",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Snap",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP",
+        "SNAP_PROPOSED_EASE",
+        "SnapProfile",
+        "axialPlan",
+        "snapEaseCss"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "4f2a12b253ef68bbed31f80de38387b67d6fb582"
+      },
+      "figma": {
+        "key": "v12/snap",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "status-indicator",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/StatusIndicator",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CONTENT_SWAP",
+        "DURATION_FLOOR_MS",
+        "playContentSwap",
+        "reflowTiming",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/status-indicator",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "step-flow",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/StepFlow",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "motionTokens",
+        "playContentSwap",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/step-flow",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "structured-list",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/StructuredList",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "Selection",
+        "attachRollover",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/structured-list",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "styles/anchor-inset",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_anchor-inset.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b36c1f77a810df54239b9e26f4910a687f78a6fe"
+      },
+      "figma": {
+        "key": "v12/styles/anchor-inset",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/brand",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_brand.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/styles/brand",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/cast-shadow",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_cast-shadow.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "db8a7637e319090df402ada3bfc0f4b3e30639d7"
+      },
+      "figma": {
+        "key": "v12/styles/cast-shadow",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/cast-shadow-floating",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_cast-shadow-floating.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "7b223a14059b86d92103693975dd1f774333a11d"
+      },
+      "figma": {
+        "key": "v12/styles/cast-shadow-floating",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/container-fade",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_container-fade.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "db8a7637e319090df402ada3bfc0f4b3e30639d7"
+      },
+      "figma": {
+        "key": "v12/styles/container-fade",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/corners",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_corners.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b36c1f77a810df54239b9e26f4910a687f78a6fe"
+      },
+      "figma": {
+        "key": "v12/styles/corners",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/field-fill",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_field-fill.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/styles/field-fill",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/ghost",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_ghost.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b36c1f77a810df54239b9e26f4910a687f78a6fe"
+      },
+      "figma": {
+        "key": "v12/styles/ghost",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/hold-weight",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_hold-weight.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "16a3b77a85ed09bbe646ee5f368167a23ae328e4"
+      },
+      "figma": {
+        "key": "v12/styles/hold-weight",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/rollover",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_rollover.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "16a3b77a85ed09bbe646ee5f368167a23ae328e4"
+      },
+      "figma": {
+        "key": "v12/styles/rollover",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/size-classes",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_size-classes.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "db8a7637e319090df402ada3bfc0f4b3e30639d7"
+      },
+      "figma": {
+        "key": "v12/styles/size-classes",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/skeleton",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_skeleton.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b36c1f77a810df54239b9e26f4910a687f78a6fe"
+      },
+      "figma": {
+        "key": "v12/styles/skeleton",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/surface",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_surface.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/styles/surface",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/tertiary",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_tertiary.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b36c1f77a810df54239b9e26f4910a687f78a6fe"
+      },
+      "figma": {
+        "key": "v12/styles/tertiary",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/text-pairs",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_text-pairs.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/styles/text-pairs",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "styles/tile-art",
+      "kind": "styles",
+      "path": "packages/v12-styles/src/styles/_tile-art.scss",
+      "labsStatus": "draft",
+      "publishable": false,
+      "source": {
+        "repo": "carbon-next",
+        "ref": "b36c1f77a810df54239b9e26f4910a687f78a6fe"
+      },
+      "figma": {
+        "key": "v12/styles/tile-art",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "tabs",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Tabs",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP_FRAME",
+        "SelectionMoveInfo",
+        "animateLayout",
+        "attachRollover",
+        "cubicBezier",
+        "distanceTokens",
+        "followLayout",
+        "motionTokens",
+        "selectionDuration",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/tabs",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "tag",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Tag",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "DurationToken",
+        "SNAP",
+        "StillnessMember",
+        "TooltipMotionContext",
+        "attachRollover",
+        "createStillness",
+        "motionTokens",
+        "snapDurationMs",
+        "snapEaseCss",
+        "snapFadeFor",
+        "staggerSteps",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/tag",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "tag-set",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/TagSet",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DURATION_FLOOR_MS",
+        "SurfaceAlignment",
+        "animateLayout",
+        "attachRollover",
+        "durationStepForDistance",
+        "motionTokens",
+        "usePrefersReducedMotion",
+        "useStagger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/tag-set",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "tearsheet",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Tearsheet",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "DEPTH",
+        "DurationToken",
+        "SNAP",
+        "SNAP_FRAME",
+        "SNAP_PIN",
+        "SnapOrigin",
+        "SnapProfile",
+        "axialPlan",
+        "easingCss",
+        "motionTokens",
+        "reducedClock",
+        "snapAnimations",
+        "snapClocks",
+        "snapFades",
+        "snapProfileOn",
+        "snapSliverTimes",
+        "stepDown",
+        "themeOf",
+        "usePrefersReducedMotion",
+        "useSnapSurface",
+        "withAxial"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/tearsheet",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "text-area",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/TextArea",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "FIELD_TIMING",
+        "attachScroller",
+        "counterAnnouncement",
+        "fieldAria",
+        "hasText",
+        "normalizeFieldProps",
+        "useLateStatus",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/text-area",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "text-input",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/TextInput",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "FIELD_TIMING",
+        "FieldStatus",
+        "LateStatusOptions",
+        "NormalizedFieldProps",
+        "counterAnnouncement",
+        "fieldAria",
+        "hasText",
+        "normalizeFieldProps",
+        "playContentSwap",
+        "useFeedbackMotion",
+        "useLateStatus",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/text-input",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "theme-zone",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ThemeZone",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/theme-zone",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "tile",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Tile",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "LIGHTNESS_STEPS",
+        "attachRollover",
+        "mergeRefs",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/tile",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "time-picker",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/TimePicker",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "fieldAria",
+        "hasText",
+        "normalizeFieldProps",
+        "useLateStatus"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/time-picker",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "toggle",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Toggle",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SelectionMoveInfo",
+        "usePrefersReducedMotion",
+        "useStepGesture",
+        "watchTonal"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/toggle",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "toggletip",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Toggletip",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "attachRollover"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/toggletip",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "toolbar",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Toolbar",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP",
+        "TooltipGroupContext",
+        "attachRollover",
+        "chain",
+        "deriveLightnessColors",
+        "holdLayout",
+        "mergeRefs",
+        "snapDurationMs",
+        "snapEaseCss",
+        "useMenuTrigger",
+        "usePrefersReducedMotion",
+        "useTooltipTrigger",
+        "watchTonal"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/toolbar",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "tooltip",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Tooltip",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "SNAP_EXIT_FADE_ATTR",
+        "SNAP_FRAME",
+        "TooltipGroupContext",
+        "TooltipGroupValue",
+        "TooltipMotion",
+        "TooltipMotionContext",
+        "TooltipMotionValue",
+        "TooltipTriggerOptions",
+        "TooltipTriggerProps",
+        "attachRollover",
+        "chain",
+        "mergeRefs",
+        "motionTokens",
+        "useTooltipReduced",
+        "useTooltipSurface",
+        "useTooltipTrigger"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/tooltip",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "tree-view",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/TreeView",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "Selection",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "bfc1fee7a8f182f4ffc37451f40bc8af8cdda6bf"
+      },
+      "figma": {
+        "key": "v12/tree-view",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "user-avatar",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/UserAvatar",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "playContentSwap",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "figma": {
+        "key": "v12/user-avatar",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "util",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/Util",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "LIGHTNESS_STEPS",
+        "LightnessSteps",
+        "MotionProvider",
+        "parseColor",
+        "useLatest",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "5643fddba29c1b44b905057d5b777ef0e7b25602"
+      },
+      "testsWaiting": [
+        {
+          "file": "ref.test.ts",
+          "waitingOn": [
+            "notification",
+            "popover",
+            "tag",
+            "toggletip"
+          ]
+        }
+      ],
+      "figma": {
+        "key": "v12/util",
+        "status": "code-only"
+      }
+    }
+  ]
+}

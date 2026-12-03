@@ -1,0 +1,153 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [0.19.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.18.0...%40carbon-labs%2Freact-file-uploader%400.19.0) (2026-12-01)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.17.0...%40carbon-labs%2Freact-file-uploader%400.18.0) (2026-11-13)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.16.0...%40carbon-labs%2Freact-file-uploader%400.17.0) (2026-11-12)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.16.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.15.0...%40carbon-labs%2Freact-file-uploader%400.16.0) (2026-11-12)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.14.0...%40carbon-labs%2Freact-file-uploader%400.15.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.13.0...%40carbon-labs%2Freact-file-uploader%400.14.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.12.0...%40carbon-labs%2Freact-file-uploader%400.13.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.12.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.11.0...%40carbon-labs%2Freact-file-uploader%400.12.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.11.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.10.0...%40carbon-labs%2Freact-file-uploader%400.11.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.10.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.9.0...%40carbon-labs%2Freact-file-uploader%400.10.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.8.0...%40carbon-labs%2Freact-file-uploader%400.9.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.8.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.7.0...%40carbon-labs%2Freact-file-uploader%400.8.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.7.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.6.0...%40carbon-labs%2Freact-file-uploader%400.7.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.6.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.5.0...%40carbon-labs%2Freact-file-uploader%400.6.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.5.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.4.0...%40carbon-labs%2Freact-file-uploader%400.5.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.4.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.3.0...%40carbon-labs%2Freact-file-uploader%400.4.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.3.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.2.0...%40carbon-labs%2Freact-file-uploader%400.3.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react-file-uploader
+
+
+
+
+
+# [0.2.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-file-uploader%400.1.0...%40carbon-labs%2Freact-file-uploader%400.2.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 content, layouts, patterns and chat stack, waves 6-8 ([#1467](https://github.com/carbon-design-system/carbon-labs/issues/1467)) ([2176069](https://github.com/carbon-design-system/carbon-labs/commit/21760691f0e41a7e965193757f58e731e8174b57))
+
+
+# 0.1.0 (2026-11-10)
+
+### Features
+
+* **react:** the v12 form controls and overlays, wave 5 ([#1465](https://github.com/carbon-design-system/carbon-labs/issues/1465)) ([87172a9](https://github.com/carbon-design-system/carbon-labs/commit/87172a9be29d16f668d211db2280f9fcf488eef4))

@@ -551,3 +551,79 @@ export const Logo: Story = {
     </div>
   `,
 };
+
+const customThemeColors = {
+  '--clabs-global-header-background-color': 'palegoldenrod',
+  '--clabs-global-header-background-hover': 'wheat',
+  '--clabs-global-header-text-color': 'olive',
+  '--clabs-global-header-icon-color': 'olive',
+  '--clabs-global-header-text-secondary': 'goldenrod',
+  '--clabs-global-header-background-layer': 'khaki',
+  '--clabs-global-header-link-color': 'green',
+  '--clabs-global-header-link-hover': 'limegreen',
+  '--clabs-global-header-border-color': 'burlywood',
+};
+
+const defaultG100Colors = {
+  '--clabs-global-header-background-color': '#161616',
+  '--clabs-global-header-background-hover': 'rgba(141, 141, 141, 0.16)',
+  '--clabs-global-header-text-color': '#f4f4f4',
+  '--clabs-global-header-icon-color': '#f4f4f4',
+  '--clabs-global-header-text-secondary': '#c6c6c6',
+  '--clabs-global-header-background-layer': '#262626',
+  '--clabs-global-header-link-color': '#78a9ff',
+  '--clabs-global-header-link-hover': '#a6c8ff',
+  '--clabs-global-header-border-color': '#393939',
+};
+
+const setCustomTheme = () => {
+  const element = document.querySelector('clabs-global-header-apaas');
+  if (element instanceof HTMLElement) {
+    Object.keys(customThemeColors).forEach((key) => {
+      element.style.setProperty(key, customThemeColors[key]);
+    });
+  }
+};
+
+const setDefaultTheme = () => {
+  const element = document.querySelector('clabs-global-header-apaas');
+  if (element instanceof HTMLElement) {
+    Object.keys(customThemeColors).forEach((key) => {
+      element.style.setProperty(key, defaultG100Colors[key]);
+    });
+  }
+};
+
+export const Theme: Story = {
+  render: () => html`
+    <div role="main">
+      <clabs-global-header-apaas .headerProps="${headerProps}">
+      </clabs-global-header-apaas>
+      <br />
+      <br />
+      <br />
+      <button @click="${setCustomTheme}">Set custom theme</button>
+      <button @click="${setDefaultTheme}">Restore G100 theme</button>
+      <br />
+      <br />
+      <p>Custom theme variables:</p>
+      <br />
+      <ul>
+        ${Object.keys(customThemeColors).map(
+          (key) => html`
+            <li>
+              <code
+                style="display:inline-block; min-width:380px; vertical-align:top; line-height:30px"
+                >${key}</code
+              >&nbsp;&nbsp;
+              <div
+                style="display:inline-block; width:24px; height:24px; background-color:${customThemeColors[
+                  key
+                ]}"></div>
+            </li>
+          `
+        )}
+      </ul>
+    </div>
+  `,
+};

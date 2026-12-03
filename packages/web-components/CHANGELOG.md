@@ -3,6 +3,120 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.208.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.207.0...%40carbon-labs%2Fweb-components%400.208.0) (2026-11-19)
+
+### Features
+
+* **global-header:** more theming ([#1526](https://github.com/carbon-design-system/carbon-labs/issues/1526)) ([4ecb6b6](https://github.com/carbon-design-system/carbon-labs/commit/4ecb6b6f14122ea0a7bf9e2f50d63cdef2e64c0c))
+
+
+# [0.207.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.206.0...%40carbon-labs%2Fweb-components%400.207.0) (2026-11-16)
+
+### Bug Fixes
+
+* **global-header:** Change app switcher icon colours on hover ([#1521](https://github.com/carbon-design-system/carbon-labs/issues/1521)) ([da34337](https://github.com/carbon-design-system/carbon-labs/commit/da343376d7ee77fdf99aa434d73924438aac0076))
+
+
+# [0.206.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.205.0...%40carbon-labs%2Fweb-components%400.206.0) (2026-11-12)
+
+### Bug Fixes
+
+* **global-header:** remove domain from storybook url ([#1517](https://github.com/carbon-design-system/carbon-labs/issues/1517)) ([0190a00](https://github.com/carbon-design-system/carbon-labs/commit/0190a00532a3a1d1ab69c0130a030e1c2a61f298))
+
+
+# [0.205.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.204.0...%40carbon-labs%2Fweb-components%400.205.0) (2026-11-12)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.204.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.203.0...%40carbon-labs%2Fweb-components%400.204.0) (2026-11-11)
+
+* fix(date-picker)!: register clabs- tags instead of cds- tags (#1476) ([fb14b2a](https://github.com/carbon-design-system/carbon-labs/commit/fb14b2ad5ffd390dc23dd8694c18fef3e5ba1456)), closes [#1476](https://github.com/carbon-design-system/carbon-labs/issues/1476)
+
+### BREAKING CHANGES
+
+* the elements are renamed. Update markup, selectors,
+  styles and event listeners.
+  - cds-date-picker is now clabs-date-picker
+  - cds-date-picker-input is now clabs-date-picker-input
+  - cds-date-picker-input-skeleton is now clabs-date-picker-input-skeleton
+  - cds-date-picker-calendar is now clabs-date-picker-calendar
+  - events named cds-date-picker-* are now named clabs-date-picker-*
+
+
+# [0.203.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.202.0...%40carbon-labs%2Fweb-components%400.203.0) (2026-11-10)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.202.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.201.0...%40carbon-labs%2Fweb-components%400.202.0) (2026-11-10)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.201.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.200.0...%40carbon-labs%2Fweb-components%400.201.0) (2026-11-09)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.200.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.199.0...%40carbon-labs%2Fweb-components%400.200.0) (2026-11-05)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.199.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.198.0...%40carbon-labs%2Fweb-components%400.199.0) (2026-11-04)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.198.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.197.0...%40carbon-labs%2Fweb-components%400.198.0) (2026-11-04)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.197.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.196.0...%40carbon-labs%2Fweb-components%400.197.0) (2026-11-03)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.196.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.195.0...%40carbon-labs%2Fweb-components%400.196.0) (2026-11-02)
+
+### Bug Fixes
+
+* **deps:** update dependency @carbon/element-styles to ^0.4.0 ([#1432](https://github.com/carbon-design-system/carbon-labs/issues/1432)) ([f211ad5](https://github.com/carbon-design-system/carbon-labs/commit/f211ad556987f140ee28eadfe93c43d0a109e505))
+
+
+# [0.195.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.194.0...%40carbon-labs%2Fweb-components%400.195.0) (2026-10-19)
+
+### Features
+
+* **checklist-wc:** migrate Checklist web component from ibm-products ([#1414](https://github.com/carbon-design-system/carbon-labs/issues/1414)) ([a3c3a53](https://github.com/carbon-design-system/carbon-labs/commit/a3c3a53b6962ce6d246a7f23a99e63a63473c609))
+
+
 # [0.194.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.193.0...%40carbon-labs%2Fweb-components%400.194.0) (2026-10-16)
 
 ### Bug Fixes

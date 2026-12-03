@@ -1,0 +1,76 @@
+{
+  "name": "@carbon-labs/react-recipe-renderer",
+  "version": "0.14.0",
+  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "description": "Carbon Labs - RecipeRenderer for React: layouts, flows and widgets as JSON recipes of Carbon components",
+  "labs": {
+    "status": "draft",
+    "title": "React RecipeRenderer"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/carbon-design-system/carbon-labs",
+    "directory": "packages/react/src/v12/components/RecipeRenderer"
+  },
+  "types": "./es/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./es/index.js",
+      "require": "./lib/index.js"
+    },
+    "./es/*": "./es/*",
+    "./lib/*": "./lib/*",
+    "./scss/*": "./scss/*",
+    "./recipes/*": "./recipes/*",
+    "./recipe.schema.json": "./recipe.schema.json"
+  },
+  "files": [
+    "es",
+    "lib",
+    "scss",
+    "telemetry.yml",
+    "recipes",
+    "recipe.schema.json"
+  ],
+  "sideEffects": [
+    "*.scss",
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node ../../../../tasks/build.js",
+    "clean": "rimraf es lib scss",
+    "test": "vitest run --config ../../vitest.shared.ts"
+  },
+  "dependencies": {
+    "@carbon-labs/react-chat-input": "workspace:*",
+    "@carbon-labs/react-chat-panels": "workspace:*",
+    "@carbon-labs/react-chat-thread": "workspace:*",
+    "@carbon-labs/react-chats-panel": "workspace:*",
+    "@carbon-labs/react-code-snippet-alt": "workspace:*",
+    "@carbon-labs/react-history-rail": "workspace:*",
+    "@carbon-labs/react-mega-button": "workspace:*",
+    "@carbon-labs/react-reasoning-trace": "workspace:*",
+    "@carbon-labs/react-session-switcher": "workspace:*",
+    "@carbon-labs/react-system-message": "workspace:*",
+    "classnames": "^2.3.2",
+    "prop-types": "^15.8.1"
+  },
+  "peerDependencies": {
+    "@carbon/react": "^1.95.0",
+    "react": "^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0",
+    "react-dom": "^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.0.0",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "jsdom": "^26.0.0",
+    "vitest": "^4.0.0"
+  }
+}

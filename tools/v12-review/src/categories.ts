@@ -111,6 +111,7 @@ export const CATEGORIES: Category[] = [
       'ConeChart',
       'RadialChart',
       'StatusCard',
+      'BarChart',
     ],
   },
   {

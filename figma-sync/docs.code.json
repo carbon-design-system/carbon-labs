@@ -59,6 +59,22 @@
       ]
     },
     {
+      "key": "v12/bar-chart",
+      "id": "bar-chart",
+      "title": "V12/BarChart",
+      "name": "BarChart",
+      "status": "draft",
+      "docs": "v12-barchart--overview",
+      "firstSentence": "Bars on the chart family's card: measured up to now, projected after it.",
+      "summary": "Bars on the chart family's card: measured up to now, projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points. A point with `basis: 'projected'` is projected; `now` is the last measured x. Give `categories` when x is an index into them; otherwise x is a time, written through `format.x`. - **Projected:** a textured bar to its value by default. With `projection=\"range\"` it is its likely range (`low` to `high`), and the measured values are pills at their level. - **Rule and reference:** the rule between measured and projected says `labels.now`. A `reference` is a labeled value across the plot, as round dots. - **Negative values:** a bar below zero grows down from the baseline, and the value axis reaches below zero. Stacks assume values of one sign. - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's names, a span of values, the legend's name), each English by default. - **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a single series in that status color; neutral by default. Say the status in the card's text too: color is never the only signal.",
+      "sections": [
+        "Layouts",
+        "Many series",
+        "Motion",
+        "Hover and keyboard"
+      ]
+    },
+    {
       "key": "v12/breadcrumb",
       "id": "breadcrumb",
       "title": "V12/Breadcrumb",

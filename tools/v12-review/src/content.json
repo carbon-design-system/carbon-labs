@@ -71,6 +71,32 @@
       "status": "draft"
     }
   },
+  "V12/BarChart": {
+    "title": "BarChart",
+    "summary": "Bars on the chart family's card: measured up to now, projected after it. The\ncard's props (the title, the metric and its delta, the text, the status, the\nbuttons, the sizes and the loading, empty and error states) are `ChartCard`'s;\nthe data props draw the plot.\n\n- **Data:** `series` holds the points. A point with `basis: 'projected'` is\n  projected; `now` is the last measured x. Give `categories` when x is an index\n  into them; otherwise x is a time, written through `format.x`.\n- **Projected:** a textured bar to its value by default. With\n  `projection=\"range\"` it is its likely range (`low` to `high`), and the\n  measured values are pills at their level.\n- **Rule and reference:** the rule between measured and projected says\n  `labels.now`. A `reference` is a labeled value across the plot, as round dots.\n- **Negative values:** a bar below zero grows down from the baseline, and the\n  value axis reaches below zero. Stacks assume values of one sign.\n- **Words:** `labels` holds every word the plot writes (the rule, the tooltip's\n  names, a span of values, the legend's name), each English by default.\n- **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a\n  single series in that status color; neutral by default. Say the status in the\n  card's text too: color is never the only signal.",
+    "sections": [
+      {
+        "title": "Layouts",
+        "text": "- **Grouped:** `layout=\"grouped\"` puts one bar per series side by side at each\n  category. Each series takes a step of the measured ramp, or a palette hue with\n  more than three series.\n- **Stacked:** `layout=\"stacked\"` stacks each series on the ones before it, the\n  measured segments under the projected ones. `target` marks a value per bar.\n- **Horizontal:** `orientation=\"horizontal\"` turns the bars on their side: the\n  categories in a column on the left and each row's total at its bar's end. A\n  projected value at the same x as a measured one continues that bar, so a row\n  is the period so far, then the rest of it as projected. There is no rule.\n\nMore than one series is keyed in a legend under the plot: a chip hides its\nseries, and pointing at one dims the others."
+      },
+      {
+        "title": "Many series",
+        "text": "At most ten series are plotted, however many you pass. The first nine keep their\ncolors; the rest are grouped into one neutral series, Other (N), where N is how\nmany it holds. Its chip comes last in the legend, and hiding it hides the whole\ngroup. Other is the sum of the series it holds, so a stack keeps its true total;\nfor averages or rates, set `otherValue=\"mean\"` (a stack always sums). A stack\nalso folds into Other the series too small to read as a segment, those whose\nlargest value is under 5% of the tallest stack, so a dozen series never leave\nhairlines in the bars; one small series alone stays as it is. `labels.other` and\n`labels.otherCount` say it in another language."
+      },
+      {
+        "title": "Motion",
+        "text": "One front crosses the chart from the first bar to the last. Measured and\nprojected bars grow from the baseline as it reaches them, so a projected bar\ncontinues the measured ones in the same motion. The limit line sweeps along with\nthe front, and the Now rule drops in where the front passes from measured to\nprojected. Range pills start invisible and open in place around their center. A\nstack's layers share the multi-body cap, so a dozen layers finish together. A\ndata change moves each bar from where it is: a bar that was projected grows\ninside its projection as the projection dissolves out. Reduced motion fades in\nplace; `none` lands at once."
+      },
+      {
+        "title": "Hover and keyboard",
+        "text": "A quiet wash marks the column (or row) in hover and jumps between them. The bar\nunder the pointer lifts, its fill stepping toward the hover shade, and a pip\nmarks the value (a disc, or a ring where the bar is projected); at reduced\nmotion and `none` the lift lands in one frame. The tooltip names the slot, its\nbasis and its values. The first tooltip snaps in, the next ones appear in place,\nand the last snaps out. A tap pins the tooltip; Escape or a tap outside the plot\nlets it go. The plot is one tab stop: Left and Right, Home and End move along\nthe slots, Up and Down between the series, and the wash and the tooltip follow,\nover the pointer's. Escape puts the cursor away."
+      }
+    ],
+    "facts": {
+      "tests": true,
+      "status": "draft"
+    }
+  },
   "V12/Breadcrumb": {
     "title": "Breadcrumb",
     "summary": "A trail of links to the levels above the current page. A `nav` holds an ordered\nlist of `BreadcrumbItem`s. Each one is a link, plain text, an app's own link\nelement, or an `OverflowMenu` for collapsed levels. The current page is primary\ntext, marked `aria-current`. In a narrow container the crumbs wrap; each crumb\nstays on one line.",

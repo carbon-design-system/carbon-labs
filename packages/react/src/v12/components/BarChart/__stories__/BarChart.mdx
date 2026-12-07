@@ -1,0 +1,96 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as BarChartStories from './BarChart.stories.tsx';
+
+<Meta of={BarChartStories} />
+
+# BarChart
+
+Bars on the chart family's card: measured up to now, projected after it. The
+card's props (the title, the metric and its delta, the text, the status, the
+buttons, the sizes and the loading, empty and error states) are `ChartCard`'s;
+the data props draw the plot.
+
+<Canvas of={BarChartStories.Default} />
+
+- **Data:** `series` holds the points. A point with `basis: 'projected'` is
+  projected; `now` is the last measured x. Give `categories` when x is an index
+  into them; otherwise x is a time, written through `format.x`.
+- **Projected:** a textured bar to its value by default. With
+  `projection="range"` it is its likely range (`low` to `high`), and the
+  measured values are pills at their level.
+- **Rule and reference:** the rule between measured and projected says
+  `labels.now`. A `reference` is a labeled value across the plot, as round dots.
+- **Negative values:** a bar below zero grows down from the baseline, and the
+  value axis reaches below zero. Stacks assume values of one sign.
+- **Words:** `labels` holds every word the plot writes (the rule, the tooltip's
+  names, a span of values, the legend's name), each English by default.
+- **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a
+  single series in that status color; neutral by default. Say the status in the
+  card's text too: color is never the only signal.
+
+<Canvas of={BarChartStories.Range} />
+
+## Layouts
+
+- **Grouped:** `layout="grouped"` puts one bar per series side by side at each
+  category. Each series takes a step of the measured ramp, or a palette hue with
+  more than three series.
+- **Stacked:** `layout="stacked"` stacks each series on the ones before it, the
+  measured segments under the projected ones. `target` marks a value per bar.
+- **Horizontal:** `orientation="horizontal"` turns the bars on their side: the
+  categories in a column on the left and each row's total at its bar's end. A
+  projected value at the same x as a measured one continues that bar, so a row
+  is the period so far, then the rest of it as projected. There is no rule.
+
+More than one series is keyed in a legend under the plot: a chip hides its
+series, and pointing at one dims the others.
+
+<Canvas of={BarChartStories.Grouped} />
+
+<Canvas of={BarChartStories.Stacked} />
+
+<Canvas of={BarChartStories.HorizontalStacked} />
+
+## Many series
+
+At most ten series are plotted, however many you pass. The first nine keep their
+colors; the rest are grouped into one neutral series, Other (N), where N is how
+many it holds. Its chip comes last in the legend, and hiding it hides the whole
+group. Other is the sum of the series it holds, so a stack keeps its true total;
+for averages or rates, set `otherValue="mean"` (a stack always sums). A stack
+also folds into Other the series too small to read as a segment, those whose
+largest value is under 5% of the tallest stack, so a dozen series never leave
+hairlines in the bars; one small series alone stays as it is. `labels.other` and
+`labels.otherCount` say it in another language.
+
+<Canvas of={BarChartStories.TwelveSeriesGrouped} />
+
+<Canvas of={BarChartStories.TwelveSeriesStacked} />
+
+## Motion
+
+One front crosses the chart from the first bar to the last. Measured and
+projected bars grow from the baseline as it reaches them, so a projected bar
+continues the measured ones in the same motion. The limit line sweeps along with
+the front, and the Now rule drops in where the front passes from measured to
+projected. Range pills start invisible and open in place around their center. A
+stack's layers share the multi-body cap, so a dozen layers finish together. A
+data change moves each bar from where it is: a bar that was projected grows
+inside its projection as the projection dissolves out. Reduced motion fades in
+place; `none` lands at once.
+
+## Hover and keyboard
+
+A quiet wash marks the column (or row) in hover and jumps between them. The bar
+under the pointer lifts, its fill stepping toward the hover shade, and a pip
+marks the value (a disc, or a ring where the bar is projected); at reduced
+motion and `none` the lift lands in one frame. The tooltip names the slot, its
+basis and its values. The first tooltip snaps in, the next ones appear in place,
+and the last snaps out. A tap pins the tooltip; Escape or a tap outside the plot
+lets it go. The plot is one tab stop: Left and Right, Home and End move along
+the slots, Up and Down between the series, and the wash and the tooltip follow,
+over the pointer's. Escape puts the cursor away.
+
+## Props
+
+<ArgTypes of={BarChartStories} />

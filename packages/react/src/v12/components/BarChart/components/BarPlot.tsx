@@ -1,0 +1,731 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/** @jsxRuntime automatic */
+
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  CHART_DESIGN,
+  MarkCursor,
+  chartCurve,
+  resolveChartMotion,
+  roleColor,
+  type ChartFill,
+  type ChartTheme,
+  type SeriesLegendState,
+  type ChartFormat,
+} from '@carbon-labs/react-charts';
+import {
+  ChartHoverLayer,
+  seriesShapes,
+  useChartHover,
+  usePlot,
+  withRevealFront,
+  type ChartHoverSource,
+  type ChartHoverTarget,
+  type PlotContext,
+  type PlotFillSpec,
+  type PlotHandle,
+} from '@carbon-labs/react-charts/plot';
+import type { MotionLevel } from '@carbon-labs/v12-motion';
+import { useChartMotionLevel } from '@carbon-labs/v12-motion/charts';
+import { cx } from '@carbon-labs/react-util';
+import { barTiming } from './entrance';
+import { registerBarChartPlot } from './runtime';
+import {
+  barModel,
+  marksAt,
+  plotMarks,
+  valueShare,
+  type BarModel,
+} from './model';
+import {
+  PLOT_INSET,
+  SERIES,
+  barFrame,
+  barOption,
+  slotAxis,
+  barSlots,
+  fillOf,
+  huedSeries,
+  markColors,
+  markPlace,
+  measuredColor,
+  projectedInk,
+  ruleX,
+  seriesInk,
+  shortProjected,
+} from './option';
+import { fillChannels } from './shared/fillColor';
+import { hoverPips } from './shared/hoverMark';
+import { useLabelTravel } from './shared/labelTravel';
+import { liftedColor, useLift, type LiftState } from './shared/useLift';
+import { dimSeriesItems } from './shared/seriesDim';
+import { useMarkHover } from './shared/useMarkHover';
+import { slotShare } from './shared/slots';
+import {
+  describePosition,
+  plotSummary,
+  slotLabel,
+  tooltipFor,
+  valueText,
+  barLabels,
+  nameOf,
+} from './text';
+import type { BarChartData } from './types';
+
+/* ============================================================================
+ * BarPlot: the bar chart's plot, as its card's child.
+ *
+ *   marks      measured up to now, projected after it; a projected value as
+ *              a textured bar, or as its likely range beside measured pills
+ *   rule       between the last measured slot and the first projected one,
+ *              labeled with `labels.now`; the reference across the plot as
+ *              round dots, labeled
+ *   entrance   the measured marks on the reveal's front, then the projected
+ *              ones; a data change travels from where the marks are, and a
+ *              mark that was projected grows inside its projection as the
+ *              projection dissolves out
+ *   hover      the plot's hover layer: the column's band jumps between
+ *              slots; the tooltip says the slot, its basis and every value
+ *              in it
+ *   keyboard   one tab stop over the plot (MarkCursor): Left and Right along
+ *              the slots; the band and the tooltip follow it, over the
+ *              pointer's
+ *   direction  the plot stays left to right in a right-to-left page
+ * ========================================================================== */
+
+export interface BarPlotProps extends BarChartData {
+  /** The series legend's state: hidden series leave the plot, and the focus dims the rest. */
+  legend?: SeriesLegendState;
+  /** Hands the owner of the legend the plot's repaint, for the legend's frames. */
+  onLegendFrame?: (repaint: () => void) => void;
+  /** The theme the plot resolved, for the legend's keys. */
+  onTheme?: (theme: ChartTheme) => void;
+  /** The plot's accessible name. By default, a summary of the data. */
+  label?: string;
+  className?: string;
+}
+
+/** The fill's pitch is the same in both themes for the bars: the DOM layers read the light one. */
+const GEOMETRY_THEME = 'light';
+const NO_FORMAT: ChartFormat = {};
+
+/** A caption character's width, as a share of the caption's size: a sans digit, tracked. Wide capitals (W, M) run wider, and LABEL_CLEAR absorbs only a little of it. */
+const CAPTION_CHAR = 0.62;
+/** The least room between two x labels, px. */
+const LABEL_CLEAR = 8;
+
+/**
+ * The slots whose x label is printed: the first, the first projected one
+ * (just after the rule) and the last, each only where it clears the one
+ * before it. The rest are in the tooltip and the cursor.
+ *
+ * @param model The model.
+ * @param width The plot's width, px.
+ * @param fill The fill the slots snap to.
+ * @param format The format.
+ * @param categories The category labels.
+ * @returns The slots.
+ */
+function printedSlots(
+  model: BarModel,
+  width: number,
+  fill: ChartFill,
+  format: ChartFormat,
+  categories?: readonly string[]
+): number[] {
+  const count = model.slots.length;
+  const g = barSlots(model, width, fill);
+  const size = CHART_DESIGN.type.sm.caption;
+  const room = (slot: number) =>
+    slotLabel(model, slot, format, categories).length * size * CAPTION_CHAR +
+    LABEL_CLEAR;
+  const out: number[] = [];
+  for (const slot of [0, model.split, count - 1]) {
+    if (slot < 0 || slot >= count || out.includes(slot)) {
+      continue;
+    }
+    const before = out[out.length - 1];
+    const last = slot === count - 1 && slot > 0;
+    // A last label ends at its slot's end; the others start at theirs.
+    const gap =
+      before == null
+        ? Infinity
+        : (slot - before) * g.span - room(before) - (last ? room(slot) : 0);
+    if (gap >= 0) {
+      out.push(slot);
+    }
+  }
+  return out;
+}
+
+/** A bar chart's plot. */
+export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
+  { label, className, legend, onTheme, onLegendFrame, ...data },
+  ref
+) {
+  const format = data.format ?? NO_FORMAT;
+  const words = useMemo(() => barLabels(data.labels), [data.labels]);
+  const { categories, kind } = data;
+
+  // The model, kept until the data changes: a data change needs the marks
+  // before it.
+  const hidden = legend?.hidden;
+  const hiddenKey = hidden ? [...hidden].sort().join('\n') : '';
+  const [model, setModel] = useState(() => barModel(data, undefined, hidden));
+  const [source, setSource] = useState({ data, hiddenKey });
+  if (
+    source.hiddenKey !== hiddenKey ||
+    (source.data !== data && changed(source.data, data))
+  ) {
+    setSource({ data, hiddenKey });
+    setModel(barModel(data, model, hidden));
+  }
+
+  const root = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLSpanElement>(null);
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
+  const horizontal = model.orientation === 'horizontal';
+
+  // A horizontal plot's category column and the room for its values at the
+  // bars' ends, from its labels at the caption's size.
+  const charPx = CHART_DESIGN.type.sm.caption * CAPTION_CHAR;
+  const totals = useMemo(() => rowTotals(model), [model]);
+  const column = horizontal
+    ? Math.min(
+        width * LABEL_MAX,
+        Math.max(
+          0,
+          ...model.slots.map(
+            (_, i) => slotLabel(model, i, format, categories).length * charPx
+          )
+        ) +
+          2 * LABEL_GAP
+      )
+    : 0;
+  const valueRoom = horizontal
+    ? Math.max(0, ...totals.map((t) => valueText(t, format).length * charPx)) +
+      LABEL_GAP
+    : 0;
+  const frameLeft = Math.round(column);
+  const frameRight = Math.round(valueRoom);
+  const frame = useMemo(
+    () => barFrame(model, frameLeft, frameRight),
+    [model, frameLeft, frameRight]
+  );
+
+  // The plot's colors, as its last option had them, for the tooltip's keys.
+  const context = useRef<PlotContext | null>(null);
+  const tooltip = useCallback(
+    (slot: number) => {
+      const ctx = context.current;
+      return ctx
+        ? tooltipFor(
+            model,
+            slot,
+            format,
+            words,
+            {
+              skin: ctx.skin,
+              theme: ctx.theme,
+              measured: (series) =>
+                measuredColor(model, kind, ctx.skin, ctx.theme, series),
+              projected: huedSeries(
+                model.layout,
+                model.orientation,
+                model.series.length
+              )
+                ? (series) =>
+                    seriesInk(
+                      true,
+                      ctx.theme,
+                      model.series.length,
+                      series,
+                      !!model.series[series]?.grouped
+                    )
+                : undefined,
+            },
+            categories
+          )
+        : null;
+    },
+    [model, format, words, kind, categories]
+  );
+  // The theme the plot resolved goes up, for the legend's keys.
+  const theme = useRef<ChartTheme | null>(null);
+  const latestOnTheme = useRef(onTheme);
+  latestOnTheme.current = onTheme;
+  const option = useCallback(
+    (m: BarModel, ctx: PlotContext) => {
+      context.current = ctx;
+      if (theme.current !== ctx.theme) {
+        theme.current = ctx.theme;
+        latestOnTheme.current?.(ctx.theme);
+      }
+      return barOption(m, ctx, { kind, frame });
+    },
+    [kind, frame]
+  );
+  // The fill the DOM layers and the short-bar rule measure with.
+  const geomFill = useMemo(
+    () => fillOf(model, GEOMETRY_THEME),
+    // The fill is the look's: layout, orientation and projection.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [model.layout, model.orientation, model.projection]
+  );
+  /** The value axis' length, px: what a bar's span is a share of. */
+  const valueLength = horizontal
+    ? Math.max(0, width - frame.left - frame.right)
+    : Math.max(0, height - frame.top - frame.bottom);
+  // The hovered slot's lift, read by the dots' color and written on the bars.
+  const lift = useRef<LiftState>({ slot: null, amount: 0 });
+  const ranges = model.projection === 'range';
+  const hued = huedSeries(model.layout, model.orientation, model.series.length);
+  const fill = useMemo<PlotFillSpec>(
+    () => ({
+      look: (theme) => fillOf(model, theme),
+      shapes: (chart, context) => {
+        const shapes = seriesShapes(chart, SERIES.bars, {
+          filter: (i, key) => {
+            const mark = model.marks[i];
+            return (
+              !!mark &&
+              (mark.projected || model.landed.has(key)) &&
+              // A bar shorter than a dot pitch is drawn solid instead.
+              !shortProjected(model, mark, valueLength, geomFill)
+            );
+          },
+          // A mark whose value was just measured loses its texture as the
+          // measured mark grows inside it.
+          reveal: (i, key) =>
+            (model.landed.has(key)
+              ? 1 - context.reveal.progress('measured', key)
+              : context.dissolve(key)) *
+            (legend?.dim(model.marks[i]?.seriesId ?? '') ?? 1),
+          // Hued series texture in their own hue; the hovered slot's dots
+          // a step on, as its bars are.
+          color: (i) => {
+            const mark = model.marks[i];
+            const lifted =
+              !!mark &&
+              lift.current.slot === mark.slot &&
+              lift.current.amount > 0;
+            if (!lifted && !hued) {
+              return undefined;
+            }
+            const ink = mark
+              ? projectedInk(model, mark, context.skin, context.theme)
+              : roleColor(context.skin, CHART_DESIGN.color.projected);
+            return fillChannels(
+              lifted
+                ? liftedColor(ink, context.skin.layer, lift.current.amount)
+                : ink
+            );
+          },
+        });
+        // Projected bars dissolve in from the baseline out.
+        return ranges
+          ? shapes
+          : withRevealFront(shapes, horizontal ? 'left' : 'bottom');
+      },
+    }),
+    [model, ranges, legend, horizontal, hued, valueLength, geomFill, lift]
+  );
+
+  // One front across the measured and the projected bars; with several
+  // series, each starts a stagger after the one before.
+  const layers = model.layout === 'single' ? 1 : model.series.length;
+  const timing = useCallback(
+    (level: MotionLevel) => barTiming(level, layers),
+    [layers]
+  );
+  const plot = usePlot({
+    register: registerBarChartPlot,
+    data: model,
+    marks: plotMarks,
+    option,
+    fill,
+    timing,
+    front: 'whole',
+  });
+  const { chart, reveal } = plot;
+  const level = useChartMotionLevel(root);
+
+  // The rule's and the reference's labels come in with the rule: on its
+  // clock at the full level, a fade on the reduced clock, at once at none.
+  const labels = useRef<HTMLDivElement>(null);
+  const playLabels = useCallback(() => {
+    const el = labels.current;
+    if (!el || typeof el.animate !== 'function' || level === 'none') {
+      return;
+    }
+    const { fade } = resolveChartMotion(level);
+    const rule = reveal.ruleEnter();
+    const timing =
+      level === 'full'
+        ? {
+            duration: rule.duration,
+            delay: rule.delay,
+            easing: chartCurve(CHART_DESIGN.motion.nowRule.easing).css,
+          }
+        : { duration: fade.durationMs, delay: 0, easing: fade.css };
+    el.querySelectorAll('[data-reveal]').forEach((label) =>
+      label.animate([{ opacity: 0 }, { opacity: 1 }], {
+        ...timing,
+        fill: 'backwards',
+      })
+    );
+  }, [level, reveal]);
+  useEffect(() => {
+    if (chart) {
+      playLabels();
+    }
+    // Once per chart: the entrance plays once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chart]);
+  // On a data change the labels travel with the marks.
+  useLabelTravel(labels, model, level, () => reveal.travel());
+  const replay = useCallback(() => {
+    plot.replay();
+    playLabels();
+  }, [plot, playLabels]);
+  useImperativeHandle(ref, () => ({ replay }), [replay]);
+
+  // The legend's focus dims the other series' marks: on each of its frames,
+  // and after every option, while a focus holds or eases out.
+  const dimmed = useRef(false);
+  const paintDim = useCallback(() => {
+    if (!legend || (!legend.focus && !legend.busy() && !dimmed.current)) {
+      return;
+    }
+    dimmed.current = !!legend.focus || legend.busy();
+    dimSeriesItems(chart, SERIES.bars, (i) =>
+      legend.dim(model.marks[i]?.seriesId ?? '')
+    );
+  }, [legend, chart, model]);
+  useLayoutEffect(paintDim);
+  useLayoutEffect(() => onLegendFrame?.(paintDim), [onLegendFrame, paintDim]);
+
+  // The plot's width, for the layers laid over it.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) {
+      return;
+    }
+    const measure = () =>
+      setSize({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const axis = slotAxis(model, width, height, frame);
+  const slots = barSlots(model, axis.length, geomFill);
+  /** A slot's span as shares of the plot: across it, or down it for rows. */
+  const slotSpan = (i: number) => {
+    if (!horizontal) {
+      return slotShare(slots, i, width);
+    }
+    const start = axis.start + slots.offset + i * slots.span;
+    return height > 0
+      ? { start: start / height, end: (start + slots.span) / height }
+      : { start: i / slots.count, end: (i + 1) / slots.count };
+  };
+  /** A value's place across a horizontal plot, px. */
+  const valueX = (value: number) =>
+    frame.left +
+    valueShare(model, value) * Math.max(0, width - frame.left - frame.right);
+  const inner = Math.max(0, height - PLOT_INSET.top - PLOT_INSET.bottom);
+
+  // The family's hover: the slot the pointer or the cursor is on, as the
+  // plot's hover layer shows it. The tooltip points at the slot's far end.
+  const hover = useChartHover({ plot: root });
+  const targetAt = (slot: number): ChartHoverTarget | null => {
+    const tip = tooltip(slot);
+    const at = marksAt(model, slot);
+    if (!tip || !at.length || width <= 0) {
+      return null;
+    }
+    const top = Math.max(...at.map((m) => m.hi));
+    const { start, end } = slotSpan(slot);
+    const anchor = horizontal
+      ? { x: valueX(top), y: ((start + end) / 2) * height }
+      : {
+          x: ((start + end) / 2) * width,
+          y: PLOT_INSET.top + (1 - valueShare(model, top)) * inner,
+        };
+    // A pip on the far end of each value: the bar's own color, a ring where
+    // it is projected.
+    const ctx = context.current;
+    const pips = ctx
+      ? hoverPips(model, slot, {
+          horizontal,
+          width,
+          height,
+          frame,
+          fill: geomFill,
+          color: (m) =>
+            m.projected
+              ? projectedInk(model, m, ctx.skin, ctx.theme)
+              : measuredColor(model, kind, ctx.skin, ctx.theme, m.series),
+        })
+      : undefined;
+    return { id: `slot:${model.slots[slot]}`, anchor, ...tip, pips };
+  };
+  const latestTarget = useRef(targetAt);
+  latestTarget.current = targetAt;
+  const onColumn = useCallback(
+    (slot: number | null, source: ChartHoverSource) =>
+      hover.show(slot == null ? null : latestTarget.current(slot), source),
+    [hover]
+  );
+  const shownSlot = hover.target
+    ? model.slots.findIndex((x) => `slot:${x}` === hover.target?.id)
+    : -1;
+  // New data or a new size: the slot in hover says and points anew, or,
+  // gone from the data, lets go, a pinned tooltip too.
+  useLayoutEffect(() => {
+    const next = shownSlot >= 0 ? latestTarget.current(shownSlot) : null;
+    if (next) {
+      hover.update(next);
+    } else if (hover.target) {
+      hover.clear();
+    }
+    // Only when the model, the size or the colors change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model, width, height, tooltip]);
+  // The slot's bars step toward their hover color with the band.
+  useLift({
+    chart,
+    series: SERIES.bars,
+    model,
+    level,
+    slot: shownSlot >= 0 ? shownSlot : null,
+    state: lift,
+    colors: (mark) => {
+      const ctx = context.current;
+      if (!ctx) {
+        return null;
+      }
+      const { measured, ink, fill } = markColors(
+        model,
+        mark,
+        kind,
+        ctx.skin,
+        ctx.theme,
+        fillOf(model, ctx.theme),
+        valueLength
+      );
+      return { measured, ink, fill };
+    },
+    surface: () => context.current?.skin.layer ?? '',
+  });
+  const { onCursorMove } = useMarkHover({
+    chart,
+    series: SERIES.hover,
+    band,
+    axis: horizontal ? 'y' : 'x',
+    columnAt: slotSpan,
+    level,
+    shown: shownSlot >= 0 ? shownSlot : null,
+    onColumn,
+  });
+
+  const rule = width > 0 && !horizontal ? ruleX(model, width, geomFill) : null;
+  const reference = model.reference;
+  const referenceTop =
+    reference && inner > 0 && !horizontal
+      ? PLOT_INSET.top + (1 - valueShare(model, reference.value)) * inner
+      : null;
+
+  const series = useMemo(
+    () => model.series.map((s) => ({ id: s.id, label: nameOf(s, words) })),
+    [model.series, words]
+  );
+  const summary =
+    label || plotSummary(model, format, words, categories) || words.empty;
+
+  return (
+    <div
+      ref={root}
+      className={cx('cds-bar-chart__plot', className)}
+      dir="ltr"
+      data-orientation={model.orientation}>
+      <span
+        ref={band}
+        className="cds-chart-hover__band cds-bar-chart__band"
+        aria-hidden="true"
+        style={horizontal ? undefined : { insetBlockEnd: PLOT_INSET.bottom }}
+      />
+      <div
+        ref={plot.ref}
+        className="cds-bar-chart__canvas"
+        role="img"
+        aria-label={summary}
+        data-fill={plot.fillTier}
+      />
+      <div
+        ref={labels}
+        className="cds-bar-chart__labels"
+        aria-hidden="true"
+        style={{ letterSpacing: `${CHART_DESIGN.tracking.caption}em` }}>
+        {rule != null ? (
+          <span
+            className="cds-bar-chart__label cds-bar-chart__label--rule"
+            data-label="rule"
+            data-reveal=""
+            style={{ left: rule + RULE_LABEL_GAP }}>
+            {words.now}
+          </span>
+        ) : null}
+        {reference && referenceTop != null ? (
+          <span
+            className="cds-bar-chart__label cds-bar-chart__label--reference"
+            data-label="reference"
+            data-reveal=""
+            style={{
+              right: rule != null ? width - rule + RULE_LABEL_GAP : 0,
+              top: referenceTop,
+            }}>
+            {reference.label}
+          </span>
+        ) : null}
+        {horizontal && width > 0
+          ? model.slots.map((x, i) => {
+              const middle = axis.start + slots.offset + (i + 0.5) * slots.span;
+              return (
+                <span key={`row:${x}`}>
+                  <span
+                    className="cds-bar-chart__label cds-bar-chart__label--row"
+                    data-label={`row:${x}`}
+                    style={{
+                      top: middle,
+                      maxWidth: Math.max(0, column - LABEL_GAP),
+                    }}>
+                    {slotLabel(model, i, format, categories)}
+                  </span>
+                  {totals[i] != null ? (
+                    <span
+                      className="cds-bar-chart__label cds-bar-chart__label--value"
+                      data-label={`value:${x}`}
+                      data-reveal=""
+                      style={{
+                        top: middle,
+                        left: valueX(totals[i]) + VALUE_GAP,
+                      }}>
+                      {valueText(totals[i], format)}
+                    </span>
+                  ) : null}
+                </span>
+              );
+            })
+          : null}
+        {width > 0 && !horizontal
+          ? printedSlots(model, width, geomFill, format, categories).map(
+              (slot) => {
+                const mark = model.marks.find((m) => m.slot === slot);
+                const place = markPlace(model, width, geomFill, {
+                  slot,
+                  shape: mark?.shape ?? 'bar',
+                });
+                // The last label ends where its mark ends.
+                const last = slot === model.slots.length - 1 && slot > 0;
+                return (
+                  <span
+                    key={model.slots[slot]}
+                    className="cds-bar-chart__label cds-bar-chart__label--x"
+                    data-label={`x:${model.slots[slot]}`}
+                    data-end={last ? '' : undefined}
+                    style={{
+                      left: last ? place.left + place.width : place.left,
+                    }}>
+                    {slotLabel(model, slot, format, categories)}
+                  </span>
+                );
+              }
+            )
+          : null}
+      </div>
+      <ChartHoverLayer hover={hover} />
+      <MarkCursor
+        label={summary}
+        columns={model.slots.length}
+        series={series}
+        describe={({ index, seriesId }) =>
+          describePosition(model, index, seriesId, format, words, categories)
+        }
+        onMove={onCursorMove}
+        legend={legend}
+        // Rows: each option spans the plot; the band marks the row.
+        columnAt={
+          horizontal ? () => FULL_SPAN : (i) => slotShare(slots, i, width)
+        }
+      />
+    </div>
+  );
+});
+
+/** The rule's label sits this far after the rule, px; the reference's this far before it. */
+const RULE_LABEL_GAP = 6;
+/** A horizontal plot's category column at most, as a share of its width. */
+const LABEL_MAX = 0.35;
+/** The space after a category and before the bars, and around a value, px. */
+const LABEL_GAP = 8;
+/** A value sits this far past its bar's end, px. */
+const VALUE_GAP = 8;
+const FULL_SPAN = { start: 0, end: 1 };
+
+/**
+ * Each slot's far end on the value axis: a horizontal row's total.
+ *
+ * @param model The model.
+ * @returns The totals, by slot.
+ */
+function rowTotals(model: BarModel): number[] {
+  const out: number[] = [];
+  for (const m of model.marks) {
+    out[m.slot] = Math.max(out[m.slot] ?? m.hi, m.hi);
+  }
+  return out;
+}
+
+/**
+ * Whether new data is a data change: anything the model reads differs.
+ *
+ * @param a The data shown.
+ * @param b The data given.
+ * @returns Whether it changed.
+ */
+function changed(a: BarChartData, b: BarChartData): boolean {
+  return (
+    a.series !== b.series ||
+    a.now !== b.now ||
+    a.reference !== b.reference ||
+    a.domain !== b.domain ||
+    a.ticks !== b.ticks ||
+    a.layout !== b.layout ||
+    a.otherValue !== b.otherValue ||
+    a.orientation !== b.orientation ||
+    a.projection !== b.projection ||
+    a.target !== b.target ||
+    a.categories !== b.categories
+  );
+}

@@ -9777,7 +9777,9 @@
         "easing-entrance-productive": "at-once",
         "easing-exit-productive": "at-once"
       },
-      "departures": [],
+      "departures": [
+        "explore: status-pips"
+      ],
       "stateColors": [
         {
           "file": "packages/react/src/v12/components/StatusCard/components/status-card.scss",

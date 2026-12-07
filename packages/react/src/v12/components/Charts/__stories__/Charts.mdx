@@ -5,42 +5,98 @@ import * as ChartsStories from './Charts.stories.tsx';
 
 # Charts
 
-The base the v12 chart family is built on. It holds what every chart shares
-and nothing that draws a plot: the data types, the tuning values
-(`CHART_DESIGN`), the motion resolved per motion level, the color roles and
-the series palette, the line constants, the series key, and the card's sizes.
-The root entry loads no chart runtime, so a card without a plot stays small.
-The plot's shared pieces come at `@carbon-labs/react-charts/plot`.
+The base the v12 chart family is built on: the shared data types, motion,
+colors, card, series legend and keyboard cursor, with nothing that draws a plot.
+The plot's shared pieces are at `@carbon-labs/react-charts/plot`. Each chart
+family is its own package on top of it.
 
 <Canvas of={ChartsStories.Fixtures} />
 
+## Entries
+
+- The root entry loads no chart runtime, so a card without a plot stays small.
+- The plot's shared pieces are at `@carbon-labs/react-charts/plot`.
+
 ## The chart card
 
-`ChartCard` is the card every chart sits in, on the lane's Card: a title and
-its overflow menu, the metric and its delta, the plot, a headline and
-description, a status line, and up to two buttons, the first primary.
+`ChartCard` holds a title and overflow menu, the metric and its delta, the plot,
+a headline and description, a status line, and up to two buttons.
 
 <Canvas of={ChartsStories.Large} />
 
-- **Metric:** the number, its fraction and its unit. The delta takes its
-  `kind`'s color: `success`, `danger` or `default`. A `warning` delta keeps
-  the text's color and shows the warning mark, since that color is too light
-  for text.
-- **Theme:** the page's, or `light`, `dark` or `inverse` of its own.
-- **States:** `loading` shows the lane's skeleton; `empty` and `error` show a
-  message where the plot goes.
+- **Delta:** it takes its `kind`'s color. A `warning` delta keeps the text color
+  and shows the warning mark.
+- **States:** `loading` shows a skeleton; `empty` and `error` show a message
+  where the plot goes.
 - **Accessibility:** a group named by its title. The metric and delta read as
-  one line, "12.4K requests, up 8%". The overflow menu has a name.
-- **Right to left:** the header, metric and foot mirror; the plot stays left
-  to right.
-- **Motion:** a new value rolls only the characters that change. Under reduced
-  motion it lands at once.
+  one line, such as "12.4K requests, up 8%".
+- **Legend:** `legend` is a slot under the plot for a `SeriesLegend`. It is left
+  out while loading and with no data.
+- **Right to left:** the header, metric, legend and foot mirror; the plot stays
+  left to right.
+- **Motion:** a new value rolls only the characters that change.
 
 <Canvas of={ChartsStories.Loading} />
 
-## The family
+## The series legend
 
-Each family is its own package on this base:
+`SeriesLegend` lists a chart's series. Each one shows its key, drawn as its mark
+looks (`swatchSvg`), its label and an optional value. `useSeriesLegend` holds
+its state, and the plot reads the same state on every paint: `shown(id)` is 1 or
+0, `dim(id)` is the series' opacity while another is in focus, `weight(id)` is
+the stroke it adds in focus, in px, and `mix(id)` is its own highlight.
+
+<Canvas of={ChartsStories.Legend} />
+
+- **Chips:** in `chips` mode, the default, each series is a toggle button.
+  Click, Enter or Space hides its series, and the chip shows it off: the key
+  becomes an outline in the series color, and the chip rests at 0.6 opacity.
+- **Focus:** point at a chip, or move to it with the keyboard, and the other
+  series dim to 0.55 opacity, in the legend and in the plot. A chip that is off
+  dims from its own 0.6, to 0.33. The focused series takes 1px more stroke in
+  its key and its marks: a line's width, a filled mark's outline. A plot does
+  the same for the marks under the pointer with `point(id)`.
+- **Hover:** the chip takes a solid, even fill and does not grow, with the
+  lane's press and release. The fill is the selectable Tag's: the text color at
+  8% on hover and 16% pressed. It has the in-page corner, 8px. The keyboard's
+  ring is the lane's, in the text color, outside the chip.
+- **The last series stays:** the last visible chip is disabled. Pointing at it
+  still focuses its series.
+- **Hidden series:** leave them to the legend (`defaultHidden`), or hold them
+  yourself (`hidden` and `onHiddenChange`).
+- **Static:** `mode="static"` draws plain rows in a list. Nothing hides.
+- **Keyboard:** the chips are one tab stop. ← and → move between them and stop
+  at the ends; Home and End go to the first and last. In right to left, ← goes
+  to the next chip.
+- **Accessibility:** the chips are a toolbar of toggle buttons, named by `label`
+  ("Series" by default). Each button says whether it is pressed.
+- **Right to left:** the chips' order and each chip's layout mirror.
+
+<Canvas of={ChartsStories.LegendOneHidden} />
+
+<Canvas of={ChartsStories.LegendInCard} />
+
+## The keyboard cursor
+
+`MarkCursor` gives a plot a keyboard path. It lies over the plot, takes no
+pointer, and draws only its focus indicator: a ring round the column in focus.
+The plot shows the column's band and tooltip from `onMove`.
+
+<Canvas of={ChartsStories.Cursor} />
+
+- **Keyboard:** the plot is one tab stop. ← and → move along x; Home and End go
+  to its ends. ↑ and ↓ move between the visible series at that x. Escape puts
+  the cursor away and keeps the focus. Focus comes back to the last position.
+- **Accessibility:** a list box with one option per x position, named by
+  `label`. `describe` names each option: its x label, its series and its value.
+  A new series under the same option is announced.
+- **Legend:** with `legend`, hidden series are skipped, and the cursor's series
+  is the one in focus.
+- **Columns:** equal columns across the plot, or each column's span from
+  `columnAt`, as shares of the plot's width.
+- **Right to left:** the plot stays left to right, and so do ← and →.
+
+## The family
 
 - **BarChart:** single, grouped, stacked, range and horizontal bars.
 - **RadialChart:** a ring against a limit, and rings that expand.
@@ -51,37 +107,36 @@ Each family is its own package on this base:
 
 ## Color
 
-A chart's frame (text, lines, surfaces, focus, status) reads the v12 theme's
-tokens. Text is `text-primary` or `text-secondary`, the two that hold 4.5:1 on
-the page and the card; axis labels are `text-secondary`. The data colors are
-the palette: Carbon's color steps for series, and the v12 neutral for measured
-series. They are stored in OKLCH and drawn in sRGB.
-
-- **Large marks** (bars, arcs, areas) hold 3:1 against the page and the card.
-- **Small marks** (texture dots, lines of 3px or less) hold 4.5:1; a step that
-  falls short moves away from the card until it holds.
+- Text holds 4.5:1 on the page and the card.
+- Large marks (bars, arcs, areas) hold 3:1; small marks (dots, thin lines) hold
+  4.5:1.
 - A chart that shows status leaves magenta out.
 
 <Canvas of={ChartsStories.Palette} />
 
 ## Data
 
-A series is measured up to `now` and projected after it. A projected value can
-carry a range (`low`, `high`). Values and axis labels format through `Intl` in
-the chart's `locale`.
+A series is measured up to `now` and projected after it, with an optional range
+(`low`, `high`). Values format in the chart's `locale`.
 
 ## Sizes
 
-- `sm`: 380px.
-- `md`: 405px, the summary card, its plot to the card's edges.
-- `lg`: 640px.
-
-## Reduced motion
-
-At the reduced level every change fades in place on the reduced clock: no
-front, no stagger, no rise. At `none` every change lands at once.
+`sm` is 380px, `md` 405px (the summary card) and `lg` 640px.
 
 ## Demo data
 
 The stories use neutral demo data for every chart, at `sm` and `lg`, and one
 reading later for live updates. It is not part of the package's entry.
+
+## Motion
+
+- **Focus:** the other series ease to the legend's dim, and the focused series
+  to 1px more stroke, on moderate-01. A new focus starts from where each one is.
+- **Show and hide:** at once.
+- **Cursor:** the indicator appears at once, then moves between columns on
+  standard-productive, its duration from the distance left.
+
+## Reduced motion
+
+At the reduced level every change fades in place. At `none` every change lands
+at once. The cursor and a hidden or shown series always land at once.

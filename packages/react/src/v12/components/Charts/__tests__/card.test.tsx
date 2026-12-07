@@ -157,6 +157,28 @@ describe('ChartCard', () => {
     expect(screen.getByRole('button', { name: 'Options' })).toBeTruthy();
   });
 
+  it('puts its header actions at the header end, after the overflow menu', () => {
+    const { container } = renderCard({
+      overflowActions: [{ id: 'export', itemText: 'Export' }],
+      headerActions: <button>Live</button>,
+    });
+    const end = container.querySelector('.cds-kit-card__header-actions')!;
+    const live = within(end as HTMLElement).getByRole('button', {
+      name: 'Live',
+    });
+    const menu = within(end as HTMLElement).getByRole('button', {
+      name: 'Options',
+    });
+    expect(
+      menu.compareDocumentPosition(live) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('holds its header actions back while loading', () => {
+    renderCard({ state: 'loading', headerActions: <button>Live</button> });
+    expect(screen.queryByRole('button', { name: 'Live' })).toBeNull();
+  });
+
   it.each<[ChartKind | undefined, ChartKind]>([
     ['success', 'success'],
     ['danger', 'danger'],
@@ -205,6 +227,28 @@ describe('ChartCard', () => {
     expect(screen.queryByTestId('plot')).toBeNull();
     expect(card.querySelector('.cds-chart-card__metric')).toBeNull();
   });
+
+  it('puts its legend under the plot, outside the plot’s fixed direction', () => {
+    renderCard({ legend: <ul aria-label="Series" /> });
+    const slot = screen.getByRole('list', { name: 'Series' }).parentElement!;
+    expect(slot.classList.contains('cds-chart-card__legend')).toBe(true);
+    expect(slot.closest('[dir="ltr"]')).toBeNull();
+    expect(
+      slot.previousElementSibling?.classList.contains('cds-chart-card__plot')
+    ).toBe(true);
+    const card = screen.getByRole('group', { name: 'Requests' });
+    expect(card.style.getPropertyValue('--cds-chart-legend-gap')).toBe(
+      `${CHART_DESIGN.layout.sm.legendGap}px`
+    );
+  });
+
+  it.each(['loading', 'empty', 'error'] as const)(
+    'leaves its legend out when %s',
+    (state) => {
+      renderCard({ state, legend: <ul aria-label="Series" /> });
+      expect(screen.queryByRole('list', { name: 'Series' })).toBeNull();
+    }
+  );
 
   it('draws a theme of its own in a theme zone', () => {
     renderCard({ theme: 'inverse' });

@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 792
+    "pending": 804
   },
   "items": [
     {
@@ -1106,6 +1106,10 @@
         "status": "code-only"
       },
       "title": "V12/Charts",
+      "titles": [
+        "V12/Charts",
+        "V12/Charts/Plot"
+      ],
       "stories": [
         "v12-charts--fixtures",
         "v12-charts--small",
@@ -1114,7 +1118,20 @@
         "v12-charts--loading",
         "v12-charts--empty",
         "v12-charts--load-error",
-        "v12-charts--palette"
+        "v12-charts--palette",
+        "v12-charts--legend",
+        "v12-charts--legend-with-values",
+        "v12-charts--legend-one-hidden",
+        "v12-charts--legend-last-visible",
+        "v12-charts--legend-static",
+        "v12-charts--legend-wrapping",
+        "v12-charts--legend-in-card",
+        "v12-charts--cursor",
+        "v12-charts--right-to-left",
+        "v12-charts-plot--bars",
+        "v12-charts-plot--large",
+        "v12-charts-plot--solid-fill",
+        "v12-charts-plot--cpu-fill"
       ],
       "docs": "v12-charts--overview",
       "props": {
@@ -1152,6 +1169,20 @@
         },
         "live": {
           "figma": "BOOLEAN"
+        },
+        "look": {
+          "figma": "VARIANT",
+          "values": [
+            "texture",
+            "solid"
+          ]
+        },
+        "renderer": {
+          "figma": "VARIANT",
+          "values": [
+            "auto",
+            "cpu"
+          ]
         }
       },
       "notMapped": [],
@@ -1160,20 +1191,92 @@
         "live-update",
         "loading",
         "empty",
-        "error"
+        "error",
+        "series-focus",
+        "series-off",
+        "cursor"
       ],
       "motion": [
         "duration-moderate-01",
         "easing-standard-productive",
-        "easing-entrance-productive"
+        "easing-entrance-productive",
+        "series-focus-dim",
+        "series-focus-weight",
+        "chip-hover",
+        "cursor-move"
       ],
       "reduced": {
         "duration-moderate-01": "at-once",
         "easing-standard-productive": "at-once",
-        "easing-entrance-productive": "at-once"
+        "easing-entrance-productive": "at-once",
+        "series-focus-dim": "shorter-clock",
+        "series-focus-weight": "shorter-clock",
+        "chip-hover": "at-once",
+        "cursor-move": "at-once"
       },
       "departures": [],
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/Charts/components/legend.scss",
+          "selector": ".cds-chart-legend__chip",
+          "property": "--rollover-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{theme.$text-primary} 8%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/Charts/components/legend.scss",
+          "selector": ".cds-chart-legend__chip",
+          "property": "--rollover-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{theme.$text-primary} 16%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/chat",

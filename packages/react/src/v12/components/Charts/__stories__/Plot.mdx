@@ -1,0 +1,121 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as PlotStories from './Plot.stories.tsx';
+
+<Meta of={PlotStories} />
+
+# Plot
+
+The plot's shared pieces, at `@carbon-labs/react-charts/plot`: what every chart
+in the family draws its marks with. A chart family's package builds its chart on
+them; this entry is the only one that loads the chart library (ECharts, a peer)
+and the chart and fill motion.
+
+<Canvas of={PlotStories.Bars} />
+
+The story is a demo of those pieces, not a chart to use: one series of bars from
+the package's demo data, measured up to now and projected after it. The card's
+button replays the entrance.
+
+## What a family uses
+
+```tsx
+import {
+  Plot,
+  registerBarPlot,
+  seriesShapes,
+} from '@carbon-labs/react-charts/plot';
+
+<ChartCard title="Job queue">
+  <Plot
+    label="Jobs waiting every 10 minutes"
+    register={registerBarPlot}
+    data={data}
+    marks={marksOf}
+    option={optionOf}
+    fill={{
+      look: (theme) => chartFill('C2', theme === 'dark'),
+      shapes: (chart, context) =>
+        seriesShapes(chart, 'bars', {
+          reveal: (_i, key) => context.dissolve(key),
+        }),
+    }}
+  />
+</ChartCard>;
+```
+
+- **`register`** names the family: `registerBarPlot`, `registerAreaPlot`,
+  `registerMatrixPlot`, `registerRadialPlot` or `registerConePlot`. Each
+  registers only the parts of the chart library its family draws with, when the
+  plot mounts.
+- **`data`** is the chart's data. A new value is a data change.
+- **`marks`** lists the data's marks: a key that survives a data change, whether
+  the mark is measured or projected, and where its leading edge sits in the
+  plot.
+- **`option`** builds the chart's option from the data and the plot's context:
+  its colors as sRGB, its theme, its motion level and its reveal. Memoize it; a
+  new function redraws the chart.
+- **`fill`** is the projected marks' fill: the chart's look and the shapes to
+  paint, read off the chart as it draws them.
+- `usePlot` is the same as a hook, for a plot that needs its own element.
+
+## Colors
+
+A canvas can't read a custom property, so the plot resolves the card's color
+roles to sRGB in the theme zone it sits in, and again when a theme changes round
+it. A theme change redraws the marks in place and replays nothing.
+
+## Motion
+
+- **Entrance:** once, in three phases on the chart reveal tokens. The measured
+  marks arrive on one front from left to right, on the family's clock (660ms),
+  each making its one move as the front reaches it; the now rule draws when they
+  have landed; the projected marks follow on a second front, each dissolving in
+  through its fill.
+- **Data change:** the entrance never replays. Marks that stay travel from where
+  they are, new ones enter and old ones leave on the same clock. The clock
+  follows the farthest travel, and is capped at the multi-body cap (220ms) when
+  more than one mark moves.
+- **Reduced motion:** nothing moves. The plot fades in place on the family's one
+  reduced fade (80ms), and a data change fades the old picture out over the new
+  one.
+- **No motion:** everything lands at once.
+
+The motion level is read at the plot's own element, so a scope that sets one
+reaches its charts.
+
+## The hover
+
+`useChartHover({ plot, onDismiss })` holds the mark in hover: a family turns its
+hovered mark into a target (an id, an anchor, a heading, rows, and optional
+rules, pips and a band, all in the plot's px) and calls `show(target, source)`.
+The keyboard cursor's target wins over the pointer's; a tap pins its target, and
+Escape or a tap outside lets it go. `update(target)` re-aims a held target after
+new data or a new size; `clear()` lets every target go when its mark is gone.
+
+`ChartHoverLayer` draws the hairline rules, the pips and the tooltip over the
+plot; `ChartHoverBand` draws the quiet wash under the plot's canvas. The tooltip
+is the lane Tooltip's inverse surface in the top layer, on the chart tooltip's
+snap: the first of a run snaps in, the next ones appear in place, and the last
+snaps out. At the reduced level and `none` it appears and goes in one frame.
+
+## The projected fill
+
+<Canvas of={PlotStories.SolidFill} />
+
+A projected mark takes the family's texture, dots in the series color, or on
+some charts a solid in that color's tone under a dotted outline. The texture is
+drawn on its own layer between the gridlines and the marks, on WebGL where the
+device has it and on a 2D canvas where it doesn't, or after a context is lost.
+Both draw the same lattice at the chart's own pixel ratio.
+
+<Canvas of={PlotStories.CpuFill} />
+
+## Right to left
+
+The plot stays left to right in either direction: time and value axes, the
+entrance's front and the fill don't mirror. The card round it does.
+
+## Accessibility
+
+The plot is an image named by `label`: say what the data shows. The card's
+metric, headline and status carry the reading as text.

@@ -1,0 +1,145 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/type' as *;
+@use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ground';
+
+/* The plot's hover (ChartHoverLayer.tsx): a layer over the plot that takes
+   no pointer, with the rules and pips placed by the component in the plot's
+   px; the band, under the plot's canvas; and the tooltip, the lane Tooltip's
+   surface (`.sel__tip`), placed in the viewport. Every color is a step off
+   the ground the plot sits on, or the series' own; nothing here moves. */
+
+.cds-chart-hover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The hairline: 1px, the ground's line step (1.27:1 off it). */
+.cds-chart-hover__rule {
+  position: absolute;
+  inline-size: 1px;
+
+  @include ground.paint(
+    background-color,
+    ground.step(line),
+    theme.$border-subtle-01,
+    CanvasText
+  );
+}
+
+/* The pip: the series' color (set as `color`), cut out of the card by a ring
+   of the ground under it. Projected, a ring in the color round the ground. */
+.cds-chart-hover__pip {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: corners.$full;
+  background-color: currentcolor;
+  box-shadow: 0 0 0 1.5px var(--cds-ground, #{theme.$layer});
+
+  &[data-projected] {
+    border: 1.5px solid currentcolor;
+    background-color: var(--cds-ground, #{theme.$layer});
+  }
+
+  @media (forced-colors: active) {
+    background-color: Highlight;
+    box-shadow: 0 0 0 1.5px Canvas;
+    forced-color-adjust: none;
+
+    &[data-projected] {
+      border-color: Highlight;
+      background-color: Canvas;
+    }
+  }
+}
+
+/* The wash behind a slot or a cell: the ground's quiet step (1.14:1 off
+   it); a disc for a cell. Forced colors strip it, so it is outlined. */
+.cds-chart-hover__band {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+
+  @include ground.paint(
+    background-color,
+    ground.step(quiet),
+    theme.$layer-hover
+  );
+
+  &[data-round] {
+    border-radius: corners.$full;
+  }
+
+  /* A ring in place of the wash: the line step, round the edge. */
+  &[data-ring] {
+    background-color: transparent;
+
+    @include ground.line-shadow(inset 0 0 0 1px, theme.$border-subtle-01);
+  }
+
+  @media (forced-colors: active) {
+    outline: 1px dashed CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* The tooltip: the lane Tooltip's surface in its type (14px, body-compact-01),
+   its heading over a grid of keys and labels at the start and values at the end. It
+   takes no pointer, so the plot's hover carries on under it. */
+.cds-chart-hover__tip {
+  @include type-style('body-compact-01');
+
+  padding: $spacing-03 $spacing-04;
+  pointer-events: none;
+  white-space: nowrap;
+
+  @media (forced-colors: active) {
+    > .sel__tip-frame {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+.cds-chart-hover__heading {
+  display: block;
+  font-weight: 600;
+}
+
+.cds-chart-hover__note {
+  display: block;
+  color: theme.$text-secondary;
+}
+
+.cds-chart-hover__rows {
+  display: grid;
+  column-gap: $spacing-06;
+  grid-template-columns: auto auto;
+}
+
+.cds-chart-hover__row {
+  display: contents;
+}
+
+.cds-chart-hover__label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cds-chart-hover__key {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.cds-chart-hover__value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

@@ -1,0 +1,137 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/type' as *;
+@use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/focus';
+@use '@carbon-labs/v12-styles/scss/rollover' as *;
+
+/* SeriesLegend (SeriesLegend.tsx): rows, or chips that show and hide a
+   series. The type is the card's caption (`--cds-chart-caption*`, from
+   `chartCardVars`); outside a card it is the legend's own copy of it. Two
+   properties drive a chip's content, and a third its key:
+
+     --cds-chart-legend-dim     the focus dim, written by `useSeriesLegend`
+                                on the frames the plot reads it
+     --cds-chart-legend-off     the opacity of a series switched off
+     --cds-chart-swatch-weight  the focus's added stroke, written with the
+                                dim; the key's marks read it */
+
+$_pad: 6px;
+
+.cds-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  color: var(--cds-chart-color-caption, var(--cds-chart-legend-color));
+  font-family: font-family('sans');
+  font-size: var(--cds-chart-caption, var(--cds-chart-legend-size));
+  font-weight: 400;
+  gap: 4px 16px;
+  letter-spacing: var(
+    --cds-chart-caption-tracking,
+    var(--cds-chart-legend-tracking)
+  );
+  line-height: var(--cds-chart-caption-line, var(--cds-chart-legend-line));
+  list-style: none;
+}
+
+.cds-chart-legend__row {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* A chip draws its content where a row does: its padding is bled back out,
+   so a legend changes between rows and chips without moving its text. Its
+   hover, press and release are the rollover's (`attachRollover`, wired in
+   SeriesLegend.tsx): a solid fill behind the content, never dimmed. The
+   fill is the selectable Tag's: the text color at 8% on hover and 16% on
+   press (`colors: 'tokens'` reads them from here). */
+.cds-chart-legend__chip {
+  @include rollover;
+
+  /* No hover growth: a row of chips swept by the pointer would swell chip by
+     chip. A press insets 1px. */
+  --rollover-expand: 0px;
+  --rollover-rest: transparent;
+  --rollover-hover: color-mix(in srgb, #{theme.$text-primary} 8%, transparent);
+  --rollover-press: color-mix(in srgb, #{theme.$text-primary} 16%, transparent);
+  /* The hover is an even fill of the hover color, not a glow at the cursor. */
+  --rollover-flat: 1;
+
+  display: inline-flex;
+  align-items: center;
+  padding: $_pad;
+  border: 0;
+  border-radius: corners.$in;
+  margin: -$_pad;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  min-block-size: 24px;
+  text-align: start;
+  white-space: nowrap;
+
+  /* The lane's focus ring (styles/_focus.scss). */
+  @include focus.focus-visible;
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+
+/* A motion level set on the page (the rollover reads the system's setting):
+   reduced and none, the fill lands at once. */
+[data-motion-level]:not([data-motion-level='full'])
+  .cds-chart-legend__chip::before {
+  transition-duration: var(--cds-motion-duration-floor);
+}
+
+.cds-chart-legend__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The focus dim, and the dim of a series switched off. Neither is a
+   transition here: the first is eased by the hook, the second is at once. */
+.cds-chart-legend__chip .cds-chart-legend__content {
+  opacity: var(--cds-chart-legend-dim, 1);
+}
+
+.cds-chart-legend__chip[aria-pressed='false'] .cds-chart-legend__content {
+  opacity: calc(var(--cds-chart-legend-dim, 1) * var(--cds-chart-legend-off));
+}
+
+.cds-chart-legend__key {
+  display: inline-flex;
+  flex: none;
+  block-size: 8px;
+  inline-size: 14px;
+  line-height: 0;
+
+  /* The key's markup carries a margin for a line of text, logical so it
+     flips with the direction, and read from custom properties; here the gap
+     spaces it. */
+  --cds-chart-swatch-margin-block-end: 0;
+  --cds-chart-swatch-margin-inline-end: 0;
+
+  svg {
+    display: block;
+  }
+}
+
+.cds-chart-legend__value {
+  color: var(--cds-chart-color-primary, var(--cds-chart-legend-value));
+  font-variant-numeric: tabular-nums;
+}

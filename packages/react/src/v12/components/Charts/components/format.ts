@@ -15,19 +15,25 @@ import type {
   ChartNumberFormat,
 } from './types';
 
+/** What a value that isn't a finite number is written as. */
+export const NO_VALUE = '\u2013';
+
 /**
  * A number in a format.
  *
  * @param value The number.
  * @param format The format: `Intl.NumberFormat` options or a function.
  * @param locale The locale.
- * @returns The text.
+ * @returns The text; an en dash for a value that isn't a finite number.
  */
 export function formatChartNumber(
   value: number,
   format?: ChartNumberFormat,
   locale?: string
 ): string {
+  if (!Number.isFinite(value)) {
+    return NO_VALUE;
+  }
   if (typeof format === 'function') {
     return format(value);
   }
@@ -40,9 +46,13 @@ export function formatChartNumber(
  *
  * @param x The position.
  * @param format The chart's format.
- * @returns The text.
+ * @returns The text; an en dash for a position that isn't a finite number
+ *   (a time of NaN would throw).
  */
 export function formatChartX(x: number, format: ChartFormat = {}): string {
+  if (!Number.isFinite(x)) {
+    return NO_VALUE;
+  }
   if (typeof format.x === 'function') {
     return format.x(x);
   }
@@ -79,9 +89,13 @@ export function formatMetric(
  *
  * @param delta The change.
  * @param locale The locale.
- * @returns The text, with its unit.
+ * @returns The text, with its unit; an en dash for a change that isn't a
+ *   finite number.
  */
 export function formatDelta(delta: ChartDelta, locale?: string): string {
+  if (!Number.isFinite(delta.value)) {
+    return NO_VALUE;
+  }
   const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
     Math.abs(delta.value)
   );

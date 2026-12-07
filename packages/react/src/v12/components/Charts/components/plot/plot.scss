@@ -1,0 +1,14 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+/* The plot (Plot.tsx): it fills the slot its card gives it. The chart sizes
+   its canvases to this box. */
+.cds-chart-plot {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}

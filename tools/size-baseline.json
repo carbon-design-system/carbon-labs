@@ -67,6 +67,10 @@
     "raw": 4560,
     "gzip": 2168
   },
+  "ConeChart": {
+    "raw": 23071,
+    "gzip": 9567
+  },
   "ContainedList": {
     "raw": 7457,
     "gzip": 3187

@@ -1945,6 +1945,86 @@
       ]
     },
     {
+      "key": "v12/cone-chart",
+      "id": "cone-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/ConeChart",
+      "stories": [
+        "v12-conechart--default",
+        "v12-conechart--medium",
+        "v12-conechart--large",
+        "v12-conechart--live-update",
+        "v12-conechart--loading",
+        "v12-conechart--empty",
+        "v12-conechart--load-error",
+        "v12-conechart--dark"
+      ],
+      "docs": "v12-conechart--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [],
+      "state": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "duration-slow-01",
+        "duration-fast-01",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "easing-standard-productive"
+      ],
+      "reduced": {
+        "duration-slow-01": "shorter-clock",
+        "duration-fast-01": "shorter-clock",
+        "duration-moderate-01": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "easing-standard-productive": "at-once"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/contained-list",
       "id": "contained-list",
       "kind": "component",

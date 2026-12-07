@@ -167,6 +167,23 @@
       ]
     },
     {
+      "key": "v12/cone-chart",
+      "id": "cone-chart",
+      "title": "V12/ConeChart",
+      "name": "ConeChart",
+      "status": "draft",
+      "docs": "v12-conechart--overview",
+      "firstSentence": "Small multiples: each a measured line and the range it is projected to, such as headroom by region, or load by service.",
+      "summary": "Small multiples: each a measured line and the range it is projected to, such as headroom by region, or load by service. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one multiple for each entry of `multiples`, each in its own frame with no series colors, so there is no series cap and no Other. ```tsx </ChartCard> ```",
+      "sections": [
+        "Data",
+        "Marks",
+        "Hover and keyboard",
+        "Motion",
+        "States"
+      ]
+    },
+    {
       "key": "v12/contained-list",
       "id": "contained-list",
       "title": "V12/ContainedList",

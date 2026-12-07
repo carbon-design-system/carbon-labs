@@ -259,6 +259,29 @@
       }
     },
     {
+      "id": "cone-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ConeChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/cone-chart",
+        "status": "code-only"
+      }
+    },
+    {
       "id": "contained-list",
       "kind": "component",
       "path": "packages/react/src/v12/components/ContainedList",

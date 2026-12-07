@@ -1640,6 +1640,10 @@
             "description": {
               "$ref": "#/$defs/node"
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
+            },
             "hoverSteps": {
               "enum": [
                 "quiet",
@@ -1841,6 +1845,10 @@
             "description": {
               "type": "string"
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
+            },
             "hoverSteps": {
               "enum": [
                 "quiet",
@@ -2029,6 +2037,10 @@
             "description": {
               "$ref": "#/$defs/node"
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
+            },
             "hoverSteps": {
               "enum": [
                 "quiet",
@@ -2211,6 +2223,10 @@
             },
             "description": {
               "$ref": "#/$defs/node"
+            },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
             },
             "hoverSteps": {
               "enum": [

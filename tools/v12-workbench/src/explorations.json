@@ -957,7 +957,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Notification/components/ToastStack.tsx",
-      "line": 204,
+      "line": 205,
       "text": "corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD"
     },
     {

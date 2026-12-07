@@ -1656,6 +1656,19 @@
       ]
     },
     {
+      "id": "status-pips",
+      "axis": "shape",
+      "status": "explore",
+      "what": "A status marked on a plot is a small solid shape: a circle for success, a diamond for warning and a square for danger, each with the circle's area, a rim and a knockout band. A status icon is too large to sit on a line.",
+      "replaces": "Carbon's status icons (`CheckmarkFilled`, `WarningFilled`, `ErrorFilled`) and the status indicator pattern's shape indicators.",
+      "appliesTo": [
+        {
+          "in": "StatusCard",
+          "uses": ["export const PIP_SHAPE"]
+        }
+      ]
+    },
+    {
       "id": "chart-library",
       "axis": "other",
       "status": "explore",

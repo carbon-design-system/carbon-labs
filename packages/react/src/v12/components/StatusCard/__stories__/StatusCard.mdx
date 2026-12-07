@@ -1,0 +1,146 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as StatusCardStories from './StatusCard.stories.tsx';
+
+<Meta of={StatusCardStories} />
+
+# StatusCard
+
+A card for one reading: its health, how fresh it is, where the value stands
+against its limits, and where it is heading. It is built on the chart family's
+`ChartCard`, so the title, the metric and its delta, the buttons, the overflow
+menu, the sizes and the loading, empty and error states are that card's. It
+loads no chart runtime.
+
+<Canvas of={StatusCardStories.Default} />
+
+- **Status:** the health, in the status line: a mark of the kind's own shape
+  (`success`, `warning`, `danger`), its label, and `stamp`, when the data was
+  read. Color is never the only signal.
+- **Freshness:** a pill at the header's end, after the overflow menu (the card's
+  `headerActions`): `live`, `stale`, `failed` or `paused`, each with its own
+  mark, and the reading's age after the word. With `onAction` the pill is a
+  button that pauses, resumes or retries.
+- **Readings:** the receipt strip, one bar per reading in kept slots, so a new
+  reading never moves the others. A reading that is due and has not arrived is a
+  dashed outline at the last value's height: the value holds, and the gap reads
+  as a gap, not as zero.
+- **Meter:** the value on a track against a target and a threshold. A target is
+  an objective; passing it is not an alarm. A threshold is a boundary; the track
+  past it is the warning band.
+- **Forecast:** where the value is heading. With `forecast.points`, the forecast
+  plot; without, a row under the status line: the projection's standing as a
+  mark, a label, and when it gets there.
+
+<Canvas of={StatusCardStories.Stale} />
+
+<Canvas of={StatusCardStories.WithForecast} />
+
+## The forecast plot
+
+Give `forecast` its `points` (the readings, then the projected ones, as the
+chart family's points with `basis: 'projected'`) and the card draws them: the
+readings as a line, the projection as a dotted line in its standing's color, and
+the `limit` as a dashed rule with its label. No chart runtime is loaded.
+
+<Canvas of={StatusCardStories.ForecastPlotWarning} />
+
+- **Pips:** the standing at the latest reading, and at each earlier reading in
+  `marks`, is a small solid shape on the line: a circle for good, a diamond for
+  warning, a square for critical. A new reading leaves the earlier pips where
+  they were. Keep the first and the last x the same between readings, so the
+  line extends and nothing rescales.
+- **A reading's surface:** a press on a pip opens that reading (its standing, as
+  the lane's status icon and label, its time, value and detail) in a popover,
+  from the press. The pips stay on the plot. One is open at a time; the pip
+  again, Escape or a press elsewhere closes it. A press on another pip moves the
+  open surface there.
+- **Keys:** the plot is one tab stop. Left and Right, Home and End move between
+  the readings, earlier to later in either page direction, and an open surface
+  goes along. Enter or Space opens a reading.
+- **Crossing:** where the projection meets the limit: the standing's pip on the
+  limit, a rule down to the floor and a tag that says when. It is part of the
+  plot's text alternative.
+
+<Canvas of={StatusCardStories.WithForecastPlot} />
+
+## A group
+
+`StatusCardGroup` puts several cards in one group, as Carbon v11's `TileGroup`
+groups tiles: `legend` names the group above the cards, and the cards sit side
+by side at their own sizes, wrapping. It is a group, not a fieldset; nothing in
+it is chosen. Without a `legend`, give it an `aria-label`.
+
+<Canvas of={StatusCardStories.Group} />
+
+## Motion
+
+- **A new value** rolls only the characters that change (the chart card's).
+- **The meter** moves its bar from the width on screen, on the clock of the
+  distance it travels. Changed mid-move, it turns from where it is.
+- **The strip** plays its entrance once, as the card mounts: the bars rise from
+  the floor one after another, on the chart family's reveal. After that only a
+  new reading rises, in its slot, and a reading taken away sinks one step
+  faster. An overdue outline fades.
+- **A new status** cuts to its mark, which pops once. A new freshness does the
+  same in the pill: the word leaves, then the new one comes in, and the pill's
+  width follows with it.
+- **The sentences** change in place: the old one leaves, then the new one comes
+  in.
+- **The forecast plot** plays its entrance once: the line draws from the start
+  at a steady pace on the chart family's reveal clock, each pip pops as the line
+  reaches it, then the projection fades in. A new reading is one move on one
+  clock, by the line's travel and no slower than the cap for a move of several
+  parts: the line extends from where it ends, the latest pip rides its end, the
+  pip it leaves stays as that reading's, and the line draws over the old
+  projection. As the line lands, the new projection takes its place and a new
+  standing shows: the pip cuts to its shape and pops, and the dots change color
+  on a fade. A reading taken away draws the line back one step faster with the
+  pip riding it; a pip it passes shrinks to half and is gone, and the projection
+  comes back from under the line. A pointed pip grows on the hover clock. The
+  surface's open and close are the Popover's.
+
+<Canvas of={StatusCardStories.LiveUpdate} />
+
+## Reduced motion
+
+At the reduced level nothing travels: the meter's old bar fades out as the new
+one fades in, new bars and overdue outlines fade in place on the reduced clock,
+and marks, words and sentences change at once. The forecast plot fades in as
+one; a new reading's line, pip and projection fade in place with nothing riding,
+a pip taken away fades out, and a pointed pip is grown at once. At `none` every
+change lands at once.
+
+## Accessibility
+
+- The card is a group named by its title. The metric and delta read as one line.
+- The meter has `role="meter"` with its value, start and end; its value text
+  names the target and the threshold. `meter.label` names it; the default is the
+  card's title.
+- The strip is an image with a text summary: how many readings, the last one,
+  and how many are overdue. `readings.label` replaces it.
+- The forecast plot is a group with a text alternative: the span of the
+  readings, the last value, the limit, the standing and the crossing.
+  `forecast.label` replaces it. Each pip is a button named by its status, value
+  and time (`marks[].label` and `forecast.markLabel` replace the names).
+- A new freshness is announced politely, once per state. The age and the stamp
+  can tick without an announcement.
+- The pill, the overflow menu and the buttons are buttons, in the tab order.
+
+## Right to left
+
+The card, the pill, the status line and the forecast row mirror. The forecast
+plot, the strip and the meter read left to right in either direction, as a value
+axis and a time axis do.
+
+<Canvas of={StatusCardStories.RightToLeft} />
+
+## Content
+
+Labels come from the caller: the status, the freshness word, the target and
+threshold names, the stamp. Numbers format through `Intl` with the card's
+`format` and its `locale`. The defaults ("Live", "No data to show", the strip's
+summary) are English; pass your own for another language.
+
+## Props
+
+<ArgTypes of={StatusCardStories} />

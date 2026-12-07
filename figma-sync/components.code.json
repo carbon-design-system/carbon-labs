@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 804
+    "pending": 822
   },
   "items": [
     {
@@ -9655,6 +9655,221 @@
       "reduced": {},
       "departures": [],
       "stateColors": []
+    },
+    {
+      "key": "v12/status-card",
+      "id": "status-card",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/StatusCard",
+      "stories": [
+        "v12-statuscard--default",
+        "v12-statuscard--success",
+        "v12-statuscard--warning",
+        "v12-statuscard--danger",
+        "v12-statuscard--live",
+        "v12-statuscard--stale",
+        "v12-statuscard--failed",
+        "v12-statuscard--paused",
+        "v12-statuscard--small",
+        "v12-statuscard--medium",
+        "v12-statuscard--large",
+        "v12-statuscard--loading",
+        "v12-statuscard--empty",
+        "v12-statuscard--load-error",
+        "v12-statuscard--with-meter",
+        "v12-statuscard--with-forecast",
+        "v12-statuscard--with-forecast-plot",
+        "v12-statuscard--forecast-plot-warning",
+        "v12-statuscard--forecast-plot-critical",
+        "v12-statuscard--forecast-plot-standing-change",
+        "v12-statuscard--forecast-plot-small",
+        "v12-statuscard--forecast-plot-right-to-left",
+        "v12-statuscard--with-strip",
+        "v12-statuscard--plain",
+        "v12-statuscard--live-update",
+        "v12-statuscard--right-to-left",
+        "v12-statuscard--group"
+      ],
+      "docs": "v12-statuscard--overview",
+      "props": {
+        "feed": {
+          "figma": "VARIANT",
+          "values": [
+            "Error rate",
+            "Storage used",
+            "Queue depth",
+            "Requests per hour"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "actions": {
+          "figma": "BOOLEAN"
+        },
+        "standing": {
+          "figma": "VARIANT",
+          "values": [
+            "success",
+            "warning",
+            "danger"
+          ]
+        }
+      },
+      "notMapped": [
+        "fixture",
+        "moment",
+        "reading"
+      ],
+      "state": [
+        "rest",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "duration-fast-01",
+        "duration-fast-02",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "easing-standard-productive",
+        "easing-entrance-productive",
+        "easing-exit-productive"
+      ],
+      "reduced": {
+        "duration-fast-01": "at-once",
+        "duration-fast-02": "at-once",
+        "duration-moderate-01": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "easing-standard-productive": "at-once",
+        "easing-entrance-productive": "at-once",
+        "easing-exit-productive": "at-once"
+      },
+      "departures": [],
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/StatusCard/components/status-card.scss",
+          "selector": ".cds-status-card__pill--control",
+          "property": "--rollover-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, currentColor 12%, var(--cds-background))",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StatusCard/components/status-card.scss",
+          "selector": ".cds-status-card__pip-rim",
+          "property": "stroke",
+          "state": null,
+          "spaces": [
+            "oklab"
+          ],
+          "expression": "color-mix(in oklab, currentColor 72%, var(--cds-text-primary))",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StatusCard/components/status-card.scss",
+          "selector": ".cds-status-card__pip[data-kind='warning'] .cds-status-card__pip-rim",
+          "property": "stroke",
+          "state": null,
+          "spaces": [
+            "oklab"
+          ],
+          "expression": "var( --cds-status-warning-edge, color-mix(in oklab, currentColor 72%, var(--cds-text-primary)) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/status-indicator",

@@ -1213,6 +1213,25 @@
       "sections": []
     },
     {
+      "key": "v12/status-card",
+      "id": "status-card",
+      "title": "V12/StatusCard",
+      "name": "StatusCard",
+      "status": "draft",
+      "docs": "v12-statuscard--overview",
+      "firstSentence": "A card for one reading: its health, how fresh it is, where the value stands against its limits, and where it is heading.",
+      "summary": "A card for one reading: its health, how fresh it is, where the value stands against its limits, and where it is heading. It is built on the chart family's `ChartCard`, so the title, the metric and its delta, the buttons, the overflow menu, the sizes and the loading, empty and error states are that card's. It loads no chart runtime. - **Freshness:** a pill at the header's end, after the overflow menu (the card's `headerActions`): `live`, `stale`, `failed` or `paused`, each with its own mark, and the reading's age after the word. With `onAction` the pill is a button that pauses, resumes or retries. - **Readings:** the receipt strip, one bar per reading in kept slots, so a new reading never moves the others. A reading that is due and has not arrived is a dashed outline at the last value's height: the value holds, and the gap reads as a gap, not as zero. - **Meter:** the value on a track against a target and a threshold. A target is an objective; passing it is not an alarm. A threshold is a boundary; the track past it is the warning band. - **Forecast:** where the value is heading. With `forecast.points`, the forecast plot; without, a row under the status line: the projection's standing as a mark, a label, and when it gets there.",
+      "sections": [
+        "The forecast plot",
+        "A group",
+        "Motion",
+        "Reduced motion",
+        "Accessibility",
+        "Right to left",
+        "Content"
+      ]
+    },
+    {
       "key": "v12/status-indicator",
       "id": "status-indicator",
       "title": "V12/StatusIndicator",

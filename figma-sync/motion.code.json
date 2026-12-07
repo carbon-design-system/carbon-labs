@@ -6645,6 +6645,82 @@
       ]
     },
     {
+      "key": "v12/status-card",
+      "id": "status-card",
+      "title": "V12/StatusCard",
+      "declared": true,
+      "items": [
+        {
+          "item": "duration-fast-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-fast-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-02"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "easing-standard-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-standard-productive"
+          ]
+        },
+        {
+          "item": "easing-entrance-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-entrance-productive"
+          ]
+        },
+        {
+          "item": "easing-exit-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-exit-productive"
+          ]
+        }
+      ],
+      "states": [
+        "rest",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CueSeverity",
+        "MotionLevel",
+        "STAGGER",
+        "attachRollover",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "playCue",
+        "stepDown",
+        "useFeedbackMotion"
+      ]
+    },
+    {
       "key": "v12/status-indicator",
       "id": "status-indicator",
       "title": "V12/StatusIndicator",

@@ -2105,6 +2105,33 @@
       }
     },
     {
+      "id": "status-card",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/StatusCard",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CueSeverity",
+        "MotionLevel",
+        "STAGGER",
+        "attachRollover",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "playCue",
+        "stepDown",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "46d1704ba1198f9474d941fecfc9eb45164ec81a"
+      },
+      "figma": {
+        "key": "v12/status-card",
+        "status": "code-only"
+      }
+    },
+    {
       "id": "status-indicator",
       "kind": "component",
       "path": "packages/react/src/v12/components/StatusIndicator",

@@ -1,0 +1,66 @@
+{
+  "name": "@carbon-labs/react-status-card",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Carbon Labs - StatusCard for React (v12): a reading, how fresh it is, and where it is heading",
+  "labs": {
+    "status": "draft",
+    "title": "V12 status card"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/carbon-design-system/carbon-labs",
+    "directory": "packages/react/src/v12/components/StatusCard"
+  },
+  "types": "./es/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./es/index.d.ts",
+      "import": "./es/index.js",
+      "require": "./lib/index.js"
+    },
+    "./es/*": "./es/*",
+    "./lib/*": "./lib/*",
+    "./scss/*": "./scss/*"
+  },
+  "files": [
+    "es",
+    "lib",
+    "scss",
+    "telemetry.yml"
+  ],
+  "sideEffects": [
+    "*.scss",
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node ../../../../tasks/build.js",
+    "clean": "rimraf es lib scss",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@carbon-labs/react-charts": "workspace:*",
+    "@carbon-labs/react-disclosure": "workspace:*",
+    "@carbon-labs/react-feedback": "workspace:*",
+    "@carbon-labs/react-popover": "workspace:*",
+    "@carbon-labs/react-status-indicator": "workspace:*",
+    "@carbon-labs/react-theme-zone": "workspace:*",
+    "@carbon-labs/react-util": "workspace:*",
+    "@carbon-labs/v12-motion": "workspace:*",
+    "@carbon-labs/v12-styles": "workspace:*",
+    "@carbon/react": "^1.118.0",
+    "@ibm/telemetry-js": "^1.10.2"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@carbon-labs/utilities": "0.28.0",
+    "@testing-library/react": "^16.1.0",
+    "esbuild": "^0.25.12",
+    "jsdom": "^26.0.0",
+    "vitest": "^4.0.0"
+  }
+}

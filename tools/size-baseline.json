@@ -335,6 +335,10 @@
     "raw": 696,
     "gzip": 439
   },
+  "StatusCard": {
+    "raw": 21980,
+    "gzip": 7770
+  },
   "StatusIndicator": {
     "raw": 2618,
     "gzip": 1262

@@ -48,8 +48,9 @@ describe('@carbon-labs/v12-motion/scss', () => {
         transition: opacity $duration-fast-02 motion(standard, productive);
       }
     `);
+    // The live custom property, its carbon-motion value the fallback.
     expect(css).toContain(
-      'transition: opacity 120ms cubic-bezier(0.4, 0, 0.2, 1);'
+      'transition: opacity var(--cds-motion-duration-fast-02, 120ms) var(--cds-motion-easing-standard-productive, cubic-bezier(0.4, 0, 0.2, 1));'
     );
   });
 
@@ -62,9 +63,11 @@ describe('@carbon-labs/v12-motion/scss', () => {
         c: $duration-moderate-03;
       }
     `);
-    expect(css).toContain('a: cubic-bezier(0, 0, 0.2, 1);');
-    expect(css).toContain('b: 520ms;');
-    expect(css).toContain('c: 300ms;');
+    expect(css).toContain(
+      'a: var(--cds-motion-easing-entrance-productive, cubic-bezier(0, 0, 0.2, 1));'
+    );
+    expect(css).toContain('b: var(--cds-motion-duration-slow-02, 520ms);');
+    expect(css).toContain('c: var(--cds-motion-duration-moderate-03, 300ms);');
   });
 
   it('lands a surface at once under reduced motion', () => {
@@ -83,6 +86,10 @@ describe('@carbon-labs/v12-motion/scss', () => {
     `);
     const guard = css.indexOf('@media (prefers-reduced-motion: no-preference)');
     expect(guard).toBeGreaterThan(-1);
-    expect(css.indexOf('transition-duration: 160ms')).toBeGreaterThan(guard);
+    expect(
+      css.indexOf(
+        'transition-duration: max(var(--cds-motion-duration-moderate-01, 160ms)'
+      )
+    ).toBeGreaterThan(guard);
   });
 });

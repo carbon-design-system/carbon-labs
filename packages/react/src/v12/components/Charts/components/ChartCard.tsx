@@ -44,13 +44,16 @@ import './card.scss';
 /* ============================================================================
  * ChartCard: the card every chart in the family sits in, on the lane's Card.
  *
- *   header    the title, and the overflow menu at its end (Card's own)
+ *   header    the title, and at its end the overflow menu (Card's own) and
+ *             then `headerActions`, the card's own controls (Card's slot)
  *   metric    the big number, its fraction and unit, and the delta: an arrow
  *             and the change, in the delta's kind color (warning: the ink
  *             and its mark). The delta sits at the row's end, or after the
  *             unit (`lg`)
  *   plot      the chart's slot, at the size's plot height; `md` runs it to
  *             the card's edges. The plot stays left to right
+ *   legend    a slot under the plot, in the card's direction (the plot's
+ *             own is fixed), for a SeriesLegend
  *   foot      the headline, the description, the status line and a footer
  *             slot; then the actions as Card's buttons, the first primary
  *   sizes     `sm` 380, `md` the 405 summary card, `lg` 640: geometry, type
@@ -103,6 +106,8 @@ export interface ChartCardProps extends Omit<
   overflowActions?: readonly ChartCardOverflowAction[];
   /** The overflow menu's name. Default "Options". */
   overflowAriaLabel?: string;
+  /** At the header's end, after the overflow menu: the card's own controls (a switch, a status pill). */
+  headerActions?: ReactNode;
   /** `sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`. */
   size?: ChartSize;
   /** What the card shows: its data, a skeleton, its empty state or its error. Default `ready`. */
@@ -113,6 +118,8 @@ export interface ChartCardProps extends Omit<
   errorText?: string;
   /** The card's own theme: `page` (default), `light`, `dark` or `inverse`. */
   theme?: 'page' | 'light' | 'dark' | 'inverse';
+  /** The plot's legend, under it: a `SeriesLegend`. Not shown while loading, or with no data. */
+  legend?: ReactNode;
   /** The plot. */
   children?: ReactNode;
 }
@@ -335,11 +342,13 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
       actions = [],
       overflowActions,
       overflowAriaLabel,
+      headerActions,
       size = 'sm',
       state = 'ready',
       emptyText = 'No data to show',
       errorText = 'The data couldn’t be loaded',
       theme = 'page',
+      legend,
       className,
       style,
       children,
@@ -379,6 +388,8 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
         actionsPlacement="top"
         overflowActions={overflowActions}
         overflowAriaLabel={overflowAriaLabel}
+        // Loading, the card's own controls wait for the data they act on.
+        headerActions={loading ? undefined : headerActions}
         primaryButtonText={primary?.label}
         primaryButtonHref={primary?.href}
         primaryButtonDisabled={primary?.disabled}
@@ -408,6 +419,9 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
             {loading ? null : children}
           </div>
         )}
+        {legend != null && !message && !loading ? (
+          <div className="cds-chart-card__legend">{legend}</div>
+        ) : null}
         {headline != null ||
         description != null ||
         status != null ||

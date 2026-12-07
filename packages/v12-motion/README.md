@@ -29,6 +29,10 @@ import {
 `src/index.ts` lists every export with its source. The list grows with each
 component that is carried over.
 
+One value is the lane's own, not carbon-motion's: `MULTI_BODY_CAP`
+(`src/caps.ts`), the slowest step a motion of more than one body takes, on
+carbon-motion's tokens. The charts time by it.
+
 `@carbon-labs/v12-motion/selection` is carbon-motion's selection layer whole
 (`src/selection.ts`), for a component that re-exports it with `export *`; from
 the root that would re-export the whole seam.

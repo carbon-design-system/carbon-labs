@@ -38,8 +38,6 @@ export function chartCardVars(size: ChartSize): CSSProperties {
   const l = CHART_DESIGN.layout[size];
   const t = CHART_DESIGN.type[size];
   const c = CHART_DESIGN.color;
-  const tip = CHART_DESIGN.tooltip;
-  const tipType = tip.type[tip.size];
   const tracking = Object.fromEntries(
     TRACKING_ROLES.map((role) => [
       `--cds-chart-${role}-tracking`,
@@ -56,6 +54,7 @@ export function chartCardVars(size: ChartSize): CSSProperties {
     '--cds-chart-eyebrow-gap': px(l.eyebrowGap),
     '--cds-chart-gap-above-plot': px(l.gapAbovePlot),
     '--cds-chart-gap-below-plot': px(l.gapBelowPlot),
+    '--cds-chart-legend-gap': px(l.legendGap),
     '--cds-chart-plot-height': px(l.plotHeight),
     '--cds-chart-foot-gap': px(l.footGap),
     '--cds-chart-text-gap': px(l.textGap),
@@ -89,12 +88,6 @@ export function chartCardVars(size: ChartSize): CSSProperties {
     '--cds-chart-color-eyebrow': chartColorVar(c.text.eyebrow),
     '--cds-chart-color-caption': chartColorVar(c.text.caption),
     '--cds-chart-color-rule': chartColorVar(c.text.rule),
-    '--cds-chart-tip-pad-y': px(tip.padding[0]),
-    '--cds-chart-tip-pad-x': px(tip.padding[1]),
-    '--cds-chart-tip-radius': px(tip.radius),
-    '--cds-chart-tip-font': px(tipType.row.fontSize),
-    '--cds-chart-tip-line': px(tipType.row.lineHeight),
-    '--cds-chart-tip-tracking': px(tipType.row.tracking),
   } as CSSProperties;
 }
 

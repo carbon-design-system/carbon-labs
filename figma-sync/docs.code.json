@@ -107,16 +107,20 @@
       "name": "Charts",
       "status": "draft",
       "docs": "v12-charts--overview",
-      "firstSentence": "The base the v12 chart family is built on.",
-      "summary": "The base the v12 chart family is built on. It holds what every chart shares and nothing that draws a plot: the data types, the tuning values (`CHART_DESIGN`), the motion resolved per motion level, the color roles and the series palette, the line constants, the series key, and the card's sizes. The root entry loads no chart runtime, so a card without a plot stays small. The plot's shared pieces come at `@carbon-labs/react-charts/plot`.",
+      "firstSentence": "The base the v12 chart family is built on: the shared data types, motion, colors, card, series legend and keyboard cursor, with nothing that draws a plot.",
+      "summary": "The base the v12 chart family is built on: the shared data types, motion, colors, card, series legend and keyboard cursor, with nothing that draws a plot. The plot's shared pieces are at `@carbon-labs/react-charts/plot`. Each chart family is its own package on top of it.",
       "sections": [
+        "Entries",
         "The chart card",
+        "The series legend",
+        "The keyboard cursor",
         "The family",
         "Color",
         "Data",
         "Sizes",
-        "Reduced motion",
-        "Demo data"
+        "Demo data",
+        "Motion",
+        "Reduced motion"
       ]
     },
     {

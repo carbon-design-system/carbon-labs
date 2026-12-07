@@ -1878,6 +1878,12 @@
       "entry": null
     },
     {
+      "name": "MULTI_BODY_CAP",
+      "kind": "constant",
+      "from": "./caps",
+      "entry": null
+    },
+    {
       "name": "createStillness",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -2787,6 +2793,26 @@
           "tokens": [
             "easing-entrance-productive"
           ]
+        },
+        {
+          "item": "series-focus-dim",
+          "reduced": "shorter-clock",
+          "tokens": []
+        },
+        {
+          "item": "series-focus-weight",
+          "reduced": "shorter-clock",
+          "tokens": []
+        },
+        {
+          "item": "chip-hover",
+          "reduced": "at-once",
+          "tokens": []
+        },
+        {
+          "item": "cursor-move",
+          "reduced": "at-once",
+          "tokens": []
         }
       ],
       "states": [
@@ -2794,7 +2820,10 @@
         "live-update",
         "loading",
         "empty",
-        "error"
+        "error",
+        "series-focus",
+        "series-off",
+        "cursor"
       ],
       "seam": [
         "DURATION_FLOOR_MS",

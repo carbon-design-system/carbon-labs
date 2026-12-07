@@ -42,6 +42,13 @@
     line-height: var(--cds-chart-stamp-line);
   }
 
+  /* The header's end (the overflow menu, then \`headerActions\`) centered on
+     the title's line, whatever its height. */
+  .cds-kit-card__header-actions {
+    block-size: var(--cds-chart-stamp-line);
+    margin-block: 0;
+  }
+
   .cds-kit-card__body {
     display: flex;
     flex-direction: column;
@@ -73,7 +80,6 @@
 .cds-chart-card__number {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--cds-chart-metric-gap);
 }
 
 .cds-chart-card__value,
@@ -171,6 +177,14 @@
   letter-spacing: var(--cds-chart-body-tracking);
   line-height: var(--cds-chart-body-line);
   text-align: center;
+}
+
+/* The legend sits close under the plot; the plot's own gap follows it. */
+.cds-chart-card__legend {
+  margin-block: calc(
+      var(--cds-chart-legend-gap) - var(--cds-chart-gap-below-plot)
+    )
+    var(--cds-chart-gap-below-plot);
 }
 
 /* ── foot ─────────────────────────────────────────────────────────────── */

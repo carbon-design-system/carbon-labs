@@ -2432,12 +2432,20 @@
               "unchecked": "ChartFormat",
               "description": "How the metric is written, and in which locale."
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "At the header's end, after the overflow menu: the card's own controls (a switch, a status pill)."
+            },
             "headline": {
               "$ref": "#/$defs/node",
               "description": "A sentence under the plot that says what the data shows."
             },
             "id": {
               "type": "string"
+            },
+            "legend": {
+              "$ref": "#/$defs/node",
+              "description": "The plot's legend, under it: a `SeriesLegend`. Not shown while loading, or with no data."
             },
             "metric": {
               "type": "object",
@@ -2499,6 +2507,136 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            }
+          }
+        },
+        {
+          "name": "MarkCursor",
+          "required": [
+            "columns",
+            "describe",
+            "label",
+            "series"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "columnAt": {
+              "$ref": "#/$defs/event",
+              "description": "Each column's span. Default: equal columns across the plot."
+            },
+            "columns": {
+              "type": "number",
+              "description": "How many x positions the plot has."
+            },
+            "describe": {
+              "$ref": "#/$defs/event",
+              "description": "A position in words: its x label, its series and its value."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's name, for the list of its positions."
+            },
+            "legend": {
+              "type": "object",
+              "unchecked": "SeriesLegendState",
+              "description": "The legend's state: its hidden series are skipped, and the cursor's series takes its focus."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onMove": {
+              "$ref": "#/$defs/event",
+              "description": "The cursor moved, or left (null). Show the position's band and tooltip here."
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "series": {
+              "type": "array",
+              "unchecked": "readonly SeriesLegendSeries[]",
+              "description": "The plot's series, in the legend's order."
+            }
+          }
+        },
+        {
+          "name": "SeriesLegend",
+          "required": [
+            "items",
+            "legend"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "id": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "unchecked": "readonly SeriesLegendItem[]",
+              "description": "The series, in the order they are drawn."
+            },
+            "label": {
+              "type": "string",
+              "description": "The legend's name. Default \"Series\"."
+            },
+            "legend": {
+              "type": "object",
+              "unchecked": "SeriesLegendState",
+              "description": "The legend's state, from `useSeriesLegend`."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
             }
           }
         }

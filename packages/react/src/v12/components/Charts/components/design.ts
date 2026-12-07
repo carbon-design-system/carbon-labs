@@ -194,8 +194,9 @@ export interface ColorDesign {
     rule: ChartColorRole;
   };
   /**
-   * The tooltip: its fill, text and edge, in the card's own theme (`match`)
-   * or the opposite one (`inverse`).
+   * The tooltip that matches the card (`tooltip.contrast: 'match'`): its
+   * fill, text and edge in the card's own theme. The default, `inverse`, is
+   * the lane Tooltip's inverse fill and ink (`ChartHoverLayer`).
    */
   tooltip: {
     surface: ChartColorRole;
@@ -298,30 +299,13 @@ export interface HoverDesign {
   };
 }
 
-/** A type style the tooltip takes from the theme's type set. */
-export interface TooltipType {
-  token: string;
-  fontSize: number;
-  lineHeight: number;
-  fontWeight: 400 | 600;
-  /** Letter spacing, px. */
-  tracking: number;
-}
-
-/** The tooltip box. */
+/** The tooltip: its surface and how it comes in. Its type, padding and corners are in `hover.scss`. */
 export interface TooltipDesign {
-  padding: [number, number];
-  radius: number;
-  /** The surface: the card's own (`match`) or the opposite theme's (`inverse`). */
+  /** The surface: the lane Tooltip's inverse one (`inverse`), or the card's own (`match`). */
   contrast: 'match' | 'inverse';
   /** It comes in from the pointer. */
   snap: boolean;
   snapProfile: 'none' | 'card' | 'surface';
-  size: 'sm' | 'md';
-  type: Record<
-    'sm' | 'md',
-    { head: TooltipType; row: TooltipType; note: TooltipType }
-  >;
 }
 
 /* ── motion ───────────────────────────────────────────────────────────── */
@@ -410,7 +394,11 @@ export interface StageDesign {
   easing: ChartEasing;
 }
 
-/** The range selector. */
+/**
+ * The range selector. Reserved: no family reads these values yet; the area
+ * chart's brush keeps its own control, so wire a control to them before
+ * adding a second one.
+ */
 export interface RangeDesign {
   mode: 'brush' | 'scrubber' | 'off';
   move: DurationToken;
@@ -451,6 +439,8 @@ export interface ChartLayout {
   eyebrowGap: number;
   gapAbovePlot: number;
   gapBelowPlot: number;
+  /** Between the plot and the card's legend. */
+  legendGap: number;
   plotHeight: number;
   /** The plot runs to the card's edges. */
   plotBleed: boolean;
@@ -513,7 +503,15 @@ export interface ChartDesign {
   stage: StageDesign;
   range: RangeDesign;
   /** The legend: static rows, or series chips that show and hide a series. */
-  legend: { mode: 'static' | 'chips' };
+  legend: {
+    mode: 'static' | 'chips';
+    /** The other series' opacity while one is in focus. */
+    dim: number;
+    /** A series switched off: its chip's content, at this opacity. */
+    off: number;
+    /** The focused series' added stroke, px, in its chip's key and its marks. */
+    weight: number;
+  };
   /** The radials' base track, thinner than the arcs or as wide. */
   radial: { baseThin: boolean };
   area: AreaDesign;
@@ -527,26 +525,14 @@ export interface ChartDesign {
 
 /* ── the values ───────────────────────────────────────────────────────── */
 
+/** The lane Card's corner and padding, px (`$_radius` and `$_pad` in `Card/components/card.scss`, which does not export them): every card size takes both. */
+const CARD_RADIUS = 8;
+const CARD_PAD = 16;
 const STANDARD: ChartEasing = { name: 'standard', mode: 'productive' };
 const ENTRANCE: ChartEasing = { name: 'entrance', mode: 'productive' };
-// body-01 and label-01 letter spacing, as em.
+// body-01 and label-01 letter spacing, as em: the card's body and its captions (label-01).
 const BODY_EM = 0.16 / 14;
 const LABEL_EM = 0.32 / 12;
-const LABEL_01: TooltipType = {
-  token: 'label-01',
-  fontSize: 12,
-  lineHeight: 16,
-  fontWeight: 400,
-  tracking: 0.32,
-};
-const BODY_COMPACT_01: TooltipType = {
-  token: 'body-compact-01',
-  fontSize: 14,
-  lineHeight: 18,
-  fontWeight: 400,
-  tracking: 0.16,
-};
-
 /**
  * Deep-freezes an object, so no reader can change a shared value.
  *
@@ -707,28 +693,9 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
     },
   },
   tooltip: {
-    padding: [8, 12],
-    radius: 8,
-    contrast: 'match',
+    contrast: 'inverse',
     snap: true,
     snapProfile: 'card',
-    size: 'sm',
-    type: {
-      sm: {
-        head: { ...LABEL_01, fontWeight: 600 },
-        row: LABEL_01,
-        note: LABEL_01,
-      },
-      md: {
-        head: {
-          ...BODY_COMPACT_01,
-          token: 'heading-compact-01',
-          fontWeight: 600,
-        },
-        row: BODY_COMPACT_01,
-        note: LABEL_01,
-      },
-    },
   },
   motion: {
     measured: {
@@ -800,7 +767,7 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
     wheelGap: 'moderate-02',
     wheelSettle: 'moderate-01',
   },
-  legend: { mode: 'chips' },
+  legend: { mode: 'chips', dim: 0.55, off: 0.6, weight: 1 },
   radial: { baseThin: false },
   area: {
     fill: 'gradient',
@@ -818,7 +785,7 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
     headline: -0.4 / 27,
     body: BODY_EM,
     stamp: LABEL_EM,
-    caption: 0.72 / 9,
+    caption: LABEL_EM,
   },
   type: {
     sm: {
@@ -842,8 +809,8 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
       stampLine: 17,
       statusIcon: 14,
       statusGap: 9,
-      caption: 9,
-      captionLine: 11,
+      caption: 12,
+      captionLine: 16,
     },
     md: {
       hero: 30,
@@ -866,8 +833,8 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
       stampLine: 16,
       statusIcon: 14,
       statusGap: 8,
-      caption: 9,
-      captionLine: 11,
+      caption: 12,
+      captionLine: 16,
     },
     lg: {
       hero: 34,
@@ -890,20 +857,21 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
       stampLine: 16,
       statusIcon: 14,
       statusGap: 8,
-      caption: 9,
-      captionLine: 11,
+      caption: 12,
+      captionLine: 16,
     },
   },
   layout: {
     sm: {
       width: 380,
-      radius: 10,
-      padX: 26,
-      padTop: 26,
-      padBottom: 26,
+      radius: CARD_RADIUS,
+      padX: CARD_PAD,
+      padTop: CARD_PAD,
+      padBottom: CARD_PAD,
       eyebrowGap: 8,
       gapAbovePlot: 18,
       gapBelowPlot: 18,
+      legendGap: 8,
       plotHeight: 182,
       plotBleed: false,
       footGap: 18,
@@ -912,13 +880,14 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
     },
     md: {
       width: 405,
-      radius: 12,
-      padX: 26,
-      padTop: 26,
-      padBottom: 22,
+      radius: CARD_RADIUS,
+      padX: CARD_PAD,
+      padTop: CARD_PAD,
+      padBottom: CARD_PAD,
       eyebrowGap: 8,
       gapAbovePlot: 20,
       gapBelowPlot: 22,
+      legendGap: 8,
       plotHeight: 186,
       plotBleed: true,
       footGap: 16,
@@ -927,13 +896,14 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
     },
     lg: {
       width: 640,
-      radius: 12,
-      padX: 24,
-      padTop: 22,
-      padBottom: 22,
+      radius: CARD_RADIUS,
+      padX: CARD_PAD,
+      padTop: CARD_PAD,
+      padBottom: CARD_PAD,
       eyebrowGap: 8,
       gapAbovePlot: 20,
       gapBelowPlot: 20,
+      legendGap: 8,
       plotHeight: 186,
       plotBleed: false,
       footGap: 14,

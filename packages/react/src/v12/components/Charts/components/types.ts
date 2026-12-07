@@ -27,6 +27,12 @@ export interface ChartSeries {
   id: string;
   label: string;
   points: ChartPoint[];
+  /**
+   * Set on the series that stands for several: how many. A chart draws it in
+   * the neutral "Other" color, not a palette slot, and names it with its count.
+   * `groupOverflowSeries` sets it; a caller who groups their own can too.
+   */
+  grouped?: number;
 }
 
 /** A number format: `Intl.NumberFormat` options, or a function. */

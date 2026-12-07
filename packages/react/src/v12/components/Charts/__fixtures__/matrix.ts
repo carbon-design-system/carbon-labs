@@ -84,8 +84,10 @@ const HEADROOM = [
  */
 function headroom(size: Size, step: number): ChartFixture<ConeData> {
   const base = size === 'sm' ? 8 : 16;
+  // The window holds `base` readings: a later reading slides it on.
   const readings = base + step;
   const horizon = size === 'sm' ? 3 : 6;
+  const lastX = ORIGIN + (readings - 1) * HOUR * 0.5;
   const multiples: ConeMultiple[] = HEADROOM.map((r, k) => {
     // Readings every half hour; the last of the first set is `now`.
     const at = (i: number) =>
@@ -95,18 +97,22 @@ function headroom(size: Size, step: number): ChartFixture<ConeData> {
     const low = round(Math.max(0, end - spread), 1);
     return {
       label: REGIONS[k],
-      points: range(readings).map((i) => ({
-        x: ORIGIN + i * HOUR * 0.5,
-        y: round(at(i), 1),
+      points: range(base).map((j) => ({
+        x: ORIGIN + (j + step) * HOUR * 0.5,
+        y: round(at(j + step), 1),
       })),
-      cone: { low, high: round(Math.max(0, end) + spread, 1) },
+      cone: {
+        low,
+        high: round(Math.max(0, end) + spread, 1),
+        mid: round(Math.max(0, end), 1),
+        at: lastX + horizon * HOUR,
+      },
       kind: low < FLOOR ? 'danger' : undefined,
     };
   });
   const tightest = multiples.reduce((a, b) =>
     b.cone.low < a.cone.low ? b : a
   );
-  const lastX = ORIGIN + (readings - 1) * HOUR * 0.5;
   return {
     data: { multiples, now: lastX, floor: FLOOR, domain: [0, 60] },
     format: {

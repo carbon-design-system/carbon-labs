@@ -1,0 +1,221 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/** @jsxRuntime automatic */
+
+import {
+  forwardRef,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ForwardRefExoticComponent,
+  type Ref,
+  type RefAttributes,
+} from 'react';
+import {
+  CHART_DESIGN,
+  ChartCard,
+  type ChartFormat,
+  SeriesLegend,
+  useSeriesLegend,
+  type ChartCardProps,
+  type ChartSeries,
+  type ChartTheme,
+} from '@carbon-labs/react-charts';
+import type { PlotHandle } from '@carbon-labs/react-charts/plot';
+import { cx } from '@carbon-labs/react-util';
+import { AreaPlot } from './AreaPlot';
+import type { MarkHoverHandler } from './hover';
+import { dataStep } from './axis';
+import { areaModel, clampRange, plottedSeries } from './model';
+import { RangeBrush } from './RangeBrush';
+import { useSameData } from './shared/stable';
+import { areaLabels, areaSwatch, nameOf, seriesInk } from './text';
+import type { AreaChartData, AreaRange } from './types';
+import './area-chart.scss';
+
+/* ============================================================================
+ * AreaChart: areas over time on the chart family's card. The card's props
+ * (the title, the metric and its delta, the text, the status, the buttons,
+ * `size`, `state` and `theme`) are ChartCard's; the data props draw the
+ * plot.
+ *
+ *   data       `series` measured up to `now` and projected after it,
+ *              `regions`, `domain`, `ticks`, `format`
+ *   range      `range` and `onRangeChange` hold the span in view; without
+ *              `range` the chart holds its own from `defaultRange`
+ *   legend     `chips` (default with more than one series): a chip per
+ *              series shows or hides it, and pointing at one dims the rest;
+ *              `none` leaves it out
+ *   a11y       the plot is an image named by `label` (a summary of the data
+ *              by default) with a keyboard cursor over its slots
+ *   replay     story-only: `AreaChartStory` takes `plotRef`, whose
+ *              `replay()` plays the entrance again. The public component has
+ *              none
+ * ========================================================================== */
+
+export interface AreaChartProps
+  extends Omit<ChartCardProps, 'children' | 'legend'>, AreaChartData {
+  /** The plot's accessible name: what the data shows. By default, a summary of the data. */
+  label?: string;
+}
+
+/** The stories' extras: a ref to the plot, and the hover seam. Not public. */
+export interface AreaChartStoryProps extends AreaChartProps {
+  plotRef?: Ref<PlotHandle>;
+  onMarkHover?: MarkHoverHandler;
+}
+
+const NO_SERIES: readonly ChartSeries[] = [];
+const NO_FORMAT: ChartFormat = {};
+
+/** Areas on the chart family's card, with the stories' extras. Not exported from the package. */
+export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
+  function AreaChart(
+    {
+      series: given,
+      now,
+      regions,
+      range,
+      defaultRange,
+      onRangeChange,
+      domain,
+      ticks,
+      format,
+      legend: legendMode,
+      otherValue,
+      labels,
+      label,
+      plotRef,
+      onMarkHover,
+      className,
+      ...card
+    },
+    ref
+  ) {
+    const words = areaLabels(labels);
+    // At most ten series are drawn: the rest are grouped into Other, here
+    // once, for the legend, the range selector and the plot alike.
+    const series = useMemo(
+      () =>
+        plottedSeries({
+          series: given,
+          otherValue,
+          labels: { other: labels?.other },
+        }),
+      [given, otherValue, labels?.other]
+    );
+    // The range: the caller's when given, else the chart's own.
+    const [own, setOwn] = useState<AreaRange | undefined>(defaultRange);
+    const held = range ?? own;
+    const latestOnRange = useRef(onRangeChange);
+    latestOnRange.current = onRangeChange;
+    const changeRange = useCallback(
+      (next: AreaRange) => {
+        if (range === undefined) {
+          setOwn(next);
+        }
+        latestOnRange.current?.(next);
+      },
+      [range]
+    );
+
+    // More than one series: chips under the plot show, hide and point at each.
+    const keyed = legendMode !== 'none' && series.length > 1;
+    const paint = useRef(() => {});
+    const legend = useSeriesLegend({
+      series: keyed ? series : NO_SERIES,
+      onFrame: () => paint.current(),
+    });
+    const [theme, setTheme] = useState<ChartTheme>('light');
+    const items = keyed
+      ? series.map((s, i) => {
+          const ink = seriesInk(theme, series.length, i, !!s.grouped);
+          return {
+            id: s.id,
+            label: s.label,
+            name: s.grouped ? nameOf(s, words) : undefined,
+            swatch: areaSwatch(ink),
+            color: ink.line,
+          };
+        })
+      : [];
+
+    // The model, built once for the plot and the range selector: a new one
+    // only when the data or the hidden series change.
+    const data = useSameData({ series, now, regions, domain, ticks });
+    const hiddenKey = keyed ? [...legend.hidden].sort().join('\n') : '';
+    const model = useMemo(
+      () => areaModel(data, keyed ? legend.hidden : undefined),
+      // The hidden set is read through its key.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [data, keyed, hiddenKey]
+    );
+    const [lo, hi] = model.extent;
+    const least = dataStep(model);
+    const view = useMemo(
+      () => clampRange([lo, hi], held, least),
+      // A range is read by its ends.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [lo, hi, least, held?.[0], held?.[1]]
+    );
+    const brush = CHART_DESIGN.range.mode !== 'off' && model.slots.length > 1;
+
+    return (
+      <ChartCard
+        {...card}
+        ref={ref}
+        format={format}
+        className={cx('cds-area-chart', className)}
+        legend={
+          brush || keyed ? (
+            <div className="cds-area-chart__below">
+              {brush ? (
+                <RangeBrush
+                  model={model}
+                  view={view}
+                  onChange={changeRange}
+                  theme={theme}
+                  format={format ?? NO_FORMAT}
+                  words={words}
+                />
+              ) : null}
+              {keyed ? (
+                <SeriesLegend
+                  legend={legend}
+                  label={words.legend(card.title)}
+                  items={items}
+                />
+              ) : null}
+            </div>
+          ) : undefined
+        }>
+        <AreaPlot
+          ref={plotRef}
+          model={model}
+          format={format}
+          labels={labels}
+          label={label}
+          view={view}
+          legend={keyed ? legend : undefined}
+          onTheme={setTheme}
+          onMarkHover={onMarkHover}
+          onLegendFrame={(repaint) => {
+            paint.current = repaint;
+          }}
+        />
+      </ChartCard>
+    );
+  }
+);
+AreaChartStory.displayName = 'AreaChart';
+
+/** Areas over time on the chart family's card: measured, then projected. */
+export const AreaChart = AreaChartStory as ForwardRefExoticComponent<
+  AreaChartProps & RefAttributes<HTMLDivElement>
+>;

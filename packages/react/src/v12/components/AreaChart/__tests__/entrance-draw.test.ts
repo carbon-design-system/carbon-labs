@@ -1,0 +1,256 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// The entrance as the option draws it: the option's own render functions at
+// moments of the reveal's clock. The largest series first, the projected dots
+// coming in a column at a time behind each series' front with the flat fill
+// riding them, and the plot as it was at rest.
+
+import { describe, expect, it } from 'vitest';
+import {
+  LINE_WIDTH,
+  resolveChartSkin,
+  type ChartSeries,
+} from '@carbon-labs/react-charts';
+import type { PlotContext } from '@carbon-labs/react-charts/plot';
+import {
+  dotCascade,
+  entranceEnd,
+  entrancePlan,
+  staggerFor,
+} from '../components/entrance';
+import { areaModel, entranceOrder } from '../components/model';
+import { SERIES, areaOption, plotBox, plotScale } from '../components/option';
+
+type Loose = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+const WIDTH = 400;
+const HEIGHT = 300;
+const api = { getWidth: () => WIDTH, getHeight: () => HEIGHT };
+const box = plotBox(WIDTH, HEIGHT);
+
+/** A series: its values at 0, 10, 20 and 30, projected after 10. */
+const series = (id: string, ys: number[]): ChartSeries => ({
+  id,
+  label: id,
+  points: ys.map((y, i) => ({
+    x: i * 10,
+    y,
+    ...(i > 1 ? { basis: 'projected' as const } : {}),
+  })),
+});
+
+/** `small` is the first series given, `big` the second: `big` enters first. */
+const model = () =>
+  areaModel({
+    series: [
+      series('small', [1, 2, 3, 2]),
+      series('big', [5, 8, 9, 7]),
+      series('mid', [2, 3, 6, 4]),
+    ],
+    now: 10,
+  });
+
+/** The option at a moment of the reveal's clock (null: at rest, `Infinity`: settled). */
+function drawAt(t: number, level: PlotContext['level'] = 'full') {
+  const m = model();
+  const plan = entrancePlan(m.lines.length);
+  const context = {
+    theme: 'light',
+    skin: resolveChartSkin('light'),
+    level,
+    reveal: { t, travel: () => ({ duration: 0 }) },
+    dissolve: () => 1,
+  } as unknown as PlotContext;
+  const option = areaOption(m, context, {
+    view: m.extent,
+    plan,
+    hoverSlots: m.slots,
+    instant: true,
+  }) as unknown as { series: Loose[] };
+  const item = (name: string, id: string) => {
+    const s = option.series.find((o) => o.id === name)!;
+    return s.renderItem(
+      { dataIndex: s.data.findIndex((d: Loose) => d.id === id) },
+      api
+    );
+  };
+  return { m, plan, item, scale: plotScale(m, m.extent, WIDTH, HEIGHT) };
+}
+
+const polygons = (group: Loose) =>
+  group.children.filter((c: Loose) => c.type === 'polygon');
+const dots = (group: Loose) =>
+  group.children.filter((c: Loose) => c.type === 'circle');
+const top = (group: Loose) =>
+  group.children.find((c: Loose) => c.name === 'top');
+const rightmost = (points: number[][]) =>
+  points.length ? Math.max(...points.map((p) => p[0])) : -Infinity;
+
+describe('the drawn entrance of many series', () => {
+  it('starts the largest series first, then the others by peak', () => {
+    const { m, plan } = drawAt(0);
+    const place = entranceOrder(m);
+    expect(m.lines.map((l, i) => [l.id, place[i]])).toEqual([
+      ['small', 2],
+      ['big', 0],
+      ['mid', 1],
+    ]);
+    // Half a stagger in: the largest is on its way; the next two have not
+    // started, and have drawn nothing.
+    const early = drawAt(plan.staggerMs / 2);
+    const lineOf = (draw: typeof early, id: string) =>
+      draw.item(SERIES.lines, id).children[0].shape.points.length;
+    expect(lineOf(early, 'big')).toBeGreaterThan(0);
+    expect(lineOf(early, 'mid')).toBe(0);
+    expect(lineOf(early, 'small')).toBe(0);
+    // A stagger and a little more: the second has begun, the third not.
+    const later = drawAt(plan.staggerMs + 20);
+    expect(lineOf(later, 'mid')).toBeGreaterThan(0);
+    expect(lineOf(later, 'small')).toBe(0);
+    // Two staggers in: the third begins.
+    expect(lineOf(drawAt(2 * plan.staggerMs + 20), 'small')).toBeGreaterThan(0);
+  });
+
+  it('lands every series at the stagger-compressed end, and draws the rest after it', () => {
+    const { m, plan } = drawAt(0);
+    expect(m.lines).toHaveLength(3);
+    expect(entranceEnd(plan)).toBe(660 + 2 * staggerFor(3));
+    const settled = drawAt(entranceEnd(plan));
+    // At the end every series is at rest: the dotted line whole, no dots.
+    for (const l of settled.m.lines) {
+      const g = settled.item(SERIES.projected, l.id);
+      expect(dots(g)).toHaveLength(0);
+      expect(top(g).shape.points.length).toBe(l.projected.length);
+    }
+  });
+});
+
+describe('the projected dots in the drawn entrance', () => {
+  const id = 'big';
+
+  it('draws nothing of a series’ projection before its front has passed now', () => {
+    const { item } = drawAt(10);
+    const g = item(SERIES.projected, id);
+    expect(dots(g)).toHaveLength(0);
+    expect(top(g).shape.points).toEqual([]);
+    expect(polygons(g).every((p: Loose) => p.shape.points.length === 0)).toBe(
+      true
+    );
+  });
+
+  it('brings in dots as the front passes them, left to right, popping over their own clock', () => {
+    const { plan, scale } = drawAt(0);
+    // The front a little past now: the dots after now are coming in.
+    const t = plan.travelMs * 0.8;
+    const g = drawAt(t).item(SERIES.projected, id);
+    const popping = dots(g);
+    const cascade = dotCascade(plan, box, t, 0)!;
+    expect(cascade.front).toBeGreaterThan(scale.xNow);
+    expect(popping.length).toBeGreaterThan(0);
+    // Each popping dot is behind the front and after the settled dots, in
+    // order from now, round and the line's width at most, its opacity its pop.
+    let last = -Infinity;
+    let lastOpacity = 1;
+    for (const d of popping) {
+      const { cx, cy, r } = d.shape;
+      expect(cx).toBeGreaterThan(last);
+      expect(cx).toBeGreaterThan(cascade.settled);
+      expect(cx).toBeLessThanOrEqual(cascade.front);
+      expect(d.style.opacity).toBeCloseTo(cascade.pop(cx), 9);
+      expect(d.style.opacity).toBeLessThanOrEqual(lastOpacity + 1e-9);
+      expect(r).toBeLessThanOrEqual(LINE_WIDTH / 2);
+      expect(r).toBeGreaterThan(0);
+      expect(cy).toBeGreaterThan(0);
+      last = cx;
+      lastOpacity = d.style.opacity;
+    }
+    // The dots that are in are the dotted line, as at rest.
+    const line = top(g);
+    expect(line.style.lineDash).toEqual([0, 4]);
+    expect(line.style.lineCap).toBe('round');
+    expect(rightmost(line.shape.points)).toBeLessThanOrEqual(
+      cascade.settled + 1e-9
+    );
+    // Nothing is drawn twice: no popping dot sits on the settled line.
+    expect(rightmost(line.shape.points)).toBeLessThanOrEqual(
+      popping[0].shape.cx
+    );
+    // No random scatter: the same moment draws the same dots.
+    const again = drawAt(t).item(SERIES.projected, id);
+    expect(dots(again).map((d: Loose) => d.shape)).toEqual(
+      popping.map((d: Loose) => d.shape)
+    );
+  });
+
+  it('brings the flat fill in with the dots: no column of it stronger than its own dots', () => {
+    const alphaOf = (fill: string) =>
+      Number(/rgba?\([^)]*?,\s*([\d.]+)\)$/.exec(fill)?.[1] ?? 1);
+    const span = (p: Loose) => {
+      const xs = p.shape.points.map((pt: number[]) => pt[0]);
+      return [Math.min(...xs), Math.max(...xs)];
+    };
+    for (const k of [0.3, 0.5, 0.7, 0.85, 0.95]) {
+      const t = entrancePlan(3).travelMs * k + 80;
+      const { plan, item } = drawAt(t);
+      const cascade = dotCascade(plan, box, t, 0)!;
+      const g = item(SERIES.projected, id);
+      const fills = polygons(g).filter((p: Loose) => p.shape.points.length);
+      expect(fills.length).toBeGreaterThan(0);
+      for (const p of fills) {
+        const [left, right] = span(p);
+        const alpha = alphaOf(p.style.fill);
+        // Never past the front, and never over the flat low alpha.
+        expect(right).toBeLessThanOrEqual(cascade.front + 1e-6);
+        expect(alpha).toBeLessThanOrEqual(0.07 + 1e-9);
+        if (p.name === 'body') {
+          // Whole only behind the dots that are all in.
+          expect(right).toBeLessThanOrEqual(cascade.settled + 1);
+          expect(alpha).toBeCloseTo(0.07, 6);
+        } else {
+          // A slice is at most as strong as the weakest dot in it.
+          expect(alpha).toBeLessThanOrEqual(0.07 * cascade.pop(right) + 1e-9);
+          expect(left).toBeGreaterThanOrEqual(cascade.settled - 1);
+        }
+      }
+      // And no dot sits on a column of fill stronger than the dot itself.
+      for (const d of dots(g)) {
+        for (const p of fills) {
+          const [left, right] = span(p);
+          if (d.shape.cx >= left && d.shape.cx <= right) {
+            expect(alphaOf(p.style.fill)).toBeLessThanOrEqual(
+              0.07 * d.style.opacity + 0.02
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it('is whole when the series’ clock ends: the dotted line over the fill, no tail', () => {
+    const { plan, m } = drawAt(0);
+    // The clock of the series that enters first.
+    const end = drawAt(plan.frontMs).item(SERIES.projected, id);
+    expect(dots(end)).toHaveLength(0);
+    expect(top(end).shape.points.length).toBe(
+      m.lines.find((l) => l.id === id)!.projected.length
+    );
+    expect(polygons(end)).toHaveLength(1);
+    expect(plan.travelMs + plan.dotMs).toBeLessThanOrEqual(plan.frontMs);
+  });
+
+  it('draws a dot cascade only at the full level: reduced and none draw it whole at rest', () => {
+    for (const level of ['reduced', 'none'] as const) {
+      const { item, m } = drawAt(120, level);
+      const g = item(SERIES.projected, id);
+      expect(dots(g)).toHaveLength(0);
+      expect(top(g).shape.points.length).toBe(
+        m.lines.find((l) => l.id === id)!.projected.length
+      );
+    }
+  });
+});

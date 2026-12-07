@@ -1,0 +1,87 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as AreaChartStories from './AreaChart.stories.tsx';
+
+<Meta of={AreaChartStories} />
+
+# AreaChart
+
+Areas over time on the chart family's card: each series measured up to now and
+projected after it. The card's props (the title, the metric and its delta, the
+text, the status, the buttons, the sizes and the loading, empty and error
+states) are `ChartCard`'s; the data props draw the plot.
+
+<Canvas of={AreaChartStories.Default} />
+
+- **Data:** `series` holds the points, x a time in ms; `now` is the last
+  measured time. Between two points the value is read on the line that joins
+  them.
+- **Measured:** a line over a wash of its hue that fades toward the baseline.
+- **Projected:** a dotted line in the series' own color over a solid of its hue
+  at a low alpha, down to the baseline. Where projected areas overlap, the fills
+  show through each other, so many series stay apart.
+- **Regions:** `regions` are labeled windows of time, drawn as quiet bands
+  behind the areas.
+- **Range:** `range` and `onRangeChange` hold the span in view. Leave `range`
+  out and the chart holds its own, from `defaultRange`. Each end of the range
+  selector is a slider's thumb: a pill with a 24px hit area, the Slider's hover,
+  press and keyboard ring, and the arrow, Page and Home and End keys.
+- **Legend:** more than one series is keyed in chips under the plot. A chip
+  hides its series, and pointing at one dims the others. `legend="none"` leaves
+  it out.
+- **Words:** `labels` holds every word the plot writes, each English by default.
+
+<Canvas of={AreaChartStories.MoreSeries} />
+
+## Many series
+
+At most ten areas are drawn, however many series you pass: more would crowd the
+plot and slow it down. The first nine keep their colors; the rest are grouped
+into one neutral area, Other (N), where N is how many it holds. Other is the sum
+of the series it holds at each time; for averages or rates, set
+`otherValue="mean"`. Its chip comes last in the legend, and hiding it hides the
+whole group. `labels.other` and `labels.otherCount` say it in another language.
+
+<Canvas of={AreaChartStories.TwelveSeries} />
+
+## Range selector
+
+A strip under the plot draws every shown series across the whole time, with the
+range in view as a window over it. Drag the window to move it, drag an end to
+resize it, or press the strip to bring the window there. The ends snap to the
+zoom level's buckets: three of the data's steps when the window is wide, the
+data's own step, and halves or tenths of it once the points sit far apart, read
+on the lines between them. The slots the tooltip and the keyboard reach follow
+the same buckets.
+
+Keys on the window: Left and Right move it a bucket, Shift with them widens or
+narrows it at its end, Page Up and Down move it its own width, Home and End take
+it to the ends. Each end takes Left and Right (Shift: ten buckets), Home and
+End. The window and its ends read as times. A range change lands at once.
+
+<Canvas of={AreaChartStories.RangeSelector} />
+
+## Motion
+
+Each series rises behind one front, from the left edge through now into the
+projection, under a soft leading edge; the next series follows a beat later. The
+beat shortens as series are added, so the whole entrance stays within a window
+of the first however many are drawn, and the largest area enters first. The
+projected dots come in a column at a time as the front passes them, and the flat
+fill follows behind them. The rule draws down as the first front crosses now. A
+data change moves every line from where it is. Reduced motion fades in place;
+`none` lands at once.
+
+## Hover and keyboard
+
+A hairline marks the time in hover, with a pip on each shown series' reading
+(hollow when projected), and the tooltip names the time and every shown series'
+value. The first tooltip snaps in; the next ones appear in place. A tap pins it;
+Escape or a tap outside lets it go. Pointing at a legend chip brings its series
+forward and steps the others back, in the chips and the plot together. The plot
+is one tab stop: Left and Right, Home and End move along the times, Up and Down
+between the series, and the hairline, the pips and the tooltip follow, over the
+pointer's. Escape puts the cursor away.
+
+## Props
+
+<ArgTypes of={AreaChartStories} />

@@ -99,6 +99,9 @@
       "id": "bar-chart",
       "kind": "component",
       "path": "packages/react/src/v12/components/BarChart",
+      "id": "area-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/AreaChart",
       "labsStatus": "draft",
       "publishable": false,
       "motion": [
@@ -115,6 +118,7 @@
       },
       "figma": {
         "key": "v12/bar-chart",
+        "key": "v12/area-chart",
         "status": "code-only"
       }
     },

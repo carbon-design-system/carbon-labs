@@ -13,6 +13,16 @@
 
 .#{automation.$namespace-prefix}__header {
   z-index: 8050;
+  /* Override the CDS tokens that the Shadow DOM stylesheet reads internally */
+  --cds-background: var(--clabs-global-header-background-color);
+  --cds-background-hover: var(--clabs-global-header-background-hover);
+  --cds-text-primary: var(--clabs-global-header-text-color);
+  --cds-text-secondary: var(--clabs-global-header-text-secondary);
+  --cds-icon-primary: var(--clabs-global-header-icon-color);
+  --cds-layer: var(--clabs-global-header-background-layer);
+  --cds-link-primary: var(--clabs-global-header-link-color);
+  --cds-link-primary-hover: var(--clabs-global-header-link-hover);
+  --cds-border-subtle: var(--clabs-global-header-border-color);
 }
 
 .#{automation.$namespace-prefix}__header-name {
@@ -42,4 +52,16 @@
 
 .#{automation.$namespace-prefix}__side-nav-items {
   overflow: auto;
+}
+
+.#{automation.$namespace-prefix}__app-switcher-button::part(button) {
+  background-color: transparent;
+
+  &:hover {
+    background-color: var(--clabs-global-header-background-hover);
+  }
+
+  &:active {
+    background-color: var(--cds-background-active);
+  }
 }

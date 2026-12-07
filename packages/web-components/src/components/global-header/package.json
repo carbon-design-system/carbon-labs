@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/wc-global-header",
-  "version": "0.104.0",
+  "version": "0.113.0",
   "author": "Your Name <your@email.com>",
   "publishConfig": {
     "access": "public",
@@ -15,11 +15,12 @@
   },
   "exports": {
     ".": {
-      "default": "./es/wc-global-header.mjs",
-      "types": "./declarations.d.ts"
+      "types": "./declarations.d.ts",
+      "default": "./es/wc-global-header.mjs"
     },
     "./react": "./es/wc-global-header-react.mjs",
-    "./es/*": "./es/*"
+    "./es/*": "./es/*",
+    "./styles.css": "./es/wc-global-header.css"
   },
   "files": [
     "es/",
@@ -46,7 +47,7 @@
     "@web/test-runner": "^0.20.2",
     "codeceptjs": "^3.7.9",
     "selenium-standalone": "^10.0.2",
-    "vite": "^6.4.2",
+    "vite": "^7.3.7",
     "webdriverio": "^9.23.2"
   }
 }

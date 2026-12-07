@@ -1,0 +1,402 @@
+{
+  "AboutModal": {
+    "raw": 1848,
+    "gzip": 757
+  },
+  "Accordion": {
+    "raw": 4288,
+    "gzip": 1885
+  },
+  "ActivityFeed": {
+    "raw": 14651,
+    "gzip": 5870
+  },
+  "AppShell": {
+    "raw": 21103,
+    "gzip": 7730
+  },
+  "Breadcrumb": {
+    "raw": 3030,
+    "gzip": 1310
+  },
+  "Button": {
+    "raw": 12549,
+    "gzip": 4837
+  },
+  "Card": {
+    "raw": 5295,
+    "gzip": 2029
+  },
+  "Charts": {
+    "raw": 28195,
+    "gzip": 10532
+  },
+  "Chat": {
+    "raw": 62514,
+    "gzip": 21189
+  },
+  "ChatInput": {
+    "raw": 13617,
+    "gzip": 5100
+  },
+  "ChatPanels": {
+    "raw": 3905,
+    "gzip": 1791
+  },
+  "ChatThread": {
+    "raw": 2118,
+    "gzip": 946
+  },
+  "ChatsPanel": {
+    "raw": 2860,
+    "gzip": 1313
+  },
+  "Checkbox": {
+    "raw": 4775,
+    "gzip": 1919
+  },
+  "CodeSnippet": {
+    "raw": 6832,
+    "gzip": 2980
+  },
+  "CodeSnippetAlt": {
+    "raw": 4560,
+    "gzip": 2168
+  },
+  "ContainedList": {
+    "raw": 7457,
+    "gzip": 3187
+  },
+  "ContentSwitcher": {
+    "raw": 8092,
+    "gzip": 3358
+  },
+  "ContextualBar": {
+    "raw": 18327,
+    "gzip": 6505
+  },
+  "CopyButton": {
+    "raw": 2947,
+    "gzip": 1386
+  },
+  "DataTable": {
+    "raw": 19429,
+    "gzip": 7001
+  },
+  "DatePicker": {
+    "raw": 13123,
+    "gzip": 4758
+  },
+  "DatePickerV2": {
+    "raw": 31029,
+    "gzip": 12053
+  },
+  "DescriptionList": {
+    "raw": 2019,
+    "gzip": 943
+  },
+  "Disclosure": {
+    "raw": 7042,
+    "gzip": 2983
+  },
+  "Dropdown": {
+    "raw": 47128,
+    "gzip": 15495
+  },
+  "DurationBar": {
+    "raw": 790,
+    "gzip": 504
+  },
+  "EasingGraph": {
+    "raw": 3699,
+    "gzip": 1834
+  },
+  "EmptyState": {
+    "raw": 4813,
+    "gzip": 1996
+  },
+  "Feedback": {
+    "raw": 45763,
+    "gzip": 16097
+  },
+  "FileChip": {
+    "raw": 4795,
+    "gzip": 2091
+  },
+  "FileUploader": {
+    "raw": 13166,
+    "gzip": 5110
+  },
+  "FilterPanel": {
+    "raw": 9635,
+    "gzip": 3710
+  },
+  "FormLayout": {
+    "raw": 8204,
+    "gzip": 3325
+  },
+  "FullPageError": {
+    "raw": 4900,
+    "gzip": 2060
+  },
+  "HistoryRail": {
+    "raw": 5012,
+    "gzip": 2266
+  },
+  "IconMotion": {
+    "raw": 313,
+    "gzip": 215
+  },
+  "Illustrations": {
+    "raw": 2509,
+    "gzip": 1355
+  },
+  "InlineEdit": {
+    "raw": 9337,
+    "gzip": 3736
+  },
+  "JobsTray": {
+    "raw": 9296,
+    "gzip": 3591
+  },
+  "JumpTo": {
+    "raw": 11802,
+    "gzip": 4876
+  },
+  "KeyboardShortcut": {
+    "raw": 5236,
+    "gzip": 2116
+  },
+  "KitDefaults": {
+    "raw": 3122,
+    "gzip": 1327
+  },
+  "Link": {
+    "raw": 1542,
+    "gzip": 799
+  },
+  "List": {
+    "raw": 648,
+    "gzip": 299
+  },
+  "ListReflow": {
+    "raw": 4894,
+    "gzip": 2173
+  },
+  "Loading": {
+    "raw": 7797,
+    "gzip": 3211
+  },
+  "MegaButton": {
+    "raw": 3337,
+    "gzip": 1628
+  },
+  "Menu": {
+    "raw": 29284,
+    "gzip": 10368
+  },
+  "Modal": {
+    "raw": 27161,
+    "gzip": 10445
+  },
+  "MotionIcons": {
+    "raw": 96128,
+    "gzip": 32071
+  },
+  "Notification": {
+    "raw": 29272,
+    "gzip": 11104
+  },
+  "NotificationsPanel": {
+    "raw": 17653,
+    "gzip": 6592
+  },
+  "NumberInput": {
+    "raw": 10241,
+    "gzip": 4178
+  },
+  "OptionsTile": {
+    "raw": 7540,
+    "gzip": 3220
+  },
+  "PageHeader": {
+    "raw": 25693,
+    "gzip": 9147
+  },
+  "Pagination": {
+    "raw": 6708,
+    "gzip": 2728
+  },
+  "PaginationNav": {
+    "raw": 10048,
+    "gzip": 4185
+  },
+  "Popover": {
+    "raw": 15550,
+    "gzip": 6329
+  },
+  "Processing": {
+    "raw": 14888,
+    "gzip": 6503
+  },
+  "ProgressBar": {
+    "raw": 7291,
+    "gzip": 3125
+  },
+  "ProgressIndicator": {
+    "raw": 8960,
+    "gzip": 3443
+  },
+  "ProgressRing": {
+    "raw": 8373,
+    "gzip": 3349
+  },
+  "Props": {
+    "raw": 846,
+    "gzip": 457
+  },
+  "RadioButton": {
+    "raw": 4369,
+    "gzip": 1754
+  },
+  "ReasoningTrace": {
+    "raw": 4441,
+    "gzip": 1580
+  },
+  "RecipeRenderer": {
+    "raw": 39032,
+    "gzip": 10102
+  },
+  "Recipes": {
+    "raw": 14489,
+    "gzip": 5566
+  },
+  "RollText": {
+    "raw": 6994,
+    "gzip": 3050
+  },
+  "Scroller": {
+    "raw": 8759,
+    "gzip": 3761
+  },
+  "Search": {
+    "raw": 8617,
+    "gzip": 3528
+  },
+  "Select": {
+    "raw": 6297,
+    "gzip": 2398
+  },
+  "SelectList": {
+    "raw": 7667,
+    "gzip": 3256
+  },
+  "SelectionKit": {
+    "raw": 19406,
+    "gzip": 7415
+  },
+  "SessionSwitcher": {
+    "raw": 1705,
+    "gzip": 849
+  },
+  "ShimmerText": {
+    "raw": 6159,
+    "gzip": 2696
+  },
+  "SideNav": {
+    "raw": 37052,
+    "gzip": 14247
+  },
+  "SidePanel": {
+    "raw": 11516,
+    "gzip": 4574
+  },
+  "Slider": {
+    "raw": 32999,
+    "gzip": 12764
+  },
+  "Snap": {
+    "raw": 696,
+    "gzip": 439
+  },
+  "StatusIndicator": {
+    "raw": 2618,
+    "gzip": 1262
+  },
+  "StepFlow": {
+    "raw": 6907,
+    "gzip": 2910
+  },
+  "StructuredList": {
+    "raw": 6034,
+    "gzip": 2256
+  },
+  "SystemMessage": {
+    "raw": 964,
+    "gzip": 477
+  },
+  "Tabs": {
+    "raw": 24301,
+    "gzip": 9366
+  },
+  "Tag": {
+    "raw": 7825,
+    "gzip": 3330
+  },
+  "TagSet": {
+    "raw": 12279,
+    "gzip": 5037
+  },
+  "Tearsheet": {
+    "raw": 12238,
+    "gzip": 4866
+  },
+  "TextArea": {
+    "raw": 8612,
+    "gzip": 3218
+  },
+  "TextInput": {
+    "raw": 18250,
+    "gzip": 6529
+  },
+  "ThemeZone": {
+    "raw": 2612,
+    "gzip": 1231
+  },
+  "Tile": {
+    "raw": 8839,
+    "gzip": 3223
+  },
+  "TimePicker": {
+    "raw": 3839,
+    "gzip": 1629
+  },
+  "Toggle": {
+    "raw": 4457,
+    "gzip": 1784
+  },
+  "Toggletip": {
+    "raw": 2879,
+    "gzip": 1208
+  },
+  "Toolbar": {
+    "raw": 16060,
+    "gzip": 6247
+  },
+  "Tooltip": {
+    "raw": 12144,
+    "gzip": 4465
+  },
+  "TreeView": {
+    "raw": 14318,
+    "gzip": 5783
+  },
+  "UserAvatar": {
+    "raw": 2144,
+    "gzip": 1083
+  },
+  "Util": {
+    "raw": 12666,
+    "gzip": 5102
+  }
+}

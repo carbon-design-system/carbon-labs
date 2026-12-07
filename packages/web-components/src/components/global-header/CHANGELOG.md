@@ -3,6 +3,75 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.113.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.112.0...%40carbon-labs%2Fwc-global-header%400.113.0) (2026-11-19)
+
+### Features
+
+* **global-header:** more theming ([#1526](https://github.com/carbon-design-system/carbon-labs/issues/1526)) ([4ecb6b6](https://github.com/carbon-design-system/carbon-labs/commit/4ecb6b6f14122ea0a7bf9e2f50d63cdef2e64c0c))
+
+
+# [0.112.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.111.0...%40carbon-labs%2Fwc-global-header%400.112.0) (2026-11-16)
+
+### Bug Fixes
+
+* **global-header:** Change app switcher icon colours on hover ([#1521](https://github.com/carbon-design-system/carbon-labs/issues/1521)) ([da34337](https://github.com/carbon-design-system/carbon-labs/commit/da343376d7ee77fdf99aa434d73924438aac0076))
+
+
+# [0.111.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.110.0...%40carbon-labs%2Fwc-global-header%400.111.0) (2026-11-12)
+
+### Bug Fixes
+
+* **global-header:** remove domain from storybook url ([#1517](https://github.com/carbon-design-system/carbon-labs/issues/1517)) ([0190a00](https://github.com/carbon-design-system/carbon-labs/commit/0190a00532a3a1d1ab69c0130a030e1c2a61f298))
+
+
+# [0.110.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.109.0...%40carbon-labs%2Fwc-global-header%400.110.0) (2026-11-12)
+
+**Note:** Version bump only for package @carbon-labs/wc-global-header
+
+
+
+
+
+# [0.109.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.108.0...%40carbon-labs%2Fwc-global-header%400.109.0) (2026-11-10)
+
+**Note:** Version bump only for package @carbon-labs/wc-global-header
+
+
+
+
+
+# [0.108.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.107.0...%40carbon-labs%2Fwc-global-header%400.108.0) (2026-11-09)
+
+**Note:** Version bump only for package @carbon-labs/wc-global-header
+
+
+
+
+
+# [0.107.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.106.0...%40carbon-labs%2Fwc-global-header%400.107.0) (2026-11-05)
+
+**Note:** Version bump only for package @carbon-labs/wc-global-header
+
+
+
+
+
+# [0.106.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.105.0...%40carbon-labs%2Fwc-global-header%400.106.0) (2026-11-04)
+
+**Note:** Version bump only for package @carbon-labs/wc-global-header
+
+
+
+
+
+# [0.105.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-global-header%400.104.0...%40carbon-labs%2Fwc-global-header%400.105.0) (2026-11-04)
+
+**Note:** Version bump only for package @carbon-labs/wc-global-header
+
+
+
+
+
 # [0.104.0](https://github.com/carbon-design-system/carbon-labs/compare/@carbon-labs/wc-global-header@0.103.0...@carbon-labs/wc-global-header@0.104.0) (2026-10-14)
 
 **Note:** Version bump only for package @carbon-labs/wc-global-header

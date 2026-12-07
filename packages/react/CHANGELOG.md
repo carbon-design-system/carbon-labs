@@ -3,6 +3,382 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.260.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.259.0...%40carbon-labs%2Freact%400.260.0) (2026-12-01)
+
+### Bug Fixes
+
+* **v12-chat-input:** shell fill in dark, 682 max width, menu widths ([#1532](https://github.com/carbon-design-system/carbon-labs/issues/1532)) ([f283ad8](https://github.com/carbon-design-system/carbon-labs/commit/f283ad820167098ee1992dd3b51e92a7c0cd11e9)), closes [#1489](https://github.com/carbon-design-system/carbon-labs/issues/1489)
+* **v12-tooltip:** use Carbon tokens, declare the proposals it makes ([#1530](https://github.com/carbon-design-system/carbon-labs/issues/1530)) ([d1a64ae](https://github.com/carbon-design-system/carbon-labs/commit/d1a64ae50f29f4168c1ce2d77e7fd522e550b7be)), closes [#0f62fe](https://github.com/carbon-design-system/carbon-labs/issues/0f62fe)
+* **v12:** Tooltip and ChatInput follow-ups: hero tokens, v12 dark slot ([#1546](https://github.com/carbon-design-system/carbon-labs/issues/1546)) ([e7ab752](https://github.com/carbon-design-system/carbon-labs/commit/e7ab752dcefae7c57337c50496e3927b384fe745)), closes [#161616](https://github.com/carbon-design-system/carbon-labs/issues/161616)
+
+
+# [0.259.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.258.0...%40carbon-labs%2Freact%400.259.0) (2026-11-22)
+
+### Features
+
+* **v12-scenes:** add a behavior tier that checks every frame ([#1539](https://github.com/carbon-design-system/carbon-labs/issues/1539)) ([9b9c237](https://github.com/carbon-design-system/carbon-labs/commit/9b9c237d32212914dbfe9df32fdadee4c233a86a))
+
+
+# [0.258.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.257.0...%40carbon-labs%2Freact%400.258.0) (2026-11-21)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.257.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.256.0...%40carbon-labs%2Freact%400.257.0) (2026-11-21)
+
+### Bug Fixes
+
+* **v12-mega-button:** add the proposals README the ledger reads ([#1529](https://github.com/carbon-design-system/carbon-labs/issues/1529)) ([bc7c9de](https://github.com/carbon-design-system/carbon-labs/commit/bc7c9de4b38830fef737d7a22cb2b0487f506f55))
+
+
+# [0.256.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.255.0...%40carbon-labs%2Freact%400.256.0) (2026-11-20)
+
+### Bug Fixes
+
+* **v12-file-chip:** mark every video chip with the video badge ([#1531](https://github.com/carbon-design-system/carbon-labs/issues/1531)) ([ef258a2](https://github.com/carbon-design-system/carbon-labs/commit/ef258a2c6e57aa2ddd0fea7f828f7d562bac5f0d))
+* **v12-keyboard-shortcut:** borderless keycap, centred caps, proposals ([#1528](https://github.com/carbon-design-system/carbon-labs/issues/1528)) ([c9d6a8f](https://github.com/carbon-design-system/carbon-labs/commit/c9d6a8f1e88ef99ece2eb83c36558d2f4ab81b4c)), closes [high-contrast](https://github.com/hi/issues/contrast)
+
+
+# [0.255.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.254.0...%40carbon-labs%2Freact%400.255.0) (2026-11-17)
+
+### Bug Fixes
+
+* **v12:** compile the v12 Storybook's sheets without a byte-order mark ([#1525](https://github.com/carbon-design-system/carbon-labs/issues/1525)) ([46f2773](https://github.com/carbon-design-system/carbon-labs/commit/46f277353a08c34f2b4205dd02ee0a01b650a104))
+
+
+# [0.254.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.253.0...%40carbon-labs%2Freact%400.254.0) (2026-11-13)
+
+### Bug Fixes
+
+* **v12:** measure right-to-left places from the edge they run from ([#1518](https://github.com/carbon-design-system/carbon-labs/issues/1518)) ([39f13cf](https://github.com/carbon-design-system/carbon-labs/commit/39f13cf85f699af82e0be29e1749881dfbb79ca0))
+* **v12:** names, states and focus for assistive tech, with tests ([#1520](https://github.com/carbon-design-system/carbon-labs/issues/1520)) ([dd912f6](https://github.com/carbon-design-system/carbon-labs/commit/dd912f69556900ae344dd5e004b05e7549862c5e))
+
+### Features
+
+* **v12-charts:** the chart card on the lane's card ([#1515](https://github.com/carbon-design-system/carbon-labs/issues/1515)) ([7c54669](https://github.com/carbon-design-system/carbon-labs/commit/7c546694cb7e6061eb69bc54f21796ccd0daebec))
+* **v12-charts:** the chart skin and palette on v12 tokens ([#1514](https://github.com/carbon-design-system/carbon-labs/issues/1514)) ([0ba4246](https://github.com/carbon-design-system/carbon-labs/commit/0ba4246a8b93bfed88686f1580c9507724875c55))
+* **v12-chat:** a dictation button that listens to a live level ([#1513](https://github.com/carbon-design-system/carbon-labs/issues/1513)) ([f9d78c0](https://github.com/carbon-design-system/carbon-labs/commit/f9d78c045261406b0d09d6f934a07a0b731531b0))
+
+
+# [0.253.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.252.0...%40carbon-labs%2Freact%400.253.0) (2026-11-12)
+
+### Bug Fixes
+
+* **menu:** declare the loading package ComboButton imports ([#1508](https://github.com/carbon-design-system/carbon-labs/issues/1508)) ([a916417](https://github.com/carbon-design-system/carbon-labs/commit/a9164171b1df515a90f8d91be736dabbda8bb172))
+
+
+# [0.252.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.251.0...%40carbon-labs%2Freact%400.252.0) (2026-11-12)
+
+### Bug Fixes
+
+* **react:** mirror the v12 slider's dots sweep, size its ring ([#1511](https://github.com/carbon-design-system/carbon-labs/issues/1511)) ([9c64098](https://github.com/carbon-design-system/carbon-labs/commit/9c64098c1b8b633506885217afc134c9a920ed2c))
+* **react:** place v12 pieces a script positions from the left ([#1509](https://github.com/carbon-design-system/carbon-labs/issues/1509)) ([8549041](https://github.com/carbon-design-system/carbon-labs/commit/854904164a35b5e2fca0d92731f320ff68b3f745))
+
+
+# [0.251.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.250.0...%40carbon-labs%2Freact%400.251.0) (2026-11-12)
+
+* feat(menu)!: move SplitButton into Menu as ComboButton (#1504) ([fd01143](https://github.com/carbon-design-system/carbon-labs/commit/fd0114342c8a5daadfba3b353a2582a012b90aa9)), closes [#1504](https://github.com/carbon-design-system/carbon-labs/issues/1504)
+
+### BREAKING CHANGES
+
+* the @carbon-labs/react-split-button package is removed.
+  SplitButton is now ComboButton in @carbon-labs/react-menu, with no alias:
+  SplitButtonProps, SplitButtonKinds, SplitButtonSizes, SplitButtonVariants
+  and their types are ComboButton's, and its class is cds-combo-button.
+  OverflowMenu's trigger is named by its tooltip (aria-labelledby) instead
+  of aria-label.
+
+  * chore(v12-menu): mark the variant props the departures registry lists
+
+  Menu's variant-prop mark sat above corners after corners moved in; it
+  now sits on variant. OverflowMenu's new variant prop gets its mark too.
+
+  * chore(v12-import): list ComboButton's departures where it lives
+
+  The registry named SplitButton, which is gone; its departure from
+  Carbon's ComboButton is listed under the file in the menu package.
+
+  * chore: regenerate the lane's generated files
+
+
+# [0.250.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.249.0...%40carbon-labs%2Freact%400.250.0) (2026-11-11)
+
+### Features
+
+* **v12-selection-kit:** one selection list model for tabs and lists ([#1503](https://github.com/carbon-design-system/carbon-labs/issues/1503)) ([e189a83](https://github.com/carbon-design-system/carbon-labs/commit/e189a83e5d68b3851ca9088be97bafd5b7287b8f))
+
+
+# [0.249.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.248.0...%40carbon-labs%2Freact%400.249.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12:** right-to-left arrow keys and overlay slides in chat and toolbar ([#1501](https://github.com/carbon-design-system/carbon-labs/issues/1501)) ([5089696](https://github.com/carbon-design-system/carbon-labs/commit/5089696e2914e904aba852b53045a477eb72dfd4))
+
+
+# [0.248.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.247.0...%40carbon-labs%2Freact%400.248.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.247.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.246.0...%40carbon-labs%2Freact%400.247.0) (2026-11-11)
+
+### Features
+
+* **v12-charts:** the chart base package and demo data ([#1499](https://github.com/carbon-design-system/carbon-labs/issues/1499)) ([f06c799](https://github.com/carbon-design-system/carbon-labs/commit/f06c799a104acfc7acdf938a77920941c521939c))
+
+
+# [0.246.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.245.0...%40carbon-labs%2Freact%400.246.0) (2026-11-11)
+
+### Bug Fixes
+
+* **react:** mirror the v12 slider and toggle in right to left ([#1498](https://github.com/carbon-design-system/carbon-labs/issues/1498)) ([7dde0e1](https://github.com/carbon-design-system/carbon-labs/commit/7dde0e1bb169d192bdd772f41a7432c7cb1166aa))
+
+
+# [0.245.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.244.0...%40carbon-labs%2Freact%400.245.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.244.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.243.0...%40carbon-labs%2Freact%400.244.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.243.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.242.0...%40carbon-labs%2Freact%400.243.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12-selection-kit:** place markers from the left in right to left ([#1495](https://github.com/carbon-design-system/carbon-labs/issues/1495)) ([159cbaa](https://github.com/carbon-design-system/carbon-labs/commit/159cbaa774c4a8a8ff973c7bccb1047c82b2e904))
+
+
+# [0.242.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.241.0...%40carbon-labs%2Freact%400.242.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.241.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.240.0...%40carbon-labs%2Freact%400.241.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12-review:** skip the accessibility scan on the review app story ([#1493](https://github.com/carbon-design-system/carbon-labs/issues/1493)) ([d71dc92](https://github.com/carbon-design-system/carbon-labs/commit/d71dc92a1c0c0ca032798bc4d4c3b6ac517f66c9))
+
+
+# [0.240.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.239.0...%40carbon-labs%2Freact%400.240.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12-chat:** keep shut chat panels inert on React 19 ([#1491](https://github.com/carbon-design-system/carbon-labs/issues/1491)) ([8b1c2c2](https://github.com/carbon-design-system/carbon-labs/commit/8b1c2c2d81206d7b1538464d466679b6aa60acc4))
+
+
+# [0.239.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.238.0...%40carbon-labs%2Freact%400.239.0) (2026-11-11)
+
+### Features
+
+* **v12:** only the v12 themes, with v12 zones and surface tokens ([#1489](https://github.com/carbon-design-system/carbon-labs/issues/1489)) ([6d03269](https://github.com/carbon-design-system/carbon-labs/commit/6d03269f97e98a9b127da062fe9ee4642154c103)), closes [#f4f4f4](https://github.com/carbon-design-system/carbon-labs/issues/f4f4f4)
+
+
+# [0.238.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.237.0...%40carbon-labs%2Freact%400.238.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12:** tile hover and radio motion, tiles on the review home, lighter blur ([#1488](https://github.com/carbon-design-system/carbon-labs/issues/1488)) ([1e2bc5c](https://github.com/carbon-design-system/carbon-labs/commit/1e2bc5cb21e8ef27d1ab3449bc97aac389f3958c))
+
+
+# [0.237.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.236.0...%40carbon-labs%2Freact%400.237.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12:** menu corners, tooltip spacing, pagination swap, reach, jumps, lists ([#1487](https://github.com/carbon-design-system/carbon-labs/issues/1487)) ([c9c9153](https://github.com/carbon-design-system/carbon-labs/commit/c9c91530f21ee611c717c97f4a8a73d9fccd6b9c))
+
+
+# [0.236.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.235.0...%40carbon-labs%2Freact%400.236.0) (2026-11-11)
+
+* fix(shimmer-text)!: one text layer; contextual bar corners (#1486) ([2de89c7](https://github.com/carbon-design-system/carbon-labs/commit/2de89c7b11d78b69ffdcd74d2ca68ac8f455012a)), closes [#1486](https://github.com/carbon-design-system/carbon-labs/issues/1486)
+
+### BREAKING CHANGES
+
+* removed `motion.weight` and `motion.weightAt`, and the
+  exports `SHIMMER_WEIGHT_EM`, `shimmerStroke`, `solveShimmerRest`,
+  `solveShimmerBand`, `ShimmerWeight` and `ShimmerWeightAt`, with
+  `SHIMMER_TEXT.weight`, `restContrast` and `bandContrast`.
+
+  * fix(contextual-bar): keep the inverse bar's corners round
+
+  On inverse, the bar carries the opposite theme's class, and that class
+  paints its element's background: a square box under the rounded
+  surface. While the bar snaps, its clip rounds the box, so the corners
+  looked right in motion and went square at rest. The bar now paints no
+  background, and its fill is the surface's alone, on the corners the
+  clip shares.
+
+  The stories nest what the source page does: the selection's actions are
+  a small toolbar of ghost icon buttons, and the status and unsaved-changes
+  bars take text buttons. Outlined buttons took the bar's 2px corner step
+  and read as boxes.
+
+  * chore: regenerate the design sync's snapshots
+
+
+# [0.235.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.234.0...%40carbon-labs%2Freact%400.235.0) (2026-11-11)
+
+### Bug Fixes
+
+* **react:** v12 surfaces grow from their cause in RTL and fold back ([#1485](https://github.com/carbon-design-system/carbon-labs/issues/1485)) ([d416820](https://github.com/carbon-design-system/carbon-labs/commit/d416820b62baf23869bf65ce41fe28d2dbf895f6))
+
+
+# [0.234.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.233.0...%40carbon-labs%2Freact%400.234.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12-review:** nav fold, mark, type and scrollers ([#1484](https://github.com/carbon-design-system/carbon-labs/issues/1484)) ([75a5b8b](https://github.com/carbon-design-system/carbon-labs/commit/75a5b8b12536e1f9562b7022514d3060859c3441))
+
+
+# [0.233.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.232.0...%40carbon-labs%2Freact%400.233.0) (2026-11-11)
+
+### Performance Improvements
+
+* **v12:** Processing, TextInput, chat shell, motion icons, DatePickerV2 ([#1481](https://github.com/carbon-design-system/carbon-labs/issues/1481)) ([c7ee5a7](https://github.com/carbon-design-system/carbon-labs/commit/c7ee5a7fb0761b6191561d13ad2e3daf45e008c2))
+
+
+# [0.232.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.231.0...%40carbon-labs%2Freact%400.232.0) (2026-11-11)
+
+### Features
+
+* **v12-import:** make departures.json the only source of departures ([#1478](https://github.com/carbon-design-system/carbon-labs/issues/1478)) ([1829a50](https://github.com/carbon-design-system/carbon-labs/commit/1829a50bea3a61d21206ac435eecc40dad7ffe34))
+
+
+# [0.231.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.230.0...%40carbon-labs%2Freact%400.231.0) (2026-11-11)
+
+### Features
+
+* **v12-import:** a departures registry, and the marks it places ([#1477](https://github.com/carbon-design-system/carbon-labs/issues/1477)) ([da48f6d](https://github.com/carbon-design-system/carbon-labs/commit/da48f6d5c0f5a943110ff482d85e80800bde4ea1))
+
+
+# [0.230.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.229.0...%40carbon-labs%2Freact%400.230.0) (2026-11-11)
+
+### Bug Fixes
+
+* **v12:** right-to-left keys, refs, group status, Popover aliases, Card ([#1480](https://github.com/carbon-design-system/carbon-labs/issues/1480)) ([60a3ee4](https://github.com/carbon-design-system/carbon-labs/commit/60a3ee495eff11566bfa431020ff4393096eb220))
+
+
+# [0.229.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.228.0...%40carbon-labs%2Freact%400.229.0) (2026-11-11)
+
+### Features
+
+* **v12:** shared direction, roving and announcer helpers, style mixins ([#1479](https://github.com/carbon-design-system/carbon-labs/issues/1479)) ([f12c43a](https://github.com/carbon-design-system/carbon-labs/commit/f12c43a834b0eb88ad4840fd0af682c1e2188833))
+
+
+# [0.228.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.227.0...%40carbon-labs%2Freact%400.228.0) (2026-11-11)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.227.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.226.0...%40carbon-labs%2Freact%400.227.0) (2026-11-10)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.226.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.225.0...%40carbon-labs%2Freact%400.226.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 review app, catalog and console ([#1468](https://github.com/carbon-design-system/carbon-labs/issues/1468)) ([f81b7fc](https://github.com/carbon-design-system/carbon-labs/commit/f81b7fcc42309574a22ec6a8691ebf342f217542))
+
+
+# [0.225.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.224.0...%40carbon-labs%2Freact%400.225.0) (2026-11-10)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.224.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.223.0...%40carbon-labs%2Freact%400.224.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 content, layouts, patterns and chat stack, waves 6-8 ([#1467](https://github.com/carbon-design-system/carbon-labs/issues/1467)) ([2176069](https://github.com/carbon-design-system/carbon-labs/commit/21760691f0e41a7e965193757f58e731e8174b57))
+
+
+# [0.223.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.222.0...%40carbon-labs%2Freact%400.223.0) (2026-11-10)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.222.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.221.0...%40carbon-labs%2Freact%400.222.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 form controls and overlays, wave 5 ([#1465](https://github.com/carbon-design-system/carbon-labs/issues/1465)) ([87172a9](https://github.com/carbon-design-system/carbon-labs/commit/87172a9be29d16f668d211db2280f9fcf488eef4))
+
+
+# [0.221.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.220.0...%40carbon-labs%2Freact%400.221.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 controls, wave 4 ([#1462](https://github.com/carbon-design-system/carbon-labs/issues/1462)) ([0303db9](https://github.com/carbon-design-system/carbon-labs/commit/0303db98af6a4c1ac5338b777c4fec3dd8386f07))
+
+
+# [0.220.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.219.0...%40carbon-labs%2Freact%400.220.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 surfaces and selection, wave 3 ([#1461](https://github.com/carbon-design-system/carbon-labs/issues/1461)) ([c751d0a](https://github.com/carbon-design-system/carbon-labs/commit/c751d0a9926bdf8930581e2343df0a5c216f6028))
+
+
+# [0.219.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.218.0...%40carbon-labs%2Freact%400.219.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 feedback and loading, wave 2 ([#1460](https://github.com/carbon-design-system/carbon-labs/issues/1460)) ([080b1b2](https://github.com/carbon-design-system/carbon-labs/commit/080b1b27b08a747102e03405e923502ba5b657bb))
+
+
+# [0.218.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.217.0...%40carbon-labs%2Freact%400.218.0) (2026-11-10)
+
+### Features
+
+* **react:** the v12 foundations, wave 1 ([#1459](https://github.com/carbon-design-system/carbon-labs/issues/1459)) ([9c1bab9](https://github.com/carbon-design-system/carbon-labs/commit/9c1bab9e7588535b0fbd7aac6ee9f04dd81e34a2))
+
+
+# [0.217.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.216.0...%40carbon-labs%2Freact%400.217.0) (2026-11-09)
+
+### Features
+
+* **motion-icons:** the v12 motion icons, core, React and web components ([#1458](https://github.com/carbon-design-system/carbon-labs/issues/1458)) ([30b913d](https://github.com/carbon-design-system/carbon-labs/commit/30b913d0fc7b0ae56923227f5942263ff044012c))
+
+
+# [0.216.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.215.0...%40carbon-labs%2Freact%400.216.0) (2026-11-09)
+
+### Features
+
+* **v12-motion:** the v12 motion seam and shared styles ([#1452](https://github.com/carbon-design-system/carbon-labs/issues/1452)) ([47dedf1](https://github.com/carbon-design-system/carbon-labs/commit/47dedf17591c83c2417187229188aaed6d6add87))
+* **v12-workbench:** the v12 workbench in the v12 Storybook ([#1453](https://github.com/carbon-design-system/carbon-labs/issues/1453)) ([fffe37e](https://github.com/carbon-design-system/carbon-labs/commit/fffe37ef9b214b1b28a8ae4a107ea473b5db6765))
+
+
 # [0.215.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.214.0...%40carbon-labs%2Freact%400.215.0) (2026-10-21)
 
 ### Features

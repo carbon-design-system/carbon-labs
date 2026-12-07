@@ -1,0 +1,50 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// Story-only layout, on Carbon's tokens.
+@use '@carbon/styles/scss/theme' as *;
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/type' as *;
+
+// The foot of a conversation: the page, with room above for the menus and
+// the command list to open into.
+.chat-input-story__page {
+  // The composer in Carbon's 640 content column. The text sits 24 in from the
+  // box's edge and the send button's glyph 16 in from the other (8 padding, 8
+  // inside the 32 button), so 640 + 24 + 8 + 8 puts both on the column's
+  // edges; the 2 is the hairline either side: 682.
+  --cds-chat-input-max-inline-size: calc(
+    40rem + #{$spacing-06} + #{$spacing-03} + #{$spacing-03} + 2px
+  );
+
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: $spacing-07;
+  background-color: $background;
+  gap: $spacing-05;
+  min-block-size: 32rem;
+}
+
+.chat-input-story__page > .cds--chat-input {
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.chat-input-story__sent {
+  @include type-style('body-01');
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0;
+  margin: 0;
+  color: $text-primary;
+  gap: $spacing-03;
+  list-style: none;
+}

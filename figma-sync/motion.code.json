@@ -3590,6 +3590,67 @@
       ]
     },
     {
+      "key": "v12/dot-matrix",
+      "id": "dot-matrix",
+      "title": "V12/DotMatrix",
+      "declared": true,
+      "items": [
+        {
+          "item": "duration-slow-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "easing-standard-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-standard-productive"
+          ]
+        },
+        {
+          "item": "easing-entrance-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-entrance-productive"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ]
+    },
+    {
       "key": "v12/dropdown",
       "id": "dropdown",
       "title": "V12/Dropdown",

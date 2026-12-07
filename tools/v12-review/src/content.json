@@ -549,6 +549,36 @@
       "status": "draft"
     }
   },
+  "V12/DotMatrix": {
+    "title": "DotMatrix",
+    "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week,\nrequests by hour and region. It is the plot of a `ChartCard`, which gives it its\nsize, its title and its loading, empty and error states. It loads the chart\nruntime (ECharts, a peer).\n\nIt draws one dot for each cell, in a few shades of one color. It takes no list\nof series, so there is no series cap and no Other.\n\n```tsx\n</ChartCard>\n```",
+    "sections": [
+      {
+        "title": "Data",
+        "text": "- **`cells[row][column]`** holds the values, one row of numbers for each entry\n  in `rows`.\n- **`now`** is the last measured column. Columns after it are projected, and a\n  dotted rule stands between them with its label (`nowLabel`, \"Now\" by default).\n  Leave it out and every column is measured.\n- **`format`** writes the values in the tooltip and the cursor's text, through\n  `Intl` in its locale.\n- **`label`** names the plot: say what the data shows."
+      },
+      {
+        "title": "Marks",
+        "text": "- **Measured:** dots of one size, in a few shades of the neutral. The shade\n  steps follow the data: two for each doubling from the lowest value to the\n  highest, from three to five. Two close values read as the same step.\n- **Projected:** the dot's area follows its value, so the largest is as wide as\n  a measured dot. It is solid, under a dotted ring."
+      },
+      {
+        "title": "Hover and keyboard",
+        "text": "- **Hover:** the cell nearest the pointer takes a hairline ring round its dot\n  and shows its tooltip: its day and week, whether it is measured or projected,\n  its value, and for a measured dot its shade step. The first tooltip snaps in;\n  the next ones appear in place. A tap pins it; Escape or a tap outside lets it\n  go.\n- **Keyboard:** the plot is one tab stop. ← and → move along the columns, ↑ and\n  ↓ along the rows, Home and End to the ends; Escape puts the cursor away. The\n  ring and the tooltip follow it, over the pointer's. In right to left the plot\n  stays left to right, and so do the arrows.\n- **Accessibility:** the plot is an image named by `label`. The cursor is a list\n  box with one option for each column, read as its cell: \"Tue, Wk 3: 9.1,\n  projected\"."
+      },
+      {
+        "title": "Motion",
+        "text": "- **Entrance:** once, as a sweep from the top left to the bottom right. The\n  projected dots and the rule start a beat after the measured dots begin.\n- **Data change:** the entrance never replays. A projected dot travels to its\n  new size; a dot whose column became measured enters as a measured one; the\n  rule and its label move on the same clock.\n\n- **Reduced motion:** nothing moves. The plot fades in place on the family's one\n  reduced fade; the ring and the tooltip appear and go at once.\n- **No motion:** everything lands at once."
+      },
+      {
+        "title": "States",
+        "text": "`loading`, `empty` and `error` draw nothing in the plot; a `ChartCard` shows\nthem in its own words."
+      }
+    ],
+    "facts": {
+      "tests": true,
+      "status": "draft"
+    }
+  },
   "V12/Dropdown": {
     "title": "Dropdown",
     "summary": "A field that opens a floating list. `Dropdown` chooses one option, and\n`ComboBox` is a Dropdown you can type into, its list filtered as you type.\n`MultiSelect` chooses many, with a check column and a count tag in the field,\nand `FilterableMultiSelect` puts its list under the ComboBox's field. They take\nCarbon's props. The field is the text input's, with its label, status mark and\none message line. The list is the Menu's surface, at the field's width, five and\na half rows tall; it flips to stay on screen. `type=\"inline\"` puts the label\nbeside a quiet field. The skeletons are the forms while their values load.",

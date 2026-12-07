@@ -6980,6 +6980,102 @@
       "components": []
     },
     {
+      "name": "@carbon-labs/react-dot-matrix",
+      "folder": "DotMatrix",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "components": [
+        {
+          "name": "DotMatrix",
+          "required": [
+            "cells",
+            "columns",
+            "label",
+            "rows"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "cells": {
+              "type": "array",
+              "unchecked": "readonly (readonly number[])[]",
+              "description": "The values: `cells[row][column]`."
+            },
+            "columns": {
+              "type": "array",
+              "unchecked": "readonly string[]",
+              "description": "One label for each column, left to right."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How values are written in the tooltip, and in which locale."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: say what the data shows."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured column. Columns after it are projected, and a rule"
+            },
+            "nowLabel": {
+              "type": "string",
+              "description": "The rule's label. Default \"Now\"."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "rows": {
+              "type": "array",
+              "unchecked": "readonly string[]",
+              "description": "One label for each row, top to bottom."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the plot shows: `ready` draws the data. Any other state draws"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-dropdown",
       "folder": "Dropdown",
       "labsStatus": "draft",

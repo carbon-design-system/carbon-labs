@@ -1,0 +1,90 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as DotMatrixStories from './DotMatrix.stories.tsx';
+
+<Meta of={DotMatrixStories} />
+
+# DotMatrix
+
+One value for each row and column, drawn as dots: sign-ins by weekday and week,
+requests by hour and region. It is the plot of a `ChartCard`, which gives it its
+size, its title and its loading, empty and error states. It loads the chart
+runtime (ECharts, a peer).
+
+<Canvas of={DotMatrixStories.Default} />
+
+It draws one dot for each cell, in a few shades of one color. It takes no list
+of series, so there is no series cap and no Other.
+
+```tsx
+<ChartCard title="Sign-ins by day" size="sm">
+  <DotMatrix
+    label="Sign-ins by weekday and week"
+    rows={['Mon', 'Tue', 'Wed']}
+    columns={['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4']}
+    cells={[
+      [8, 9, 10, 11],
+      [8, 9, 10, 11],
+      [7, 8, 9, 10],
+    ]}
+    now={1}
+    format={{ value: { maximumFractionDigits: 1 }, locale: 'en-US' }}
+  />
+</ChartCard>
+```
+
+## Data
+
+- **`cells[row][column]`** holds the values, one row of numbers for each entry
+  in `rows`.
+- **`now`** is the last measured column. Columns after it are projected, and a
+  dotted rule stands between them with its label (`nowLabel`, "Now" by default).
+  Leave it out and every column is measured.
+- **`format`** writes the values in the tooltip and the cursor's text, through
+  `Intl` in its locale.
+- **`label`** names the plot: say what the data shows.
+
+## Marks
+
+- **Measured:** dots of one size, in a few shades of the neutral. The shade
+  steps follow the data: two for each doubling from the lowest value to the
+  highest, from three to five. Two close values read as the same step.
+- **Projected:** the dot's area follows its value, so the largest is as wide as
+  a measured dot. It is solid, under a dotted ring.
+
+<Canvas of={DotMatrixStories.Large} />
+
+## Hover and keyboard
+
+- **Hover:** the cell nearest the pointer takes a hairline ring round its dot
+  and shows its tooltip: its day and week, whether it is measured or projected,
+  its value, and for a measured dot its shade step. The first tooltip snaps in;
+  the next ones appear in place. A tap pins it; Escape or a tap outside lets it
+  go.
+- **Keyboard:** the plot is one tab stop. ← and → move along the columns, ↑ and
+  ↓ along the rows, Home and End to the ends; Escape puts the cursor away. The
+  ring and the tooltip follow it, over the pointer's. In right to left the plot
+  stays left to right, and so do the arrows.
+- **Accessibility:** the plot is an image named by `label`. The cursor is a list
+  box with one option for each column, read as its cell: "Tue, Wk 3: 9.1,
+  projected".
+
+## Motion
+
+- **Entrance:** once, as a sweep from the top left to the bottom right. The
+  projected dots and the rule start a beat after the measured dots begin.
+- **Data change:** the entrance never replays. A projected dot travels to its
+  new size; a dot whose column became measured enters as a measured one; the
+  rule and its label move on the same clock.
+
+<Canvas of={DotMatrixStories.LiveUpdate} />
+
+- **Reduced motion:** nothing moves. The plot fades in place on the family's one
+  reduced fade; the ring and the tooltip appear and go at once.
+- **No motion:** everything lands at once.
+
+## States
+
+`loading`, `empty` and `error` draw nothing in the plot; a `ChartCard` shows
+them in its own words.
+
+<Canvas of={DotMatrixStories.Loading} />

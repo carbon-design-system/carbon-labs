@@ -103,6 +103,10 @@
     "raw": 7042,
     "gzip": 2983
   },
+  "DotMatrix": {
+    "raw": 14471,
+    "gzip": 5905
+  },
   "Dropdown": {
     "raw": 47128,
     "gzip": 15495

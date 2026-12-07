@@ -466,6 +466,29 @@
       }
     },
     {
+      "id": "dot-matrix",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/DotMatrix",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/dot-matrix",
+        "status": "code-only"
+      }
+    },
+    {
       "id": "dropdown",
       "kind": "component",
       "path": "packages/react/src/v12/components/Dropdown",

@@ -2983,6 +2983,90 @@
       "stateColors": []
     },
     {
+      "key": "v12/dot-matrix",
+      "id": "dot-matrix",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/DotMatrix",
+      "stories": [
+        "v12-dotmatrix--default",
+        "v12-dotmatrix--medium",
+        "v12-dotmatrix--large",
+        "v12-dotmatrix--live-update",
+        "v12-dotmatrix--all-measured",
+        "v12-dotmatrix--loading",
+        "v12-dotmatrix--empty",
+        "v12-dotmatrix--load-error",
+        "v12-dotmatrix--dark"
+      ],
+      "docs": "v12-dotmatrix--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "measured": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [],
+      "state": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "duration-slow-01",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "easing-standard-productive",
+        "easing-entrance-productive"
+      ],
+      "reduced": {
+        "duration-slow-01": "shorter-clock",
+        "duration-moderate-01": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "easing-standard-productive": "at-once",
+        "easing-entrance-productive": "at-once"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/dropdown",
       "id": "dropdown",
       "kind": "component",

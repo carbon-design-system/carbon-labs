@@ -279,6 +279,23 @@
       ]
     },
     {
+      "key": "v12/dot-matrix",
+      "id": "dot-matrix",
+      "title": "V12/DotMatrix",
+      "name": "DotMatrix",
+      "status": "draft",
+      "docs": "v12-dotmatrix--overview",
+      "firstSentence": "One value for each row and column, drawn as dots: sign-ins by weekday and week, requests by hour and region.",
+      "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week, requests by hour and region. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one dot for each cell, in a few shades of one color. It takes no list of series, so there is no series cap and no Other. ```tsx </ChartCard> ```",
+      "sections": [
+        "Data",
+        "Marks",
+        "Hover and keyboard",
+        "Motion",
+        "States"
+      ]
+    },
+    {
       "key": "v12/dropdown",
       "id": "dropdown",
       "title": "V12/Dropdown",

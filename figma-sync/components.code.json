@@ -1214,7 +1214,11 @@
         "chip-hover": "at-once",
         "cursor-move": "at-once"
       },
-      "departures": [],
+      "departures": [
+        "explore: chart-library",
+        "explore: chart-projected-fill",
+        "explore: chart-reveal"
+      ],
       "stateColors": [
         {
           "file": "packages/react/src/v12/components/Charts/components/legend.scss",

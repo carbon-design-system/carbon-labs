@@ -1330,6 +1330,48 @@
       "status": "draft"
     }
   },
+  "V12/RadialChart": {
+    "title": "RadialChart",
+    "summary": "Rings against a limit, in a chart card. Each ring is a value against its\nmaximum, drawn as a measured arc and, where the value is heading higher, a\nprojected arc after it. One ring is a half ring, a gauge. More are concentric\nfull rings with a legend beside them. At most six rings are drawn, so it stays\nunder the ten-series cap of the other charts: there is no Other.",
+    "sections": [
+      {
+        "title": "Data",
+        "text": "- **`rings`:** each has a `label`, a `value`, a `max`, and an optional\n  `projected` value. A plot holds at most six rings; the rest are not drawn or\n  listed. A number that is not finite is read as 0 (a projection, as none).\n- **`threshold`:** a `value` and a `label`. One straight tick crosses the whole\n  stack there and carries the label. Rings with different maxima put the limit\n  at a different angle each, so each of those keeps its own tick.\n- **`span`:** `half` or `full`. One ring is half and more are full, unless you\n  say otherwise. An expandable card ignores it: closed it is a half ring, open\n  it is full."
+      },
+      {
+        "title": "The limit and a ring's color",
+        "text": "A ring keeps its palette color while it is well under the limit. From 80% of the\nlimit it turns the warning color, and at the limit and past it the error color.\nOn the light theme the warning arc has an outline in Carbon's yellow-50, so it\nkeeps 3:1 against the card. With no `threshold` the rings are always their\npalette colors.\n\nColor is not the only cue. The tick, where the arc ends against it, the limit's\nlabel, the legend's value and the tooltip (it says \"Reached\" once a ring is at\nthe limit, and the limit's tooltip gives the headroom) carry the same meaning,\nand the plot's name gives every value and the limit in words."
+      },
+      {
+        "title": "Expanding",
+        "text": "Set `expanded`, or `onExpandedChange`, and the card gets a button that changes\nits size. Closed, it is a compact half ring on the `size` you give it. Open, it\nis the large card: full rings, the legend and the description."
+      },
+      {
+        "title": "Sizes and states",
+        "text": "`size` is the card's: `sm` 380px, `md` 405px and `lg` 640px. `state` is `ready`,\n`loading`, `empty` or `error`."
+      },
+      {
+        "title": "Motion",
+        "text": "- **Entrance:** the rings grow from the center out on one clock, the gaps\n  between them holding on every frame. Then the limit's ticks turn into place\n  and the projected arcs dissolve in.\n- **A data change:** each arc moves from where it is. Nothing replays.\n- **Expanding:** the card's box opens and the content glides with it: the\n  number, its unit and delta, the status line and each legend row ride from\n  where they were, glyph on glyph. The headline re-wraps, so it rides and fades.\n  The description only the open card has, so it arrives on the headline's glide.\n  The stack of rings runs as one, so the gaps hold; each ring's arc opens a step\n  after the one outside it. Closing is a step quicker.\n- **Hover:** the ring under the pointer shows its tooltip, with a pip on its\n  tip; the other rings stay as they are. The first tooltip snaps in; the next\n  ones appear in place. A tap pins it; Escape or a tap outside lets it go."
+      },
+      {
+        "title": "Words",
+        "text": "`labels` sets the words the chart writes, for another language: the tooltip's\nrows (`now`, `projected`, `limit`, `headroom`, `reached`), the word for a\nprojection in the plot's name (`basisProjected`), the legend's name (`rings`)\nand the expand button's (`expand`, `collapse`). Each defaults to the English."
+      },
+      {
+        "title": "Accessibility",
+        "text": "The plot is an image named by `label`. By default the name is every ring's\nvalues and the limit, in words. The legend lists the same values as text."
+      },
+      {
+        "title": "Reduced motion",
+        "text": "At the reduced level the plot fades in place, and a data change cross-fades. At\n`none` everything lands at once."
+      }
+    ],
+    "facts": {
+      "tests": true,
+      "status": "draft"
+    }
+  },
   "V12/RadioButton": {
     "title": "RadioButton",
     "summary": "A circle for choosing one option from a group. `RadioButton` and\n`RadioButtonGroup` take Carbon's props, plus `timeScale`. The group holds the\nchoice, its legend and one message line; it is in a row by default. `RadioMark`\nis the circle and dot alone, for a control that draws a radio it doesn't own.\nGiven its radio as `children`, it is the circle with its motion, for a control\nthat owns one. `RadioButtonSkeleton` is the radio button while it loads.",

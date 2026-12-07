@@ -5747,6 +5747,102 @@
       ]
     },
     {
+      "key": "v12/radial-chart",
+      "id": "radial-chart",
+      "title": "V12/RadialChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "chartReveal-front",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-front"
+          ]
+        },
+        {
+          "item": "chartReveal-move",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-move"
+          ]
+        },
+        {
+          "item": "chartReveal-phaseGap",
+          "reduced": "at-once",
+          "tokens": [
+            "chartReveal-phaseGap"
+          ]
+        },
+        {
+          "item": "chartReveal-rule",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-rule"
+          ]
+        },
+        {
+          "item": "chartReveal-dissolve",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-dissolve"
+          ]
+        },
+        {
+          "item": "pattern-relayout-distance-steps",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "pattern-relayout-distance-steps"
+          ]
+        },
+        {
+          "item": "series-focus-dim",
+          "reduced": "shorter-clock",
+          "tokens": []
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "duration-slow-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-fast-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-02"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "live-update",
+        "expand",
+        "collapse",
+        "ring-focus",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "clamp01",
+        "createFrameDriver",
+        "motionTokens",
+        "staggerSteps",
+        "usePrefersReducedMotion"
+      ]
+    },
+    {
       "key": "v12/radio-button",
       "id": "radio-button",
       "title": "V12/RadioButton",

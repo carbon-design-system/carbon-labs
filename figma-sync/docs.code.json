@@ -1015,6 +1015,26 @@
       ]
     },
     {
+      "key": "v12/radial-chart",
+      "id": "radial-chart",
+      "title": "V12/RadialChart",
+      "name": "RadialChart",
+      "status": "draft",
+      "docs": "v12-radialchart--overview",
+      "firstSentence": "Rings against a limit, in a chart card.",
+      "summary": "Rings against a limit, in a chart card. Each ring is a value against its maximum, drawn as a measured arc and, where the value is heading higher, a projected arc after it. One ring is a half ring, a gauge. More are concentric full rings with a legend beside them. At most six rings are drawn, so it stays under the ten-series cap of the other charts: there is no Other.",
+      "sections": [
+        "Data",
+        "The limit and a ring's color",
+        "Expanding",
+        "Sizes and states",
+        "Motion",
+        "Words",
+        "Accessibility",
+        "Reduced motion"
+      ]
+    },
+    {
       "key": "v12/radio-button",
       "id": "radio-button",
       "title": "V12/RadioButton",

@@ -1727,6 +1727,30 @@
       }
     },
     {
+      "id": "radial-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/RadialChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "clamp01",
+        "createFrameDriver",
+        "motionTokens",
+        "staggerSteps",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/radial-chart",
+        "status": "code-only"
+      }
+    },
+    {
       "id": "radio-button",
       "kind": "component",
       "path": "packages/react/src/v12/components/RadioButton",

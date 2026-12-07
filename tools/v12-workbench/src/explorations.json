@@ -135,7 +135,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Card/components/Card.tsx",
-      "line": 128,
+      "line": 132,
       "text": "api: logical-positions — Placement values are logical, `start` and `end`, so they follow the reading direction. TBD"
     },
     {
@@ -149,6 +149,46 @@
       "file": "packages/react/src/v12/components/Card/components/card.scss",
       "line": 54,
       "text": "hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD"
+    }
+  ],
+  "V12/Charts": [
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/fill.ts",
+      "line": 150,
+      "text": "chart-projected-fill — A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/reveal.ts",
+      "line": 256,
+      "text": "chart-reveal — A chart arrives once, in three phases: the measured marks on one front from left to right, the now rule, then the projected marks dissolving in. A data change moves marks from where they are and never replays it. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/runtime.ts",
+      "line": 17,
+      "text": "chart-library — Charts draw on ECharts, each mark a custom series, with only the parts a chart family uses registered when its plot mounts. TBD"
+    }
+  ],
+  "V12/Charts/Plot": [
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/fill.ts",
+      "line": 150,
+      "text": "chart-projected-fill — A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/reveal.ts",
+      "line": 256,
+      "text": "chart-reveal — A chart arrives once, in three phases: the measured marks on one front from left to right, the now rule, then the projected marks dissolving in. A data change moves marks from where they are and never replays it. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/runtime.ts",
+      "line": 17,
+      "text": "chart-library — Charts draw on ECharts, each mark a custom series, with only the parts a chart family uses registered when its plot mounts. TBD"
     }
   ],
   "V12/ChatInput": [

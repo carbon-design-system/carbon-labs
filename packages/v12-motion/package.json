@@ -60,9 +60,9 @@
   },
   "dependencies": {
     "@carbon-labs/motion-charts": "^0.1.2",
-    "@carbon-labs/motion-core": "^0.1.1",
+    "@carbon-labs/motion-core": "^0.1.3",
     "@carbon-labs/motion-gpu": "^0.1.2",
-    "@carbon-labs/motion-react": "^0.1.1"
+    "@carbon-labs/motion-react": "^0.1.3"
   },
   "peerDependencies": {
     "echarts": "~6.1.0",

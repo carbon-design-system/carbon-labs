@@ -2,7 +2,7 @@
   "schema": "v12-figma/motion@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.1.1",
+    "carbonMotion": "0.1.3",
     "contract": "docs/v12/motion-contract.md"
   },
   "levels": [
@@ -366,7 +366,7 @@
       "status": "exploring",
       "value": {
         "lead": "auto",
-        "leadShare": 0.55,
+        "leadShare": 0.5,
         "in": {
           "lead": "entrance-productive",
           "follow": "entrance-expressive"
@@ -439,6 +439,53 @@
       }
     },
     {
+      "name": "pattern-hover-intent-close",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 80,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-hover-intent-grace",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 400,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-hover-intent-open",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 80,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-hover-intent-side-nav-open",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 220,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-jump-out-share",
+      "css": "--cds-motion-pattern-jump-out-share",
+      "type": "number",
+      "status": "exploring",
+      "value": 0.3333333333333333
+    },
+    {
       "name": "pattern-loading",
       "css": null,
       "type": "carbon-motion.loading",
@@ -499,6 +546,16 @@
       ]
     },
     {
+      "name": "pattern-relayout-page-cap",
+      "css": null,
+      "type": "carbon-motion.travel-cap",
+      "status": "exploring",
+      "value": {
+        "value": 220,
+        "unit": "ms"
+      }
+    },
+    {
       "name": "pattern-relayout-reflow",
       "css": null,
       "type": "carbon-motion.reflow",
@@ -510,6 +567,16 @@
         "enter": "moderate-01",
         "exit": "fast-02",
         "inPlace": "moderate-01"
+      }
+    },
+    {
+      "name": "pattern-rollover-expressive",
+      "css": null,
+      "type": "carbon-motion.rollover-expressive",
+      "status": "exploring",
+      "value": {
+        "slower": 2,
+        "edge": 1
       }
     },
     {
@@ -726,7 +793,7 @@
       "type": "carbon-motion.snap-profile",
       "status": "exploring",
       "value": {
-        "out": "fast-02"
+        "minIn": "fast-02"
       }
     },
     {
@@ -755,6 +822,7 @@
         "timing": "own",
         "in": "fast-01",
         "out": "fast-00",
+        "exitDeparture": true,
         "contentIn": "fast-01",
         "contentOut": "fast-00",
         "contentOffset": 1,
@@ -797,11 +865,32 @@
       "value": "660ms"
     },
     {
+      "name": "pattern-stillness-burst-window",
+      "css": "--cds-motion-pattern-stillness-burst-window",
+      "type": "carbon-motion.stillness-window",
+      "status": "exploring",
+      "value": "200ms"
+    },
+    {
       "name": "pattern-stillness-window",
       "css": "--cds-motion-pattern-stillness-window",
       "type": "carbon-motion.stillness-window",
       "status": "exploring",
       "value": "400ms"
+    },
+    {
+      "name": "pattern-view-sweep-soft-min",
+      "css": "--cds-motion-pattern-view-sweep-soft-min",
+      "type": "dimension",
+      "status": "exploring",
+      "value": "24px"
+    },
+    {
+      "name": "pattern-view-sweep-soft-share",
+      "css": "--cds-motion-pattern-view-sweep-soft-share",
+      "type": "number",
+      "status": "exploring",
+      "value": 0.2
     },
     {
       "name": "reduce-duration-floor",
@@ -2466,6 +2555,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -2533,6 +2623,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -2660,7 +2751,12 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "size",
@@ -2951,7 +3047,12 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "press",
@@ -3012,6 +3113,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3060,6 +3162,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3133,7 +3236,12 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "tooltip",
@@ -3232,6 +3340,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -3275,6 +3384,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3407,6 +3517,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3431,6 +3542,7 @@
           "item": "roll",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3775,6 +3887,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3922,6 +4035,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4357,6 +4471,7 @@
           "reduced": "shorter-clock",
           "tokens": [
             "pattern-relayout-distance-steps",
+            "pattern-relayout-page-cap",
             "pattern-relayout-reflow"
           ]
         }
@@ -4476,7 +4591,12 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "press-and-release",
@@ -4668,6 +4788,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         },
@@ -4675,6 +4796,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4776,6 +4898,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4817,6 +4940,7 @@
           "item": "roll",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4851,6 +4975,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4919,6 +5044,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5042,6 +5168,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5051,6 +5178,7 @@
           "item": "stillness",
           "reduced": "at-once",
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -5112,6 +5240,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5121,6 +5250,7 @@
           "item": "stillness",
           "reduced": "at-once",
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -5381,6 +5511,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5483,7 +5614,12 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "press",
@@ -5595,7 +5731,12 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "press",
@@ -5677,12 +5818,18 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5803,7 +5950,12 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": []
+          "tokens": [
+            "pattern-hover-intent-close",
+            "pattern-hover-intent-grace",
+            "pattern-hover-intent-open",
+            "pattern-hover-intent-side-nav-open"
+          ]
         },
         {
           "item": "loading",
@@ -5955,7 +6107,9 @@
         {
           "item": "jump",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-jump-out-share"
+          ]
         },
         {
           "item": "landing",
@@ -6328,6 +6482,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -6464,6 +6619,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         },
@@ -6476,6 +6632,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -6762,6 +6919,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -7008,6 +7166,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -7037,6 +7196,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -7148,6 +7308,7 @@
           "item": "stillness",
           "reduced": "full",
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -7190,7 +7351,9 @@
         {
           "item": "jump",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-jump-out-share"
+          ]
         },
         {
           "item": "landing-hover",
@@ -7221,6 +7384,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -7263,6 +7427,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }

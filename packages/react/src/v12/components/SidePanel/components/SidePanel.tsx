@@ -110,8 +110,8 @@ import './side-panel.scss';
  *            panel it plays on). By its edge, the default rule: the width,
  *            the axis it enters along, takes the whole total (by the larger
  *            axis's travel on the travel steps: an md panel 480 × 900,
- *            moderate-03, 300ms) and the height is done at the share (0.55,
- *            165ms). Floating, by size: the surface rule over 320px
+ *            moderate-03, 300ms) and the height is done at the share (0.5,
+ *            150ms). Floating, by size: the surface rule over 320px
  *   content  moves with the opening, on the snap entrance's content clock:
  *            the snap's own content layer holds still
  *            under its clip and soft edge, and the content inside it starts
@@ -302,7 +302,7 @@ export function fadeSidePanelOverlay(
  * the panel it plays on, from its size and its edge (`snapProfileOn`). The
  * axis it enters along, its width, takes the whole total, on the travel
  * steps by the larger axis's travel (an md panel, 480 × 900: moderate-03,
- * 300ms); the height is done at Axial's share (0.55: 165ms). The width on
+ * 300ms); the height is done at Axial's share (0.5: 150ms). The width on
  * the follower's curves (expressive), the height on the lead's (productive).
  *
  *   collapse  (default) the far edge pulls back to the near one (the edge

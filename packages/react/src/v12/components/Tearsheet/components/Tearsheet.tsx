@@ -237,7 +237,8 @@ export function tearsheetSnapProfile(): SnapProfile {
 }
 
 /** Axial's clocks for `el`, a step shorter in and two shorter out: a sheet the height of the page
- * reads slow on the shared travel steps, its exit most. */
+ * reads slow on the shared travel steps, its exit most. Played, the snap's exit rule times the
+ * exit again, one step faster than the entrance. */
 export function tearsheetProfileOn(
   p: SnapProfile,
   el: Element | null,
@@ -259,7 +260,7 @@ export function tearsheetProfileOn(
     typeof v === 'number' ? Math.round(v * k * 1000) / 1000 : v;
   return {
     ...played,
-    // Resolved here, so the snap plays these clocks as they are.
+    // Resolved here; the snap plays the entrance as it is and sets the exit by its one exit rule.
     timing: 'own',
     in: inT,
     out: outT,

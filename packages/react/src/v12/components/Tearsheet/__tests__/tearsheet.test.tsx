@@ -98,17 +98,22 @@ describe('tearsheetProfileOn', () => {
         Number(axial.inX) / Number(axial.inY),
         6
       );
-      // Played as it is: the snap doesn't time it again.
-      expect(snapProfileOn(p, el, origin)).toBe(p);
+      // Played, the snap's one exit rule times the exit again: one step faster than the
+      // entrance (carbon-motion 0.1.3), 160ms, where the sheet's own steps said 120ms.
+      const played = snapProfileOn(p, el, origin);
+      expect(played.in).toBe('moderate-02');
+      expect(played.out).toBe('moderate-01');
+      expect(snapClocks(played, 'out').ms).toBe(160);
     }
-    // A taller page (over 900px of travel: slow-01): 300ms in, 160ms out.
-    const tall = tearsheetProfileOn(tearsheetSnapProfile(), sheet(1312, 952), {
-      x: 656,
-      y: 952,
-    });
+    // A taller page (over 900px of travel: slow-01): 300ms in, 160ms out on the sheet's own
+    // steps; played, the exit rule makes it one step faster than the entrance, 220ms.
+    const el = sheet(1312, 952);
+    const origin = { x: 656, y: 952 };
+    const tall = tearsheetProfileOn(tearsheetSnapProfile(), el, origin);
     expect([snapClocks(tall, 'in').ms, snapClocks(tall, 'out').ms]).toEqual([
       300, 160,
     ]);
+    expect(snapClocks(snapProfileOn(tall, el, origin), 'out').ms).toBe(220);
   });
 
   it('with no element, the profile as it is', () => {

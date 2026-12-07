@@ -2,7 +2,7 @@
   "schema": "v12-figma/tokens@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.1.1",
+    "carbonMotion": "0.1.3",
     "carbonThemes": "11.83.0"
   },
   "modes": {
@@ -5322,6 +5322,21 @@
       "origin": "@carbon-labs/motion-core"
     },
     {
+      "css": "--cds-motion-pattern-jump-out-share",
+      "name": "pattern/jump-out-share",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 0.3333333333333333
+        }
+      },
+      "scopes": [],
+      "description": "A jump runs on one clock in two phases: out where it was, then in where it lands.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
       "css": "--cds-motion-pattern-selection-lead-curve",
       "name": "pattern/selection/lead-curve",
       "collection": "v12 / Motion",
@@ -5366,6 +5381,37 @@
       },
       "scopes": [],
       "description": "How far the selector's leading edge runs ahead mid-glide (0 = rigid).",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
+      "css": "--cds-motion-pattern-view-sweep-soft-min",
+      "name": "pattern/view-sweep/soft-min",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 24,
+          "unit": "px"
+        }
+      },
+      "scopes": [],
+      "description": "The edge's least width, so a short reach keeps a soft edge.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
+      "css": "--cds-motion-pattern-view-sweep-soft-share",
+      "name": "pattern/view-sweep/soft-share",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 0.2
+        }
+      },
+      "scopes": [],
+      "description": "The edge is soft over this share of the reach (the distance from the origin to the farthest corner).",
       "origin": "@carbon-labs/motion-core"
     },
     {

@@ -27,6 +27,8 @@ const PARTIALS = [
   'field-fill',
   'focus',
   'ghost',
+  'ground',
+  'grounds',
   'rollover',
   'skeleton',
   'state',

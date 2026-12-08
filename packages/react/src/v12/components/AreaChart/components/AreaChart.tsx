@@ -48,7 +48,8 @@ import './area-chart.scss';
  *   data       `series` measured up to `now` and projected after it,
  *              `regions`, `domain`, `ticks`, `format`
  *   range      `range` and `onRangeChange` hold the span in view; without
- *              `range` the chart holds its own from `defaultRange`
+ *              `range` the chart holds its own from `defaultRange`;
+ *              `rangeSelector` (off by default) adds the strip that changes it
  *   legend     `chips` (default with more than one series): a chip per
  *              series shows or hides it, and pointing at one dims the rest;
  *              `none` leaves it out
@@ -84,6 +85,7 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
       range,
       defaultRange,
       onRangeChange,
+      rangeSelector = false,
       domain,
       ticks,
       format,
@@ -164,7 +166,10 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [lo, hi, least, held?.[0], held?.[1]]
     );
-    const brush = CHART_DESIGN.range.mode !== 'off' && model.slots.length > 1;
+    const brush =
+      rangeSelector &&
+      CHART_DESIGN.range.mode !== 'off' &&
+      model.slots.length > 1;
 
     return (
       <ChartCard

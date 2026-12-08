@@ -22,10 +22,11 @@ states) are `ChartCard`'s; the data props draw the plot.
 - **Regions:** `regions` are labeled windows of time, drawn as quiet bands
   behind the areas.
 - **Range:** `range` and `onRangeChange` hold the span in view. Leave `range`
-  out and the chart holds its own, from `defaultRange`. Each end of the range
-  selector is a slider's thumb: a pill with a 1px outline and a 24px hit area,
-  the Slider's hover, press and keyboard ring, and the arrow, Page and Home and
-  End keys. The window's box and the strip's base line are one hairline.
+  out and the chart holds its own, from `defaultRange`. The range selector that
+  changes it is opt-in: set `rangeSelector`. Each end of it is a slider's thumb:
+  a pill with a 1px outline and a 24px hit area, the Slider's hover, press and
+  keyboard ring, and the arrow, Page and Home and End keys. The window's box and
+  the strip's base line are one hairline.
 - **Legend:** more than one series is keyed in chips under the plot. A chip
   hides its series, and pointing at one dims the others. `legend="none"` leaves
   it out.
@@ -46,13 +47,14 @@ whole group. `labels.other` and `labels.otherCount` say it in another language.
 
 ## Range selector
 
-A strip under the plot draws every shown series across the whole time, with the
-range in view as a window over it. Drag the window to move it, drag an end to
-resize it, or press the strip to bring the window there. The ends snap to the
-zoom level's buckets: three of the data's steps when the window is wide, the
-data's own step, and halves or tenths of it once the points sit far apart, read
-on the lines between them. The slots the tooltip and the keyboard reach follow
-the same buckets.
+With `rangeSelector`, a strip under the plot draws every shown series across the
+whole time, with the range in view as a window over it. It is for data long
+enough to need it, so only this example shows it. Drag the window to move it,
+drag an end to resize it, or press the strip to bring the window there. The ends
+snap to the zoom level's buckets: three of the data's steps when the window is
+wide, the data's own step, and halves or tenths of it once the points sit far
+apart, read on the lines between them. The slots the tooltip and the keyboard
+reach follow the same buckets.
 
 Keys on the window: Left and Right move it a bucket, Shift with them widens or
 narrows it at its end, Page Up and Down move it its own width, Home and End take

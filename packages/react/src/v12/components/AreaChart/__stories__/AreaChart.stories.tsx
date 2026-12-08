@@ -74,6 +74,8 @@ interface AreaArgs {
   theme: 'page' | 'light' | 'dark' | 'inverse';
   /** Open on the last hours only, the range selector showing the rest. */
   zoomed?: boolean;
+  /** Show the range selector under the plot. */
+  rangeSelector?: boolean;
 }
 
 /**
@@ -88,6 +90,7 @@ interface AreaArgs {
  * @param args.legend The legend.
  * @param args.theme The card's theme.
  * @param args.zoomed Open on part of the time.
+ * @param args.rangeSelector Show the range selector.
  * @returns The chart.
  */
 function AreaStory({
@@ -98,6 +101,7 @@ function AreaStory({
   legend,
   theme,
   zoomed,
+  rangeSelector,
 }: AreaArgs) {
   const fixture = (live ? SET.next : SET.sizes)[size === 'lg' ? 'lg' : 'sm'];
   const { card, data, format } = fixture;
@@ -125,6 +129,7 @@ function AreaStory({
       format={format}
       legend={legend}
       defaultRange={zoomed ? zoomRange(data.series) : undefined}
+      rangeSelector={rangeSelector}
     />
   );
 }
@@ -182,6 +187,7 @@ export default {
       options: ['ready', 'loading', 'empty', 'error'],
     },
     live: { control: 'boolean', name: 'live update' },
+    rangeSelector: { control: 'boolean', name: 'range selector' },
     series: {
       control: { type: 'range', min: 1, max: 128, step: 1 },
       description:
@@ -197,6 +203,7 @@ export default {
     size: 'lg',
     state: 'ready',
     live: false,
+    rangeSelector: false,
     series: 2,
     legend: 'chips',
     theme: 'page',
@@ -217,7 +224,7 @@ export const OneSeries = { args: { series: 1, size: 'sm' } };
 export const MoreSeries = { args: { series: 4 } };
 
 /** Open on part of the time: drag the window under the plot, or its ends, or use the keys. The slots get finer as the window narrows. */
-export const RangeSelector = { args: { zoomed: true } };
+export const RangeSelector = { args: { zoomed: true, rangeSelector: true } };
 
 /** The small card. */
 export const Small = { args: { size: 'sm' } };

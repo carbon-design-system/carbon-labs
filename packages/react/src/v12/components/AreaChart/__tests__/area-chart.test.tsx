@@ -552,10 +552,27 @@ describe('the area chart', () => {
     );
     expect(chips()).toBe(0);
     cleanup();
-    mount(propsOf(undefined, { legend: 'none' }));
+    mount(propsOf(undefined, { legend: 'none', rangeSelector: true }));
     expect(chips()).toBe(0);
-    // The range selector stays.
+    // The range selector, when asked for, stays.
     expect(screen.getByRole('slider', { name: 'Time range' })).toBeDefined();
+  });
+
+  it('draws no range selector unless asked for: a chart with a range of its own still takes it', () => {
+    const xs = area.sizes.sm.data.series[0].points.map((p) => p.x);
+    const sliders = () => screen.queryAllByRole('slider').length;
+    const { rerender } = mount(propsOf());
+    expect(sliders()).toBe(0);
+    expect(document.querySelector('.cds-area-chart__range-track')).toBeNull();
+    // The legend is still there, and the span in view is still held.
+    expect(
+      document.querySelectorAll('.cds-chart-card__legend button')
+    ).not.toHaveLength(0);
+    rerender(propsOf(undefined, { range: [xs[2], xs[8]] }));
+    expect(sliders()).toBe(0);
+    expect(screen.getAllByRole('option').length).toBeLessThan(xs.length);
+    rerender(propsOf(undefined, { rangeSelector: true }));
+    expect(sliders()).toBe(3);
   });
 
   it('writes its words in another language through `labels`', () => {
@@ -587,9 +604,14 @@ describe('the area chart', () => {
 
   describe('the range selector', () => {
     const xs = area.sizes.sm.data.series[0].points.map((p) => p.x);
+    /** The fixture with the range selector on: it is opt-in. */
+    const withStrip = (
+      fixture?: Parameters<typeof propsOf>[0],
+      extra: Partial<AreaChartProps> = {}
+    ) => propsOf(fixture, { rangeSelector: true, ...extra });
 
     it('reads the range and each end as times', () => {
-      mount(propsOf(undefined, { defaultRange: [xs[6], xs[12]] }));
+      mount(withStrip(undefined, { defaultRange: [xs[6], xs[12]] }));
       const win = screen.getByRole('slider', { name: 'Time range' });
       expect(win.getAttribute('aria-valuetext')).toBe('slot to slot');
       expect(win.getAttribute('aria-valuenow')).toBe(String(xs[6]));
@@ -604,7 +626,7 @@ describe('the area chart', () => {
     it('holds its own range: the arrows move it, Shift resizes it, Home and End', () => {
       const onRangeChange = vi.fn();
       mount(
-        propsOf(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
+        withStrip(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
       );
       const win = () => screen.getByRole('slider', { name: 'Time range' });
       const step = xs[1] - xs[0];
@@ -629,7 +651,7 @@ describe('the area chart', () => {
 
     it('follows a held range and only asks to change it', () => {
       const onRangeChange = vi.fn();
-      mount(propsOf(undefined, { range: [xs[6], xs[12]], onRangeChange }));
+      mount(withStrip(undefined, { range: [xs[6], xs[12]], onRangeChange }));
       const win = screen.getByRole('slider', { name: 'Time range' });
       fireEvent.keyDown(win, { key: 'ArrowRight' });
       expect(onRangeChange).toHaveBeenCalledTimes(1);
@@ -681,7 +703,7 @@ describe('the area chart', () => {
       });
 
       it('focuses the handle a press lands on, and still drags it', () => {
-        mount();
+        mount(withStrip());
         const end = handle('End of range');
         expect(document.activeElement).not.toBe(end);
         down(end, px(xs[12]));
@@ -695,7 +717,7 @@ describe('the area chart', () => {
       it('captures the pointer on a press, and moves the window with it', () => {
         const onRangeChange = vi.fn();
         mount(
-          propsOf(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
+          withStrip(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
         );
         down(screen.getByRole('slider', { name: 'Time range' }), px(xs[9]));
         expect(capture).toHaveBeenCalledWith(7);
@@ -714,7 +736,7 @@ describe('the area chart', () => {
       it('stops a drag on cancel and on a lost capture', () => {
         const onRangeChange = vi.fn();
         mount(
-          propsOf(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
+          withStrip(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
         );
         const win = screen.getByRole('slider', { name: 'Time range' });
         down(win, px(xs[9]));
@@ -733,7 +755,7 @@ describe('the area chart', () => {
       it('moves an end with the pointer, the other end kept', () => {
         const onRangeChange = vi.fn();
         mount(
-          propsOf(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
+          withStrip(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
         );
         down(handle('End of range'), px(xs[12]));
         move(px(xs[16]));
@@ -747,7 +769,7 @@ describe('the area chart', () => {
       it('holds one pointer by its id: a second finger neither takes the drag nor leaves a state behind', () => {
         const onRangeChange = vi.fn();
         mount(
-          propsOf(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
+          withStrip(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
         );
         const strip = track();
         down(handle('End of range'), px(xs[12]));
@@ -783,7 +805,7 @@ describe('the area chart', () => {
       it('brings the window to a press on the strip, centered', () => {
         const onRangeChange = vi.fn();
         mount(
-          propsOf(undefined, { defaultRange: [xs[2], xs[6]], onRangeChange })
+          withStrip(undefined, { defaultRange: [xs[2], xs[6]], onRangeChange })
         );
         down(track(), px(xs[14]));
         const [a, b] = onRangeChange.mock.lastCall![0];
@@ -795,7 +817,7 @@ describe('the area chart', () => {
       it('ignores any button but the first', () => {
         const onRangeChange = vi.fn();
         mount(
-          propsOf(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
+          withStrip(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
         );
         down(track(), px(xs[2]), { button: 2 });
         move(px(xs[3]));
@@ -818,7 +840,7 @@ describe('the area chart', () => {
 
         it('takes a press anywhere in its 24px hit area, and keeps the offset it landed at', () => {
           const onRangeChange = vi.fn();
-          mount(propsOf(undefined, { defaultRange: range(), onRangeChange }));
+          mount(withStrip(undefined, { defaultRange: range(), onRangeChange }));
           const at = px(xs[12]);
           // 10px off the end's center, and still the end's: nothing jumps.
           down(track(), at + 10);
@@ -836,7 +858,7 @@ describe('the area chart', () => {
 
         it('leaves a press 13px away to the window and the strip', () => {
           const onRangeChange = vi.fn();
-          mount(propsOf(undefined, { defaultRange: range(), onRangeChange }));
+          mount(withStrip(undefined, { defaultRange: range(), onRangeChange }));
           // Past the hit area's reach, on the strip beyond the window.
           down(track(), px(xs[12]) + 13);
           expect(document.activeElement).not.toBe(endOf());
@@ -848,7 +870,7 @@ describe('the area chart', () => {
           const onRangeChange = vi.fn();
           // A bucket apart: about 17px, so the areas overlap.
           mount(
-            propsOf(undefined, {
+            withStrip(undefined, {
               defaultRange: [xs[6], xs[7]],
               onRangeChange,
             })
@@ -872,7 +894,7 @@ describe('the area chart', () => {
           }));
           const onRangeChange = vi.fn();
           mount(
-            propsOf(undefined, {
+            withStrip(undefined, {
               series: [{ id: 'a', label: 'A', points }],
               now: undefined,
               regions: [],
@@ -893,7 +915,7 @@ describe('the area chart', () => {
 
         it('never crosses the other end or leaves the extent, dragged as far as it goes', () => {
           const onRangeChange = vi.fn();
-          mount(propsOf(undefined, { defaultRange: range(), onRangeChange }));
+          mount(withStrip(undefined, { defaultRange: range(), onRangeChange }));
           const step = xs[1] - xs[0];
           down(endOf(), px(xs[12]));
           move2(-500);
@@ -915,7 +937,7 @@ describe('the area chart', () => {
         });
 
         it('hovers on the hit area’s say, not on touch, and lets go on leave', () => {
-          mount(propsOf(undefined, { defaultRange: range() }));
+          mount(withStrip(undefined, { defaultRange: range() }));
           move2(px(xs[6]) + 8);
           expect(track().dataset.hover).toBe('start');
           move2(px(xs[9]));
@@ -929,7 +951,7 @@ describe('the area chart', () => {
         });
 
         it('presses an end in as a slider does: at rest under a pointer, 1px in under a touch, let go on release', () => {
-          mount(propsOf(undefined, { defaultRange: range() }));
+          mount(withStrip(undefined, { defaultRange: range() }));
           down(endOf(), px(xs[12]));
           expect(track().dataset.pressEnd).toBe('pointer');
           expect(track().dataset.active).toBe('end');
@@ -944,7 +966,7 @@ describe('the area chart', () => {
         });
 
         it('presses an end 1px in under a key, shows the ring for it, and lets go on key up', () => {
-          mount(propsOf(undefined, { defaultRange: range() }));
+          mount(withStrip(undefined, { defaultRange: range() }));
           down(endOf(), px(xs[12]));
           fireEvent.pointerUp(track(), { pointerId: 7 });
           expect(track().dataset.input).toBe('pointer');
@@ -958,7 +980,7 @@ describe('the area chart', () => {
         it('steps by key as a slider’s thumb: a bucket, ten with Shift or a page, to the ends', () => {
           const from: [number, number] = [xs[0], xs[3]];
           const stepped = (init: Partial<KeyboardEventInit>) => {
-            mount(propsOf(undefined, { defaultRange: from }));
+            mount(withStrip(undefined, { defaultRange: from }));
             const before = num(endOf(), 'aria-valuenow');
             fireEvent.keyDown(endOf(), init);
             const moved = num(endOf(), 'aria-valuenow') - before;
@@ -973,7 +995,7 @@ describe('the area chart', () => {
           );
           expect(stepped({ key: 'PageUp' })).toBeCloseTo(10 * one, 3);
           expect(stepped({ key: 'ArrowLeft' })).toBeCloseTo(-one, 3);
-          mount(propsOf(undefined, { defaultRange: range() }));
+          mount(withStrip(undefined, { defaultRange: range() }));
           fireEvent.keyDown(startOf(), { key: 'Home' });
           expect(num(startOf(), 'aria-valuenow')).toBe(xs[0]);
           fireEvent.keyDown(startOf(), { key: 'End' });
@@ -984,7 +1006,7 @@ describe('the area chart', () => {
         });
 
         it('is a slider with a range of its own and a time for its value', () => {
-          mount(propsOf(undefined, { defaultRange: range() }));
+          mount(withStrip(undefined, { defaultRange: range() }));
           const end = endOf();
           expect(end.getAttribute('tabindex')).toBe('0');
           expect(num(end, 'aria-valuemin')).toBe(xs[6]);
@@ -996,7 +1018,7 @@ describe('the area chart', () => {
         });
 
         it('sits on a whole pixel’s middle, with a box 24px wide by CSS', () => {
-          mount(propsOf(undefined, { defaultRange: range() }));
+          mount(withStrip(undefined, { defaultRange: range() }));
           for (const el of [startOf(), endOf()]) {
             expect(el.getAttribute('style')).toMatch(/\d+\.5px/);
           }
@@ -1004,7 +1026,7 @@ describe('the area chart', () => {
 
         it('keeps the strip left to right in a right-to-left page: the arrows still go with the plot', () => {
           mount(
-            propsOf(undefined, { defaultRange: range() }),
+            withStrip(undefined, { defaultRange: range() }),
             undefined,
             'rtl'
           );
@@ -1017,13 +1039,13 @@ describe('the area chart', () => {
         });
 
         it('tells the strip its motion level, so the growth lands at once off the full level', () => {
-          mount(propsOf(undefined, { defaultRange: range() }));
+          mount(withStrip(undefined, { defaultRange: range() }));
           expect(track().dataset.level).toBe('full');
           cleanup();
-          mount(propsOf(undefined, { defaultRange: range() }), 'reduced');
+          mount(withStrip(undefined, { defaultRange: range() }), 'reduced');
           expect(track().dataset.level).toBe('reduced');
           cleanup();
-          mount(propsOf(undefined, { defaultRange: range() }), 'none');
+          mount(withStrip(undefined, { defaultRange: range() }), 'none');
           expect(track().dataset.level).toBe('none');
         });
       });
@@ -1045,7 +1067,7 @@ describe('the area chart', () => {
           domain: undefined,
           ticks: undefined,
         };
-        const base = propsOf(undefined, {
+        const base = withStrip(undefined, {
           ...ragged,
           defaultRange: [0, 50 * hour],
         });
@@ -1096,7 +1118,7 @@ describe('the area chart', () => {
       ];
       expect(() =>
         mount(
-          propsOf(undefined, {
+          withStrip(undefined, {
             series: bad,
             now: NaN,
             domain: [NaN, NaN],
@@ -1115,7 +1137,7 @@ describe('the area chart', () => {
     it('moves one end with its own keys', () => {
       const onRangeChange = vi.fn();
       mount(
-        propsOf(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
+        withStrip(undefined, { defaultRange: [xs[6], xs[12]], onRangeChange })
       );
       const end = screen.getByRole('slider', { name: 'End of range' });
       fireEvent.keyDown(end, { key: 'End' });

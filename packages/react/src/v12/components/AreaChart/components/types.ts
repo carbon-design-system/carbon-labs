@@ -49,6 +49,13 @@ export interface AreaChartData {
   defaultRange?: AreaRange;
   /** The span in view changed, from the range selector. */
   onRangeChange?: (range: AreaRange) => void;
+  /**
+   * Show the range selector: a strip under the plot with a window over the
+   * whole time, to drag or to move with the keys. Off by default: it is for
+   * data long enough to need it. `range`, `defaultRange` and `onRangeChange`
+   * work without it.
+   */
+  rangeSelector?: boolean;
   /** The value axis' ends. By default, zero to a round number over the data. */
   domain?: readonly [number, number];
   /** The gridlines' values. By default, the domain's ends and its middle. */

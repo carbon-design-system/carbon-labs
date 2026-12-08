@@ -22,6 +22,7 @@ import {
   entranceEnd,
   liftAt,
   reachMs,
+  restAt,
   risenLine,
   ruleDraw,
   seriesEntrance,
@@ -281,6 +282,60 @@ describe('the first vertex in the entrance', () => {
       }
       expect(seen).toBeGreaterThan(5);
     }
+  });
+
+  it('leaves the foot as the first vertex’s own clock runs: on its way by mid-run, still below its place', () => {
+    const foot = baseY + below;
+    const restY = line[0][1];
+    for (const k of [0.25, 0.5, 0.75]) {
+      const te = plan.riseMs * k;
+      const state = seriesEntrance(plan, box, te, 0);
+      const share = restAt(plan, box, state, box.x);
+      const y = at(te)[0][1];
+      // Part way from the foot to its place, by the share of its rise left.
+      expect(share).toBeGreaterThan(0);
+      expect(share).toBeLessThan(1);
+      expect(y).toBeLessThan(foot - 1e-6);
+      expect(y).toBeGreaterThan(restY + 1e-6);
+      expect(y).toBeCloseTo(restY + share * (foot - restY), 6);
+    }
+    // A column whose front has just arrived is still below its place, and
+    // above the foot: it has not been held there.
+    const x = line[1][0];
+    const arrived = reachMs(plan, box, x) + 1;
+    const col = at(arrived).find((p) => Math.abs(p[0] - x) < 1e-6);
+    expect(col).toBeDefined();
+    expect(col![1]).toBeGreaterThan(line[1][1]);
+    expect(col![1]).toBeLessThan(foot);
+  });
+
+  it('leaves no notch at the left edge: while the first vertex is a rise down, its neighbors are no further down', () => {
+    const rest = (x: number) => {
+      for (let i = 1; i < line.length; i++) {
+        const [x0, y0] = line[i - 1];
+        const [x1, y1] = line[i];
+        if (x <= x1) {
+          return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+        }
+      }
+      return line[line.length - 1][1];
+    };
+    let checked = 0;
+    for (const te of frames) {
+      const drawn = at(te);
+      if (drawn.length < 4) {
+        continue;
+      }
+      const drop = drawn.map(([x, y]) => y - rest(x));
+      if (drop[0] < plan.risePx) {
+        continue;
+      }
+      checked++;
+      for (const i of [1, 2, 3]) {
+        expect(drop[i]).toBeLessThanOrEqual(drop[0] + 1e-9);
+      }
+    }
+    expect(checked).toBeGreaterThan(3);
   });
 
   it('leaves the foot in a run, not a spike: neighbors stay within a rise’s slope of each other', () => {

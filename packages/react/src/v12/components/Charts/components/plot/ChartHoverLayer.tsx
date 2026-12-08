@@ -283,6 +283,8 @@ export function ChartHoverLayer({
   const held = useRef<ChartHoverTarget | null>(null);
   // The target the text came from before this one: the text that leaves in a glide.
   const left = useRef<ChartHoverTarget | null>(null);
+  // The target committed last, so the next change knows what it leaves.
+  const shown = useRef<ChartHoverTarget | null>(null);
   // Where the box last settled (viewport px), and where each pip was laid (plot px).
   const settled = useRef<Box | null>(null);
   const laid = useRef<{ x: number; y: number }[]>([]);
@@ -293,6 +295,7 @@ export function ChartHoverLayer({
       setVisible(el, false);
       TOOLTIPS.gone(member.current);
       held.current = null;
+      shown.current = null;
     },
   });
   // The tooltip in the theme opposite the card's, as the lane Tooltip's is
@@ -533,6 +536,9 @@ export function ChartHoverLayer({
       }
       up.current = null;
       animationsOf(el, GLIDE_ID).forEach((a) => a.cancel());
+      // The text that is held is whole while the box closes: a swap that was
+      // part way through is put away, not left faded or blank.
+      animationsOf(el, SWAP_ID).forEach((a) => a.cancel());
       delete el.dataset.gliding;
       TOOLTIPS.leave(member.current);
       popOut();
@@ -629,6 +635,16 @@ export function ChartHoverLayer({
       const el = tip.current;
       if (el && placed.current && !el.hidden) {
         placed.current(el);
+        // The next glide starts from where the box is now, not from where
+        // it was laid before the page moved under it.
+        if (!animationsOf(el, GLIDE_ID).length) {
+          settled.current = {
+            x: parseFloat(el.style.left) || 0,
+            y: parseFloat(el.style.top) || 0,
+            w: el.offsetWidth,
+            h: el.offsetHeight,
+          };
+        }
       }
     };
     window.addEventListener('scroll', again, { capture: true, passive: true });
@@ -639,6 +655,17 @@ export function ChartHoverLayer({
     };
   }, [showing]);
 
+  // What this commit shows: the next change leaves it.
+  useLayoutEffect(() => {
+    if (!target) {
+      return;
+    }
+    if (glide && shown.current && shown.current.id !== target.id) {
+      left.current = shown.current;
+    }
+    shown.current = target;
+  });
+
   // Unmounting: nothing stays claimed.
   useLayoutEffect(() => {
     const self = member.current;
@@ -646,11 +673,15 @@ export function ChartHoverLayer({
   }, []);
 
   if (target) {
-    if (glide && held.current && held.current.id !== target.id) {
-      left.current = held.current;
-    }
     held.current = target;
   }
+  // The reading the text in the box came from, shown as the leaving text: the
+  // one committed before this render's, kept until the next change. Written
+  // in the layout effect below, not in render.
+  const leaving =
+    glide && target && shown.current && shown.current.id !== target.id
+      ? shown.current
+      : left.current;
   const content = target ?? held.current;
   const rules = drawRules ? (target?.rules ?? []) : [];
   // Where pips move, they stay drawn while they go out.
@@ -705,7 +736,7 @@ export function ChartHoverLayer({
             ref={ghostEl}
             className="cds-chart-hover__ghost"
             aria-hidden="true">
-            {left.current ? <HoverContent target={left.current} /> : null}
+            {leaving ? <HoverContent target={leaving} /> : null}
           </span>
         ) : null}
       </span>

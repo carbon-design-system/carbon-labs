@@ -98,6 +98,18 @@ is the lane Tooltip's inverse surface in the top layer, on the chart tooltip's
 snap: the first of a run snaps in, the next ones appear in place, and the last
 snaps out. At the reduced level and `none` it appears and goes in one frame.
 
+The layer's optional props:
+
+- **`rules`:** on by default. Off when the plot lays the rules under its canvas
+  with `ChartHoverRules`, so the marks' fills sit over a rule as over the
+  ground.
+- **`glide`:** off by default. A warm move takes the box to the next reading,
+  resizing it, while its text changes and a slid pip follows, on one clock of
+  the distance's step. A turn mid-move starts from where the box is.
+- **`pips`:** `still` (default), `pop` or `slide`. `pop` scales and fades a pip
+  in and out as a run opens and closes. `slide` adds a slide between readings.
+  At the reduced level a pip fades in place; at `none` it is at once.
+
 ## The projected fill
 
 <Canvas of={PlotStories.SolidFill} />

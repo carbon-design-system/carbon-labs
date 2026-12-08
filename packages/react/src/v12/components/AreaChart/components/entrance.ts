@@ -302,9 +302,15 @@ export function risenLine(
   // settles: a vertex ahead of it never starts a rise the run has left.
   const first = restAt(plan, box, state, box.x);
   return densify(line, box.x, reach, RISE_STEP).map(([x, y]): Px => {
+    // At the left edge the drop is the first vertex's: the whole way from
+    // the foot, on its clock. It gives way to each vertex's own rise over one
+    // rise's width, so while the first is further down than one rise, the
+    // vertices beside it are no further down than it is (no notch at the
+    // edge).
+    const lead = leadAt(plan, box, x);
     const drop =
-      plan.risePx * restAt(plan, box, state, x) +
-      leadAt(plan, box, x) * Math.max(0, foot - y - plan.risePx) * first;
+      lead * first * Math.max(0, foot - y) +
+      (1 - lead) * plan.risePx * restAt(plan, box, state, x);
     return [x, Math.min(foot, y + drop)];
   });
 }

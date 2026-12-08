@@ -97,6 +97,8 @@ let clock: number;
 let runs = 0;
 /** Where a box in mid-move is, from where it is laid, viewport px. */
 let midShift: { x: number; y: number };
+/** Where the plot is in the viewport: a scroll moves it. */
+let plotX: number;
 
 const live = (id?: string, within?: Element) =>
   held.filter(
@@ -123,6 +125,7 @@ beforeEach(() => {
   // Far past any run another test left warm.
   clock = 1_000_000 + 100_000 * ++runs;
   midShift = { x: 0, y: 0 };
+  plotX = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
   Element.prototype.animate = function (
     this: Element,
@@ -161,6 +164,9 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: Element) {
       const el = this as HTMLElement;
+      if (el.dataset.testid === 'plot') {
+        return new DOMRect(plotX, 0, 100, 40);
+      }
       const moving = held.some(
         (a) => !a.done && a.id === 'chart-hover-glide' && el.contains(a.el)
       );
@@ -303,6 +309,69 @@ describe('the glide of a warm move', () => {
     expect(live()).toHaveLength(0);
     expect(tip().querySelector('.cds-chart-hover__ghost')).toBeNull();
     expect(tip().hasAttribute('data-glide')).toBe(false);
+    expect(heading()).toBe('Heading b');
+  });
+});
+
+describe('the glide after the page moves', () => {
+  it('starts from where a scroll or a resize re-placed the box', async () => {
+    render(<Harness level="full" />);
+    act(() => hover.show(target('a', 300)));
+    await finishAll();
+    const laid = parseFloat(tip().style.left);
+    // The page scrolls: the plot is 40px left in the viewport, the box is
+    // placed again at its reading.
+    plotX = -40;
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    const placed = parseFloat(tip().style.left);
+    expect(placed).toBe(laid - 40);
+    act(() => hover.show(target('b', 420)));
+    const to = parseFloat(tip().style.left);
+    const frames = glides()[0].keyframes as Record<string, string[]>;
+    expect(frames.translate[0]).toBe(`${placed - to}px 0px`);
+    expect(frames.translate[0]).not.toBe(`${laid - to}px 0px`);
+    await finishAll();
+    // And the same for a resize.
+    plotX = -10;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    const again = parseFloat(tip().style.left);
+    act(() => hover.show(target('c', 500)));
+    const end = parseFloat(tip().style.left);
+    expect(
+      (glides()[0].keyframes as Record<string, string[]>).translate[0]
+    ).toBe(`${again - end}px 0px`);
+  });
+});
+
+describe('the glide’s text', () => {
+  it('puts a swap away on leave: the held text is whole for the close', async () => {
+    await openAt();
+    act(() => hover.show(target('b', 200)));
+    // At the start of the glide: the text is out, the next not yet in.
+    expect(swaps().length).toBeGreaterThan(0);
+    act(() => hover.show(null));
+    expect(swaps()).toHaveLength(0);
+    expect(live('chart-hover-swap')).toHaveLength(0);
+    expect(tip().dataset.leaving).toBe('');
+    expect(heading()).toBe('Heading b');
+    await finishAll();
+    expect(tip().hidden).toBe(true);
+  });
+
+  it('keeps the reading it left in the leaving copy, and keeps it through a render with no change', async () => {
+    const { rerender } = render(<Harness level="full" />);
+    act(() => hover.show(target('a', 40)));
+    await finishAll();
+    act(() => hover.show(target('b', 200)));
+    const ghost = () =>
+      tip().querySelector('.cds-chart-hover__ghost')?.textContent ?? '';
+    expect(ghost()).toContain('Heading a');
+    rerender(<Harness level="full" />);
+    expect(ghost()).toContain('Heading a');
     expect(heading()).toBe('Heading b');
   });
 });

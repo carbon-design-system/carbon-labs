@@ -59,10 +59,10 @@ both as its own peers, so a page holds one copy and one registry. The gpu entry
 needs neither. The root entry imports neither entry, and a test walks its import
 graph to prove it, so a component that isn't a chart never loads ECharts.
 
-Both entries depend on `@carbon-labs/motion-core` `^0.1.3`, which installs
-nested under them while the root keeps 0.1.1. The two copies each hold their own
-draft state, so `applyDraft` and `getDraft` from the root do not retune the
-chart entries' durations. The motion level reaches both through the document.
+The root and both entries depend on the same `@carbon-labs/motion-core`
+`^0.1.3`, so a page holds one copy of it and one draft state. `applyDraft` and
+`getDraft` from the root retune the chart entries' durations too, and the motion
+level reaches them the same way.
 
 ## Sass
 

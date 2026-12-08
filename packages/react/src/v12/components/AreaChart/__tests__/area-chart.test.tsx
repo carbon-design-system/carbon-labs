@@ -568,9 +568,12 @@ describe('the area chart', () => {
     expect(
       document.querySelectorAll('.cds-chart-card__legend button')
     ).not.toHaveLength(0);
-    rerender(propsOf(undefined, { range: [xs[2], xs[8]] }));
+    const onRangeChange = vi.fn();
+    rerender(propsOf(undefined, { range: [xs[2], xs[8]], onRangeChange }));
     expect(sliders()).toBe(0);
     expect(screen.getAllByRole('option').length).toBeLessThan(xs.length);
+    // Only the strip reports a change, so without it there is nothing to call.
+    expect(onRangeChange).not.toHaveBeenCalled();
     rerender(propsOf(undefined, { rangeSelector: true }));
     expect(sliders()).toBe(3);
   });

@@ -47,9 +47,9 @@ import './area-chart.scss';
  *
  *   data       `series` measured up to `now` and projected after it,
  *              `regions`, `domain`, `ticks`, `format`
- *   range      `range` and `onRangeChange` hold the span in view; without
- *              `range` the chart holds its own from `defaultRange`;
- *              `rangeSelector` (off by default) adds the strip that changes it
+ *   range      `range` holds the span in view; without it the chart holds
+ *              its own from `defaultRange`; `rangeSelector` (off by default)
+ *              adds the strip that changes it and calls `onRangeChange`
  *   legend     `chips` (default with more than one series): a chip per
  *              series shows or hides it, and pointing at one dims the rest;
  *              `none` leaves it out

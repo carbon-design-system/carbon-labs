@@ -21,12 +21,12 @@ states) are `ChartCard`'s; the data props draw the plot.
   show through each other, so many series stay apart.
 - **Regions:** `regions` are labeled windows of time, drawn as quiet bands
   behind the areas.
-- **Range:** `range` and `onRangeChange` hold the span in view. Leave `range`
-  out and the chart holds its own, from `defaultRange`. The range selector that
-  changes it is opt-in: set `rangeSelector`. Each end of it is a slider's thumb:
-  a pill with a 1px outline and a 24px hit area, the Slider's hover, press and
-  keyboard ring, and the arrow, Page and Home and End keys. The window's box and
-  the strip's base line are one hairline.
+- **Range:** `range` holds the span in view. Leave it out and the chart holds
+  its own, from `defaultRange`. The range selector that changes it is opt-in:
+  set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it
+  is a slider's thumb: a pill with a 1px outline and a 24px hit area, the
+  Slider's hover, press and keyboard ring, and the arrow, Page and Home and End
+  keys. The window's box and the strip's base line are one hairline.
 - **Legend:** more than one series is keyed in chips under the plot. A chip
   hides its series, and pointing at one dims the others. `legend="none"` leaves
   it out.

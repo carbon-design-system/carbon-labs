@@ -52,8 +52,8 @@ export interface AreaChartData {
   /**
    * Show the range selector: a strip under the plot with a window over the
    * whole time, to drag or to move with the keys. Off by default: it is for
-   * data long enough to need it. `range`, `defaultRange` and `onRangeChange`
-   * work without it.
+   * data long enough to need it. `range` and `defaultRange` set the span in
+   * view without it; `onRangeChange` is called only from the strip.
    */
   rangeSelector?: boolean;
   /** The value axis' ends. By default, zero to a round number over the data. */

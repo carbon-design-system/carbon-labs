@@ -24,7 +24,9 @@ const pkg = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8')
 );
 
-describe('the list entry', () => {
+// Each import compiles the entry cold. On a busy CI runner that can take
+// longer than the 5s default, so these get room; a real hang still fails.
+describe('the list entry', { timeout: 30_000 }, () => {
   it('gives the list model and sets no font', async () => {
     const list = await import('../list');
     expect(typeof list.useSelectionList).toBe('function');

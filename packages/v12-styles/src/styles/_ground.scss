@@ -1,0 +1,497 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+
+// Grounds and steps: every static fill is a step off the ground it sits on.
+//
+// The ground is what is painted behind a box: the page, a card, a modal, a
+// track. The element that paints it publishes it as `--cds-ground`
+// (`ground`, below), and everything inside reads it. A fill is a step off
+// that color: a contrast ratio against it, the same on every ground and in
+// both v12 themes, keeping the ground's OKLab chroma and hue (`a` and `b`).
+//
+// A step reads `a` and `b`, not `c` and `h`, because Chrome 158 reads `h` as
+// `none` (drawn as hue 0, a pink) in `oklch(from <origin> l c h)` for an origin
+// that is not an `oklch()` color and has chroma up to about 0.02 (lost at a hex
+// chroma of 0.0195, kept from 0.025 to 0.03; measured at L 0.2, 0.6 and 0.95,
+// for origins written as hex, rgb(), color(srgb), color-mix(in srgb) and
+// var()). The v12 neutral's chroma is 0.004, so a field's fill off the page
+// ground #f9fafd came out #eeeaeb, not #eaebee. An `oklch()` origin keeps its
+// hue, and so did `lch(from)` and `hsl(from)` there; `oklab(from <origin> L a b)`
+// is read the same way in every browser tested.
+//
+// The ladder, as contrast ratios (`--cds-step-*`), from the scale tuned on the
+// v12 light page base (#f9fafd): 4.5, 6, 7 and 8 OKLCH lightness × 100 off it,
+// set as the ratios below, with the middle two merged into one (1.22):
+//
+//   quiet     1.14  a track, a raised row, a field's step, a code well
+//   standard  1.22  a selected tint
+//   strong    1.22  an off toggle (the same step as standard; both names stay)
+//   line      1.27  a divider, a rule, an outline
+//
+// A line is always the strongest step, so it stays above every fill inside it.
+//
+// The secondary fill (a gray tag, the secondary Button and icon button) is not
+// on the ladder: it is a control's fill, 1.35 off the ground
+// (`--cds-step-secondary`), with its hover 1.16 off that rest fill
+// (`--cds-step-secondary-hover`). At the strong step it read washed out on a
+// dark card, and a gray tag vanished on a selected tint.
+//
+// Each step solves its lightness on the ground. For a near-neutral color,
+// OKLab L is the cube root of luminance (Y = L³), so ratio r gives
+//
+//   lighter  L' = cbrt(r · (L³ + 0.05) − 0.05)
+//   darker   L' = cbrt((L³ + 0.05) / r − 0.05)
+//
+// clamped to 0 and 1: where the ratio can't be reached, the fill takes the
+// furthest step there is. Which way:
+//
+//   step($step)        toward the ink: darker on a light theme, lighter on a
+//                      dark one (`--cds-step-dir`, -1 or 1)
+//   inset-step($step)  away from the ink, for a field or a well; toward it
+//                      where the ratio can't be reached that way (a
+//                      near-white ground on a light theme, a near-black one
+//                      on a dark one)
+//   lift-step($step)   lighter on every theme, for a raised element on a
+//                      track (a selected segment)
+//
+// The result is mapped into Display P3 and then into sRGB (each channel
+// clamped to its gamut), so a step off a colored ground lands on a color
+// every screen shows, and the value the page reads back is an sRGB one (the
+// rollover reads rgb and srgb).
+//
+// Who publishes a ground: the theme scopes (the page's base, and a zone's)
+// and Carbon's layer zones, once for the page (styles/_grounds.scss), and
+// every surface that paints a fill, in its own stylesheet (a card, a tile, a
+// modal, a side panel, a popover). A frame behind the content paints some of
+// them; those publish without painting (`$paint: false`). Without the page's
+// sheet, a step finds the page through its fallback, `--cds-background`.
+//
+// A fill that holds steps (a track holding its selected segment) is a ground
+// itself: `ground(quiet, $fallback)` paints it a step off the ground it sits
+// on and publishes that, so what sits on it steps off the track, not the
+// page. A surface that publishes a ground makes everything inside it step off
+// that ground, a stepped ground included (a track in a side panel's header
+// steps off the header, not the panel).
+//
+// A custom property can't read its own inherited value, so a stepped ground
+// can't step off `--cds-ground` and publish it there too. It steps off
+// `--cds-ground-step-from` instead (`$step-from`): the ground a stepped ground
+// sits on. Every fixed ground publishes it (as it does `--cds-ground-base`,
+// the nearest fixed ground), and a stepped ground that holds other stepped
+// grounds (`$nested: true`, as such a header does) publishes itself there; it
+// steps off the fixed base, as it can't read its own. So a stepped ground
+// steps off the fixed ground or the one stepped ground it sits in. Stepped
+// grounds nested deeper than that step off the one above the outer stepped
+// ground.
+//
+// Grounds and steps apply in the v12 themes only (`v12`): where the nearest theme
+// scope is white, g10, g90 or g100, nested in a v12 page or not, the fixed
+// tokens stay, with relative color or without.
+//
+// Every relative value comes after a fixed fallback, inside an `@supports`
+// for relative color and `pow()`: a declaration whose `var()` resolves to
+// something invalid paints transparent, not the fallback. The fallback is
+// today's fixed token, so a browser without them sees no change. Forced
+// colors paint system colors over the fills; a line passes `$forced`
+// (CanvasText) where it needs one.
+
+$steps: (quiet, standard, strong, line, secondary, secondary-hover);
+
+// The scale, as ratios: the defaults the custom properties fall back to.
+// Standard and strong are one value (1.22); each keeps its own name.
+$step-values: (
+  quiet: 1.14,
+  standard: 1.22,
+  strong: 1.22,
+  line: 1.27,
+  secondary: 1.35,
+  secondary-hover: 1.16,
+);
+
+$supports: '(color: oklab(from red l a b)) and (width: calc(1px * pow(2, 2)))';
+
+// The gray family: the one place the v12 grays' hue and chroma are named. Every
+// v12 gray is a color of this hue at this chroma (the page, a card, a modal, the
+// fields and their edges), and a ground that is a pure neutral by design (white,
+// #161616) takes it where a fill on it must read as part of the family
+// (`step($step, $ground, $family: true)`). A token's edge can be written from it
+// (`family()`), so a warm, cool or default gray is a change of these two values
+// (see docs/v12/grounds.md for what follows, and what does not: the ground bases
+// are hexes). Configure it with `@use 'ground' with ($family-hue: 60deg)`.
+//
+// @type Number (an angle, in degrees; a bare number is degrees too)
+$family-hue: 262deg !default;
+// @type Number (OKLCH chroma)
+$family-chroma: 0.004 !default;
+
+// The theme scopes. The grounds and their steps are tuned for v12 light and dark
+// only, so every ground and every stepped value applies where the nearest theme
+// scope is a v12 one (`v12`, below): each scope says which it is in
+// `--cds-ground-on` (1 for v12, 0 for v11; styles/_grounds.scss), and custom
+// properties inherit from the nearest. A v11 zone in a v12 page keeps its fixed
+// tokens, and a v12 zone in a v11 page steps.
+$v12-scopes: "[data-carbon-theme='v12-light'], [data-carbon-theme='v12-dark'], .cds--v12-light, .cds--v12-dark";
+$v11-scopes: "[data-carbon-theme='white'], [data-carbon-theme='g10'], [data-carbon-theme='g90'], [data-carbon-theme='g100'], .cds--white, .cds--g10, .cds--g90, .cds--g100";
+
+$_ground: var(--cds-ground, var(--cds-background, #ffffff));
+
+// The nearest fixed ground, and the ground a stepped ground steps off (the
+// nested stepped ground a surface publishes, else the fixed one): both fall
+// back to the page's `--cds-background` without the page's grounds sheet.
+$_base: var(--cds-ground-base, var(--cds-background, #ffffff));
+$step-from: var(--cds-ground-step-from, #{$_base});
+$_dir: var(--cds-step-dir, -1);
+$_y: '(pow(l, 3) + 0.05)';
+
+@function _ratio($step) {
+  @if not list.index($steps, $step) {
+    @error 'ground: a step is quiet, standard, strong, line, secondary or secondary-hover, not #{$step}';
+  }
+  @return 'var(--cds-step-#{$step}, #{map.get($step-values, $step)})';
+}
+
+@function _from($ground) {
+  @if not $ground {
+    @return $_ground;
+  }
+  @return $ground;
+}
+
+// The family's hue as an angle in degrees, in the one place every reader of it
+// goes through. A unitless hue (`with ($family-hue: 40)`) is degrees, as it is in
+// `oklch()`; `math.cos` would read it as radians, so the edges and the family's `a`
+// and `b` would disagree. Another unit is an error, not a guess.
+@function _hue() {
+  @if math.is-unitless($family-hue) {
+    @return $family-hue * 1deg;
+  }
+  @if math.unit($family-hue) != 'deg' {
+    @error 'ground: $family-hue is an angle in degrees (or a bare number), not #{math.unit($family-hue)}';
+  }
+  @return $family-hue;
+}
+
+// The family's OKLab `a` and `b` (chroma · cos hue, chroma · sin hue), to six places.
+@function _round6($n) {
+  @return math.div(math.round($n * 1000000), 1000000);
+}
+
+@function family-a() {
+  @return _round6($family-chroma * math.cos(_hue()));
+}
+
+@function family-b() {
+  @return _round6($family-chroma * math.sin(_hue()));
+}
+
+/// The family's color at an OKLCH lightness, written as a number hue (a relative
+/// color reads the hue of a low-chroma color as none in some browsers; a
+/// literal does not).
+/// @param {Number} $lightness - a percentage, e.g. 82.66%
+@function family($lightness) {
+  @return string.unquote('oklch(#{$lightness} #{$family-chroma} #{_hue()})');
+}
+
+// A step reads the ground's own `a` and `b`; with `$family` it reads the
+// family's instead, for a ground whose own are 0 (white, #161616).
+@function _ab($family) {
+  @if $family {
+    @return '#{family-a()} #{family-b()}';
+  }
+  @return 'a b';
+}
+
+// The lightness `$r` lighter, and `$r` darker, than the ground's: clamped, so
+// neither is ever out of range (and the unused one weighs 0, never NaN). `$y` is
+// the ground's luminance term, off the origin's `l`.
+@function _lighter($r, $y: $_y) {
+  @return 'pow(min(1, #{$r} * #{$y} - 0.05), 0.3333333)';
+}
+
+@function _darker($r, $y: $_y) {
+  @return 'pow(max(0, #{$y} / #{$r} - 0.05), 0.3333333)';
+}
+
+// Toward the ink: lighter where the direction is 1, darker where it is -1.
+@function _toward($r, $y: $_y) {
+  @return '(1 + #{$_dir}) / 2 * #{_lighter($r, $y)} + (1 - #{$_dir}) / 2 * #{_darker($r, $y)}';
+}
+
+@function _away($r) {
+  @return '(1 - #{$_dir}) / 2 * #{_lighter($r)} + (1 + #{$_dir}) / 2 * #{_darker($r)}';
+}
+
+// OKLab, then Display P3, then sRGB: each channel clamped to the gamut it's mapped into.
+@function _to-srgb($oklab) {
+  $clamp: 'clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)';
+
+  @return string.unquote(
+    'color(from color(from #{$oklab} display-p3 #{$clamp}) srgb #{$clamp})'
+  );
+}
+
+/// A fill one step off the ground toward the ink.
+/// @param {String} $step - quiet, standard, strong, line, secondary or secondary-hover
+/// @param {String} $ground [var(--cds-ground)] - the color it steps off
+/// @param {Bool} $family [false] - take the gray family's chroma and hue
+///   instead of the ground's own (for a neutral ground)
+@function step($step, $ground: null, $family: false) {
+  @return _to-srgb(
+    'oklab(from #{_from($ground)} calc(#{_toward(_ratio($step))}) #{_ab($family)})'
+  );
+}
+
+/// A fixed color made at least a step off the ground toward the ink: the step
+/// where the fixed `$token` is nearer the ground than the step is, and the
+/// token itself, unchanged, where it is already that far or further. A floor,
+/// never a ceiling: it only ever moves a fill away from its ground.
+///
+/// Each of the two colors is a lightness only a relative color can read, and a
+/// relative color has one origin, so the two lightnesses are carried into one
+/// origin: the ground's in `l`, the token's in `a` (each halved, by a mix of the
+/// two in OKLab). The step's own solve then reads the ground's, and the
+/// farther of the two lightnesses toward the ink (`--cds-step-dir`) is kept, on
+/// the token's own `a` and `b`, so a token already past the step comes out as
+/// it went in, and one that is not keeps its chroma and hue.
+///
+///   @include paint(--_track, step-floor(line, $border-subtle), null);
+///
+/// It assumes the token is on the ink side of the ground, as every v12 border
+/// token is. A token on the wrong side is replaced by the step, and where the
+/// step is out of reach (the dark direction on white) the result goes level
+/// with the ground, as every other step does.
+///
+/// @param {String} $step - quiet, standard, strong, line, secondary or secondary-hover
+/// @param {Color} $token - the fixed color, the fallback of the same declaration
+/// @param {String} $ground [var(--cds-ground)] - the color it steps off
+@function step-floor($step, $token, $ground: null) {
+  $stepped: _toward(_ratio($step), '(pow(2 * l, 3) + 0.05)');
+  $own: '2 * a';
+  // The farther toward the ink: the larger where the direction is 1, the smaller where it is -1.
+  $far: '(1 + #{$_dir}) / 2 * max(#{$own}, #{$stepped}) + (1 - #{$_dir}) / 2 * min(#{$own}, #{$stepped})';
+  $carried: 'color-mix(in oklab, oklab(from #{_from($ground)} l 0 0), oklab(from #{$token} 0 l 0))';
+  $lightness: 'oklab(from #{$carried} calc(#{$far}) 0 0)';
+  $halved: 'color-mix(in oklab, #{$lightness}, oklab(from #{$token} 0 a b))';
+
+  @return _to-srgb(
+    'oklab(from #{$halved} calc(l * 2) calc(a * 2) calc(b * 2))'
+  );
+}
+
+/// A field or well: one step off the ground away from the ink, or toward it
+/// where the ratio can't be reached that way.
+/// @param {String} $step [quiet]
+/// @param {String} $ground [var(--cds-ground)]
+/// @param {Bool} $family [false] - take the gray family's chroma and hue
+@function inset-step($step: quiet, $ground: null, $family: false) {
+  $r: _ratio($step);
+  // 1 where the ratio can't be reached away from the ink: lighter than white
+  // on a light theme, darker than black on a dark one.
+  $no-room: '(1 - #{$_dir}) / 2 * clamp(0, (#{$r} * #{$_y} - 1.05) * 100000, 1) + (1 + #{$_dir}) / 2 * clamp(0, (0.05 - #{$_y} / #{$r}) * 100000, 1)';
+  $away: _away($r);
+
+  @return _to-srgb(
+    'oklab(from #{_from($ground)} calc(#{$away} + (#{_toward($r)} - (#{$away})) * (#{$no-room})) #{_ab($family)})'
+  );
+}
+
+/// A raised element on a track: one step lighter on every theme.
+/// @param {String} $step [quiet]
+/// @param {String} $ground [var(--cds-ground)]
+/// @param {Bool} $family [false] - take the gray family's chroma and hue
+@function lift-step($step: quiet, $ground: null, $family: false) {
+  @return _to-srgb(
+    'oklab(from #{_from($ground)} calc(#{_lighter(_ratio($step))}) #{_ab($family)})'
+  );
+}
+
+/// A step by its spec: `quiet` … `line` (toward the ink), `inset` or `lift`
+/// (quiet), or `inset standard`, `lift strong` …
+/// @param {Bool} $family [false] - take the gray family's chroma and hue
+@function fill($spec, $ground: null, $family: false) {
+  $way: list.nth($spec, 1);
+  $step: quiet;
+
+  @if list.length($spec) > 1 {
+    $step: list.nth($spec, 2);
+  }
+
+  @if $way == inset {
+    @return inset-step($step, $ground, $family);
+  }
+  @if $way == lift {
+    @return lift-step($step, $ground, $family);
+  }
+  @return step($way, $ground, $family);
+}
+
+@function _is-spec($fill) {
+  $way: list.nth($fill, 1);
+  @return meta.type-of($way) == string and
+    (list.index($steps, $way) or $way == inset or $way == lift);
+}
+
+/// Scopes what's inside to the v12 themes: the rule it is in, where the
+/// nearest theme scope round it is a v12 one (its parent's `--cds-ground-on`,
+/// read with a style query), unless it is a v11 scope itself; or on a v12 scope.
+/// Without style queries, or without the page's grounds sheet, nothing inside
+/// applies and the fixed values stay.
+@mixin v12 {
+  @container style(--cds-ground-on: 1) {
+    &:not(:is(#{$v11-scopes})) {
+      @content;
+    }
+  }
+
+  &:is(#{$v12-scopes}) {
+    @content;
+  }
+}
+
+/// Sets `$property` to a relative `$value` after its fixed `$fallback`; the
+/// relative value applies in the v12 themes only.
+/// @param {String} $property - e.g. background-color, border-color, --x
+/// @param {String} $value - a step (`step()`, `inset-step()`, `lift-step()`)
+/// @param {Color} $fallback - the fixed value, for a browser without relative
+///   color; null for a custom property that keeps what it inherits there
+/// @param {Color} $forced [null] - a system color for forced colors, e.g. CanvasText
+@mixin paint($property, $value, $fallback, $forced: null) {
+  @if $fallback {
+    #{$property}: $fallback;
+  }
+
+  @supports #{$supports} {
+    @include v12 {
+      #{$property}: $value;
+    }
+  }
+
+  // After the stepped value, and as specific as it is: a forced-colors color on the same
+  // element would otherwise lose to the v12 rule above it.
+  @if $forced {
+    @media (forced-colors: active) {
+      #{$property}: $forced;
+
+      @include v12 {
+        #{$property}: $forced;
+      }
+    }
+  }
+}
+
+/// A hairline drawn as inset box shadows: the fixed color (`$fallback`), and in
+/// the v12 themes the line step off the ground it is used on, solved on the
+/// element that draws it, so it reads 1.27:1 off whatever is behind it there.
+/// A custom property that carries the color to its descendants would be solved
+/// on the element that sets it, and carry that ground to every element below.
+///
+///   @include line-shadow(inset 0 0 0 1px, var(--cds-surface-rule));
+///   @include line-shadow((inset 0 1px 0, inset 1px 0 0), $rule, var(--x));
+///
+/// @param {List} $edges - the shadows' geometry: one (`inset 0 0 0 1px`), or a
+///   comma list of them
+/// @param {Color} $fallback - the fixed color, for a browser without relative
+///   color and for the v11 themes
+/// @param {String} $ground [var(--cds-ground)] - the color the line steps off:
+///   the fill the element paints, where it publishes no ground of its own
+@mixin line-shadow($edges, $fallback, $ground: null) {
+  $line: step(line, $ground);
+  $fixed: ();
+  $stepped: ();
+
+  // One shadow is a space list: iterate it as the one item it is.
+  @if list.separator($edges) != comma {
+    $edges: list.append((), $edges, comma);
+  }
+
+  @each $edge in $edges {
+    $fixed: list.append($fixed, list.append($edge, $fallback, space), comma);
+    $stepped: list.append($stepped, list.append($edge, $line, space), comma);
+  }
+
+  @include paint(box-shadow, $stepped, $fixed);
+}
+
+// A stepped ground that holds other stepped grounds publishes itself as the ground they step
+// off (`--cds-ground-step-from`), after its fixed fallback, in the v12 themes with relative color.
+@mixin _publish-step-from($value, $fallback) {
+  @include v12 {
+    --cds-ground-step-from: #{$fallback};
+
+    @supports #{$supports} {
+      --cds-ground-step-from: #{$value};
+    }
+  }
+}
+
+/// Paints a surface and publishes it as the ground for what's inside (in the
+/// v12 themes).
+///
+///   @include ground(var(--cds-surface));          a fixed fill
+///   @include ground(var(--x), $paint: false);     publish only (a frame or
+///                                                 the rollover paints it)
+///   @include ground(quiet, #eaebee);              a step off the ground below
+///                                                 (a track), after its fallback
+///
+/// @param {String} $fill - a color, or a step spec (see `fill()`)
+/// @param {Color} $fallback [null] - for a step: the fixed fill without relative color
+/// @param {Bool} $paint [true] - false publishes it without painting it
+/// @param {Bool} $nested [false] - for a step: also publish it as the ground a
+///   stepped ground inside it steps off (`--cds-ground-step-from`), so a track
+///   in it is a step off it, not off the fixed ground behind it. This one steps
+///   off the fixed ground itself.
+@mixin ground($fill, $fallback: null, $paint: true, $nested: false) {
+  @if _is-spec($fill) {
+    @if not $fallback {
+      @error 'ground: a stepped ground (#{$fill}) needs a fixed $fallback';
+    }
+
+    // Off the ground it sits on, from `--cds-ground-step-from`: `--cds-ground` can't read its own
+    // inherited value. A ground that publishes itself there steps off the fixed ground, as it can't
+    // read its own either.
+    $off: $step-from;
+
+    @if $nested {
+      $off: $_base;
+    }
+
+    $value: fill($fill, $off);
+
+    @if $paint {
+      @include paint(background-color, $value, $fallback);
+    }
+
+    @include v12 {
+      --cds-ground: #{$fallback};
+
+      @supports #{$supports} {
+        --cds-ground: #{$value};
+      }
+    }
+
+    @if $nested {
+      @include _publish-step-from($value, $fallback);
+    }
+  } @else {
+    @if $paint {
+      background-color: $fill;
+    }
+
+    // Published in the v12 themes only: nothing outside them reads a ground.
+    @include v12 {
+      --cds-ground: #{$fill};
+      --cds-ground-base: #{$fill};
+      --cds-ground-step-from: #{$fill};
+    }
+  }
+}

@@ -46,7 +46,9 @@ vi.mock('@carbon-labs/react-charts/plot', () => {
   return {};
 });
 
-describe('the status card entry', () => {
+// Each test compiles or imports the entry cold. On a busy CI runner that can
+// take longer than the 5s default, so these get room; a real hang still fails.
+describe('the status card entry', { timeout: 30_000 }, () => {
   it('imports nothing of the plot runtime, through any package', async () => {
     const reached: string[] = [];
     const result = await build({

@@ -636,15 +636,17 @@ export function ChartHoverLayer({
       if (el && placed.current && !el.hidden) {
         placed.current(el);
         // The next glide starts from where the box is now, not from where
-        // it was laid before the page moved under it.
-        if (!animationsOf(el, GLIDE_ID).length) {
-          settled.current = {
-            x: parseFloat(el.style.left) || 0,
-            y: parseFloat(el.style.top) || 0,
-            w: el.offsetWidth,
-            h: el.offsetHeight,
-          };
-        }
+        // it was laid before the page moved under it. The laid position is
+        // always current (the glide animates a translate, not left and top);
+        // the size is read only at rest, because a running glide animates it.
+        const running = animationsOf(el, GLIDE_ID).length > 0;
+        const was = settled.current;
+        settled.current = {
+          x: parseFloat(el.style.left) || 0,
+          y: parseFloat(el.style.top) || 0,
+          w: running && was ? was.w : el.offsetWidth,
+          h: running && was ? was.h : el.offsetHeight,
+        };
       }
     };
     window.addEventListener('scroll', again, { capture: true, passive: true });

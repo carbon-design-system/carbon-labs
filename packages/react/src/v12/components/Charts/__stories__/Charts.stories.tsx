@@ -5,32 +5,45 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   CHART_DESIGN,
   CHART_THEMES,
   ChartCard,
+  MarkCursor,
   PALETTE_NEUTRALS,
+  SeriesLegend,
+  chartColorVar,
   chartRoleOklch,
   formatChartNumber,
+  formatChartX,
   oklchToHex,
   paletteColor,
   paletteRatios,
+  paletteSeriesByMark,
   paletteSlots,
   paletteSmallSlot,
+  paletteThemeOf,
+  swatchSvg,
+  useSeriesLegend,
   type ChartCardOverflowAction,
   type ChartColorRole,
+  type ChartFormat,
   type ChartPoint,
+  type ChartSeries,
   type ChartSize,
   type ChartState,
   type ChartTheme,
+  type MarkCursorPosition,
   type PaletteColorName,
+  type SeriesLegendMode,
 } from '../index';
 import {
   CHART_FIXTURES,
   type ChartFixture,
   type ChartFixtureSet,
 } from '../__fixtures__';
+import { REGIONS } from '../__fixtures__/data';
 import mdx from './Charts.mdx';
 
 /** Every dataset, by a name a control can show. */
@@ -167,13 +180,33 @@ export default {
         'duration-moderate-01',
         'easing-standard-productive',
         'easing-entrance-productive',
+        'series-focus-dim',
+        'series-focus-weight',
+        'chip-hover',
+        'cursor-move',
       ],
+      // The card's value lands at once, and so do the cursor's indicator
+      // and the chips' hover fill; the legend's focus dim and weight fade
+      // on the shorter clock.
       reduced: {
         'duration-moderate-01': 'at-once',
         'easing-standard-productive': 'at-once',
         'easing-entrance-productive': 'at-once',
+        'series-focus-dim': 'shorter-clock',
+        'series-focus-weight': 'shorter-clock',
+        'chip-hover': 'at-once',
+        'cursor-move': 'at-once',
       },
-      states: ['rest', 'live-update', 'loading', 'empty', 'error'],
+      states: [
+        'rest',
+        'live-update',
+        'loading',
+        'empty',
+        'error',
+        'series-focus',
+        'series-off',
+        'cursor',
+      ],
     },
   },
   argTypes: {
@@ -395,4 +428,314 @@ export const Palette = {
       </div>
     );
   },
+};
+
+/* ── the series legend and the keyboard cursor ────────────────────────── */
+
+/** What a legend story shows: its series, how x and the values are written. */
+interface LegendData {
+  title: string;
+  series: ChartSeries[];
+  format: ChartFormat;
+  /** A column's label. */
+  xLabel: (index: number) => string;
+  unit: string;
+}
+
+const AREA = CHART_FIXTURES.area.area.sizes.sm;
+const STACKED = CHART_FIXTURES.bar.stacked.sizes.sm;
+
+/** Three series by month. */
+const BY_MONTH: LegendData = {
+  title: STACKED.card.eyebrow,
+  series: STACKED.data.series,
+  format: STACKED.format,
+  xLabel: (i) => STACKED.data.categories?.[i] ?? String(i + 1),
+  unit: STACKED.card.metric.unit ?? '',
+};
+
+/** Two series by time. */
+const BY_TIME: LegendData = {
+  title: AREA.card.eyebrow,
+  series: AREA.data.series,
+  format: AREA.format,
+  xLabel: (i) => formatChartX(AREA.data.series[0].points[i].x, AREA.format),
+  unit: 'K requests',
+};
+
+/** Eight series: the first, at a smaller share for each region after it. */
+const BY_REGION: LegendData = {
+  ...BY_TIME,
+  series: REGIONS.map((label, r) => ({
+    id: `region-${r}`,
+    label,
+    points: AREA.data.series[0].points.map((p) => ({
+      ...p,
+      y: +(p.y * (1 - r * 0.11)).toFixed(1),
+    })),
+  })),
+};
+
+const LEGEND_DATA = {
+  'by month': BY_MONTH,
+  'by time': BY_TIME,
+  'by region': BY_REGION,
+};
+
+interface LegendArgs {
+  data: keyof typeof LEGEND_DATA;
+  mode: SeriesLegendMode;
+  values: boolean;
+  hidden: string[];
+  cursor: boolean;
+  card: boolean;
+  width: number;
+}
+
+const PLOT = { width: 320, height: 120, pad: 6 };
+/** The stand-in's line, px. */
+const LINE = 2;
+
+/**
+ * A plot's stand-in: one line per series, with what the legend and the
+ * cursor ask of a plot. It reads the legend on the legend's frames, and
+ * shows the cursor's column and its reading.
+ *
+ * @param props The data, the theme, and which parts to show.
+ * @returns The legend, the stand-in and the cursor.
+ */
+function LegendDemo({
+  data,
+  mode,
+  values,
+  hidden,
+  cursor,
+  card,
+  width,
+  theme,
+}: Omit<LegendArgs, 'data'> & { data: LegendData; theme: string }) {
+  const { series, format } = data;
+  const columns = series[0].points.length;
+  const colors = paletteSeriesByMark(paletteThemeOf(theme), series.length);
+  const top = Math.max(...series.flatMap((s) => s.points.map((p) => p.y)));
+  const n = (v: number) => formatChartNumber(v, format.value, format.locale);
+
+  const svg = useRef<SVGSVGElement>(null);
+  const paint = useRef(() => {});
+  const legend = useSeriesLegend({
+    series,
+    mode,
+    defaultHidden: hidden,
+    onFrame: () => paint.current(),
+  });
+  // Every paint: a hidden series is gone, the rest take the focus dim, and
+  // the focused one its added weight.
+  useLayoutEffect(() => {
+    paint.current = () => {
+      for (const s of series) {
+        const line = svg.current?.querySelector<SVGElement>(
+          `[data-series="${s.id}"]`
+        );
+        if (line) {
+          line.style.opacity = String(legend.shown(s.id) * legend.dim(s.id));
+          line.style.strokeWidth = `${LINE + legend.weight(s.id)}px`;
+        }
+      }
+    };
+    paint.current();
+  });
+
+  const [at, setAt] = useState<MarkCursorPosition | null>(null);
+  const describe = ({ index, seriesId }: MarkCursorPosition) => {
+    const s = series.find((one) => one.id === seriesId) ?? series[0];
+    return `${data.xLabel(index)}, ${s.label}, ${n(s.points[index].y)} ${data.unit}`;
+  };
+
+  const x = (i: number) => ((i + 0.5) / columns) * PLOT.width;
+  const y = (v: number) =>
+    PLOT.height - PLOT.pad - (v / top) * (PLOT.height - 2 * PLOT.pad);
+
+  const plot = (
+    <div
+      dir="ltr"
+      style={{ position: 'relative', blockSize: card ? '100%' : 160 }}>
+      <svg
+        ref={svg}
+        viewBox={`0 0 ${PLOT.width} ${PLOT.height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        style={{ display: 'block', inlineSize: '100%', blockSize: '100%' }}>
+        {at ? (
+          <rect
+            data-band=""
+            x={(at.index / columns) * PLOT.width}
+            width={PLOT.width / columns}
+            height={PLOT.height}
+            fill={chartColorVar(CHART_DESIGN.hover.washRole)}
+            fillOpacity={CHART_DESIGN.hover.wash}
+          />
+        ) : null}
+        <line
+          x2={PLOT.width}
+          y1={PLOT.height - 0.5}
+          y2={PLOT.height - 0.5}
+          stroke={chartColorVar(CHART_DESIGN.color.grid)}
+          vectorEffect="non-scaling-stroke"
+        />
+        {series.map((s, i) => (
+          <polyline
+            key={s.id}
+            data-series={s.id}
+            points={s.points.map((p, k) => `${x(k)},${y(p.y)}`).join(' ')}
+            fill="none"
+            stroke={colors.small[i]}
+            strokeWidth={LINE}
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      {cursor ? (
+        <MarkCursor
+          label={`${data.title}, by position`}
+          columns={columns}
+          series={series}
+          legend={legend}
+          describe={describe}
+          onMove={setAt}
+        />
+      ) : null}
+    </div>
+  );
+
+  const key = (
+    <SeriesLegend
+      legend={legend}
+      label={`${data.title}, series`}
+      items={series.map((s, i) => ({
+        id: s.id,
+        label: s.label,
+        value: values ? n(s.points[columns - 1].y) : undefined,
+        swatch: swatchSvg('solid', colors.small[i]),
+        color: colors.small[i],
+      }))}
+    />
+  );
+
+  // What a plot's tooltip will say, here as a line of text.
+  const reading = cursor ? (
+    <p
+      data-reading=""
+      aria-hidden="true"
+      style={{
+        margin: 0,
+        minBlockSize: 16,
+        fontSize: 12,
+        color: 'var(--cds-text-secondary)',
+      }}>
+      {at ? describe(at) : 'Tab to the plot, then use the arrow keys.'}
+    </p>
+  ) : null;
+
+  if (card) {
+    return (
+      <ChartCard
+        title={data.title}
+        metric={AREA.card.metric}
+        delta={AREA.card.delta}
+        format={format}
+        headline={AREA.card.headline}
+        status={AREA.card.status}
+        footer={reading}
+        legend={key}
+        size="sm">
+        {plot}
+      </ChartCard>
+    );
+  }
+  return (
+    <div style={{ display: 'grid', gap: 12, maxInlineSize: width, padding: 8 }}>
+      {plot}
+      {key}
+      {reading}
+    </div>
+  );
+}
+
+const CARD_ARGS_OFF = {
+  dataset: { table: { disable: true } },
+  size: { table: { disable: true } },
+  state: { table: { disable: true } },
+  theme: { table: { disable: true } },
+  live: { table: { disable: true } },
+};
+
+const LEGEND_ARGS: LegendArgs = {
+  data: 'by month',
+  mode: 'chips',
+  values: false,
+  hidden: [],
+  cursor: false,
+  card: false,
+  width: 420,
+};
+
+const legendStory = (args: Partial<LegendArgs> = {}) => ({
+  argTypes: {
+    ...CARD_ARGS_OFF,
+    data: { control: 'inline-radio', options: Object.keys(LEGEND_DATA) },
+    mode: { control: 'inline-radio', options: ['chips', 'static'] },
+    values: { control: 'boolean' },
+    cursor: { control: 'boolean', name: 'keyboard cursor' },
+    hidden: { table: { disable: true } },
+    card: { table: { disable: true } },
+    width: { table: { disable: true } },
+  },
+  args: { ...LEGEND_ARGS, ...args },
+  render: (
+    { data, ...rest }: LegendArgs,
+    { globals }: { globals: { theme?: string } }
+  ) => (
+    <LegendDemo
+      // A new dataset or mode starts the demo's state again.
+      key={`${data}-${rest.mode}`}
+      data={LEGEND_DATA[data]}
+      theme={globals.theme ?? 'v12-light'}
+      {...rest}
+    />
+  ),
+});
+
+/** The series legend: point at a chip or move to it with the keyboard and the other series dim; click, Enter or Space hides its series at once. */
+export const Legend = legendStory();
+
+/** Each chip with its series' latest value. */
+export const LegendWithValues = legendStory({ values: true });
+
+/** One series off: its key is an outline, its content at the dim. */
+export const LegendOneHidden = legendStory({ hidden: ['mobile'] });
+
+/** The last visible series stays: its chip is disabled. */
+export const LegendLastVisible = legendStory({ hidden: ['mobile', 'api'] });
+
+/** Plain rows: nothing hides. */
+export const LegendStatic = legendStory({ mode: 'static' });
+
+/** Eight series, wrapping to a second line. */
+export const LegendWrapping = legendStory({ data: 'by region', width: 300 });
+
+/** The legend in the card's legend slot, under the plot. */
+export const LegendInCard = legendStory({
+  data: 'by time',
+  card: true,
+  cursor: true,
+});
+
+/** The keyboard's cursor over the plot: Tab to it, then Left and Right along x, Up and Down between series, Home and End, Escape. */
+export const Cursor = legendStory({ cursor: true });
+
+/** Right to left: the legend's order and its arrows mirror; the plot and the cursor's Left and Right do not. */
+export const RightToLeft = {
+  ...legendStory({ cursor: true, values: true }),
+  globals: { dir: 'rtl' },
 };

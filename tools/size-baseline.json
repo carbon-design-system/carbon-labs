@@ -28,8 +28,12 @@
     "gzip": 2029
   },
   "Charts": {
-    "raw": 28195,
-    "gzip": 10532
+    "raw": 40178,
+    "gzip": 15357
+  },
+  "Charts:runtime": {
+    "raw": 470336,
+    "gzip": 160579
   },
   "Chat": {
     "raw": 62514,
@@ -98,6 +102,10 @@
   "Disclosure": {
     "raw": 7042,
     "gzip": 2983
+  },
+  "DotMatrix": {
+    "raw": 14471,
+    "gzip": 5905
   },
   "Dropdown": {
     "raw": 47128,

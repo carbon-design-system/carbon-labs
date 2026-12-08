@@ -127,35 +127,51 @@
   },
   "V12/Charts": {
     "title": "Charts",
-    "summary": "The base the v12 chart family is built on. It holds what every chart shares\nand nothing that draws a plot: the data types, the tuning values\n(`CHART_DESIGN`), the motion resolved per motion level, the color roles and\nthe series palette, the line constants, the series key, and the card's sizes.\nThe root entry loads no chart runtime, so a card without a plot stays small.\nThe plot's shared pieces come at `@carbon-labs/react-charts/plot`.",
+    "summary": "The base the v12 chart family is built on: the shared data types, motion,\ncolors, card, series legend and keyboard cursor, with nothing that draws a plot.\nThe plot's shared pieces are at `@carbon-labs/react-charts/plot`. Each chart\nfamily is its own package on top of it.",
     "sections": [
       {
+        "title": "Entries",
+        "text": "- The root entry loads no chart runtime, so a card without a plot stays small.\n- The plot's shared pieces are at `@carbon-labs/react-charts/plot`."
+      },
+      {
         "title": "The chart card",
-        "text": "`ChartCard` is the card every chart sits in, on the lane's Card: a title and\nits overflow menu, the metric and its delta, the plot, a headline and\ndescription, a status line, and up to two buttons, the first primary.\n\n- **Metric:** the number, its fraction and its unit. The delta takes its\n  `kind`'s color: `success`, `danger` or `default`. A `warning` delta keeps\n  the text's color and shows the warning mark, since that color is too light\n  for text.\n- **Theme:** the page's, or `light`, `dark` or `inverse` of its own.\n- **States:** `loading` shows the lane's skeleton; `empty` and `error` show a\n  message where the plot goes.\n- **Accessibility:** a group named by its title. The metric and delta read as\n  one line, \"12.4K requests, up 8%\". The overflow menu has a name.\n- **Right to left:** the header, metric and foot mirror; the plot stays left\n  to right.\n- **Motion:** a new value rolls only the characters that change. Under reduced\n  motion it lands at once."
+        "text": "`ChartCard` holds a title and overflow menu, the metric and its delta, the plot,\na headline and description, a status line, and up to two buttons.\n\n- **Delta:** it takes its `kind`'s color. A `warning` delta keeps the text color\n  and shows the warning mark.\n- **States:** `loading` shows a skeleton; `empty` and `error` show a message\n  where the plot goes.\n- **Accessibility:** a group named by its title. The metric and delta read as\n  one line, such as \"12.4K requests, up 8%\".\n- **Legend:** `legend` is a slot under the plot for a `SeriesLegend`. It is left\n  out while loading and with no data.\n- **Right to left:** the header, metric, legend and foot mirror; the plot stays\n  left to right.\n- **Motion:** a new value rolls only the characters that change."
+      },
+      {
+        "title": "The series legend",
+        "text": "`SeriesLegend` lists a chart's series. Each one shows its key, drawn as its mark\nlooks (`swatchSvg`), its label and an optional value. `useSeriesLegend` holds\nits state, and the plot reads the same state on every paint: `shown(id)` is 1 or\n0, `dim(id)` is the series' opacity while another is in focus, `weight(id)` is\nthe stroke it adds in focus, in px, and `mix(id)` is its own highlight.\n\n- **Chips:** in `chips` mode, the default, each series is a toggle button.\n  Click, Enter or Space hides its series, and the chip shows it off: the key\n  becomes an outline in the series color, and the chip rests at 0.6 opacity.\n- **Focus:** point at a chip, or move to it with the keyboard, and the other\n  series dim to 0.55 opacity, in the legend and in the plot. A chip that is off\n  dims from its own 0.6, to 0.33. The focused series takes 1px more stroke in\n  its key and its marks: a line's width, a filled mark's outline. A plot does\n  the same for the marks under the pointer with `point(id)`.\n- **Hover:** the chip takes a solid, even fill and does not grow, with the\n  lane's press and release. The fill is the selectable Tag's: the text color at\n  8% on hover and 16% pressed. It has the in-page corner, 8px. The keyboard's\n  ring is the lane's, in the text color, outside the chip.\n- **The last series stays:** the last visible chip is disabled. Pointing at it\n  still focuses its series.\n- **Hidden series:** leave them to the legend (`defaultHidden`), or hold them\n  yourself (`hidden` and `onHiddenChange`).\n- **Static:** `mode=\"static\"` draws plain rows in a list. Nothing hides.\n- **Keyboard:** the chips are one tab stop. ← and → move between them and stop\n  at the ends; Home and End go to the first and last. In right to left, ← goes\n  to the next chip.\n- **Accessibility:** the chips are a toolbar of toggle buttons, named by `label`\n  (\"Series\" by default). Each button says whether it is pressed.\n- **Right to left:** the chips' order and each chip's layout mirror."
+      },
+      {
+        "title": "The keyboard cursor",
+        "text": "`MarkCursor` gives a plot a keyboard path. It lies over the plot, takes no\npointer, and draws only its focus indicator: a ring round the column in focus.\nThe plot shows the column's band and tooltip from `onMove`.\n\n- **Keyboard:** the plot is one tab stop. ← and → move along x; Home and End go\n  to its ends. ↑ and ↓ move between the visible series at that x. Escape puts\n  the cursor away and keeps the focus. Focus comes back to the last position.\n- **Accessibility:** a list box with one option per x position, named by\n  `label`. `describe` names each option: its x label, its series and its value.\n  A new series under the same option is announced.\n- **Legend:** with `legend`, hidden series are skipped, and the cursor's series\n  is the one in focus.\n- **Columns:** equal columns across the plot, or each column's span from\n  `columnAt`, as shares of the plot's width.\n- **Right to left:** the plot stays left to right, and so do ← and →."
       },
       {
         "title": "The family",
-        "text": "Each family is its own package on this base:\n\n- **BarChart:** single, grouped, stacked, range and horizontal bars.\n- **RadialChart:** a ring against a limit, and rings that expand.\n- **AreaChart:** a time series, with a range selector.\n- **DotMatrix:** one value per row and column.\n- **ConeChart:** small multiples, each projected to a range.\n- **StatusCard:** a reading, how fresh it is, and where it is heading."
+        "text": "- **BarChart:** single, grouped, stacked, range and horizontal bars.\n- **RadialChart:** a ring against a limit, and rings that expand.\n- **AreaChart:** a time series, with a range selector.\n- **DotMatrix:** one value per row and column.\n- **ConeChart:** small multiples, each projected to a range.\n- **StatusCard:** a reading, how fresh it is, and where it is heading."
       },
       {
         "title": "Color",
-        "text": "A chart's frame (text, lines, surfaces, focus, status) reads the v12 theme's\ntokens. Text is `text-primary` or `text-secondary`, the two that hold 4.5:1 on\nthe page and the card; axis labels are `text-secondary`. The data colors are\nthe palette: Carbon's color steps for series, and the v12 neutral for measured\nseries. They are stored in OKLCH and drawn in sRGB.\n\n- **Large marks** (bars, arcs, areas) hold 3:1 against the page and the card.\n- **Small marks** (texture dots, lines of 3px or less) hold 4.5:1; a step that\n  falls short moves away from the card until it holds.\n- A chart that shows status leaves magenta out."
+        "text": "- Text holds 4.5:1 on the page and the card.\n- Large marks (bars, arcs, areas) hold 3:1; small marks (dots, thin lines) hold\n  4.5:1.\n- A chart that shows status leaves magenta out."
       },
       {
         "title": "Data",
-        "text": "A series is measured up to `now` and projected after it. A projected value can\ncarry a range (`low`, `high`). Values and axis labels format through `Intl` in\nthe chart's `locale`."
+        "text": "A series is measured up to `now` and projected after it, with an optional range\n(`low`, `high`). Values format in the chart's `locale`."
       },
       {
         "title": "Sizes",
-        "text": "- `sm`: 380px.\n- `md`: 405px, the summary card, its plot to the card's edges.\n- `lg`: 640px."
-      },
-      {
-        "title": "Reduced motion",
-        "text": "At the reduced level every change fades in place on the reduced clock: no\nfront, no stagger, no rise. At `none` every change lands at once."
+        "text": "`sm` is 380px, `md` 405px (the summary card) and `lg` 640px."
       },
       {
         "title": "Demo data",
         "text": "The stories use neutral demo data for every chart, at `sm` and `lg`, and one\nreading later for live updates. It is not part of the package's entry."
+      },
+      {
+        "title": "Motion",
+        "text": "- **Focus:** the other series ease to the legend's dim, and the focused series\n  to 1px more stroke, on moderate-01. A new focus starts from where each one is.\n- **Show and hide:** at once.\n- **Cursor:** the indicator appears at once, then moves between columns on\n  standard-productive, its duration from the distance left."
+      },
+      {
+        "title": "Reduced motion",
+        "text": "At the reduced level every change fades in place. At `none` every change lands\nat once. The cursor and a hidden or shown series always land at once."
       }
     ],
     "facts": {
@@ -530,6 +546,36 @@
     ],
     "facts": {
       "tests": false,
+      "status": "draft"
+    }
+  },
+  "V12/DotMatrix": {
+    "title": "DotMatrix",
+    "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week,\nrequests by hour and region. It is the plot of a `ChartCard`, which gives it its\nsize, its title and its loading, empty and error states. It loads the chart\nruntime (ECharts, a peer).\n\nIt draws one dot for each cell, in a few shades of one color. It takes no list\nof series, so there is no series cap and no Other.\n\n```tsx\n</ChartCard>\n```",
+    "sections": [
+      {
+        "title": "Data",
+        "text": "- **`cells[row][column]`** holds the values, one row of numbers for each entry\n  in `rows`.\n- **`now`** is the last measured column. Columns after it are projected, and a\n  dotted rule stands between them with its label (`nowLabel`, \"Now\" by default).\n  Leave it out and every column is measured.\n- **`format`** writes the values in the tooltip and the cursor's text, through\n  `Intl` in its locale.\n- **`label`** names the plot: say what the data shows."
+      },
+      {
+        "title": "Marks",
+        "text": "- **Measured:** dots of one size, in a few shades of the neutral. The shade\n  steps follow the data: two for each doubling from the lowest value to the\n  highest, from three to five. Two close values read as the same step.\n- **Projected:** the dot's area follows its value, so the largest is as wide as\n  a measured dot. It is solid, under a dotted ring."
+      },
+      {
+        "title": "Hover and keyboard",
+        "text": "- **Hover:** the cell nearest the pointer takes a hairline ring round its dot\n  and shows its tooltip: its day and week, whether it is measured or projected,\n  its value, and for a measured dot its shade step. The first tooltip snaps in;\n  the next ones appear in place. A tap pins it; Escape or a tap outside lets it\n  go.\n- **Keyboard:** the plot is one tab stop. ← and → move along the columns, ↑ and\n  ↓ along the rows, Home and End to the ends; Escape puts the cursor away. The\n  ring and the tooltip follow it, over the pointer's. In right to left the plot\n  stays left to right, and so do the arrows.\n- **Accessibility:** the plot is an image named by `label`. The cursor is a list\n  box with one option for each column, read as its cell: \"Tue, Wk 3: 9.1,\n  projected\"."
+      },
+      {
+        "title": "Motion",
+        "text": "- **Entrance:** once, as a sweep from the top left to the bottom right. The\n  projected dots and the rule start a beat after the measured dots begin.\n- **Data change:** the entrance never replays. A projected dot travels to its\n  new size; a dot whose column became measured enters as a measured one; the\n  rule and its label move on the same clock.\n\n- **Reduced motion:** nothing moves. The plot fades in place on the family's one\n  reduced fade; the ring and the tooltip appear and go at once.\n- **No motion:** everything lands at once."
+      },
+      {
+        "title": "States",
+        "text": "`loading`, `empty` and `error` draw nothing in the plot; a `ChartCard` shows\nthem in its own words."
+      }
+    ],
+    "facts": {
+      "tests": true,
       "status": "draft"
     }
   },
@@ -1116,6 +1162,44 @@
       "status": "draft"
     }
   },
+  "V12/Plot": {
+    "title": "Plot",
+    "summary": "The plot's shared pieces, at `@carbon-labs/react-charts/plot`: what every chart\nin the family draws its marks with. A chart family's package builds its chart on\nthem; this entry is the only one that loads the chart library (ECharts, a peer)\nand the chart and fill motion.\n\nThe story is a demo of those pieces, not a chart to use: one series of bars from\nthe package's demo data, measured up to now and projected after it. The card's\nbutton replays the entrance.",
+    "sections": [
+      {
+        "title": "What a family uses",
+        "text": "```tsx\n  Plot,\n  registerBarPlot,\n  seriesShapes,\n} from '@carbon-labs/react-charts/plot';\n\n</ChartCard>;\n```\n\n- **`register`** names the family: `registerBarPlot`, `registerAreaPlot`,\n  `registerMatrixPlot`, `registerRadialPlot` or `registerConePlot`. Each\n  registers only the parts of the chart library its family draws with, when the\n  plot mounts.\n- **`data`** is the chart's data. A new value is a data change.\n- **`marks`** lists the data's marks: a key that survives a data change, whether\n  the mark is measured or projected, and where its leading edge sits in the\n  plot.\n- **`option`** builds the chart's option from the data and the plot's context:\n  its colors as sRGB, its theme, its motion level and its reveal. Memoize it; a\n  new function redraws the chart.\n- **`fill`** is the projected marks' fill: the chart's look and the shapes to\n  paint, read off the chart as it draws them.\n- `usePlot` is the same as a hook, for a plot that needs its own element."
+      },
+      {
+        "title": "Colors",
+        "text": "A canvas can't read a custom property, so the plot resolves the card's color\nroles to sRGB in the theme zone it sits in, and again when a theme changes round\nit. A theme change redraws the marks in place and replays nothing."
+      },
+      {
+        "title": "Motion",
+        "text": "- **Entrance:** once, in three phases on the chart reveal tokens. The measured\n  marks arrive on one front from left to right, on the family's clock (660ms),\n  each making its one move as the front reaches it; the now rule draws when they\n  have landed; the projected marks follow on a second front, each dissolving in\n  through its fill.\n- **Data change:** the entrance never replays. Marks that stay travel from where\n  they are, new ones enter and old ones leave on the same clock. The clock\n  follows the farthest travel, and is capped at the multi-body cap (220ms) when\n  more than one mark moves.\n- **Reduced motion:** nothing moves. The plot fades in place on the family's one\n  reduced fade (80ms), and a data change fades the old picture out over the new\n  one.\n- **No motion:** everything lands at once.\n\nThe motion level is read at the plot's own element, so a scope that sets one\nreaches its charts."
+      },
+      {
+        "title": "The hover",
+        "text": "`useChartHover({ plot, onDismiss })` holds the mark in hover: a family turns its\nhovered mark into a target (an id, an anchor, a heading, rows, and optional\nrules, pips and a band, all in the plot's px) and calls `show(target, source)`.\nThe keyboard cursor's target wins over the pointer's; a tap pins its target, and\nEscape or a tap outside lets it go. `update(target)` re-aims a held target after\nnew data or a new size; `clear()` lets every target go when its mark is gone.\n\n`ChartHoverLayer` draws the hairline rules, the pips and the tooltip over the\nplot; `ChartHoverBand` draws the quiet wash under the plot's canvas. The tooltip\nis the lane Tooltip's inverse surface in the top layer, on the chart tooltip's\nsnap: the first of a run snaps in, the next ones appear in place, and the last\nsnaps out. At the reduced level and `none` it appears and goes in one frame."
+      },
+      {
+        "title": "The projected fill",
+        "text": "A projected mark takes the family's texture, dots in the series color, or on\nsome charts a solid in that color's tone under a dotted outline. The texture is\ndrawn on its own layer between the gridlines and the marks, on WebGL where the\ndevice has it and on a 2D canvas where it doesn't, or after a context is lost.\nBoth draw the same lattice at the chart's own pixel ratio."
+      },
+      {
+        "title": "Right to left",
+        "text": "The plot stays left to right in either direction: time and value axes, the\nentrance's front and the fill don't mirror. The card round it does."
+      },
+      {
+        "title": "Accessibility",
+        "text": "The plot is an image named by `label`: say what the data shows. The card's\nmetric, headline and status carry the reading as text."
+      }
+    ],
+    "facts": {
+      "tests": true,
+      "status": "draft"
+    }
+  },
   "V12/Popover": {
     "title": "Popover",
     "summary": "A surface opened from a trigger, for content that is not a list of actions:\nfilters, settings, a short form. `Popover` and `PopoverContent` take Carbon's\nprops. With `anchor`, the popover is a portalled panel opened from that element\ninstead. There is no caret: the surface sits 4px off its trigger. The content\nhas no padding of its own; the host pads it.",
@@ -1479,7 +1563,7 @@
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Snap by its edge:** a flush or inset panel grows from the middle of the edge\n  it is attached to. Its width starts at nothing and its height at 60%. Under\n  4px wide it fades with its width, so no sliver shows.\n- **Axial timing:** by its edge, the width takes the whole clock, set by the\n  larger axis's travel. An md panel takes moderate-03, 300ms. The height is done\n  at 0.55 of that, 165ms.\n- **Snap, floating:** a floating panel grows from the press that opened it, or\n  from its launcher's center when a key opened it, clamped into its box. Its\n  height starts at 75% and its width at 25%. Over 320px it takes the larger\n  surface's timing.\n- **Content arrival:** from the first frame, the content moves 8px into place\n  from where the panel grows: along x by its edge, along y floating. It runs on\n  entrance-productive, one step or 60ms longer than the longest axis clock,\n  whichever is sooner. A 300ms width gives 360ms.\n- **Collapse exit:** leaving, the far edge pulls back to the near one, the other\n  axis held and the content still. By its edge, that is the edge it is attached\n  to. Floating, it pulls back toward the edge nearest its cause, to 70%, fading\n  over its last 40ms or 80ms by its clock, and is gone on its last frame.\n  `exit=\"reversed\"` plays the entrance back instead.\n- **Push:** with `slideIn`, the page's margin on that side moves on the panel's\n  width clock and curve, in and out, so the gap holds. The room is the panel's\n  width plus an inset panel's distance from the edge. A floating panel never\n  pushes.\n- **Overlay:** with `includeOverlay`, the dim fades in over moderate-01\n  (entrance-productive) and out over fast-02 (exit-productive), from wherever it\n  is.\n- **Step swap:** a new `currentStep` swaps the body out, then in. Past the first\n  step a back button shows.\n- **Condensed title:** with `animateTitle`, the title scrolls with the body.\n  Once it is under the top bar, the bar takes its fill and divider, and the\n  small title fades in and rises 4px over fast-02.\n- **Tooltip hold:** the tooltips of its icon buttons wait until the panel and\n  its content have landed, then open against their final box.\n- **Turning round:** reopened while it leaves, the content goes on from where it\n  is."
+        "text": "- **Snap by its edge:** a flush or inset panel grows from the middle of the edge\n  it is attached to. Its width starts at nothing and its height at 60%. Under\n  4px wide it fades with its width, so no sliver shows.\n- **Axial timing:** by its edge, the width takes the whole clock, set by the\n  larger axis's travel. An md panel takes moderate-03, 300ms. The height is done\n  at 0.5 of that, 150ms.\n- **Snap, floating:** a floating panel grows from the press that opened it, or\n  from its launcher's center when a key opened it, clamped into its box. Its\n  height starts at 75% and its width at 25%. Over 320px it takes the larger\n  surface's timing.\n- **Content arrival:** from the first frame, the content moves 8px into place\n  from where the panel grows: along x by its edge, along y floating. It runs on\n  entrance-productive, one step or 60ms longer than the longest axis clock,\n  whichever is sooner. A 300ms width gives 360ms.\n- **Collapse exit:** leaving, the far edge pulls back to the near one, the other\n  axis held and the content still. By its edge, that is the edge it is attached\n  to. Floating, it pulls back toward the edge nearest its cause, to 70%, fading\n  over its last 40ms or 80ms by its clock, and is gone on its last frame.\n  `exit=\"reversed\"` plays the entrance back instead.\n- **Push:** with `slideIn`, the page's margin on that side moves on the panel's\n  width clock and curve, in and out, so the gap holds. The room is the panel's\n  width plus an inset panel's distance from the edge. A floating panel never\n  pushes.\n- **Overlay:** with `includeOverlay`, the dim fades in over moderate-01\n  (entrance-productive) and out over fast-02 (exit-productive), from wherever it\n  is.\n- **Step swap:** a new `currentStep` swaps the body out, then in. Past the first\n  step a back button shows.\n- **Condensed title:** with `animateTitle`, the title scrolls with the body.\n  Once it is under the top bar, the bar takes its fill and divider, and the\n  small title fades in and rises 4px over fast-02.\n- **Tooltip hold:** the tooltips of its icon buttons wait until the panel and\n  its content have landed, then open against their final box.\n- **Turning round:** reopened while it leaves, the content goes on from where it\n  is."
       },
       {
         "title": "Reduced motion",
@@ -1676,7 +1760,7 @@
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Snap rise:** the sheet enters by its bottom edge, from the middle of it. Its\n  height starts at nothing and its width at 60%. Joined to the bottom, it takes\n  the sliver guard: it is opaque from 4px tall, so no sliver shows.\n- **Axial timing:** the height, the axis it enters along, takes the whole clock,\n  and the width leads, done first. The clock comes from the sheet's size on the\n  travel steps, one step shorter.\n- **Collapse exit:** leaving, the top edge comes back down to the bottom at full\n  width, two steps shorter than the entrance. The content holds still and the\n  clip passes over it. The bottom stays square on every frame.\n- **Content arrival:** the content rides up with the sheet along its height,\n  from the first frame, over a short travel. It lands just after the sheet's\n  longest axis clock.\n- **Dim and blur:** the overlay and one even blur over the page come in on the\n  sheet's clock, entrance-productive, and go out on its exit clock,\n  exit-productive.\n- **Page recede:** the page behind draws back on the sheet's clock,\n  standard-productive, and comes back on the exit clock. `backdrop` leaves the\n  scale or the blur out, or both with `false`.\n- **Stack depth:** a sheet opened over another makes the one below recede to 98%\n  per level about its top and lift 16px per level, so its top shows above the\n  new one. It dims and rounds its bottom corners, on the arriving sheet's clock,\n  standard-productive. It comes forward again on the leaving sheet's clock. A\n  stack has one dim and one page recede, owned by its bottom open sheet.\n- **Tooltip hold:** the tooltips inside wait until the sheet and its content\n  have landed.\n- `timeScale` slows the motion down."
+        "text": "- **Snap rise:** the sheet enters by its bottom edge, from the middle of it. Its\n  height starts at nothing and its width at 60%. Joined to the bottom, it takes\n  the sliver guard: it is opaque from 4px tall, so no sliver shows.\n- **Axial timing:** the height, the axis it enters along, takes the whole clock,\n  and the width leads, done first. The clock comes from the sheet's size on the\n  travel steps, one step shorter.\n- **Collapse exit:** leaving, the top edge comes back down to the bottom at full\n  width, one step shorter than the entrance (the snap's one exit rule). The\n  content holds still and the clip passes over it. The bottom stays square on\n  every frame.\n- **Content arrival:** the content rides up with the sheet along its height,\n  from the first frame, over a short travel. It lands just after the sheet's\n  longest axis clock.\n- **Dim and blur:** the overlay and one even blur over the page come in on the\n  sheet's clock, entrance-productive, and go out on its exit clock,\n  exit-productive.\n- **Page recede:** the page behind draws back on the sheet's clock,\n  standard-productive, and comes back on the exit clock. `backdrop` leaves the\n  scale or the blur out, or both with `false`.\n- **Stack depth:** a sheet opened over another makes the one below recede to 98%\n  per level about its top and lift 16px per level, so its top shows above the\n  new one. It dims and rounds its bottom corners, on the arriving sheet's clock,\n  standard-productive. It comes forward again on the leaving sheet's clock. A\n  stack has one dim and one page recede, owned by its bottom open sheet.\n- **Tooltip hold:** the tooltips inside wait until the sheet and its content\n  have landed.\n- `timeScale` slows the motion down."
       },
       {
         "title": "Reduced motion",

@@ -82,8 +82,10 @@ describe('@carbon-labs/v12-styles/scss', () => {
         transition: opacity $duration-fast-02 motion(standard, productive);
       }
     `);
+    // The live custom property, its value the fallback: a runtime token
+    // sheet (a time scale) reaches the style too.
     expect(css).toContain(
-      'transition: opacity 120ms cubic-bezier(0.4, 0, 0.2, 1);'
+      'transition: opacity var(--cds-motion-duration-fast-02, 120ms) var(--cds-motion-easing-standard-productive, cubic-bezier(0.4, 0, 0.2, 1));'
     );
   });
 
@@ -94,8 +96,16 @@ describe('@carbon-labs/v12-styles/scss', () => {
         @include motion-properties;
       }
     `);
-    const emitted = customProperties(css);
-    const expected = customProperties(generatedCss());
+    // Plain numbers at Sass's precision (10 places): 1/3 is 0.3333333333.
+    const atSassPrecision = (props) =>
+      Object.fromEntries(
+        Object.entries(props).map(([k, v]) => [
+          k,
+          /^-?\d*\.\d+$/.test(v) ? String(Number(Number(v).toFixed(10))) : v,
+        ])
+      );
+    const emitted = atSassPrecision(customProperties(css));
+    const expected = atSassPrecision(customProperties(generatedCss()));
     expect(Object.keys(expected).length).toBeGreaterThan(0);
     expect(emitted).toEqual(expected);
     expect(emitted['--cds-motion-duration-fast-02']).toBe('120ms');

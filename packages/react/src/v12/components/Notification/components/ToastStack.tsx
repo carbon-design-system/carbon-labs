@@ -29,6 +29,7 @@ import {
   snapEaseCss,
   snapIn,
   snapProfileFor,
+  snapProfileOn,
   reducedClock,
   stepDown,
   DURATION_FLOOR_MS,
@@ -206,6 +207,15 @@ export interface ToastStackProps extends Omit<
   corners?: NotificationCorners;
   /** Each card's cast shadow: `true` (`floating`), an elevation, or `false`. Default: the kit's (`KitDefaults shadow`, none), the card on its fill and status outline. */
   shadow?: SurfaceShadowOption;
+}
+
+/**
+ * The snap's entrance clock for the deck's move under `frontChange="snap"`: the notification
+ * profile as the snap resolves it, so its `minIn` (fast-02) holds. The raw profile's `in` is
+ * fast-01, shorter than the clock the snap plays.
+ */
+export function deckSnapMs(): number {
+  return snapDurationMs(snapProfileOn(FEEDBACK_SNAP, null).in);
 }
 
 /** The deck's geometry. */
@@ -686,9 +696,7 @@ export function ToastStack({
   const k = timeScale * reducedClock(reduced);
   const moveMs = Math.max(
     DURATION_FLOOR_MS,
-    (swapping
-      ? motionTokens.duration[DECK.swap.duration]
-      : snapDurationMs(FEEDBACK_SNAP.in)) * k
+    (swapping ? motionTokens.duration[DECK.swap.duration] : deckSnapMs()) * k
   );
   const moveEase = swapping
     ? `cubic-bezier(${motionTokens.easing[DECK.swap.ease].join(', ')})`

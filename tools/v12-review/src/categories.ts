@@ -107,6 +107,7 @@ export const CATEGORIES: Category[] = [
       'UserAvatar',
       'ActivityFeed',
       'Charts',
+      'DotMatrix',
     ],
   },
   {

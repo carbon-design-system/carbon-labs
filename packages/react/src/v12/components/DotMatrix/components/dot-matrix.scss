@@ -1,0 +1,82 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/type' as *;
+@use '@carbon/react/scss/utilities/visually-hidden' as *;
+
+/* DotMatrix (DotMatrix.tsx). The chart fills the plot; the labels are DOM,
+   since the canvas has no letter spacing. They sit where the marks do: the
+   component places each from the same geometry, and the card's `--cds-chart-*`
+   properties give their type and color. */
+
+.cds-dot-matrix {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+/* What the matrix draws in: the plot's box, or inside the card's padding when
+   the card runs its plot to its edges. */
+.cds-dot-matrix__frame {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+}
+
+.cds-chart-card--bleed .cds-dot-matrix__frame {
+  inset-inline: var(--cds-chart-pad-x);
+}
+
+/* The chart sizes its canvases to this box. The package's own rule, not the
+   base's `.cds-chart-plot`: a built package leaves stylesheet imports out
+   of its JavaScript, so the base's plot sheet is not there to rely on. */
+.cds-dot-matrix__plot {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.cds-dot-matrix__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cds-dot-matrix__caption {
+  position: absolute;
+  margin: 0;
+  color: var(--cds-chart-color-caption);
+  font-family: font-family('sans');
+  font-size: var(--cds-chart-caption);
+  font-weight: 400;
+  letter-spacing: var(--cds-chart-caption-tracking);
+  line-height: var(--cds-chart-caption-line);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Vertically centered on the row's dots. */
+.cds-dot-matrix__row {
+  inset-inline-start: 0;
+  transform: translateY(-50%);
+}
+
+/* Centered under the column it names. */
+.cds-dot-matrix__column {
+  transform: translateX(-50%);
+}
+
+/* Its opacity follows the rule's own draw. */
+.cds-dot-matrix__now {
+  inset-block-start: 0;
+}
+
+/* With no plot to draw, the state is said to assistive technology; a card
+   shows it in its own words. */
+.cds-dot-matrix__message {
+  @include visually-hidden;
+}

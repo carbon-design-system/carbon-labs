@@ -1654,6 +1654,45 @@
           "uses": ["'system-message-icon-alert'"]
         }
       ]
+    },
+    {
+      "id": "chart-library",
+      "axis": "other",
+      "status": "explore",
+      "what": "Charts draw on ECharts, each mark a custom series, with only the parts a chart family uses registered when its plot mounts.",
+      "replaces": "Carbon Charts (`@carbon/charts`), on D3.",
+      "appliesTo": [
+        {
+          "in": "Charts",
+          "uses": ["from 'echarts/core'"]
+        }
+      ]
+    },
+    {
+      "id": "chart-projected-fill",
+      "axis": "other",
+      "status": "explore",
+      "what": "A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue.",
+      "replaces": "Carbon Charts fills every mark with its series color; a projection takes its own color or a dashed line.",
+      "appliesTo": [
+        {
+          "in": "Charts",
+          "uses": ["createBandFill("]
+        }
+      ]
+    },
+    {
+      "id": "chart-reveal",
+      "axis": "other",
+      "status": "explore",
+      "what": "A chart arrives once, in three phases: the measured marks on one front from left to right, the now rule, then the projected marks dissolving in. A data change moves marks from where they are and never replays it.",
+      "replaces": "Carbon Charts animates each chart type's own transition when it is drawn and again on every update.",
+      "appliesTo": [
+        {
+          "in": "Charts",
+          "uses": ["export function planReveal("]
+        }
+      ]
     }
   ]
 }

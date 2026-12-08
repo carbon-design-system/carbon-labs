@@ -172,6 +172,18 @@ $_pad: 1rem;
   margin-inline-end: -0.5rem;
 }
 
+/* `headerActions`: the card's own controls, last in the header's end. They
+   end on the content's edge, where the icon buttons' hit area runs past it. */
+.cds-kit-card__header-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:last-child {
+    margin-inline-end: 0.5rem;
+  }
+}
+
 .cds-kit-card__pictogram {
   display: inline-flex;
   color: theme.$icon-primary;

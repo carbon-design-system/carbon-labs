@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.6.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-scenes%400.5.0...%40carbon-labs%2Fv12-scenes%400.6.0) (2026-12-08)
+
+### Features
+
+* **v12-scenes:** add a runtime budget tier ([#1555](https://github.com/carbon-design-system/carbon-labs/issues/1555)) ([2a9a346](https://github.com/carbon-design-system/carbon-labs/commit/2a9a3464917343d3489f8ff3e932bd379827ba9a))
+
+
 # [0.5.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-scenes%400.4.0...%40carbon-labs%2Fv12-scenes%400.5.0) (2026-11-22)
 
 ### Features

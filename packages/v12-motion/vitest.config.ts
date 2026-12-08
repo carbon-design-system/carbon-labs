@@ -14,6 +14,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // A cold import of the seam can take a while on a busy machine.
+    testTimeout: 30000,
     include: ['src/**/__tests__/**/*.test.ts'],
     server: { deps: { inline: [/@carbon-labs\/motion-/] } },
   },

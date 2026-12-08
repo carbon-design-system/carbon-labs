@@ -23,8 +23,9 @@ states) are `ChartCard`'s; the data props draw the plot.
   behind the areas.
 - **Range:** `range` and `onRangeChange` hold the span in view. Leave `range`
   out and the chart holds its own, from `defaultRange`. Each end of the range
-  selector is a slider's thumb: a pill with a 24px hit area, the Slider's hover,
-  press and keyboard ring, and the arrow, Page and Home and End keys.
+  selector is a slider's thumb: a pill with a 1px outline and a 24px hit area,
+  the Slider's hover, press and keyboard ring, and the arrow, Page and Home and
+  End keys. The window's box and the strip's base line are one hairline.
 - **Legend:** more than one series is keyed in chips under the plot. A chip
   hides its series, and pointing at one dims the others. `legend="none"` leaves
   it out.
@@ -66,21 +67,23 @@ Each series rises behind one front, from the left edge through now into the
 projection, under a soft leading edge; the next series follows a beat later. The
 beat shortens as series are added, so the whole entrance stays within a window
 of the first however many are drawn, and the largest area enters first. The
-projected dots come in a column at a time as the front passes them, and the flat
-fill follows behind them. The rule draws down as the first front crosses now. A
-data change moves every line from where it is. Reduced motion fades in place;
-`none` lands at once.
+projection is the line's continuation: its dots and flat fill come in under the
+same front and rise the same way, with no break at now, and each series' first
+point rises from below the baseline. The rule draws down as the first front
+crosses now. A data change moves every line from where it is. Reduced motion
+fades in place; `none` lands at once.
 
 ## Hover and keyboard
 
 A hairline marks the time in hover, with a pip on each shown series' reading
 (hollow when projected), and the tooltip names the time and every shown series'
-value. The first tooltip snaps in; the next ones appear in place. A tap pins it;
-Escape or a tap outside lets it go. Pointing at a legend chip brings its series
-forward and steps the others back, in the chips and the plot together. The plot
-is one tab stop: Left and Right, Home and End move along the times, Up and Down
-between the series, and the hairline, the pips and the tooltip follow, over the
-pointer's. Escape puts the cursor away.
+value. The first tooltip snaps in; the next ones glide to the new reading, the
+box resizing and the text changing on one clock, and the pips slide with it. A
+tap pins it; Escape or a tap outside lets it go. Pointing at a legend chip
+brings its series forward and steps the others back, in the chips and the plot
+together. The plot is one tab stop: Left and Right, Home and End move along the
+times, Up and Down between the series, and the hairline, the pips and the
+tooltip follow, over the pointer's. Escape puts the cursor away.
 
 ## Props
 

@@ -187,13 +187,11 @@ describe('the projected dots in the drawn entrance', () => {
     );
   });
 
-  it('brings the flat fill in with the dots: no column of it stronger than its own dots', () => {
+  it('lays the flat fill on the line’s front: whole behind its soft edge, in slices across it, none stronger than the flat alpha', () => {
     const alphaOf = (fill: string) =>
       Number(/rgba?\([^)]*?,\s*([\d.]+)\)$/.exec(fill)?.[1] ?? 1);
-    const span = (p: Loose) => {
-      const xs = p.shape.points.map((pt: number[]) => pt[0]);
-      return [Math.min(...xs), Math.max(...xs)];
-    };
+    const right = (p: Loose) =>
+      Math.max(...p.shape.points.map((pt: number[]) => pt[0]));
     for (const k of [0.3, 0.5, 0.7, 0.85, 0.95]) {
       const t = entrancePlan(3).travelMs * k + 80;
       const { plan, item } = drawAt(t);
@@ -202,31 +200,21 @@ describe('the projected dots in the drawn entrance', () => {
       const fills = polygons(g).filter((p: Loose) => p.shape.points.length);
       expect(fills.length).toBeGreaterThan(0);
       for (const p of fills) {
-        const [left, right] = span(p);
         const alpha = alphaOf(p.style.fill);
-        // Never past the front, and never over the flat low alpha.
-        expect(right).toBeLessThanOrEqual(cascade.front + 1e-6);
+        // Never past the front but by a slice's width (the last slice is
+        // clear there), and never over the flat low alpha.
+        expect(right(p)).toBeLessThanOrEqual(cascade.front + plan.softPx / 4);
         expect(alpha).toBeLessThanOrEqual(0.07 + 1e-9);
         if (p.name === 'body') {
-          // Whole only behind the dots that are all in.
-          expect(right).toBeLessThanOrEqual(cascade.settled + 1);
+          // Whole behind the soft edge.
+          expect(right(p)).toBeLessThanOrEqual(cascade.front - plan.softPx + 1);
           expect(alpha).toBeCloseTo(0.07, 6);
-        } else {
-          // A slice is at most as strong as the weakest dot in it.
-          expect(alpha).toBeLessThanOrEqual(0.07 * cascade.pop(right) + 1e-9);
-          expect(left).toBeGreaterThanOrEqual(cascade.settled - 1);
         }
       }
-      // And no dot sits on a column of fill stronger than the dot itself.
+      // Each dot is in at most its full strength.
       for (const d of dots(g)) {
-        for (const p of fills) {
-          const [left, right] = span(p);
-          if (d.shape.cx >= left && d.shape.cx <= right) {
-            expect(alphaOf(p.style.fill)).toBeLessThanOrEqual(
-              0.07 * d.style.opacity + 0.02
-            );
-          }
-        }
+        expect(d.style.opacity).toBeLessThanOrEqual(1);
+        expect(d.style.opacity).toBeGreaterThan(0);
       }
     }
   });
@@ -240,7 +228,34 @@ describe('the projected dots in the drawn entrance', () => {
       m.lines.find((l) => l.id === id)!.projected.length
     );
     expect(polygons(end)).toHaveLength(1);
-    expect(plan.travelMs + plan.dotMs).toBeLessThanOrEqual(plan.frontMs);
+  });
+
+  it('puts each coming-in dot on the line’s own drop: never above its place, never lower than the line is', () => {
+    const { plan } = drawAt(0);
+    const t = plan.travelMs * 0.8;
+    const g = drawAt(t).item(SERIES.projected, id);
+    const rest = drawAt(Infinity).item(SERIES.projected, id);
+    const resting = top(rest).shape.points as number[][];
+    const cascade = dotCascade(plan, box, t, 0)!;
+    const popping = dots(g);
+    expect(popping.length).toBeGreaterThan(0);
+    const yAt = (x: number) => {
+      for (let i = 1; i < resting.length; i++) {
+        const [x0, y0] = resting[i - 1];
+        const [x1, y1] = resting[i];
+        if (x <= x1) {
+          return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+        }
+      }
+      return resting[resting.length - 1][1];
+    };
+    for (const d of popping) {
+      const drop = d.shape.cy - yAt(d.shape.cx);
+      // It comes up from below: lower on screen than at rest, by at most
+      // the line's own drop there.
+      expect(drop).toBeGreaterThanOrEqual(-1e-6);
+      expect(drop).toBeLessThanOrEqual(cascade.lift(d.shape.cx) + 1e-6);
+    }
   });
 
   it('draws a dot cascade only at the full level: reduced and none draw it whole at rest', () => {

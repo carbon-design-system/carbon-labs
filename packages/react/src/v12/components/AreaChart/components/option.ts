@@ -49,7 +49,6 @@ import { PROJECTED_ALPHA, WASH_ALPHA, seriesInk } from './text';
 import {
   dotCascade,
   dotsAlong,
-  type DotCascade,
   riseAt,
   ruleDraw,
   type EntrancePlan,
@@ -71,14 +70,16 @@ export const SERIES = {
   hover: 'hover',
 } as const;
 
-/** The plot's insets in the chart, px: the value labels on the left, the rule's label above, the time labels below. */
-export const PLOT_PAD = { left: 44, right: 8, top: 24, bottom: 24 } as const;
+/**
+ * The plot's insets in the chart, px: none on the left, so the plot, its
+ * value labels (set over their gridlines, at the plot's left edge), the range
+ * selector and the legend all start at the card's own padding; the rule's
+ * label above, the time labels below.
+ */
+export const PLOT_PAD = { left: 0, right: 8, top: 24, bottom: 24 } as const;
 
 /** The projected line's dots: round, as wide as the measured line, this far apart (center to center), px. */
 const DOT_PITCH = 4;
-
-/** A dot popping in starts this share of its size. */
-const DOT_POP_FROM = 0.4;
 
 /** The soft edge's slices: a fill can't carry the edge's ramp across its own gradient, so the edge is laid in steps. */
 const SOFT_SLICES = 16;
@@ -271,6 +272,8 @@ export function areaOption(
   const places = entranceOrder(model);
   const travel = instant ? { duration: 0 } : reveal.travel();
   const pad = LINE_WIDTH * 2 + CHART_DESIGN.legend.weight;
+  // A series' first vertex starts here, past the plot's clip: below its foot.
+  const below = pad + LINE_WIDTH;
   const { ruleDash, ruleWidth } = CHART_DESIGN.boundary;
 
   const scaleOf = (api: Loose) =>
@@ -348,8 +351,11 @@ export function areaOption(
       ];
     }
     // Behind the front the area is whole; across the soft edge it is laid
-    // in slices that fade to clear at the front.
-    const risen = rise.line(rest, s.baseY);
+    // in slices that fade to clear at the front. Its top is the line's, held
+    // to the baseline: what the line has below the foot is the clip's.
+    const risen = rise
+      .line(rest, s.baseY, below)
+      .map(([x, y]): Px => [x, Math.min(s.baseY, y)]);
     // Whole px: neighboring slices meet without a seam.
     const edge = Math.round(rise.front - plan.softPx);
     const body = cutX(risen, -Infinity, edge);
@@ -411,7 +417,7 @@ export function areaOption(
     const rest = toPx(line.measured, s);
     const rise = riseAt(plan, s.box, entranceAt(), places[params.dataIndex]);
     const points = rise
-      ? cutX(rise.line(rest, s.baseY), -Infinity, rise.front)
+      ? cutX(rise.line(rest, s.baseY, below), -Infinity, rise.front)
       : rest;
     const soft = rise && Number.isFinite(rise.front) && plan.softPx > 0;
     return {
@@ -436,53 +442,6 @@ export function areaOption(
         },
       ],
     };
-  };
-
-  /**
-   * A projected area as the dots' cascade leaves it: whole behind the dots
-   * that are in, then a slice per dot column across the ones popping in,
-   * each at the weakest pop in it, so no column of the solid is stronger than
-   * its dots.
-   *
-   * @param rest The line at rest, chart px.
-   * @param s The scales.
-   * @param cascade The dots' cascade.
-   * @param paint The area's paint at a strength, 0 to 1.
-   * @returns The area's elements.
-   */
-  const cascadeFill = (
-    rest: readonly Px[],
-    s: PlotScale,
-    cascade: DotCascade,
-    paint: (strength: number) => unknown
-  ): Loose[] => {
-    const right = s.box.x + s.box.w;
-    // Whole px: neighboring slices meet without a seam.
-    const settled = Math.round(Math.min(cascade.settled, right));
-    const children: Loose[] = [
-      {
-        type: 'polygon',
-        name: 'body',
-        shape: { points: closeToBase(cutX(rest, -Infinity, settled), s.baseY) },
-        style: { fill: paint(1), stroke: null },
-      },
-    ];
-    const reach = Math.min(cascade.front, right);
-    for (let k = 0, a = Math.max(settled, s.box.x); a < reach; k++) {
-      const b = Math.min(reach, a + DOT_PITCH);
-      const strength = cascade.pop(b);
-      const slice = cutX(rest, a, b);
-      if (slice.length >= 2 && strength > 0) {
-        children.push({
-          type: 'polygon',
-          name: `soft${k}`,
-          shape: { points: closeToBase(slice, s.baseY) },
-          style: { fill: paint(strength), stroke: null },
-        });
-      }
-      a = b;
-    }
-    return children;
   };
 
   /** A projected line: round dots the measured line's width, a pitch apart along it. */
@@ -510,12 +469,9 @@ export function areaOption(
     const s = scaleOf(api);
     const ink = seriesInk(theme, count, line.index, !!line.grouped);
     const rest = toPx(line.projected, s);
-    const cascade = dotCascade(
-      plan,
-      s.box,
-      entranceAt(),
-      places[params.dataIndex]
-    );
+    const t = entranceAt();
+    const place = places[params.dataIndex];
+    const cascade = dotCascade(plan, s.box, t, place);
     if (!cascade) {
       return {
         type: 'group',
@@ -526,13 +482,16 @@ export function areaOption(
         ],
       };
     }
-    // The solid is whole behind the dots that are in and comes in with the
-    // ones popping, column by column, at no more than the dot's own pop: it
-    // never runs ahead of the dots. The dots that are in are one dotted
-    // line, as at rest; the ones popping in are drawn one by one.
+    // The line's continuation on its front: the solid under the dots is
+    // laid as the measured wash is (whole behind the front's soft edge, in
+    // slices across it, on the line's own rise), and the dots in it are one
+    // dotted line where they are in and at rest, a circle each where they
+    // are coming in: the same soft edge as the line and the same drop, so
+    // the front goes through now as one line.
+    const rise = riseAt(plan, s.box, t, place);
     const settled = cutX(rest, -Infinity, cascade.settled);
     const radius = LINE_WIDTH / 2;
-    const popping = dotsAlong(rest, DOT_PITCH).flatMap(([x, y], k) => {
+    const coming = dotsAlong(rest, DOT_PITCH).flatMap(([x, y], k) => {
       const pop = x > cascade.settled ? cascade.pop(x) : 0;
       return pop > 0
         ? [
@@ -541,8 +500,8 @@ export function areaOption(
               name: `dot${k}`,
               shape: {
                 cx: x,
-                cy: y,
-                r: radius * (DOT_POP_FROM + (1 - DOT_POP_FROM) * pop),
+                cy: Math.min(s.baseY, y + cascade.lift(x)),
+                r: radius,
               },
               style: { fill: ink.projected, opacity: pop },
             },
@@ -553,14 +512,14 @@ export function areaOption(
       type: 'group',
       clipPath: clipOf(s),
       children: [
-        ...cascadeFill(rest, s, cascade, (k) => projectedPaint(ink.wash, k)),
+        ...areaBody(rise, rest, s, (k) => projectedPaint(ink.wash, k)),
         dottedLine(
           settled.length > 1 && settled[settled.length - 1][0] > settled[0][0]
             ? settled
             : [],
           ink.projected
         ),
-        ...popping,
+        ...coming,
       ],
     };
   };

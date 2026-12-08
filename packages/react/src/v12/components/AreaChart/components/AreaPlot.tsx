@@ -30,10 +30,12 @@ import {
 } from '@carbon-labs/react-charts';
 import {
   ChartHoverLayer,
+  ChartHoverRules,
   registerAreaPlot,
   useChartHover,
   usePlot,
   type ChartHoverTarget,
+  type ChartPipMotion,
   type PlotContext,
   type PlotHandle,
 } from '@carbon-labs/react-charts/plot';
@@ -116,8 +118,14 @@ export interface AreaPlotProps extends Pick<
 const NO_FORMAT: ChartFormat = {};
 /** The rule's label sits this far after the rule, px. */
 const RULE_LABEL_GAP = 6;
-/** A value label sits this far before the plot, px. */
-const VALUE_LABEL_GAP = 6;
+/**
+ * How the hover's pips move: they pop in and out as a run opens and closes,
+ * and slide between readings with the tooltip's glide. `pop` leaves the slide
+ * out (they jump between readings); `still` leaves every pip motion out.
+ */
+const PIP_MOTION: ChartPipMotion = 'slide';
+/** A value label sits this far above its gridline, px. */
+const VALUE_LABEL_GAP = 2;
 /** A region's label sits this far inside its band, px, and ends this far before the band's end. */
 const REGION_LABEL_INSET = 4;
 
@@ -494,6 +502,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
 
   return (
     <div ref={root} className={cx('cds-area-chart__plot', className)} dir="ltr">
+      <ChartHoverRules hover={hover} />
       <div
         ref={plot.ref}
         className="cds-area-chart__canvas"
@@ -511,7 +520,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
               <span
                 key={`y:${v}`}
                 className="cds-area-chart__label cds-area-chart__label--y"
-                style={{ left: s.box.x - VALUE_LABEL_GAP, top: s.y(v) }}>
+                style={{ left: s.box.x, top: s.y(v) - VALUE_LABEL_GAP }}>
                 {valueText(v, format)}
               </span>
             ))
@@ -562,7 +571,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
           </span>
         ) : null}
       </div>
-      <ChartHoverLayer hover={hover} />
+      <ChartHoverLayer hover={hover} rules={false} glide pips={PIP_MOTION} />
       <MarkCursor
         label={summary}
         columns={hoverSlots.length}

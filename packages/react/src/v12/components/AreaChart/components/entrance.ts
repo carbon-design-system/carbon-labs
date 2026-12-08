@@ -14,11 +14,14 @@
 // each point rises from a little below its place as the front reaches it,
 // under a soft leading edge on the line and the wash, so the last rise
 // lands as the clock ends. The rule draws down as the first front crosses
-// now. A series' projected dots come in a column at a time as its front
-// passes them, each popping in over a short clock, and its flat fill follows
-// the dots in on the same front, never ahead of them. Reduced: the plot
-// fades in place (the base's reveal); none: at once. Pure: the clock is the
-// base reveal's.
+// now. The projected line is the measured line's continuation: it comes in on
+// the same front through now, a dot at a time (the dotted line's own marks),
+// each dot under the same soft edge the solid line fades under and rising from
+// the same drop at its place, so the front passes the join with no pause, gap
+// or restart; its flat fill follows on the same front. A series' first vertex
+// starts below the plot's foot, clipped by it, and rises on the same clock as
+// the front, over a run of one rise. Reduced: the plot fades in place (the
+// base's reveal); none: at once. Pure: the clock is the base reveal's.
 
 import {
   motionTokens,
@@ -41,8 +44,6 @@ import { densify, edgeEase, invertEase, type Px } from './geometry';
 const STAGGER_STEP: DurationToken = 'fast-02';
 /** The window the staggers of all the series share: the whole run of them is held to it. */
 const STAGGER_WINDOW: DurationToken = 'slow-01';
-/** A projected dot's pop. */
-const DOT_POP: DurationToken = 'fast-01';
 
 /**
  * A duration token's time, read when asked for so a retimed token is
@@ -86,8 +87,6 @@ export interface EntrancePlan {
   /** The rule's draw. */
   ruleMs: number;
   ruleEase: ChartEaseFn;
-  /** Each projected dot's pop, ms. */
-  dotMs: number;
 }
 
 /**
@@ -111,7 +110,6 @@ export function entrancePlan(count = 1): EntrancePlan {
     ease: m.measured.ease,
     ruleMs: m.nowRule.durationMs,
     ruleEase: chartCurve(CHART_DESIGN.motion.nowRule.easing).ease,
-    dotMs: timeOf(DOT_POP),
   };
 }
 
@@ -218,6 +216,29 @@ export function reachMs(plan: EntrancePlan, box: PlotBox, x: number): number {
 }
 
 /**
+ * How much of its drop a point has left, 0 to 1: all of it until the front
+ * reaches the point, then easing off over the rise.
+ *
+ * @param plan The plan.
+ * @param box The plot.
+ * @param state The series' entrance.
+ * @param x The point, chart px.
+ * @returns The share left.
+ */
+export function restAt(
+  plan: EntrancePlan,
+  box: PlotBox,
+  state: SeriesEntrance,
+  x: number
+): number {
+  if (!state.rising) {
+    return 0;
+  }
+  const k = (state.te - reachMs(plan, box, x)) / Math.max(1, plan.riseMs);
+  return 1 - plan.ease(Math.min(1, Math.max(0, k)));
+}
+
+/**
  * How far below its place a point sits, px: its whole rise until the front
  * reaches it, then easing up over the rise.
  *
@@ -233,22 +254,35 @@ export function liftAt(
   state: SeriesEntrance,
   x: number
 ): number {
-  if (!state.rising) {
-    return 0;
-  }
-  const k = (state.te - reachMs(plan, box, x)) / Math.max(1, plan.riseMs);
-  return plan.risePx * (1 - plan.ease(Math.min(1, Math.max(0, k))));
+  return plan.risePx * restAt(plan, box, state, x);
+}
+
+/**
+ * How much a point is held to the plot's foot rather than to its rise: 1 at
+ * the plot's left edge, where a series' first vertex is, easing to 0 over
+ * one rise, so the line leaves the foot in a short run and not in a spike.
+ *
+ * @param plan The plan.
+ * @param box The plot.
+ * @param x The point, chart px.
+ * @returns The weight, 0 to 1.
+ */
+export function leadAt(plan: EntrancePlan, box: PlotBox, x: number): number {
+  return plan.risePx > 0 ? 1 - edgeEase((x - box.x) / plan.risePx) : 0;
 }
 
 /**
  * A line as it stands in the entrance: a vertex every few px under the
- * front, each dropped by its rise, never below the baseline.
+ * front, each dropped by its rise; the first vertex, at the plot's left
+ * edge, starts at the plot's foot (`below` px beyond the baseline, past the
+ * clip) and rises on its own clock, never below that start.
  *
  * @param plan The plan.
  * @param box The plot.
  * @param state The series' entrance.
  * @param line The line at rest.
  * @param baseY The baseline.
+ * @param below How far beyond the baseline the foot is, px.
  * @returns The line.
  */
 export function risenLine(
@@ -256,15 +290,23 @@ export function risenLine(
   box: PlotBox,
   state: SeriesEntrance,
   line: readonly Px[],
-  baseY: number
+  baseY: number,
+  below = 0
 ): Px[] {
   if (!state.rising || line.length < 2) {
     return [...line];
   }
   const reach = Math.min(state.front, box.x + box.w + plan.softPx);
-  return densify(line, box.x, reach, RISE_STEP).map(
-    ([x, y]): Px => [x, Math.min(baseY, y + liftAt(plan, box, state, x))]
-  );
+  const foot = baseY + below;
+  // The run from the foot is on the first vertex's clock, so it only ever
+  // settles: a vertex ahead of it never starts a rise the run has left.
+  const first = restAt(plan, box, state, box.x);
+  return densify(line, box.x, reach, RISE_STEP).map(([x, y]): Px => {
+    const drop =
+      plan.risePx * restAt(plan, box, state, x) +
+      leadAt(plan, box, x) * Math.max(0, foot - y - plan.risePx) * first;
+    return [x, Math.min(foot, y + drop)];
+  });
 }
 
 /** The most px between vertices under a rise. */
@@ -319,19 +361,23 @@ function frontAt(plan: EntrancePlan, box: PlotBox, te: number): number {
 export interface DotCascade {
   /** The front, chart px: the dots after it are not in yet. */
   front: number;
-  /** The dots at or behind this are all in, chart px (none before the first pop is done); the fill rides it. */
+  /** The dots at or behind this are in whole and at rest, chart px (none before the first is). */
   settled: number;
-  /** A dot's pop at a place, 0 to 1: 0 before the front reaches it, 1 once its pop is done. */
+  /** A dot's strength at a place, 0 to 1: 0 ahead of the front, easing in behind it as the line's soft edge does, 1 a soft edge behind. */
   pop(x: number): number;
+  /** How far below its place a dot at `x` sits, px: the line's own rise there. */
+  lift(x: number): number;
 }
 
 /**
- * A series' projected dots in the entrance: one column at a time as its own
- * front passes them, left to right from now to the right edge, each popping
- * in over the dot clock. Nothing is left to run once the front has left the
- * plot and the last pop is done, which is as its clock ends. The fill rides
- * `settled`, the place the last dots to finish have reached, so it is never
- * ahead of the dots.
+ * A series' projected dots in the entrance: the measured line's continuation
+ * on its own front, a dot at a time from now to the right edge. Each dot is
+ * under the soft edge the solid line fades under (`softAt`) and sits the
+ * drop the line has at that place (`liftAt`), so the front passes now with
+ * no pause: the strength and the height are one function of the place on
+ * both sides of it. It is over when the front has left the plot and the
+ * last rise has landed, which is as its clock ends. The fill rides the
+ * line's own front and rise, so it is never ahead of the dots.
  *
  * @param plan The plan.
  * @param box The plot.
@@ -349,17 +395,22 @@ export function dotCascade(
     return null;
   }
   const te = t - place * plan.staggerMs;
-  const dot = Math.max(1, plan.dotMs);
-  if (te - dot >= plan.travelMs) {
+  if (te >= plan.frontMs) {
     return null;
   }
+  const state = seriesEntrance(plan, box, t, place);
+  const front = frontAt(plan, box, te);
+  // Whole under the soft edge, and risen: both have to be behind it.
+  const behind = Number.isFinite(front) ? front - plan.softPx : Infinity;
+  const risen =
+    plan.risePx > 0 && te <= plan.riseMs
+      ? -Infinity
+      : frontAt(plan, box, te - plan.riseMs);
   return {
-    front: frontAt(plan, box, te),
-    settled: te > dot ? frontAt(plan, box, te - dot) : -Infinity,
-    pop: (x) => {
-      const k = (te - reachMs(plan, box, x)) / dot;
-      return plan.ease(Math.min(1, Math.max(0, k)));
-    },
+    front,
+    settled: Math.min(behind, risen),
+    pop: (x) => softAt(plan, front, x),
+    lift: (x) => liftAt(plan, box, state, x),
   };
 }
 
@@ -397,8 +448,8 @@ export function dotsAlong(line: readonly Px[], pitch: number): Px[] {
 export interface Rise {
   /** Its front, chart px; Infinity once past the plot. */
   front: number;
-  /** A line of the series as it stands now. */
-  line(rest: readonly Px[], baseY: number): Px[];
+  /** A line of the series as it stands now; `below` is how far past the baseline the foot is. */
+  line(rest: readonly Px[], baseY: number, below?: number): Px[];
 }
 
 /**
@@ -426,6 +477,7 @@ export function riseAt(
   }
   return {
     front: state.front,
-    line: (rest, baseY) => risenLine(plan, box, state, rest, baseY),
+    line: (rest, baseY, below = 0) =>
+      risenLine(plan, box, state, rest, baseY, below),
   };
 }

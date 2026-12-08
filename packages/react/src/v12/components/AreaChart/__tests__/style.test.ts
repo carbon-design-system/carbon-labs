@@ -58,7 +58,7 @@ const HANDLE = '.cds-area-chart__range-handle';
 const TRACK = '.cds-area-chart__range-track';
 
 describe('the range strip’s ends', () => {
-  it('draw the Slider’s pill: a 3px stroke in the knob color round the surface, 9 by 16px', () => {
+  it('draw the Slider’s pill: a 1px stroke in the knob color round the surface, 9 by 16px', () => {
     const pill = rule(css, `${HANDLE}::before`);
     expect(pill.border).toBe('var(--_ring) solid var(--_knob)');
     expect(pill['background-color']).toBe('var(--_surface)');
@@ -69,7 +69,7 @@ describe('the range strip’s ends', () => {
       'calc(16px - 2 * var(--cds-area-range-press))'
     );
     const strip = rule(css, TRACK);
-    expect(strip['--_ring']).toBe('3px');
+    expect(strip['--_ring']).toBe('1px');
     expect(strip['--_knob']).toContain('--cds-layer-selected-inverse');
   });
 
@@ -121,17 +121,44 @@ describe('the range strip’s ends', () => {
 });
 
 describe('the range strip’s lines', () => {
-  it('draws the strip’s base line as the card’s divider hairline', () => {
-    const track = rule(css, '.cds-area-chart__range-track');
-    expect(track['border-block-end']).toBe(
-      '1px solid var(--cds-surface-divider)'
+  /** The stepped value a v12 theme paints a property with, on a selector. */
+  const stepped = (selector: string, property: string) =>
+    css
+      .filter(
+        (b) =>
+          b.query.includes('@supports') &&
+          b.selector.includes(selector) &&
+          b.decl[property]
+      )
+      .map((b) => b.decl[property]);
+
+  it('draws the strip’s base line and the window’s box as one hairline: 1px, the ground’s line step', () => {
+    const track = rule(css, TRACK);
+    const frame = rule(css, '.cds-area-chart__range-window');
+    expect(track['border-block-end']).toBe('1px solid transparent');
+    expect(frame.border).toBe('1px solid transparent');
+    // The same fixed color without relative color, and in a v12 theme the
+    // same step solved on the same ground.
+    expect(track['border-block-end-color']).toBe(frame['border-color']);
+    expect(frame['border-color']).not.toContain('border-strong');
+    const base = stepped('range-track', 'border-block-end-color');
+    const box = stepped('range-window', 'border-color');
+    expect(base.length).toBeGreaterThan(0);
+    expect(base).toEqual(box);
+    expect(box[0]).toContain('--cds-step-line');
+    // Forced colors: the system's text color on both.
+    expect(rule(css, TRACK, FORCED)['border-block-end-color']).toBe(
+      'CanvasText'
     );
+    expect(
+      rule(css, '.cds-area-chart__range-window', FORCED)['border-color']
+    ).toBe('CanvasText');
   });
 
-  it('frames the window in the strong border, which holds 3:1 where the line step would not', () => {
-    const frame = rule(css, '.cds-area-chart__range-window');
-    expect(frame.border).toMatch(/^1px solid /);
-    expect(frame.border).not.toContain('--cds-step-line');
+  it('lays the window’s bottom edge over the base line, so the base is one line', () => {
+    expect(rule(css, '.cds-area-chart__range-window')['inset-block']).toBe(
+      '0 -1px'
+    );
   });
 });
 

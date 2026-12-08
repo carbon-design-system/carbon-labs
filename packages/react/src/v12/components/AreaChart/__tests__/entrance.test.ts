@@ -20,9 +20,12 @@ import {
   dotsAlong,
   entrancePlan,
   entranceEnd,
+  liftAt,
   reachMs,
+  risenLine,
   ruleDraw,
   seriesEntrance,
+  softAt,
   staggerFor,
 } from '../components/entrance';
 import { areaModel, entranceOrder, plotMarks } from '../components/model';
@@ -202,6 +205,97 @@ describe('the order the series enter in', () => {
   });
 });
 
+describe('the first vertex in the entrance', () => {
+  const plan = entrancePlan(3);
+  const baseY = box.y + box.h;
+  /** How far past the baseline the foot is: the clip's. */
+  const below = 3;
+  /** A line from the left edge, its first vertex at mid height. */
+  const line: [number, number][] = [
+    [box.x, box.y + box.h * 0.4],
+    [box.x + 20, box.y + box.h * 0.35],
+    [box.x + 60, box.y + box.h * 0.6],
+    [box.x + 140, box.y + box.h * 0.3],
+    [box.x + box.w, box.y + box.h * 0.5],
+  ];
+  /** Frames at 16.7 ms, from the start to the end of the series' clock. */
+  const frames = Array.from(
+    { length: Math.ceil(plan.frontMs / 16.667) + 1 },
+    (_, i) => i * 16.667
+  );
+  const at = (te: number) =>
+    risenLine(plan, box, seriesEntrance(plan, box, te, 0), line, baseY, below);
+
+  it('starts at the plot’s foot, below the baseline and past the clip', () => {
+    const first = at(0)[0];
+    expect(first[0]).toBe(box.x);
+    expect(first[1]).toBe(baseY + below);
+    expect(first[1]).toBeGreaterThan(baseY);
+  });
+
+  it('rises from there, never above where it has been and never above its place', () => {
+    let last = Infinity;
+    for (const te of frames) {
+      const y = at(te)[0][1];
+      expect(y).toBeLessThanOrEqual(baseY + below + 1e-9);
+      expect(y).toBeLessThanOrEqual(last + 1e-9);
+      expect(y).toBeGreaterThanOrEqual(line[0][1] - 1e-9);
+      last = y;
+    }
+    // And lands where it rests, with the series' clock.
+    expect(last).toBeCloseTo(line[0][1], 6);
+  });
+
+  it('holds for each of the first ten columns: none is ever above its start, or above its place', () => {
+    // The columns are the line's first ten vertices, as the last frame
+    // draws them (a vertex every few px).
+    const columns = at(plan.travelMs - 1)
+      .slice(0, 10)
+      .map((p) => p[0]);
+    expect(columns).toHaveLength(10);
+    const rest = (x: number) => {
+      for (let i = 1; i < line.length; i++) {
+        const [x0, y0] = line[i - 1];
+        const [x1, y1] = line[i];
+        if (x <= x1) {
+          return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+        }
+      }
+      return line[line.length - 1][1];
+    };
+    for (const x of columns) {
+      let last = Infinity;
+      let seen = 0;
+      for (const te of frames) {
+        const drawn = at(te).find((p) => Math.abs(p[0] - x) < 1e-6);
+        if (!drawn) {
+          continue;
+        }
+        seen++;
+        // Within the clip's foot, rising or still frame to frame, and never
+        // above where it rests.
+        expect(drawn[1]).toBeLessThanOrEqual(baseY + below + 1e-9);
+        expect(drawn[1]).toBeLessThanOrEqual(last + 1e-9);
+        expect(drawn[1]).toBeGreaterThanOrEqual(rest(x) - 1e-9);
+        last = drawn[1];
+      }
+      expect(seen).toBeGreaterThan(5);
+    }
+  });
+
+  it('leaves the foot in a run, not a spike: neighbors stay within a rise’s slope of each other', () => {
+    for (const te of frames.filter((_, i) => i % 3 === 0)) {
+      const drawn = at(te);
+      for (let i = 1; i < drawn.length; i++) {
+        const run = drawn[i][0] - drawn[i - 1][0];
+        const rise = Math.abs(drawn[i][1] - drawn[i - 1][1]);
+        // No step in height wider than the run lets: the line is a line.
+        expect(rise).toBeLessThanOrEqual(Math.max(run, 1) * 12 + 1e-9);
+      }
+    }
+  });
+});
+
 describe('the projected dots in the entrance', () => {
   const plan = entrancePlan(3);
   const xNow = box.x + box.w * 0.6;
@@ -238,43 +332,61 @@ describe('the projected dots in the entrance', () => {
     }
   });
 
-  it('pops each dot over fast-01 from the moment its own front reaches it', () => {
-    expect(plan.dotMs).toBe(tokens['fast-01']);
+  it('brings each dot in under the line’s own soft edge: none ahead of the front, whole a soft edge behind it', () => {
     const x = xNow + 40;
     const reach = reachMs(plan, box, x);
     const pop = (te: number) => dotCascade(plan, box, te, 0)!.pop(x);
+    // The same function of the place the solid line fades under, so the
+    // line and its continuation are one front.
+    for (const te of [reach - 40, reach - 1, reach, reach + 40, reach + 200]) {
+      const cascade = dotCascade(plan, box, te, 0)!;
+      expect(cascade.pop(x)).toBeCloseTo(softAt(plan, cascade.front, x), 9);
+    }
     expect(pop(reach - 1)).toBe(0);
-    expect(pop(reach)).toBe(0);
-    expect(pop(reach + plan.dotMs / 2)).toBeGreaterThan(0);
-    expect(pop(reach + plan.dotMs / 2)).toBeLessThan(1);
-    expect(pop(reach + plan.dotMs)).toBe(1);
+    expect(pop(reach + 1)).toBeGreaterThan(0);
+    // Rising, never falling, as the front goes on.
+    let last = 0;
+    for (let te = reach; te <= reach + 300; te += 10) {
+      const p = pop(te);
+      expect(p).toBeGreaterThanOrEqual(last - 1e-9);
+      last = p;
+    }
+    expect(last).toBe(1);
   });
 
-  it('holds the settled front, where the fill rides, behind the dots coming in', () => {
+  it('holds the settled front a soft edge behind the front, so the dots at or behind it are whole', () => {
     for (const k of [0.1, 0.3, 0.5, 0.7, 0.9]) {
       const cascade = dotCascade(plan, box, plan.travelMs * k, 0)!;
-      expect(cascade.settled).toBeLessThanOrEqual(cascade.front);
-      // Every dot at or behind the settled front is whole (none is settled
-      // until the first pop is done).
+      expect(cascade.settled).toBeLessThanOrEqual(cascade.front - plan.softPx);
       if (Number.isFinite(cascade.settled)) {
         expect(cascade.pop(cascade.settled)).toBeCloseTo(1, 6);
         expect(cascade.pop(box.x + 1)).toBe(1);
       } else {
-        expect(plan.travelMs * k).toBeLessThanOrEqual(plan.dotMs);
+        expect(plan.travelMs * k).toBeLessThanOrEqual(plan.riseMs);
       }
-      // A dot just ahead of it is still coming in, or not yet in.
+      // A dot just ahead of the front is not in yet.
       if (Number.isFinite(cascade.front)) {
         expect(cascade.pop(cascade.front + 0.5)).toBe(0);
       }
     }
   });
 
-  it('lands with the series’ clock: no tail after the front has run', () => {
-    expect(plan.travelMs + plan.dotMs).toBeLessThanOrEqual(plan.frontMs);
+  it('lets the dots drop as far as the line does at the same place, so the join has one height', () => {
+    const t = plan.travelMs * 0.6;
+    const cascade = dotCascade(plan, box, t, 0)!;
+    const state = seriesEntrance(plan, box, t, 0);
+    for (const x of [box.x + 4, xNow - 10, xNow, xNow + 10, right - 4]) {
+      expect(cascade.lift(x)).toBeCloseTo(liftAt(plan, box, state, x), 9);
+    }
+    // Continuous across now: no step in the drop at the join.
     expect(
-      dotCascade(plan, box, plan.travelMs + plan.dotMs - 1, 0)
-    ).not.toBeNull();
-    expect(dotCascade(plan, box, plan.travelMs + plan.dotMs, 0)).toBeNull();
+      Math.abs(cascade.lift(xNow + 0.5) - cascade.lift(xNow - 0.5))
+    ).toBeLessThan(plan.risePx * 0.05);
+  });
+
+  it('lands with the series’ clock: no tail after the front has run', () => {
+    expect(dotCascade(plan, box, plan.frontMs - 1, 0)).not.toBeNull();
+    expect(dotCascade(plan, box, plan.frontMs, 0)).toBeNull();
     // The last dot, at the right edge, is whole when the series' clock ends.
     const last = dotCascade(plan, box, plan.frontMs - 1, 0);
     expect(last === null || last.pop(right) === 1).toBe(true);

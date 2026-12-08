@@ -9,7 +9,7 @@
 @use '@carbon/react/scss/type';
 @use '@carbon-labs/v12-styles/scss/corners';
 @use '@carbon-labs/v12-styles/scss/focus';
-@use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* AreaChart (AreaPlot.tsx): the plot fills its card's plot slot. The chart's
    canvas and the labels are layers in one box; the keyboard cursor lies over
@@ -43,8 +43,9 @@
   white-space: nowrap;
 }
 
+/* A value label sits at the plot's left edge, over its gridline. */
 .cds-area-chart__label--y {
-  transform: translate(-100%, -50%);
+  transform: translateY(-100%);
 }
 
 .cds-area-chart__label--x {
@@ -73,12 +74,21 @@
 .cds-area-chart__range-track {
   position: relative;
   block-size: 28px;
+
+  /* The strip's base line: the window box's own line, the ground's line step
+     (1.27:1 off it), 1px, so the two read as one. The window's bottom edge
+     lies over it. */
+  border-block-end: 1px solid transparent;
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
 
-  /* The strip's base line: the card's divider. */
-  @include surface.hairline(divider, block-end);
+  @include ground.paint(
+    border-block-end-color,
+    ground.step(line),
+    theme.$border-subtle-01,
+    CanvasText
+  );
 }
 
 .cds-area-chart__range-overview {
@@ -99,10 +109,18 @@
 .cds-area-chart__range-window {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid theme.$border-strong-01;
+  /* The window's box: a hairline, the ground's line step, as the base line. */
+  border: 1px solid transparent;
   cursor: grab;
-  inset-block: 0;
+  inset-block: 0 -1px;
   outline: none;
+
+  @include ground.paint(
+    border-color,
+    ground.step(line),
+    theme.$border-subtle-01,
+    CanvasText
+  );
 
   &:active {
     cursor: grabbing;
@@ -117,7 +135,7 @@
 }
 
 /* An end of the range is the Slider's thumb (slider.scss): a vertical pill, 9
-   by 16px, a 3px stroke in the knob's color round the card's surface. The
+   by 16px, a 1px stroke in the knob's color round the card's surface. The
    hover grows it 1px a side; a pointer's press returns it to rest (half a
    pixel would put the stroke's edges on half pixels and blur it); a key or a
    touch insets it 1px. RangeBrush.tsx writes `data-hover` (the hit area's:
@@ -135,7 +153,7 @@
 .cds-area-chart__range-track {
   --_knob: #{theme.$layer-selected-inverse};
   --_surface: var(--cds-area-range-surface, #{theme.$layer});
-  --_ring: 3px;
+  --_ring: 1px;
   --_grow: -1px;
   --_pressed: 0px;
 

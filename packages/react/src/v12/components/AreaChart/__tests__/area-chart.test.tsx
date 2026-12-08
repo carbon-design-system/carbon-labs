@@ -31,6 +31,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AreaChartProps } from '../index';
 import { AreaChartStory as AreaChart } from '../components/AreaChart';
 import { SERIES } from '../components/option';
+import { areaProjectedSwatch } from '../components/text';
 import { CHART_FIXTURES } from '../../Charts/__fixtures__';
 import { installPlotDom, type PlotDom } from './plot-dom';
 
@@ -256,17 +257,20 @@ describe('the area chart', () => {
     expect(heading()).not.toContain('projected');
     fireEvent.keyDown(options[0], { key: 'End' });
     expect(heading()).toBe('slot · projected');
-    expect(tip().querySelectorAll('.cds-chart-hover__key svg')).toHaveLength(2);
+    // The text in the box: the leaving text's copy under it is for the glide.
+    expect(
+      tip().querySelectorAll('.sel__tip-text .cds-chart-hover__key svg')
+    ).toHaveLength(2);
   });
 
-  it('keys a projected slot’s rows as the mark looks: a short dotted line over a faint fill, not a lattice', () => {
+  it('keys a projected slot’s rows as the mark looks: four whole dots, not a lattice or a cut dash', () => {
     mount();
     const options = screen.getAllByRole('option');
     act(() => options[0].focus());
     const keys = () =>
-      [...tip().querySelectorAll('.cds-chart-hover__key svg')].map(
-        (svg) => svg.innerHTML
-      );
+      [
+        ...tip().querySelectorAll('.sel__tip-text .cds-chart-hover__key svg'),
+      ].map((svg) => svg.innerHTML);
     // Measured: a solid line.
     for (const key of keys()) {
       expect(key).toContain('<line');
@@ -275,15 +279,32 @@ describe('the area chart', () => {
     fireEvent.keyDown(options[0], { key: 'End' });
     expect(heading()).toBe('slot · projected');
     for (const key of keys()) {
-      // The dotted line: round dots the measured line's width, a pitch of 4
-      // apart; under it one flat rect at a low alpha; no lattice of dots.
-      expect(key).toContain('stroke-dasharray="0 4"');
-      expect(key).toContain('stroke-linecap="round"');
-      expect(key).toContain('stroke-width="2"');
-      expect(key.match(/<rect/g)).toHaveLength(1);
-      expect(key).toMatch(/fill-opacity="0\.\d+"/);
-      expect(key).not.toContain('<circle');
+      // Whole dots only: four round dots a pitch of 4 apart, none cut by the
+      // key's edge; no dashes.
+      const dots = [
+        ...key.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="(\d+)"/g),
+      ];
+      expect(dots).toHaveLength(4);
+      for (const [, cx, , r] of dots) {
+        expect(Number(cx) - Number(r)).toBeGreaterThanOrEqual(0);
+        expect(Number(cx) + Number(r)).toBeLessThanOrEqual(14);
+      }
+      expect(dots.map((d) => Number(d[1]) - Number(dots[0][1]))).toEqual([
+        0, 4, 8, 12,
+      ]);
+      expect(key).not.toContain('stroke-dasharray');
+      // The key in use is the dotted line alone, like the measured rows'
+      // key is the line alone.
+      expect(key).not.toContain('<rect');
     }
+    // The other key, one constant away: the same whole dots on the area's
+    // fill, one flat rect at a low alpha.
+    const ink = { wash: 'rgb(1, 2, 3)', projected: 'rgb(4, 5, 6)' } as never;
+    const onArea = areaProjectedSwatch(ink, 'area');
+    expect(onArea.match(/<circle/g)).toHaveLength(4);
+    expect(onArea.match(/<rect/g)).toHaveLength(1);
+    expect(onArea).toMatch(/fill-opacity="0\.\d+"/);
+    expect(areaProjectedSwatch(ink, 'dots')).not.toContain('<rect');
   });
 
   it('draws a hairline at the slot and a pip on each shown series, hollow when projected', () => {

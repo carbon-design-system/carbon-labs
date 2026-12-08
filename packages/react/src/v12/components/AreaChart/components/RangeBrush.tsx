@@ -48,7 +48,7 @@ import type { AreaLabels, AreaRange } from './types';
  * press the strip to bring the window there. Every end lands on a bucket of
  * the zoom level for the range's width.
  *
- *   ends      each end is the Slider's thumb: a vertical pill (a 3px stroke
+ *   ends      each end is the Slider's thumb: a vertical pill (a 1px stroke
  *             round the card's surface) that grows 1px a side on hover, is
  *             back at rest under a pointer's press and 1px in under a key or
  *             a touch, with the keyboard's ring (no ring after a pointer).
@@ -345,7 +345,7 @@ export function RangeBrush({
     pts.map((p) => `${x(p.x).toFixed(1)},${yOf(p.y).toFixed(1)}`).join(' ');
   const whole = view[0] <= lo && view[1] >= hi;
   // An end's box is 24px across (its hit area) and its pill 9px, centered on
-  // a whole pixel's middle so the 3px stroke and the center land on whole
+  // a whole pixel's middle so the 1px stroke and the center land on whole
   // pixels: the start on the window's left border, the end on its right.
   const handleAt = (edge: Edge) =>
     edge === 'start' ? Math.round(left) + 0.5 : Math.round(right) - 0.5;

@@ -111,19 +111,47 @@ export function areaSwatch(ink: AreaInk): string {
 }
 
 /**
- * A series' key for a projected time, as the mark looks: its dotted line
- * over the flat low-alpha fill. Round dots the measured line's width, in the
- * tooltip's row.
+ * What a projected key draws: four whole dots on the area's fill (`area`), or
+ * only the dotted line (`dots`). The tooltip's rows for a projected time use
+ * it; changing `PROJECTED_KEY` is the whole switch.
+ */
+export type ProjectedKey = 'area' | 'dots';
+
+/** The projected key in use: only the dotted line, as the measured rows' key is only the line. */
+export const PROJECTED_KEY: ProjectedKey = 'dots';
+
+/** A projected key's dots: whole ones, the measured line's width, four to the key's 14px. */
+const KEY_DOT = { r: 1, pitch: 4, count: 4 } as const;
+
+/**
+ * A series' key for a projected time, as the mark looks: round dots the
+ * measured line's width, a pitch apart, four of them whole across the key,
+ * either on the flat low-alpha fill that runs down from them (`area`) or
+ * alone (`dots`). The dots take the legend's focus weight as an outline in
+ * their own color.
  *
  * @param ink The series' colors.
+ * @param kind What the key draws.
  * @returns The SVG.
  */
-export function areaProjectedSwatch(ink: AreaInk): string {
-  const weight = 'calc(2px + var(--cds-chart-swatch-weight, 0px))';
+export function areaProjectedSwatch(
+  ink: AreaInk,
+  kind: ProjectedKey = PROJECTED_KEY
+): string {
+  const { r, pitch, count } = KEY_DOT;
+  const y = kind === 'area' ? 2 : 4;
+  const dots = Array.from({ length: count }, (_, i) => {
+    const x = r + i * pitch;
+    return `<circle cx="${x}" cy="${y}" r="${r}" />`;
+  }).join('');
+  const fill =
+    kind === 'area'
+      ? `<rect x="0" y="${y}" width="14" height="${8 - y}" fill="${ink.wash}" fill-opacity="${PROJECTED_ALPHA * 3}" />`
+      : '';
   return (
     '<svg width="14" height="8" aria-hidden="true" style="vertical-align:middle;margin-block-end:var(--cds-chart-swatch-margin-block-end,2px);margin-inline-end:var(--cds-chart-swatch-margin-inline-end,6px);overflow:visible">' +
-    `<rect x="0" y="3" width="14" height="5" fill="${ink.wash}" fill-opacity="${PROJECTED_ALPHA * 3}" />` +
-    `<line x1="1" y1="4" x2="13" y2="4" stroke="${ink.projected}" stroke-width="2" stroke-dasharray="0 4" stroke-linecap="round" style="stroke-width:${weight}" />` +
+    fill +
+    `<g fill="${ink.projected}" stroke="${ink.projected}" stroke-width="0" style="stroke-width:var(--cds-chart-swatch-weight, 0px)">${dots}</g>` +
     '</svg>'
   );
 }

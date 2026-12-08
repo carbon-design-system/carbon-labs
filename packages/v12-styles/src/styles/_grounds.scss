@@ -1,0 +1,40 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use 'ground';
+
+// The page's grounds (styles/_ground.scss), written once for the whole page.
+// It switches the grounds on in the v12 themes (`--cds-ground-on`) and
+// publishes their bases; white, g10, g90 and g100 publish none. Without this
+// sheet no ground applies and every fill keeps its fixed value.
+
+// Which themes a ground applies in (`ground.v12`): each theme scope says
+// whether it is a v12 one, and what's inside inherits the nearest's. The v11
+// scopes first, so a v12 scope that matches both (`[data-carbon-theme]`) wins.
+:where(:root, [data-carbon-theme], #{ground.$v11-scopes}) {
+  --cds-ground-on: 0;
+}
+
+// Each v12 theme scope, the page's and a zone's, switches the grounds on and
+// publishes its base. Zero specificity, so a surface on the same element
+// publishes its own fill.
+:where(#{ground.$v12-scopes}) {
+  --cds-ground-on: 1;
+  --cds-ground: var(--cds-background);
+  --cds-ground-base: var(--cds-background);
+  --cds-ground-step-from: var(--cds-background);
+}
+
+// What's in a second-level layer sits on the first layer, and what's in a
+// third on the second; a zone itself, the first level, is the page.
+.cds--layer-two {
+  @include ground.ground(var(--cds-layer-01), $paint: false);
+}
+
+.cds--layer-three {
+  @include ground.ground(var(--cds-layer-02), $paint: false);
+}

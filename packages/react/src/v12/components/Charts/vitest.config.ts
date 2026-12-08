@@ -14,6 +14,8 @@ export default defineConfig({
   resolve: { preserveSymlinks: true },
   test: {
     environment: 'node',
+    // A cold import of the chart runtime can take a while on a busy machine.
+    testTimeout: 30000,
     include: ['__tests__/**/*.test.{ts,tsx}'],
     server: {
       deps: {

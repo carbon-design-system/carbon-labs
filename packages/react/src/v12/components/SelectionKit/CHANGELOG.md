@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-selection-kit%400.21.0...%40carbon-labs%2Freact-selection-kit%400.22.0) (2026-12-08)
+
+### Features
+
+* **v12-selection-kit:** add the list entry ([#1564](https://github.com/carbon-design-system/carbon-labs/issues/1564)) ([ebe5f8b](https://github.com/carbon-design-system/carbon-labs/commit/ebe5f8bf5c6d2d83d482830c3b3e3c2b28ed8aa8))
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-selection-kit%400.20.0...%40carbon-labs%2Freact-selection-kit%400.21.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-selection-kit
+
+
+
+
+
 # [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-selection-kit%400.19.0...%40carbon-labs%2Freact-selection-kit%400.20.0) (2026-11-13)
 
 **Note:** Version bump only for package @carbon-labs/react-selection-kit

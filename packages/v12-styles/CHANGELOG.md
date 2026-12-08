@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.13.0...%40carbon-labs%2Fv12-styles%400.14.0) (2026-12-08)
+
+### Features
+
+* **v12-styles:** add grounds and steps ([#1576](https://github.com/carbon-design-system/carbon-labs/issues/1576)) ([1a4870c](https://github.com/carbon-design-system/carbon-labs/commit/1a4870ccb96d9d879905122d6b05f6feebfd1b7b))
+
+
 # [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.12.0...%40carbon-labs%2Fv12-styles%400.13.0) (2026-11-12)
 
 ### Bug Fixes

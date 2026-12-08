@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chat%400.24.0...%40carbon-labs%2Freact-chat%400.25.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-chat
+
+
+
+
+
+# [0.24.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chat%400.23.0...%40carbon-labs%2Freact-chat%400.24.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-chat
+
+
+
+
+
 # [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chat%400.22.0...%40carbon-labs%2Freact-chat%400.23.0) (2026-12-01)
 
 **Note:** Version bump only for package @carbon-labs/react-chat

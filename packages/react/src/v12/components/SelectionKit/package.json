@@ -1,12 +1,15 @@
 {
   "name": "@carbon-labs/react-selection-kit",
-  "version": "0.20.0",
+  "version": "0.22.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - SelectionKit for React (v12)",
   "labs": {
     "status": "draft",
-    "title": "V12 selection kit"
+    "title": "V12 selection kit",
+    "entries": [
+      "list.ts"
+    ]
   },
   "license": "Apache-2.0",
   "repository": {
@@ -19,6 +22,11 @@
     ".": {
       "import": "./es/index.js",
       "require": "./lib/index.js"
+    },
+    "./list": {
+      "types": "./es/list.d.ts",
+      "import": "./es/list.js",
+      "require": "./lib/list.js"
     },
     "./es/*": "./es/*",
     "./lib/*": "./lib/*",

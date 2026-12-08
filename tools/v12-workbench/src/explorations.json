@@ -135,7 +135,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Card/components/Card.tsx",
-      "line": 128,
+      "line": 132,
       "text": "api: logical-positions — Placement values are logical, `start` and `end`, so they follow the reading direction. TBD"
     },
     {

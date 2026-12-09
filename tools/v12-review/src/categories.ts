@@ -109,6 +109,7 @@ export const CATEGORIES: Category[] = [
       'Charts',
       'DotMatrix',
       'ConeChart',
+      'RadialChart',
     ],
   },
   {

@@ -267,6 +267,10 @@
     "raw": 846,
     "gzip": 457
   },
+  "RadialChart": {
+    "raw": 29674,
+    "gzip": 11926
+  },
   "RadioButton": {
     "raw": 4369,
     "gzip": 1754

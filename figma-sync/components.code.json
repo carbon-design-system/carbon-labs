@@ -7449,6 +7449,131 @@
       "stateColors": []
     },
     {
+      "key": "v12/radial-chart",
+      "id": "radial-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/RadialChart",
+      "stories": [
+        "v12-radialchart--default",
+        "v12-radialchart--small",
+        "v12-radialchart--rings",
+        "v12-radialchart--four-rings",
+        "v12-radialchart--expandable",
+        "v12-radialchart--size-small",
+        "v12-radialchart--size-medium",
+        "v12-radialchart--size-large",
+        "v12-radialchart--live-update",
+        "v12-radialchart--loading",
+        "v12-radialchart--empty",
+        "v12-radialchart--error-state",
+        "v12-radialchart--low-limit",
+        "v12-radialchart--under-limit",
+        "v12-radialchart--near-limit",
+        "v12-radialchart--at-limit",
+        "v12-radialchart--past-limit",
+        "v12-radialchart--rings-near-limit",
+        "v12-radialchart--nine-rings",
+        "v12-radialchart--dark"
+      ],
+      "docs": "v12-radialchart--overview",
+      "props": {
+        "dataset": {
+          "figma": "VARIANT",
+          "values": []
+        },
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "span": {
+          "figma": "VARIANT",
+          "values": [
+            "auto",
+            "half",
+            "full"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "expandable": {
+          "figma": "BOOLEAN"
+        },
+        "limit": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [
+        "limitAt",
+        "ringCount",
+        "valueAt"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "live-update",
+        "expand",
+        "collapse",
+        "ring-focus",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "chartReveal-dissolve",
+        "pattern-relayout-distance-steps",
+        "series-focus-dim",
+        "duration-moderate-02",
+        "duration-slow-01",
+        "duration-fast-02"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "chartReveal-dissolve": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "series-focus-dim": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "duration-slow-01": "shorter-clock",
+        "duration-fast-02": "shorter-clock"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/radio-button",
       "id": "radio-button",
       "kind": "component",

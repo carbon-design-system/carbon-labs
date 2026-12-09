@@ -4772,6 +4772,96 @@
       ]
     },
     {
+      "name": "@carbon-labs/react-cone-chart",
+      "folder": "ConeChart",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "components": [
+        {
+          "name": "ConeChart",
+          "required": [
+            "label",
+            "multiples"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "domain": {
+              "type": "object",
+              "unchecked": "readonly [number, number]",
+              "description": "The lowest and highest value, shared by every multiple. Fitted to the data by default."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How values and times are written in the tooltip, and in which locale."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: say what the data shows."
+            },
+            "labels": {
+              "type": "object",
+              "unchecked": "Partial<ConeWords>",
+              "description": "The words the chart says that aren't data, for a locale to translate:"
+            },
+            "multiples": {
+              "type": "array",
+              "unchecked": "readonly ConeMultiple[]",
+              "description": "One small multiple each, three across."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured time, in the points' unit. The range opens from the"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the plot shows: `ready` draws the data. Any other state draws"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-contained-list",
       "folder": "ContainedList",
       "labsStatus": "draft",

@@ -1,0 +1,117 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as ConeChartStories from './ConeChart.stories.tsx';
+
+<Meta of={ConeChartStories} />
+
+# ConeChart
+
+Small multiples: each a measured line and the range it is projected to, such as
+headroom by region, or load by service. It is the plot of a `ChartCard`, which
+gives it its size, its title and its loading, empty and error states. It loads
+the chart runtime (ECharts, a peer).
+
+<Canvas of={ConeChartStories.Default} />
+
+It draws one multiple for each entry of `multiples`, each in its own frame with
+no series colors, so there is no series cap and no Other.
+
+```tsx
+<ChartCard title="Headroom by region" size="sm">
+  <ConeChart
+    label="Headroom by region, each projected to a range"
+    multiples={[
+      {
+        label: 'Region A',
+        points: [
+          { x: 0, y: 46 },
+          { x: 1, y: 44 },
+          { x: 2, y: 43 },
+        ],
+        cone: { low: 28, mid: 38, high: 48, at: 6 },
+      },
+      {
+        label: 'Region B',
+        kind: 'danger',
+        points: [
+          { x: 0, y: 22 },
+          { x: 1, y: 17 },
+          { x: 2, y: 13 },
+        ],
+        cone: { low: 0, mid: 0, high: 9, at: 6 },
+      },
+    ]}
+    format={{ value: { maximumFractionDigits: 0 } }}
+  />
+</ChartCard>
+```
+
+## Data
+
+- **`multiples`** has one entry for each small multiple, three across. Its
+  `label` names it and is its key through data changes. Its `points` are the
+  measured readings by `x`, a time in ms for a time axis.
+- **`cone`** is the range the multiple is projected to: `low` and `high` at the
+  horizon, `mid` the projection itself (the middle of the range unless the range
+  is cut at the floor of the domain) and `at` the horizon's time. The range
+  opens from the last reading.
+- **`kind`** is `danger` for the multiple that needs attention; its label, line
+  and cone take the danger color, and its label a circled mark.
+- **`now`** is the last measured time. Readings after it are not drawn.
+- **`domain`** is the lowest and highest value, shared by every multiple. It is
+  fitted to the data, from zero, when it is left out.
+- **`format`** writes the values and the times in the tooltip and the cursor's
+  text, through `Intl` in its locale.
+- **`label`** names the plot: say what the data shows.
+- **`labels`** has the words the chart says that aren't data, for a locale to
+  translate: `attention`, `measured` and `projected`.
+
+## Marks
+
+Each multiple has its label, a zero baseline and the measured line. A dotted
+rule stands at the last reading. From there to the horizon the range is a cone
+in straight edges: a solid in the tone of the cone's color under two dotted
+edges.
+
+<Canvas of={ConeChartStories.Large} />
+
+## Hover and keyboard
+
+- **Hover:** one hairline marks the time nearest the pointer across every
+  multiple, with a pip on each multiple's reading there, and the multiple under
+  the pointer shows its tooltip: its name and the time, the value. Past the
+  rule, the tooltip says the range at that time. The first tooltip snaps in; the
+  next ones appear in place. A tap pins it; Escape or a tap outside lets it go.
+- **Keyboard:** the plot is one tab stop. ← and → move along a multiple's
+  readings and on to its horizon, ↓ goes to the multiple under it (and past the
+  last row on to the next column), ↑ back; Escape puts the cursor away. The
+  hairline, the pips and the tooltip follow it, over the pointer's. In right to
+  left the plot stays left to right, and so do the arrows.
+- **Accessibility:** the plot is an image named by `label` and described by a
+  summary of every multiple: its last reading and its range. The cursor is a
+  list box with one option for each position, read as its reading: "Region A,
+  9:30 AM: 43%, Measured". A multiple with `kind="danger"` says so in words, in
+  its option names, its tooltip and the summary ("Needs attention"), and its
+  label carries a circled mark: it is never color alone.
+
+## Motion
+
+- **Entrance:** once. Each multiple runs one eased timeline, and each starts a
+  beat after the one before: the line draws to the rule, then the cone opens out
+  of the last reading and the rule draws down.
+- **Data change:** the entrance never replays. The window slides: each reading
+  keeps its own time and moves with it, the oldest slides out past the left
+  edge, a new one extends out of the last, and every cone is re-seated and
+  narrows to its new range.
+
+<Canvas of={ConeChartStories.LiveUpdate} />
+
+- **Reduced motion:** nothing moves. The plot fades in place on the family's one
+  reduced fade, and a data change cross-fades.
+- **No motion:** everything lands at once.
+
+## States
+
+`loading`, `empty` and `error` draw nothing in the plot; a `ChartCard` shows
+them in its own words.
+
+<Canvas of={ConeChartStories.Loading} />

@@ -3182,6 +3182,67 @@
       ]
     },
     {
+      "key": "v12/cone-chart",
+      "id": "cone-chart",
+      "title": "V12/ConeChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "duration-slow-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-fast-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "easing-standard-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-standard-productive"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ]
+    },
+    {
       "key": "v12/contained-list",
       "id": "contained-list",
       "title": "V12/ContainedList",

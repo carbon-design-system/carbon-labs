@@ -355,6 +355,36 @@
       "status": "draft"
     }
   },
+  "V12/ConeChart": {
+    "title": "ConeChart",
+    "summary": "Small multiples: each a measured line and the range it is projected to, such as\nheadroom by region, or load by service. It is the plot of a `ChartCard`, which\ngives it its size, its title and its loading, empty and error states. It loads\nthe chart runtime (ECharts, a peer).\n\nIt draws one multiple for each entry of `multiples`, each in its own frame with\nno series colors, so there is no series cap and no Other.\n\n```tsx\n</ChartCard>\n```",
+    "sections": [
+      {
+        "title": "Data",
+        "text": "- **`multiples`** has one entry for each small multiple, three across. Its\n  `label` names it and is its key through data changes. Its `points` are the\n  measured readings by `x`, a time in ms for a time axis.\n- **`cone`** is the range the multiple is projected to: `low` and `high` at the\n  horizon, `mid` the projection itself (the middle of the range unless the range\n  is cut at the floor of the domain) and `at` the horizon's time. The range\n  opens from the last reading.\n- **`kind`** is `danger` for the multiple that needs attention; its label, line\n  and cone take the danger color, and its label a circled mark.\n- **`now`** is the last measured time. Readings after it are not drawn.\n- **`domain`** is the lowest and highest value, shared by every multiple. It is\n  fitted to the data, from zero, when it is left out.\n- **`format`** writes the values and the times in the tooltip and the cursor's\n  text, through `Intl` in its locale.\n- **`label`** names the plot: say what the data shows.\n- **`labels`** has the words the chart says that aren't data, for a locale to\n  translate: `attention`, `measured` and `projected`."
+      },
+      {
+        "title": "Marks",
+        "text": "Each multiple has its label, a zero baseline and the measured line. A dotted\nrule stands at the last reading. From there to the horizon the range is a cone\nin straight edges: a solid in the tone of the cone's color under two dotted\nedges."
+      },
+      {
+        "title": "Hover and keyboard",
+        "text": "- **Hover:** one hairline marks the time nearest the pointer across every\n  multiple, with a pip on each multiple's reading there, and the multiple under\n  the pointer shows its tooltip: its name and the time, the value. Past the\n  rule, the tooltip says the range at that time. The first tooltip snaps in; the\n  next ones appear in place. A tap pins it; Escape or a tap outside lets it go.\n- **Keyboard:** the plot is one tab stop. ← and → move along a multiple's\n  readings and on to its horizon, ↓ goes to the multiple under it (and past the\n  last row on to the next column), ↑ back; Escape puts the cursor away. The\n  hairline, the pips and the tooltip follow it, over the pointer's. In right to\n  left the plot stays left to right, and so do the arrows.\n- **Accessibility:** the plot is an image named by `label` and described by a\n  summary of every multiple: its last reading and its range. The cursor is a\n  list box with one option for each position, read as its reading: \"Region A,\n  9:30 AM: 43%, Measured\". A multiple with `kind=\"danger\"` says so in words, in\n  its option names, its tooltip and the summary (\"Needs attention\"), and its\n  label carries a circled mark: it is never color alone."
+      },
+      {
+        "title": "Motion",
+        "text": "- **Entrance:** once. Each multiple runs one eased timeline, and each starts a\n  beat after the one before: the line draws to the rule, then the cone opens out\n  of the last reading and the rule draws down.\n- **Data change:** the entrance never replays. The window slides: each reading\n  keeps its own time and moves with it, the oldest slides out past the left\n  edge, a new one extends out of the last, and every cone is re-seated and\n  narrows to its new range.\n\n- **Reduced motion:** nothing moves. The plot fades in place on the family's one\n  reduced fade, and a data change cross-fades.\n- **No motion:** everything lands at once."
+      },
+      {
+        "title": "States",
+        "text": "`loading`, `empty` and `error` draw nothing in the plot; a `ChartCard` shows\nthem in its own words."
+      }
+    ],
+    "facts": {
+      "tests": true,
+      "status": "draft"
+    }
+  },
   "V12/ContainedList": {
     "title": "ContainedList",
     "summary": "A labelled list of items. Each `ContainedListItem` is a line of text, with an\noptional icon before it and an action at its end. An item with `onClick` is a\nbutton. `kind` sets the header: `on-page` over a hairline, or `disclosed` for a\nlist inside a disclosure. A `Search` as the header's `action` is the list's\nsearch; a `Search` child sits above the items instead. The header stays at the\ntop while the list scrolls. `ContainedListSkeleton` is the list while it loads.",

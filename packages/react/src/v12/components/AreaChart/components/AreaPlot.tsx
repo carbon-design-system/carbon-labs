@@ -1,0 +1,594 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/** @jsxRuntime automatic */
+
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
+import {
+  CHART_DESIGN,
+  LINE_WIDTH,
+  MarkCursor,
+  resolveChartMotion,
+  type ChartFormat,
+  type ChartTheme,
+  type MarkCursorColumn,
+  type SeriesLegendState,
+} from '@carbon-labs/react-charts';
+import {
+  ChartHoverLayer,
+  ChartHoverRules,
+  registerAreaPlot,
+  useChartHover,
+  usePlot,
+  type ChartHoverTarget,
+  type ChartPipMotion,
+  type PlotContext,
+  type PlotHandle,
+} from '@carbon-labs/react-charts/plot';
+import { cx } from '@carbon-labs/react-util';
+import {
+  createFrameDriver,
+  useChartMotionLevel,
+  type FrameDriver,
+} from '@carbon-labs/v12-motion/charts';
+import type { MotionLevel } from '@carbon-labs/v12-motion';
+import { dataStep, slotsInView, timeTicks } from './axis';
+import { areaTiming, entrancePlan, ruleDraw } from './entrance';
+import { useSlotHover, type MarkHoverHandler } from './hover';
+import { plotMarks, valuesAt, type AreaModel } from './model';
+import { SERIES, areaOption, hoverSpan, plotBox, plotScale } from './option';
+import { bucketFor } from './range';
+import { fitRegionLabel } from './regionLabel';
+import { useLabelTravel } from './shared/labelTravel';
+import { dimSeriesItems } from './shared/seriesDim';
+import { useSameData } from './shared/stable';
+import {
+  areaLabels,
+  describePosition,
+  nameOf,
+  plotSummary,
+  seriesInk,
+  timeText,
+  tooltipFor,
+  valueText,
+} from './text';
+import type { AreaChartData } from './types';
+
+/* ============================================================================
+ * AreaPlot: the area chart's plot, as its card's child.
+ *
+ *   marks      each series measured up to now as a line over a wash of its
+ *              hue, and projected after it as a dotted line over a solid of
+ *              its hue at a low alpha, down to the baseline; where projected
+ *              areas overlap the solids show through each other
+ *   rule       at now, labeled with `labels.now`; regions as quiet bands
+ *              behind the areas, labeled at their start
+ *   entrance   each series rises behind one front from the left edge
+ *              through now into the projection, a stagger apart (the
+ *              stagger compresses as series are added, the largest area
+ *              first); the projected dots come in a column at a time on the
+ *              front; the rule draws as the first front crosses now
+ *              (entrance.ts)
+ *   data       a data change moves every vertex from where it is; the rule
+ *              and its label travel with it
+ *   range      the plot shows `view`; a new range redraws at once
+ *   hover      the plot's hover layer: a hairline at the slot, a pip on
+ *              each shown series' reading there (hollow when projected), and
+ *              the tooltip naming the slot and every shown value (hover.ts)
+ *   keyboard   one tab stop over the plot (MarkCursor): Left and Right along
+ *              the slots, Up and Down between the series
+ *   direction  the plot stays left to right in a right-to-left page
+ * ========================================================================== */
+
+export interface AreaPlotProps extends Pick<
+  AreaChartData,
+  'format' | 'labels'
+> {
+  /** The data as lines: built once by the chart, for the plot and the range selector. */
+  model: AreaModel;
+  /** The range in view. */
+  view: readonly [number, number];
+  /** The series legend's state: hidden series leave the plot, and the focus dims the rest. */
+  legend?: SeriesLegendState;
+  /** Hands the owner of the legend the plot's repaint, for the legend's frames. */
+  onLegendFrame?: (repaint: () => void) => void;
+  /** The theme the plot resolved, for the legend's keys. */
+  onTheme?: (theme: ChartTheme) => void;
+  /** Where the shared hover layer plugs in. */
+  onMarkHover?: MarkHoverHandler;
+  /** The plot's accessible name. By default, a summary of the data. */
+  label?: string;
+  className?: string;
+}
+
+const NO_FORMAT: ChartFormat = {};
+/** The rule's label sits this far after the rule, px. */
+const RULE_LABEL_GAP = 6;
+/**
+ * How the hover's pips move: they pop in and out as a run opens and closes,
+ * and slide between readings with the tooltip's glide. `pop` leaves the slide
+ * out (they jump between readings); `still` leaves every pip motion out.
+ */
+const PIP_MOTION: ChartPipMotion = 'slide';
+/** A value label sits this far above its gridline, px. */
+const VALUE_LABEL_GAP = 2;
+/** A region's label sits this far inside its band, px, and ends this far before the band's end. */
+const REGION_LABEL_INSET = 4;
+
+/**
+ * An element's size, kept as state, for the layers laid over the plot.
+ *
+ * @param ref The element.
+ * @returns Its width and height, px.
+ */
+function useElementSize(ref: RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      return;
+    }
+    const measure = () =>
+      setSize((was) =>
+        was.width === el.clientWidth && was.height === el.clientHeight
+          ? was
+          : { width: el.clientWidth, height: el.clientHeight }
+      );
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return size;
+}
+
+/** An area chart's plot. */
+export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
+  {
+    model,
+    format = NO_FORMAT,
+    labels,
+    view,
+    legend,
+    onLegendFrame,
+    onTheme,
+    onMarkHover,
+    label,
+    className,
+  },
+  ref
+) {
+  const words = useMemo(() => areaLabels(labels), [labels]);
+  const drawn = model.lines.length;
+  const plan = useMemo(() => entrancePlan(drawn), [drawn]);
+  const timing = useCallback(
+    (level: MotionLevel) => areaTiming(level, drawn),
+    [drawn]
+  );
+
+  const root = useRef<HTMLDivElement>(null);
+  const labelsRef = useRef<HTMLDivElement>(null);
+  const nowLabel = useRef<HTMLSpanElement>(null);
+  const regionProbe = useRef<HTMLSpanElement>(null);
+  const { width, height } = useElementSize(root);
+  const level = useChartMotionLevel(root);
+  const range = useSameData([view[0], view[1]] as const);
+  // The zoom level: the finest bucket that keeps its width at this range.
+  const bucket = bucketFor(
+    dataStep(model),
+    range[1] - range[0],
+    plotBox(width, height).w
+  );
+  const hoverSlots = useMemo(
+    () => slotsInView(model, range, width > 0 ? bucket : undefined),
+    [model, range, bucket, width]
+  );
+
+  // The plot's context, for the entrance's frames; the theme goes up, for
+  // the legend's keys.
+  const context = useRef<PlotContext | null>(null);
+  const theme = useRef<ChartTheme | null>(null);
+  const latestOnTheme = useRef(onTheme);
+  latestOnTheme.current = onTheme;
+  // A new range redraws at once; a data change travels.
+  const drawnView = useRef(range);
+  const option = useCallback(
+    (m: AreaModel, ctx: PlotContext) => {
+      context.current = ctx;
+      if (theme.current !== ctx.theme) {
+        theme.current = ctx.theme;
+        latestOnTheme.current?.(ctx.theme);
+      }
+      const instant = drawnView.current !== range;
+      drawnView.current = range;
+      return areaOption(m, ctx, {
+        view: range,
+        plan,
+        hoverSlots,
+        instant,
+      });
+    },
+    [range, plan, hoverSlots]
+  );
+
+  const plot = usePlot({
+    register: registerAreaPlot,
+    data: model,
+    marks: plotMarks,
+    option,
+    timing,
+  });
+  const { chart, reveal } = plot;
+
+  // The entrance: the option on every frame while the reveal runs, each
+  // series risen to where its front has brought it; then once more at
+  // rest. The rule's label follows the rule's draw.
+  const live = useRef({ model, range, hoverSlots });
+  live.current = { model, range, hoverSlots };
+  const driver = useRef<FrameDriver | null>(null);
+  const runEntrance = useCallback(() => {
+    driver.current?.stop();
+    driver.current = null;
+    const label = nowLabel.current;
+    if (!chart || chart.isDisposed() || reveal.level !== 'full') {
+      if (label) {
+        label.style.opacity = '';
+      }
+      return;
+    }
+    const draw = () => {
+      const ctx = context.current;
+      if (!ctx || chart.isDisposed()) {
+        return;
+      }
+      const { model: m, range: v, hoverSlots: h } = live.current;
+      chart.setOption({
+        ...areaOption(m, ctx, {
+          view: v,
+          plan,
+          hoverSlots: h,
+          instant: true,
+        }),
+        animation: false,
+      });
+      const el = nowLabel.current;
+      if (el) {
+        const s = plotScale(m, v, chart.getWidth(), chart.getHeight());
+        const t = reveal.t;
+        el.style.opacity = Number.isFinite(t)
+          ? String(ruleDraw(plan, s.box, t, s.xNow))
+          : '';
+      }
+    };
+    const frames = createFrameDriver(chart, () => {
+      draw();
+      if (!Number.isFinite(reveal.t)) {
+        frames.stop();
+      }
+    });
+    driver.current = frames;
+    draw();
+    frames.start();
+  }, [chart, reveal, plan]);
+  useEffect(
+    () => () => {
+      driver.current?.stop();
+      driver.current = null;
+    },
+    []
+  );
+
+  // Off the full level the labels come in with the plot: a fade on the
+  // reduced clock, at once at none.
+  const playLabels = useCallback(() => {
+    const el = labelsRef.current;
+    const ms = reveal.timing.fade.durationMs;
+    if (
+      el &&
+      reveal.level === 'reduced' &&
+      ms > 0 &&
+      typeof el.animate === 'function'
+    ) {
+      el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: ms,
+        easing: resolveChartMotion('reduced').fade.css,
+      });
+    }
+  }, [reveal]);
+
+  // The entrance plays when the plot first draws: start its frames then.
+  const plays = useRef(0);
+  useLayoutEffect(() => {
+    if (reveal.plays !== plays.current) {
+      plays.current = reveal.plays;
+      runEntrance();
+      playLabels();
+    }
+  });
+  const replay = useCallback(() => {
+    plot.replay();
+    plays.current = reveal.plays;
+    runEntrance();
+    playLabels();
+  }, [plot, reveal, runEntrance, playLabels]);
+  useImperativeHandle(ref, () => ({ replay }), [replay]);
+
+  // On a data change the labels travel with the marks.
+  useLabelTravel(labelsRef, model, level, () => reveal.travel());
+
+  // The legend's focus dims the other series and adds weight to the
+  // focused line: on each of its frames, and after every option.
+  const dimmed = useRef(false);
+  const paintFocus = useCallback(() => {
+    if (!legend || (!legend.focus && !legend.busy() && !dimmed.current)) {
+      return;
+    }
+    dimmed.current = !!legend.focus || legend.busy();
+    const idOf = (i: number) => model.lines[i]?.id ?? '';
+    dimSeriesItems(chart, SERIES.washes, (i) => legend.dim(idOf(i)));
+    dimSeriesItems(
+      chart,
+      SERIES.projected,
+      (i) => legend.dim(idOf(i)),
+      (i) => LINE_WIDTH + legend.weight(idOf(i))
+    );
+    dimSeriesItems(
+      chart,
+      SERIES.lines,
+      (i) => legend.dim(idOf(i)),
+      (i) => LINE_WIDTH + legend.weight(idOf(i))
+    );
+  }, [legend, chart, model]);
+  useLayoutEffect(paintFocus);
+  useLayoutEffect(
+    () => onLegendFrame?.(paintFocus),
+    [onLegendFrame, paintFocus]
+  );
+
+  const s = plotScale(model, range, width, height);
+
+  // The plot's hover layer, from the slot the pointer or the cursor is on;
+  // the stories' seam hears of it too.
+  const hover = useChartHover({ plot: root });
+  const targetAt = (slot: number): ChartHoverTarget | null => {
+    const x = hoverSlots[slot];
+    const theme = context.current?.theme ?? 'light';
+    if (x == null || width <= 0 || height <= 0) {
+      return null;
+    }
+    const at = s.x(x);
+    const projected = x > model.now;
+    const count = model.series.length;
+    const pips = valuesAt(model, x).map(({ line, value }) => ({
+      x: at,
+      y: s.y(value),
+      color: seriesInk(theme, count, line.index).line,
+      projected,
+    }));
+    const top = Math.min(...pips.map((p) => p.y), s.baseY);
+    return {
+      id: `slot:${x}`,
+      anchor: { x: at, y: top },
+      rules: [{ x: at, top: s.box.y, bottom: s.box.y + s.box.h }],
+      pips,
+      ...tooltipFor(model, x, format, words, theme),
+    };
+  };
+  const latestTarget = useRef(targetAt);
+  latestTarget.current = targetAt;
+  const seam = useRef(onMarkHover);
+  seam.current = onMarkHover;
+  const onSlot = useCallback<MarkHoverHandler>(
+    (mark, source) => {
+      hover.show(mark ? latestTarget.current(mark.slot) : null, source);
+      seam.current?.(mark, source);
+    },
+    [hover]
+  );
+  const { onCursorMove } = useSlotHover({
+    chart,
+    series: SERIES.hover,
+    onMarkHover: onSlot,
+  });
+  // New data, a new range or a new size: the slot in hover says and points
+  // anew, or goes when it left the view, a pinned tooltip too.
+  const shownSlot = hover.target
+    ? hoverSlots.findIndex((x) => `slot:${x}` === hover.target?.id)
+    : -1;
+  useLayoutEffect(() => {
+    const next = shownSlot >= 0 ? latestTarget.current(shownSlot) : null;
+    if (next) {
+      hover.update(next);
+    } else if (hover.target) {
+      hover.clear();
+    }
+    // Only when what the target reads changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model, hoverSlots, width, height]);
+  const right = s.box.x + s.box.w;
+  const sized = width > 0 && height > 0;
+  const columnAt = useCallback(
+    (i: number): MarkCursorColumn => {
+      const span = width > 0 ? hoverSpan(hoverSlots, i, s) : null;
+      return span
+        ? { start: span.start / width, end: span.end / width }
+        : {
+            start: i / Math.max(1, hoverSlots.length),
+            end: (i + 1) / Math.max(1, hoverSlots.length),
+          };
+    },
+    // The scale is read through the size and the range.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hoverSlots, width, height, range, model]
+  );
+  const cursorSeries = useMemo(
+    () => model.lines.map((l) => ({ id: l.id, label: nameOf(l, words) })),
+    [model.lines, words]
+  );
+  const summary = label || plotSummary(model, format, words) || words.empty;
+  const showsRule =
+    sized && model.projects && s.xNow >= s.box.x && s.xNow <= right;
+
+  // Each region's label, fitted to what its band leaves: measured as the
+  // plot writes it, on a probe with the label's own style.
+  const bands = sized
+    ? model.regions.map((r) => {
+        const a = Math.max(s.box.x, s.x(r.from));
+        const b = Math.min(right, s.x(r.to));
+        return {
+          r,
+          a,
+          id: `${r.from}:${r.to}`,
+          room: b - a - 2 * REGION_LABEL_INSET,
+        };
+      })
+    : [];
+  const fitKey = bands
+    .map(({ r, id, room }) => `${id}:${r.label}:${Math.round(room * 4)}`)
+    .join('|');
+  const [fits, setFits] = useState<ReadonlyMap<string, string | null>>(
+    () => new Map()
+  );
+  useLayoutEffect(() => {
+    const probe = regionProbe.current;
+    if (!probe) {
+      return;
+    }
+    const measure = () => {
+      const width = (text: string) => {
+        probe.textContent = text;
+        return probe.getBoundingClientRect().width;
+      };
+      const next = new Map(
+        bands.map(({ r, id, room }) => [
+          id,
+          fitRegionLabel(r.label, room, width),
+        ])
+      );
+      probe.textContent = '';
+      setFits((was) =>
+        was.size === next.size && [...next].every(([k, v]) => was.get(k) === v)
+          ? was
+          : next
+      );
+    };
+    measure();
+    // The label's font may land after the first measure.
+    let live = true;
+    document.fonts?.ready.then(() => live && measure());
+    return () => {
+      live = false;
+    };
+    // `bands` is read through its key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
+
+  return (
+    <div ref={root} className={cx('cds-area-chart__plot', className)} dir="ltr">
+      <ChartHoverRules hover={hover} />
+      <div
+        ref={plot.ref}
+        className="cds-area-chart__canvas"
+        role="img"
+        aria-label={summary}
+        data-fill={plot.fillTier}
+      />
+      <div
+        ref={labelsRef}
+        className="cds-area-chart__labels"
+        aria-hidden="true"
+        style={{ letterSpacing: `${CHART_DESIGN.tracking.caption}em` }}>
+        {sized
+          ? model.ticks.map((v) => (
+              <span
+                key={`y:${v}`}
+                className="cds-area-chart__label cds-area-chart__label--y"
+                style={{ left: s.box.x, top: s.y(v) - VALUE_LABEL_GAP }}>
+                {valueText(v, format)}
+              </span>
+            ))
+          : null}
+        {sized
+          ? timeTicks(
+              model,
+              range,
+              s.box,
+              Math.max(bucket, dataStep(model) / 2)
+            ).map((t) => (
+              <span
+                key={`x:${t}`}
+                className="cds-area-chart__label cds-area-chart__label--x"
+                style={{ left: s.x(t), top: s.box.y + s.box.h + 5 }}>
+                {timeText(t, format)}
+              </span>
+            ))
+          : null}
+        {sized
+          ? bands.map(({ id, a }) => {
+              const text = fits.get(id);
+              return text ? (
+                <span
+                  key={`region:${id}`}
+                  className="cds-area-chart__label cds-area-chart__label--region"
+                  style={{
+                    left: a + REGION_LABEL_INSET,
+                    top: s.box.y + REGION_LABEL_INSET,
+                  }}>
+                  {text}
+                </span>
+              ) : null;
+            })
+          : null}
+        <span
+          ref={regionProbe}
+          className="cds-area-chart__label cds-area-chart__label--probe"
+          aria-hidden="true"
+        />
+        {showsRule ? (
+          <span
+            ref={nowLabel}
+            className="cds-area-chart__label cds-area-chart__label--now"
+            data-label="now"
+            style={{ left: s.xNow + RULE_LABEL_GAP, top: s.box.y - 3 }}>
+            {words.now}
+          </span>
+        ) : null}
+      </div>
+      <ChartHoverLayer hover={hover} rules={false} glide pips={PIP_MOTION} />
+      <MarkCursor
+        label={summary}
+        columns={hoverSlots.length}
+        series={cursorSeries}
+        describe={({ index, seriesId }) =>
+          describePosition(
+            model,
+            hoverSlots[index] ?? model.now,
+            seriesId,
+            format,
+            words
+          )
+        }
+        onMove={onCursorMove}
+        legend={legend}
+        columnAt={columnAt}
+      />
+    </div>
+  );
+});

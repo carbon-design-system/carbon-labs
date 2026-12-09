@@ -109,6 +109,29 @@
   }
 }
 
+/* The glide (`glide`, ChartHoverLayer.tsx): the text keeps its own width while
+   the box around it moves and resizes, so held text never reflows, and the
+   box clips to itself while it moves. The text that is leaving lies over the
+   same place in the box, until it has faded. */
+.cds-chart-hover__tip[data-glide] > .sel__tip-text {
+  inline-size: max-content;
+}
+
+.cds-chart-hover__tip[data-gliding] {
+  overflow: clip;
+}
+
+.cds-chart-hover__ghost {
+  position: absolute;
+  display: block;
+  inline-size: max-content;
+  inset-block-start: $spacing-03;
+  inset-inline-start: $spacing-04;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .cds-chart-hover__heading {
   display: block;
   font-weight: 600;

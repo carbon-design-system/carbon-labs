@@ -53,8 +53,11 @@ export {
 export {
   ChartHoverBand,
   ChartHoverLayer,
+  ChartHoverRules,
   type ChartHoverBandProps,
   type ChartHoverLayerProps,
+  type ChartHoverRulesProps,
+  type ChartPipMotion,
 } from './components/plot/ChartHoverLayer';
 export {
   seriesShapes,

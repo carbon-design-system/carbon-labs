@@ -1,0 +1,255 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/type';
+@use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/focus';
+@use '@carbon-labs/v12-styles/scss/ground';
+
+/* AreaChart (AreaPlot.tsx): the plot fills its card's plot slot. The chart's
+   canvas and the labels are layers in one box; the keyboard cursor lies over
+   them all. */
+
+.cds-area-chart__plot {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.cds-area-chart__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.cds-area-chart__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The card's caption: the lane's label-01, in sentence case. */
+.cds-area-chart__label {
+  position: absolute;
+  color: var(--cds-chart-color-caption, #{theme.$text-secondary});
+  font-family: type.font-family('sans');
+  font-size: var(--cds-chart-caption);
+  font-weight: 400;
+  line-height: var(--cds-chart-caption-line);
+  white-space: nowrap;
+}
+
+/* A value label sits at the plot's left edge, over its gridline. */
+.cds-area-chart__label--y {
+  transform: translateY(-100%);
+}
+
+.cds-area-chart__label--x {
+  transform: translateX(-50%);
+}
+
+/* Measures a region's label as it is written; never seen. */
+.cds-area-chart__label--probe {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: hidden;
+}
+
+.cds-area-chart__label--now {
+  transform: translateY(-100%);
+}
+
+/* The range selector (RangeBrush.tsx): a strip under the plot, lined up with
+   the plot's box. The window and its ends are the reader's to drag; a change
+   lands at once. */
+
+.cds-area-chart__range {
+  margin-block-end: 8px;
+}
+
+.cds-area-chart__range-track {
+  position: relative;
+  block-size: 28px;
+
+  /* The strip's base line: the window box's own line, the ground's line step
+     (1.27:1 off it), 1px, so the two read as one. The window's bottom edge
+     lies over it. */
+  border-block-end: 1px solid transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+
+  @include ground.paint(
+    border-block-end-color,
+    ground.step(line),
+    theme.$border-subtle-01,
+    CanvasText
+  );
+}
+
+.cds-area-chart__range-overview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Outside the range the strip steps back under the card's own surface (its
+   fill is the card's role, set by the component). */
+.cds-area-chart__range-shade {
+  position: absolute;
+  inset-block: 0;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.cds-area-chart__range-window {
+  position: absolute;
+  box-sizing: border-box;
+  /* The window's box: a hairline, the ground's line step, as the base line. */
+  border: 1px solid transparent;
+  cursor: grab;
+  inset-block: 0 -1px;
+  outline: none;
+
+  @include ground.paint(
+    border-color,
+    ground.step(line),
+    theme.$border-subtle-01,
+    CanvasText
+  );
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  /* The lane's ring, inside the window. */
+  &:focus-visible {
+    @include focus.focus-ring;
+
+    outline-offset: -2px;
+  }
+}
+
+/* An end of the range is the Slider's thumb (slider.scss): a vertical pill, 9
+   by 16px, a 1px stroke in the knob's color round the card's surface. The
+   hover grows it 1px a side; a pointer's press returns it to rest (half a
+   pixel would put the stroke's edges on half pixels and blur it); a key or a
+   touch insets it 1px. RangeBrush.tsx writes `data-hover` (the hit area's:
+   so the hover and the press agree on which end a pointer between two would
+   take), `data-press-start|end` and `data-input` on the strip. */
+
+/* The knob's size change: negative grows (hover), positive insets (a key's
+   or a touch's press). Registered so it eases. */
+@property --cds-area-range-press {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+.cds-area-chart__range-track {
+  --_knob: #{theme.$layer-selected-inverse};
+  --_surface: var(--cds-area-range-surface, #{theme.$layer});
+  --_ring: 1px;
+  --_grow: -1px;
+  --_pressed: 0px;
+
+  &[data-press-start],
+  &[data-press-end] {
+    cursor: ew-resize;
+  }
+}
+
+/* The end's box is its hit area: 24px across (WCAG 2.2's target size) and
+   the strip's height, bigger than the pill it draws. */
+.cds-area-chart__range-handle {
+  position: absolute;
+  z-index: 1;
+  block-size: 100%;
+  cursor: ew-resize;
+  inline-size: 24px;
+  inset-block-start: 0;
+  outline: none;
+  translate: -50% 0;
+
+  &::before {
+    position: absolute;
+    box-sizing: border-box;
+    border: var(--_ring) solid var(--_knob);
+    border-radius: corners.$full;
+    background-color: var(--_surface);
+    block-size: calc(16px - 2 * var(--cds-area-range-press));
+    content: '';
+    inline-size: calc(9px - 2 * var(--cds-area-range-press));
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    transition: --cds-area-range-press var(--cds-motion-duration-fast-01)
+      var(--cds-motion-easing-standard-productive);
+    translate: -50% -50%;
+  }
+}
+
+/* The end in hand is drawn over the other. */
+.cds-area-chart__range-track[data-active='start']
+  .cds-area-chart__range-handle[data-edge='start'],
+.cds-area-chart__range-track[data-active='end']
+  .cds-area-chart__range-handle[data-edge='end'] {
+  z-index: 2;
+}
+
+@media (hover: hover) {
+  .cds-area-chart__range-track[data-hover='start']
+    .cds-area-chart__range-handle[data-edge='start']::before,
+  .cds-area-chart__range-track[data-hover='end']
+    .cds-area-chart__range-handle[data-edge='end']::before {
+    --cds-area-range-press: var(--_grow);
+  }
+}
+
+.cds-area-chart__range-track[data-press-start='pointer']
+  .cds-area-chart__range-handle[data-edge='start']::before,
+.cds-area-chart__range-track[data-press-end='pointer']
+  .cds-area-chart__range-handle[data-edge='end']::before {
+  --cds-area-range-press: var(--_pressed);
+}
+
+.cds-area-chart__range-track[data-press-start='inset']
+  .cds-area-chart__range-handle[data-edge='start']::before,
+.cds-area-chart__range-track[data-press-end='inset']
+  .cds-area-chart__range-handle[data-edge='end']::before {
+  --cds-area-range-press: 1px;
+}
+
+/* The keyboard's ring, as the Slider's (no ring after a pointer): 2px in the
+   text color outside the pill, the 2px between painted in the surface. */
+.cds-area-chart__range-track:not([data-input='pointer'])
+  .cds-area-chart__range-handle:focus-visible::before {
+  @include focus.focus-ring;
+
+  box-shadow: 0 0 0 2px var(--_surface);
+}
+
+/* Reduced and none: the growth lands at once (`data-level`, RangeBrush.tsx,
+   from the page's motion level or the system's setting). */
+.cds-area-chart__range-track:not([data-level='full'])
+  .cds-area-chart__range-handle::before {
+  transition-duration: var(--cds-motion-duration-floor);
+}
+
+/* Forced colors drop the fills and shadows: the pill keeps its stroke and
+   center in system colors (the ring is the focus mixin's outline). */
+@media (forced-colors: active) {
+  .cds-area-chart__range-handle::before {
+    border-color: CanvasText;
+    background-color: Canvas;
+    forced-color-adjust: none;
+  }
+}
+
+.cds-area-chart__below {
+  display: flex;
+  flex-direction: column;
+}

@@ -1357,6 +1357,14 @@
       "text": "corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD"
     }
   ],
+  "V12/StatusCard": [
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/StatusCard/components/Pip.tsx",
+      "line": 28,
+      "text": "status-pips — A status marked on a plot is a small solid shape: a circle for success, a diamond for warning and a square for danger, each with the circle's area, a rim and a knockout band. A status icon is too large to sit on a line. TBD"
+    }
+  ],
   "V12/StatusIndicator": [
     {
       "kind": "proposal",

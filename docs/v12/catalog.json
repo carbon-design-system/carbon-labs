@@ -26734,6 +26734,215 @@
       "components": []
     },
     {
+      "name": "@carbon-labs/react-status-card",
+      "folder": "StatusCard",
+      "labsStatus": "draft",
+      "motion": [
+        "CueSeverity",
+        "MotionLevel",
+        "STAGGER",
+        "attachRollover",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "playCue",
+        "stepDown",
+        "useFeedbackMotion"
+      ],
+      "components": [
+        {
+          "name": "StatusCard",
+          "required": [
+            "title"
+          ],
+          "props": {
+            "actions": {
+              "type": "array",
+              "unchecked": "readonly ChartCardAction[]",
+              "description": "Buttons in the card's foot: the first is the primary, the second the secondary."
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "delta": {
+              "type": "object",
+              "unchecked": "ChartDelta",
+              "description": "The change beside the big number."
+            },
+            "description": {
+              "$ref": "#/$defs/node",
+              "description": "More about it, under the headline."
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "What the plot's place says when there is no data."
+            },
+            "errorText": {
+              "type": "string",
+              "description": "What the plot's place says when the data couldn't be read."
+            },
+            "forecast": {
+              "type": "object",
+              "unchecked": "StatusCardForecast",
+              "description": "Where the value is heading: the projection's standing, and when."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How the metric is written, and in which locale."
+            },
+            "freshness": {
+              "type": "object",
+              "unchecked": "StatusCardFreshness",
+              "description": "How fresh the reading is: the pill at the header's end."
+            },
+            "headline": {
+              "$ref": "#/$defs/node",
+              "description": "A sentence under the plot that says what the data shows."
+            },
+            "id": {
+              "type": "string"
+            },
+            "legend": {
+              "$ref": "#/$defs/node",
+              "description": "The plot's legend, under it: a `SeriesLegend`. Not shown while loading, or with no data."
+            },
+            "meter": {
+              "type": "object",
+              "unchecked": "StatusCardMeter",
+              "description": "The value against a target and a threshold."
+            },
+            "metric": {
+              "type": "object",
+              "unchecked": "ChartMetric",
+              "description": "The big number."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "overflowActions": {
+              "type": "array",
+              "unchecked": "readonly CardOverflowAction[]",
+              "description": "The overflow menu's items; none, no menu."
+            },
+            "overflowAriaLabel": {
+              "type": "string",
+              "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "readings": {
+              "type": "object",
+              "unchecked": "StatusCardReadings",
+              "description": "The recent readings, one bar per slot."
+            },
+            "size": {
+              "enum": [
+                "lg",
+                "md",
+                "sm"
+              ],
+              "description": "`sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`."
+            },
+            "stamp": {
+              "type": "string",
+              "description": "When the data was read, as the status line shows it."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the card shows: its data, a skeleton, its empty state or its error. Default `ready`."
+            },
+            "status": {
+              "type": "object",
+              "unchecked": "StatusCardStatus",
+              "description": "The health: a kind, drawn as a mark of its own shape, and its label."
+            },
+            "theme": {
+              "enum": [
+                "dark",
+                "inverse",
+                "light",
+                "page"
+              ],
+              "description": "The card's own theme: `page` (default), `light`, `dark` or `inverse`."
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title, at its top. It names the card."
+            }
+          }
+        },
+        {
+          "name": "StatusCardGroup",
+          "required": [],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "children": {
+              "$ref": "#/$defs/node",
+              "description": "The status cards."
+            },
+            "id": {
+              "type": "string"
+            },
+            "legend": {
+              "$ref": "#/$defs/node",
+              "description": "The group's label, above the cards. Without one, give it an `aria-label`."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-status-indicator",
       "folder": "StatusIndicator",
       "labsStatus": "draft",

@@ -1674,6 +1674,44 @@
       "status": "draft"
     }
   },
+  "V12/StatusCard": {
+    "title": "StatusCard",
+    "summary": "A card for one reading: its health, how fresh it is, where the value stands\nagainst its limits, and where it is heading. It is built on the chart family's\n`ChartCard`, so the title, the metric and its delta, the buttons, the overflow\nmenu, the sizes and the loading, empty and error states are that card's. It\nloads no chart runtime.\n\n- **Freshness:** a pill at the header's end, after the overflow menu (the card's\n  `headerActions`): `live`, `stale`, `failed` or `paused`, each with its own\n  mark, and the reading's age after the word. With `onAction` the pill is a\n  button that pauses, resumes or retries.\n- **Readings:** the receipt strip, one bar per reading in kept slots, so a new\n  reading never moves the others. A reading that is due and has not arrived is a\n  dashed outline at the last value's height: the value holds, and the gap reads\n  as a gap, not as zero.\n- **Meter:** the value on a track against a target and a threshold. A target is\n  an objective; passing it is not an alarm. A threshold is a boundary; the track\n  past it is the warning band.\n- **Forecast:** where the value is heading. With `forecast.points`, the forecast\n  plot; without, a row under the status line: the projection's standing as a\n  mark, a label, and when it gets there.",
+    "sections": [
+      {
+        "title": "The forecast plot",
+        "text": "Give `forecast` its `points` (the readings, then the projected ones, as the\nchart family's points with `basis: 'projected'`) and the card draws them: the\nreadings as a line, the projection as a dotted line in its standing's color, and\nthe `limit` as a dashed rule with its label. No chart runtime is loaded.\n\n- **Pips:** the standing at the latest reading, and at each earlier reading in\n  `marks`, is a small solid shape on the line: a circle for good, a diamond for\n  warning, a square for critical. A new reading leaves the earlier pips where\n  they were. Keep the first and the last x the same between readings, so the\n  line extends and nothing rescales.\n- **A reading's surface:** a press on a pip opens that reading (its standing, as\n  the lane's status icon and label, its time, value and detail) in a popover,\n  from the press. The pips stay on the plot. One is open at a time; the pip\n  again, Escape or a press elsewhere closes it. A press on another pip moves the\n  open surface there.\n- **Keys:** the plot is one tab stop. Left and Right, Home and End move between\n  the readings, earlier to later in either page direction, and an open surface\n  goes along. Enter or Space opens a reading.\n- **Crossing:** where the projection meets the limit: the standing's pip on the\n  limit, a rule down to the floor and a tag that says when. It is part of the\n  plot's text alternative."
+      },
+      {
+        "title": "A group",
+        "text": "`StatusCardGroup` puts several cards in one group, as Carbon v11's `TileGroup`\ngroups tiles: `legend` names the group above the cards, and the cards sit side\nby side at their own sizes, wrapping. It is a group, not a fieldset; nothing in\nit is chosen. Without a `legend`, give it an `aria-label`."
+      },
+      {
+        "title": "Motion",
+        "text": "- **A new value** rolls only the characters that change (the chart card's).\n- **The meter** moves its bar from the width on screen, on the clock of the\n  distance it travels. Changed mid-move, it turns from where it is.\n- **The strip** plays its entrance once, as the card mounts: the bars rise from\n  the floor one after another, on the chart family's reveal. After that only a\n  new reading rises, in its slot, and a reading taken away sinks one step\n  faster. An overdue outline fades.\n- **A new status** cuts to its mark, which pops once. A new freshness does the\n  same in the pill: the word leaves, then the new one comes in, and the pill's\n  width follows with it.\n- **The sentences** change in place: the old one leaves, then the new one comes\n  in.\n- **The forecast plot** plays its entrance once: the line draws from the start\n  at a steady pace on the chart family's reveal clock, each pip pops as the line\n  reaches it, then the projection fades in. A new reading is one move on one\n  clock, by the line's travel and no slower than the cap for a move of several\n  parts: the line extends from where it ends, the latest pip rides its end, the\n  pip it leaves stays as that reading's, and the line draws over the old\n  projection. As the line lands, the new projection takes its place and a new\n  standing shows: the pip cuts to its shape and pops, and the dots change color\n  on a fade. A reading taken away draws the line back one step faster with the\n  pip riding it; a pip it passes shrinks to half and is gone, and the projection\n  comes back from under the line. A pointed pip grows on the hover clock. The\n  surface's open and close are the Popover's."
+      },
+      {
+        "title": "Reduced motion",
+        "text": "At the reduced level nothing travels: the meter's old bar fades out as the new\none fades in, new bars and overdue outlines fade in place on the reduced clock,\nand marks, words and sentences change at once. The forecast plot fades in as\none; a new reading's line, pip and projection fade in place with nothing riding,\na pip taken away fades out, and a pointed pip is grown at once. At `none` every\nchange lands at once."
+      },
+      {
+        "title": "Accessibility",
+        "text": "- The card is a group named by its title. The metric and delta read as one line.\n- The meter has `role=\"meter\"` with its value, start and end; its value text\n  names the target and the threshold. `meter.label` names it; the default is the\n  card's title.\n- The strip is an image with a text summary: how many readings, the last one,\n  and how many are overdue. `readings.label` replaces it.\n- The forecast plot is a group with a text alternative: the span of the\n  readings, the last value, the limit, the standing and the crossing.\n  `forecast.label` replaces it. Each pip is a button named by its status, value\n  and time (`marks[].label` and `forecast.markLabel` replace the names).\n- A new freshness is announced politely, once per state. The age and the stamp\n  can tick without an announcement.\n- The pill, the overflow menu and the buttons are buttons, in the tab order."
+      },
+      {
+        "title": "Right to left",
+        "text": "The card, the pill, the status line and the forecast row mirror. The forecast\nplot, the strip and the meter read left to right in either direction, as a value\naxis and a time axis do."
+      },
+      {
+        "title": "Content",
+        "text": "Labels come from the caller: the status, the freshness word, the target and\nthreshold names, the stamp. Numbers format through `Intl` with the card's\n`format` and its `locale`. The defaults (\"Live\", \"No data to show\", the strip's\nsummary) are English; pass your own for another language."
+      }
+    ],
+    "facts": {
+      "tests": true,
+      "status": "draft"
+    }
+  },
   "V12/StatusIndicator": {
     "title": "StatusIndicator",
     "summary": "A status as a mark and a label. Its props are Carbon's IconIndicator's (`kind`,\n`label`, `size`), plus `labels`, `labelSwap` and `variant`.",

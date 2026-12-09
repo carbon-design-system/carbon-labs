@@ -1,0 +1,597 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/focus';
+@use '@carbon-labs/v12-styles/scss/rollover' as *;
+@use '@carbon-labs/v12-styles/scss/text-pairs';
+
+/* StatusCard (StatusCard.tsx) on the chart family's card. The card's own
+   sizes, type and text colors are ChartCard's `--cds-chart-*` properties;
+   the parts' colors are the family's roles, written on the card as
+   `--cds-status-card-*`. Times are the motion tokens, scaled by the motion
+   level. */
+
+.cds-status-card {
+  /* The ring round the pill stands on the card, so it takes the card's
+     text color (the lane's ring), not the pill's own theme's. */
+  --cds-status-card-focus: var(--cds-text-primary);
+}
+
+/* With no strip and no meter the plot's place closes. */
+.cds-status-card--plain .cds-chart-card__plot:not([data-state]) {
+  margin-block-end: 0;
+}
+
+/* A stamp with no status reads as the stamp it is. */
+.cds-status-card--stamp .cds-chart-card__status-label {
+  font-weight: 400;
+}
+
+.cds-status-card__parts {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  gap: $spacing-05;
+}
+
+/* ── forecast ─────────────────────────────────────────────────────────── */
+
+/* Under the status line, in its type: the projection's mark and label,
+   then when. */
+.cds-status-card__forecast {
+  display: flex;
+  align-items: baseline;
+  color: var(--cds-chart-color-stamp);
+  font-size: var(--cds-chart-stamp);
+  gap: calc(2 * var(--cds-chart-status-gap));
+  letter-spacing: var(--cds-chart-stamp-tracking);
+  line-height: var(--cds-chart-stamp-line);
+
+  .cds-status-indicator {
+    flex: none;
+    align-self: center;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    gap: var(--cds-chart-status-gap);
+    letter-spacing: inherit;
+  }
+}
+
+.cds-status-card__forecast-detail {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* ── freshness pill ───────────────────────────────────────────────────── */
+
+/* In the header's end (the card's `headerActions`), on the title's line.
+   The zone takes no surface of its own. */
+.cds-status-card__pill-zone {
+  display: inline-flex;
+  background: none;
+}
+
+.cds-status-card__pill {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 0.625rem 0 $spacing-02;
+  border: 0;
+  border-radius: corners.$full;
+  background: var(--cds-background);
+  block-size: 1.5rem;
+  color: var(--cds-text-primary);
+  font: inherit;
+  user-select: none;
+  white-space: nowrap;
+
+  .cds-status-indicator {
+    color: inherit;
+  }
+}
+
+/* A button: the rollover standard on the pill's own fill. */
+.cds-status-card__pill--control {
+  @include rollover;
+  --rollover-expand: 0px;
+  --rollover-rest: var(--cds-background);
+  --rollover-hover: color-mix(in srgb, currentColor 12%, var(--cds-background));
+
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  /* The lane's ring (styles/_focus.scss), in the card's color. */
+  &:focus-visible {
+    @include focus.focus-ring;
+
+    outline-color: var(--cds-status-card-focus);
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+/* ── receipt strip ────────────────────────────────────────────────────── */
+
+.cds-status-card__strip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  block-size: 4.75rem;
+  gap: 0.375rem;
+}
+
+.cds-status-card__strip-slots {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: space-between;
+  border-block-end: 1px solid var(--cds-status-card-grid);
+  gap: $spacing-02;
+}
+
+.cds-status-card__strip-slot {
+  position: relative;
+  flex: 1 1 0;
+  max-inline-size: 1.75rem;
+}
+
+.cds-status-card__strip-bar,
+.cds-status-card__strip-due {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+}
+
+.cds-status-card__strip-bar {
+  background: var(--cds-status-card-ink);
+}
+
+/* A reading due and not received: an outline at the held value. */
+.cds-status-card__strip-due {
+  box-sizing: border-box;
+  border: 1px dashed var(--cds-status-card-rule);
+  border-block-end: 0;
+  opacity: 0;
+  transition: opacity
+    calc(
+      var(--cds-motion-duration-moderate-01) *
+        var(--cds-motion-reduce-duration-scale, 1)
+    )
+    linear;
+
+  &[data-on] {
+    opacity: 1;
+  }
+}
+
+.cds-status-card__strip-axis,
+.cds-status-card__meter-label {
+  color: var(--cds-chart-color-caption);
+  font-size: var(--cds-chart-caption);
+  letter-spacing: var(--cds-chart-caption-tracking);
+  line-height: var(--cds-chart-caption-line);
+  white-space: nowrap;
+}
+
+.cds-status-card__strip-axis {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ── threshold meter ──────────────────────────────────────────────────── */
+
+/* The target's label on the top row, the marks centered on the track, the
+   value a bar on the track, the threshold's label under it. */
+.cds-status-card__meter {
+  flex: none;
+  block-size: 3.875rem;
+}
+
+.cds-status-card__meter-track {
+  position: relative;
+  block-size: 100%;
+}
+
+.cds-status-card__meter-label {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+.cds-status-card__meter-label--target {
+  margin-inline-end: 0.375rem;
+}
+
+/* Under the track, centered on its line, so the two labels never meet. */
+.cds-status-card__meter-label--threshold {
+  inset-block: auto 0;
+  translate: -50% 0;
+}
+
+.cds-status-card__meter-line,
+.cds-status-card__meter-band {
+  position: absolute;
+  block-size: 1px;
+  inset-block-start: 1.9375rem;
+}
+
+.cds-status-card__meter-line {
+  background: var(--cds-status-card-grid);
+  inset-inline-start: 0;
+}
+
+/* Past the threshold, the warning band: the track dashed. */
+.cds-status-card__meter-band {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--cds-status-card-rule) 0 0.375rem,
+    transparent 0.375rem 0.75rem
+  );
+  inset-inline-end: 0;
+}
+
+.cds-status-card__meter-bar {
+  position: absolute;
+  background: var(--cds-status-card-ink);
+  block-size: $spacing-03;
+  inset-block-start: 1.6875rem;
+  inset-inline-start: 0;
+}
+
+/* The bar it was, fading out under reduced motion. */
+.cds-status-card__meter-bar--ghost {
+  inline-size: 0;
+  opacity: 0;
+}
+
+/* A line across the bar, knocked out of it by a pixel of the card. */
+.cds-status-card__meter-mark {
+  position: absolute;
+  background: var(--cds-text-primary);
+  block-size: $spacing-06;
+  box-shadow: 0 0 0 1px var(--cds-status-card-surface);
+  inline-size: 2px;
+  inset-block-start: 1.1875rem;
+  margin-inline-start: -1px;
+}
+
+/* The warning color is under 3:1 on a light card: the line takes the
+   lane's warning edge there, inside its knockout. */
+.cds-status-card__meter-mark--threshold {
+  background: var(--cds-status-card-warning);
+  box-shadow:
+    0 0 0 1px var(--cds-status-warning-edge, transparent),
+    0 0 0 2px var(--cds-status-card-surface);
+}
+
+/* ── status pip ───────────────────────────────────────────────────────── */
+
+/* A shape per status in its role's color. In a surface outside the card
+   (a reading's popover) the roles fall back to their tokens. */
+.cds-status-card__pip {
+  display: block;
+  overflow: visible;
+  color: var(--cds-status-card-success, var(--cds-support-success));
+
+  &[data-kind='warning'] {
+    color: var(--cds-status-card-warning, var(--cds-support-warning));
+  }
+
+  &[data-kind='danger'] {
+    color: var(--cds-status-card-danger, var(--cds-support-error));
+  }
+}
+
+.cds-status-card__pip-knockout {
+  fill: var(--cds-status-card-surface, transparent);
+}
+
+.cds-status-card__pip-fill {
+  fill: currentColor;
+}
+
+/* The rim: a step from the fill toward the text's ink, darker on a light
+   card and lighter on a dark one. Warning's is the lane's warning edge. */
+.cds-status-card__pip-rim {
+  fill: none;
+  stroke: color-mix(in oklab, currentColor 72%, var(--cds-text-primary));
+  stroke-width: 2px;
+}
+
+.cds-status-card__pip[data-kind='warning'] .cds-status-card__pip-rim {
+  stroke: var(
+    --cds-status-warning-edge,
+    color-mix(in oklab, currentColor 72%, var(--cds-text-primary))
+  );
+}
+
+/* ── forecast plot ────────────────────────────────────────────────────── */
+
+.cds-status-card__plot {
+  --cds-status-card-standing: var(--cds-status-card-success);
+  --cds-status-card-standing-edge: transparent;
+
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  block-size: 10rem;
+
+  &[data-status='warning'] {
+    --cds-status-card-standing: var(--cds-status-card-warning);
+    --cds-status-card-standing-edge: var(
+      --cds-status-warning-edge,
+      transparent
+    );
+  }
+
+  &[data-status='danger'] {
+    --cds-status-card-standing: var(--cds-status-card-danger);
+  }
+}
+
+.cds-chart-card--lg .cds-status-card__plot {
+  block-size: 14.75rem;
+}
+
+/* The plot's box: its floor is the box's bottom edge. */
+.cds-status-card__plot-area {
+  position: relative;
+  flex: 1;
+  border-block-end: 1px solid var(--cds-status-card-grid);
+}
+
+.cds-status-card__plot-limit {
+  position: absolute;
+  border-block-start: 1px dashed var(--cds-status-card-reference);
+  inset-inline: 0;
+}
+
+.cds-status-card__plot-limit-label,
+.cds-status-card__plot-axis,
+.cds-status-card__plot-crossing-tag {
+  color: var(--cds-chart-color-caption);
+  font-size: var(--cds-chart-caption);
+  letter-spacing: var(--cds-chart-caption-tracking);
+  line-height: var(--cds-chart-caption-line);
+  white-space: nowrap;
+}
+
+.cds-status-card__plot-limit-label {
+  position: absolute;
+  inset-inline-start: 0;
+  translate: 0 calc(-100% - 0.125rem);
+}
+
+.cds-status-card__plot-line,
+.cds-status-card__plot-projection,
+.cds-status-card__plot-projection > svg {
+  position: absolute;
+  overflow: visible;
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+}
+
+.cds-status-card__plot-line path,
+.cds-status-card__plot-dots,
+.cds-status-card__plot-dots-edge {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.cds-status-card__plot-line path {
+  stroke: var(--cds-status-card-ink);
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.cds-status-card__plot-projection {
+  pointer-events: none;
+}
+
+/* The projection: round dots in the standing's color, on a wider run of
+   dots in its edge where the color alone is too light. A new standing
+   changes the color on a fade. */
+.cds-status-card__plot-dots,
+.cds-status-card__plot-dots-edge {
+  stroke-dasharray: 0 7;
+  stroke-linecap: round;
+  transition: stroke
+    calc(
+      var(--cds-motion-duration-moderate-01) *
+        var(--cds-motion-reduce-duration-scale, 1)
+    )
+    linear;
+}
+
+.cds-status-card__plot-dots {
+  stroke: var(--cds-status-card-standing);
+  stroke-width: 3px;
+}
+
+.cds-status-card__plot-dots-edge {
+  stroke: var(--cds-status-card-standing-edge);
+  stroke-width: 4.5px;
+}
+
+/* A reading's pip: a 24px button centered on its point. Pointed, focused
+   or open, the pip grows on the hover clock; with motion reduced it is
+   grown at once. */
+.cds-status-card__plot-pip {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: corners.$full;
+  background: none;
+  block-size: 1.5rem;
+  cursor: pointer;
+  inline-size: 1.5rem;
+  margin-block-start: -0.75rem;
+  margin-inline-start: -0.75rem;
+
+  .cds-status-card__pip {
+    // v12-allow stylesheet: the reduce scales take its time to 0 when motion is reduced
+    transition: transform
+      calc(
+        var(--cds-motion-duration-fast-01) *
+          var(--cds-motion-reduce-duration-scale, 1) *
+          var(--cds-motion-reduce-allow-spatial, 1)
+      )
+      var(--cds-motion-easing-exit-productive);
+  }
+
+  &:hover .cds-status-card__pip,
+  &:focus-visible .cds-status-card__pip,
+  &[data-open] .cds-status-card__pip {
+    transform: scale(1.5);
+    transition-timing-function: var(--cds-motion-easing-entrance-productive);
+  }
+
+  /* The lane's ring (styles/_focus.scss), a little further out. */
+  &:focus-visible {
+    @include focus.focus-ring;
+
+    outline-offset: 0.25rem;
+  }
+}
+
+.cds-status-card__plot-pip-mark {
+  display: block;
+}
+
+/* Where the open reading's surface is placed from: its pip's box. */
+.cds-status-card__plot-anchor {
+  position: absolute;
+  block-size: 1.5rem;
+  inline-size: 1.5rem;
+  margin-block-start: -0.75rem;
+  margin-inline-start: -0.75rem;
+  pointer-events: none;
+}
+
+/* Where the projection meets the limit: the standing's pip on the limit, a
+   rule down to the floor, and a tag that says when: after the rule and
+   under the limit, or, where that runs past the plot, before the rule and
+   over the limit. Either way it is clear of the line. */
+.cds-status-card__plot-crossing {
+  position: absolute;
+  inset-block-end: 0;
+
+  > .cds-status-card__pip {
+    position: absolute;
+    inset-block-start: -0.75rem;
+    inset-inline-start: -0.75rem;
+  }
+}
+
+.cds-status-card__plot-crossing-rule {
+  position: absolute;
+  border-inline-start: 1px dashed var(--cds-status-card-rule);
+  inset-block: 0.5rem 0;
+  inset-inline-start: 0;
+}
+
+.cds-status-card__plot-crossing-tag {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-02 $spacing-03;
+  border: 1px solid var(--cds-status-card-grid);
+  border-radius: corners.$in;
+  background: var(--cds-status-card-surface);
+  inset-block-start: 0.875rem;
+  inset-inline-start: $spacing-03;
+
+  strong {
+    color: var(--cds-chart-color-primary);
+    font-weight: 600;
+  }
+}
+
+.cds-status-card__plot-crossing[data-side='start']
+  .cds-status-card__plot-crossing-tag {
+  inset-block: auto calc(100% + 0.875rem);
+  inset-inline: auto $spacing-03;
+}
+
+/* The x labels under the floor, each centered on its place; the first and
+   the last keep inside the plot. */
+.cds-status-card__plot-axis {
+  position: relative;
+  flex: none;
+  block-size: 1.25rem;
+
+  span {
+    position: absolute;
+    inset-block-end: 0;
+    translate: -50% 0;
+  }
+
+  span:first-child {
+    translate: 0 0;
+  }
+
+  span:last-child:not(:first-child) {
+    translate: -100% 0;
+  }
+}
+
+/* A reading, in its popover: the status, the time, the value, and when. */
+.cds-status-card__reading {
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-05;
+  gap: $spacing-02;
+  min-inline-size: 11rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.cds-status-card__reading-title {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  gap: $spacing-03;
+}
+
+/* The standing's icon and label read as the title: its ink and weight. */
+.cds-status-card__reading-title .cds-status-indicator {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.cds-status-card__reading-time {
+  color: var(--cds-text-secondary);
+  font-weight: 400;
+}
+
+.cds-status-card__reading-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── group (StatusCardGroup.tsx) ──────────────────────────────────────── */
+
+/* The legend: the kit's group label, 8px above the cards, as TileGroup's. */
+.cds-status-card-group__legend {
+  @include text-pairs.group-label;
+}
+
+/* Side by side at their own sizes, wrapping. */
+.cds-status-card-group__cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $spacing-05;
+}

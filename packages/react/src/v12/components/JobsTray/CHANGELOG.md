@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-jobs-tray%400.22.0...%40carbon-labs%2Freact-jobs-tray%400.23.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-jobs-tray
+
+
+
+
+
 # [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-jobs-tray%400.21.0...%40carbon-labs%2Freact-jobs-tray%400.22.0) (2026-12-09)
 
 **Note:** Version bump only for package @carbon-labs/react-jobs-tray

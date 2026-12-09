@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.36.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.35.0...%40carbon-labs%2Fv12-review%400.36.0) (2026-12-09)
+
+### Features
+
+* **v12-cone-chart:** add the ConeChart chart ([#1570](https://github.com/carbon-design-system/carbon-labs/issues/1570)) ([8ca0553](https://github.com/carbon-design-system/carbon-labs/commit/8ca0553aebd1a874b6b07b9e43900bda7d76f544))
+* **v12-review:** check that a page's title is its component's name ([#1563](https://github.com/carbon-design-system/carbon-labs/issues/1563)) ([4711a60](https://github.com/carbon-design-system/carbon-labs/commit/4711a608beb0367e15a9e32e96feb2ff2f81e6dc))
+
+
 # [0.35.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.34.0...%40carbon-labs%2Fv12-review%400.35.0) (2026-12-09)
 
 ### Features

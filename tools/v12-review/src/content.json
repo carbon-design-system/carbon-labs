@@ -71,6 +71,32 @@
       "status": "draft"
     }
   },
+  "V12/AreaChart": {
+    "title": "AreaChart",
+    "summary": "Areas over time on the chart family's card: each series measured up to now and\nprojected after it. The card's props (the title, the metric and its delta, the\ntext, the status, the buttons, the sizes and the loading, empty and error\nstates) are `ChartCard`'s; the data props draw the plot.\n\n- **Data:** `series` holds the points, x a time in ms; `now` is the last\n  measured time. Between two points the value is read on the line that joins\n  them.\n- **Measured:** a line over a wash of its hue that fades toward the baseline.\n- **Projected:** a dotted line in the series' own color over a solid of its hue\n  at a low alpha, down to the baseline. Where projected areas overlap, the fills\n  show through each other, so many series stay apart.\n- **Regions:** `regions` are labeled windows of time, drawn as quiet bands\n  behind the areas.\n- **Range:** `range` holds the span in view. Leave it out and the chart holds\n  its own, from `defaultRange`. The range selector that changes it is opt-in:\n  set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it\n  is a slider's thumb: a pill with a 1px outline and a 24px hit area, the\n  Slider's hover, press and keyboard ring, and the arrow, Page and Home and End\n  keys. The window's box and the strip's base line are one hairline.\n- **Legend:** more than one series is keyed in chips under the plot. A chip\n  hides its series, and pointing at one dims the others. `legend=\"none\"` leaves\n  it out.\n- **Words:** `labels` holds every word the plot writes, each English by default.",
+    "sections": [
+      {
+        "title": "Many series",
+        "text": "At most ten areas are drawn, however many series you pass: more would crowd the\nplot and slow it down. The first nine keep their colors; the rest are grouped\ninto one neutral area, Other (N), where N is how many it holds. Other is the sum\nof the series it holds at each time; for averages or rates, set\n`otherValue=\"mean\"`. Its chip comes last in the legend, and hiding it hides the\nwhole group. `labels.other` and `labels.otherCount` say it in another language."
+      },
+      {
+        "title": "Range selector",
+        "text": "With `rangeSelector`, a strip under the plot draws every shown series across the\nwhole time, with the range in view as a window over it. It is for data long\nenough to need it, so only this example shows it. Drag the window to move it,\ndrag an end to resize it, or press the strip to bring the window there. The ends\nsnap to the zoom level's buckets: three of the data's steps when the window is\nwide, the data's own step, and halves or tenths of it once the points sit far\napart, read on the lines between them. The slots the tooltip and the keyboard\nreach follow the same buckets.\n\nKeys on the window: Left and Right move it a bucket, Shift with them widens or\nnarrows it at its end, Page Up and Down move it its own width, Home and End take\nit to the ends. Each end takes Left and Right (Shift: ten buckets), Home and\nEnd. The window and its ends read as times. A range change lands at once."
+      },
+      {
+        "title": "Motion",
+        "text": "Each series rises behind one front, from the left edge through now into the\nprojection, under a soft leading edge; the next series follows a beat later. The\nbeat shortens as series are added, so the whole entrance stays within a window\nof the first however many are drawn, and the largest area enters first. The\nprojection is the line's continuation: its dots and flat fill come in under the\nsame front and rise the same way, with no break at now, and each series' first\npoint rises from below the baseline. The rule draws down as the first front\ncrosses now. A data change moves every line from where it is. Reduced motion\nfades in place; `none` lands at once."
+      },
+      {
+        "title": "Hover and keyboard",
+        "text": "A hairline marks the time in hover, with a pip on each shown series' reading\n(hollow when projected), and the tooltip names the time and every shown series'\nvalue. The first tooltip snaps in; the next ones glide to the new reading, the\nbox resizing and the text changing on one clock, and the pips slide with it. A\ntap pins it; Escape or a tap outside lets it go. Pointing at a legend chip\nbrings its series forward and steps the others back, in the chips and the plot\ntogether. The plot is one tab stop: Left and Right, Home and End move along the\ntimes, Up and Down between the series, and the hairline, the pips and the\ntooltip follow, over the pointer's. Escape puts the cursor away."
+      }
+    ],
+    "facts": {
+      "tests": true,
+      "status": "draft"
+    }
+  },
   "V12/BarChart": {
     "title": "BarChart",
     "summary": "Bars on the chart family's card: measured up to now, projected after it. The\ncard's props (the title, the metric and its delta, the text, the status, the\nbuttons, the sizes and the loading, empty and error states) are `ChartCard`'s;\nthe data props draw the plot.\n\n- **Data:** `series` holds the points. A point with `basis: 'projected'` is\n  projected; `now` is the last measured x. Give `categories` when x is an index\n  into them; otherwise x is a time, written through `format.x`.\n- **Projected:** a textured bar to its value by default. With\n  `projection=\"range\"` it is its likely range (`low` to `high`), and the\n  measured values are pills at their level.\n- **Rule and reference:** the rule between measured and projected says\n  `labels.now`. A `reference` is a labeled value across the plot, as round dots.\n- **Negative values:** a bar below zero grows down from the baseline, and the\n  value axis reaches below zero. Stacks assume values of one sign.\n- **Words:** `labels` holds every word the plot writes (the rule, the tooltip's\n  names, a span of values, the legend's name), each English by default.\n- **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a\n  single series in that status color; neutral by default. Say the status in the\n  card's text too: color is never the only signal.",
@@ -173,7 +199,7 @@
       },
       {
         "title": "The family",
-        "text": "- **BarChart:** single, grouped, stacked, range and horizontal bars.\n- **RadialChart:** a ring against a limit, and rings that expand.\n- **AreaChart:** a time series, with a range selector.\n- **DotMatrix:** one value per row and column.\n- **ConeChart:** small multiples, each projected to a range.\n- **StatusCard:** a reading, how fresh it is, and where it is heading."
+        "text": "- **BarChart:** single, grouped, stacked, range and horizontal bars.\n- **RadialChart:** a ring against a limit, and rings that expand.\n- **AreaChart:** a time series, with an optional range selector.\n- **DotMatrix:** one value per row and column.\n- **ConeChart:** small multiples, each projected to a range.\n- **StatusCard:** a reading, how fresh it is, and where it is heading."
       },
       {
         "title": "Color",

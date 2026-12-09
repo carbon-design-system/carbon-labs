@@ -550,6 +550,118 @@
       ]
     },
     {
+      "key": "v12/area-chart",
+      "id": "area-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/AreaChart",
+      "stories": [
+        "v12-areachart--default",
+        "v12-areachart--twelve-series",
+        "v12-areachart--one-series",
+        "v12-areachart--more-series",
+        "v12-areachart--range-selector",
+        "v12-areachart--small",
+        "v12-areachart--medium",
+        "v12-areachart--large",
+        "v12-areachart--live-update",
+        "v12-areachart--loading",
+        "v12-areachart--empty",
+        "v12-areachart--error-state",
+        "v12-areachart--dark",
+        "v12-areachart--right-to-left"
+      ],
+      "docs": "v12-areachart--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "rangeSelector": {
+          "figma": "BOOLEAN"
+        },
+        "legend": {
+          "figma": "VARIANT",
+          "values": [
+            "chips",
+            "none"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "zoomed": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [
+        "series"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "pattern-relayout-distance-steps",
+        "duration-fast-01",
+        "duration-fast-02",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "duration-slow-01",
+        "duration-slow-03"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "duration-fast-01": "at-once",
+        "duration-fast-02": "at-once",
+        "duration-moderate-01": "at-once",
+        "duration-moderate-02": "at-once",
+        "duration-slow-01": "at-once",
+        "duration-slow-03": "shorter-clock"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/bar-chart",
       "id": "bar-chart",
       "kind": "component",

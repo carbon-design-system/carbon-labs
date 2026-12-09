@@ -59,6 +59,22 @@
       ]
     },
     {
+      "key": "v12/area-chart",
+      "id": "area-chart",
+      "title": "V12/AreaChart",
+      "name": "AreaChart",
+      "status": "draft",
+      "docs": "v12-areachart--overview",
+      "firstSentence": "Areas over time on the chart family's card: each series measured up to now and projected after it.",
+      "summary": "Areas over time on the chart family's card: each series measured up to now and projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points, x a time in ms; `now` is the last measured time. Between two points the value is read on the line that joins them. - **Measured:** a line over a wash of its hue that fades toward the baseline. - **Projected:** a dotted line in the series' own color over a solid of its hue at a low alpha, down to the baseline. Where projected areas overlap, the fills show through each other, so many series stay apart. - **Regions:** `regions` are labeled windows of time, drawn as quiet bands behind the areas. - **Range:** `range` holds the span in view. Leave it out and the chart holds its own, from `defaultRange`. The range selector that changes it is opt-in: set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it is a slider's thumb: a pill with a 1px outline and a 24px hit area, the Slider's hover, press and keyboard ring, and the arrow, Page and Home and End keys. The window's box and the strip's base line are one hairline. - **Legend:** more than one series is keyed in chips under the plot. A chip hides its series, and pointing at one dims the others. `legend=\"none\"` leaves it out. - **Words:** `labels` holds every word the plot writes, each English by default.",
+      "sections": [
+        "Many series",
+        "Range selector",
+        "Motion",
+        "Hover and keyboard"
+      ]
+    },
+    {
       "key": "v12/bar-chart",
       "id": "bar-chart",
       "title": "V12/BarChart",

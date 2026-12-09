@@ -96,9 +96,6 @@
       }
     },
     {
-      "id": "bar-chart",
-      "kind": "component",
-      "path": "packages/react/src/v12/components/BarChart",
       "id": "area-chart",
       "kind": "component",
       "path": "packages/react/src/v12/components/AreaChart",
@@ -117,8 +114,30 @@
         "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
       },
       "figma": {
-        "key": "v12/bar-chart",
         "key": "v12/area-chart",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "bar-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/BarChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/bar-chart",
         "status": "code-only"
       }
     },

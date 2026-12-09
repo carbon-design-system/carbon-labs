@@ -15,12 +15,13 @@
     "raw": 21103,
     "gzip": 7730
   },
-  "BarChart": {
-    "raw": 31143,
-    "gzip": 11945
   "AreaChart": {
     "raw": 32920,
     "gzip": 12877
+  },
+  "BarChart": {
+    "raw": 31143,
+    "gzip": 11945
   },
   "Breadcrumb": {
     "raw": 3030,

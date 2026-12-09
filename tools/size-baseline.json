@@ -15,6 +15,10 @@
     "raw": 21103,
     "gzip": 7730
   },
+  "BarChart": {
+    "raw": 31143,
+    "gzip": 11945
+  },
   "Breadcrumb": {
     "raw": 3030,
     "gzip": 1310

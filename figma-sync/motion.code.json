@@ -2698,6 +2698,94 @@
       ]
     },
     {
+      "key": "v12/bar-chart",
+      "id": "bar-chart",
+      "title": "V12/BarChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "chartReveal-front",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-front"
+          ]
+        },
+        {
+          "item": "chartReveal-move",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-move"
+          ]
+        },
+        {
+          "item": "chartReveal-phaseGap",
+          "reduced": "at-once",
+          "tokens": [
+            "chartReveal-phaseGap"
+          ]
+        },
+        {
+          "item": "chartReveal-rule",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-rule"
+          ]
+        },
+        {
+          "item": "chartReveal-projectedFront",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-projectedFront"
+          ]
+        },
+        {
+          "item": "chartReveal-dissolve",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-dissolve"
+          ]
+        },
+        {
+          "item": "pattern-relayout-distance-steps",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "pattern-relayout-distance-steps"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ]
+    },
+    {
       "key": "v12/breadcrumb",
       "id": "breadcrumb",
       "title": "V12/Breadcrumb",

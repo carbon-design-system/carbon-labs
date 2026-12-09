@@ -916,6 +916,224 @@
       ]
     },
     {
+      "name": "@carbon-labs/react-bar-chart",
+      "folder": "BarChart",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "components": [
+        {
+          "name": "BarChart",
+          "required": [
+            "series",
+            "title"
+          ],
+          "props": {
+            "actions": {
+              "type": "array",
+              "unchecked": "readonly ChartCardAction[]",
+              "description": "Buttons in the card's foot: the first is the primary, the second the secondary."
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "categories": {
+              "type": "array",
+              "unchecked": "readonly string[]",
+              "description": "A label per x, when x is an index into them. Otherwise x is a time, written through `format.x`."
+            },
+            "delta": {
+              "type": "object",
+              "unchecked": "ChartDelta",
+              "description": "The change beside the big number."
+            },
+            "description": {
+              "$ref": "#/$defs/node",
+              "description": "More about it, under the headline."
+            },
+            "domain": {
+              "type": "object",
+              "unchecked": "readonly [number, number]",
+              "description": "The value axis' ends. By default, zero to a round number over the data."
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "What the plot's place says when there is no data."
+            },
+            "errorText": {
+              "type": "string",
+              "description": "What the plot's place says when the data couldn't be read."
+            },
+            "footer": {
+              "$ref": "#/$defs/node",
+              "description": "After the status line."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How the metric is written, and in which locale."
+            },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "At the header's end, after the overflow menu: the card's own controls (a switch, a status pill)."
+            },
+            "headline": {
+              "$ref": "#/$defs/node",
+              "description": "A sentence under the plot that says what the data shows."
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "danger",
+                "default",
+                "success",
+                "warning"
+              ],
+              "description": "The measured bars' role: `danger`, `warning` or `success` draws a single"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: what the data shows. By default, a summary of the data."
+            },
+            "labels": {
+              "type": "object",
+              "unchecked": "Partial<BarLabels>",
+              "description": "The words the plot writes, for another language. Each defaults to the English."
+            },
+            "layout": {
+              "enum": [
+                "grouped",
+                "single",
+                "stacked"
+              ]
+            },
+            "metric": {
+              "type": "object",
+              "unchecked": "ChartMetric",
+              "description": "The big number."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured x. By default, the last point not marked projected."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "orientation": {
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            "otherValue": {
+              "enum": [
+                "mean",
+                "sum"
+              ],
+              "description": "How the series past the ninth combine into Other at each x: `sum`"
+            },
+            "overflowActions": {
+              "type": "array",
+              "unchecked": "readonly CardOverflowAction[]",
+              "description": "The overflow menu's items; none, no menu."
+            },
+            "overflowAriaLabel": {
+              "type": "string",
+              "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "projection": {
+              "enum": [
+                "range",
+                "value"
+              ],
+              "description": "How a projected value is drawn: `value` (default) or `range`."
+            },
+            "reference": {
+              "type": "object",
+              "unchecked": "ChartReference",
+              "description": "A labeled value across the plot: a limit, a target, a forecast."
+            },
+            "series": {
+              "type": "array",
+              "unchecked": "readonly ChartSeries[]",
+              "description": "One series per color. A series is measured up to `now` and projected after"
+            },
+            "size": {
+              "enum": [
+                "lg",
+                "md",
+                "sm"
+              ],
+              "description": "`sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the card shows: its data, a skeleton, its empty state or its error. Default `ready`."
+            },
+            "status": {
+              "type": "object",
+              "unchecked": "ChartStatus",
+              "description": "The status line: a kind, a label and when the data was read."
+            },
+            "target": {
+              "type": "array",
+              "unchecked": "readonly BarTarget[]",
+              "description": "A stacked bar's target, per x."
+            },
+            "theme": {
+              "enum": [
+                "dark",
+                "inverse",
+                "light",
+                "page"
+              ],
+              "description": "The card's own theme: `page` (default), `light`, `dark` or `inverse`."
+            },
+            "ticks": {
+              "type": "array",
+              "unchecked": "readonly number[]",
+              "description": "The gridlines' values. By default, the domain's ends and its middle."
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title, at its top. It names the card."
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-breadcrumb",
       "folder": "Breadcrumb",
       "labsStatus": "draft",
@@ -13852,16 +14070,16 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
@@ -15344,16 +15562,16 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
@@ -16104,16 +16322,16 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
@@ -16219,16 +16437,16 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"

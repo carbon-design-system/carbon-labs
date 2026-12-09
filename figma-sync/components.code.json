@@ -550,6 +550,108 @@
       ]
     },
     {
+      "key": "v12/bar-chart",
+      "id": "bar-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/BarChart",
+      "stories": [
+        "v12-barchart--default",
+        "v12-barchart--range",
+        "v12-barchart--grouped",
+        "v12-barchart--stacked",
+        "v12-barchart--twelve-series-grouped",
+        "v12-barchart--twelve-series-stacked",
+        "v12-barchart--horizontal",
+        "v12-barchart--horizontal-stacked",
+        "v12-barchart--small",
+        "v12-barchart--medium",
+        "v12-barchart--large",
+        "v12-barchart--live-update",
+        "v12-barchart--loading",
+        "v12-barchart--empty",
+        "v12-barchart--error-state",
+        "v12-barchart--dark",
+        "v12-barchart--right-to-left"
+      ],
+      "docs": "v12-barchart--overview",
+      "props": {
+        "dataset": {
+          "figma": "VARIANT",
+          "values": []
+        },
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        }
+      },
+      "notMapped": [
+        "series"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "chartReveal-projectedFront",
+        "chartReveal-dissolve",
+        "pattern-relayout-distance-steps",
+        "duration-moderate-01",
+        "duration-moderate-02"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "chartReveal-projectedFront": "shorter-clock",
+        "chartReveal-dissolve": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "duration-moderate-01": "at-once",
+        "duration-moderate-02": "at-once"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/breadcrumb",
       "id": "breadcrumb",
       "kind": "component",

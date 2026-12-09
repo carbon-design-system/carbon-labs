@@ -1,0 +1,364 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// The bar chart's entrance as its option states it: one front across the
+// measured and the projected bars with no gap, the limit's line sweeping with
+// it, the now rule at the split, stacked layers within the multi-body cap;
+// the range pills opening in place and out of sight until their turn; the
+// short stacked segments and the projected slivers that are not hairlines or
+// dashes.
+
+import { describe, expect, it } from 'vitest';
+import { MULTI_BODY_CAP, motionTokens } from '@carbon-labs/v12-motion';
+import {
+  resolveChartMotion,
+  resolveChartSkin,
+} from '@carbon-labs/react-charts';
+import type { PlotContext } from '@carbon-labs/react-charts/plot';
+import {
+  createReveal,
+  planReveal,
+  type Reveal,
+} from '../../Charts/components/plot/reveal';
+import { revealLayout } from '../../Charts/components/plot/usePlot';
+import { barTiming, layerStagger, sweepClock } from '../components/entrance';
+import { barModel, plotMarks, type BarModel } from '../components/model';
+import {
+  barFrame,
+  barOption,
+  fillOf,
+  markSpan,
+  shortProjected,
+  SERIES,
+} from '../components/option';
+import type { BarChartData } from '../components/types';
+
+const ms = motionTokens.duration;
+const CAP = ms[MULTI_BODY_CAP];
+
+/** Measured then projected points of one series. */
+const points = (measured: number[], projected: number[]) => [
+  ...measured.map((y, x) => ({ x, y })),
+  ...projected.map((y, i) => ({
+    x: measured.length + i,
+    y,
+    basis: 'projected' as const,
+  })),
+];
+
+const single: BarChartData = {
+  series: [
+    {
+      id: 'jobs',
+      label: 'Jobs',
+      points: points([10, 20, 30, 40, 50, 60], [62, 64, 66]),
+    },
+  ],
+  reference: { value: 55, label: 'Planned limit' },
+};
+
+/** A reveal for a model on the bar chart's clocks. */
+function revealOf(model: BarModel, layers = 1): Reveal {
+  return createReveal(
+    barTiming('full', layers),
+    revealLayout(plotMarks(model), 'whole')
+  );
+}
+
+/** What the option builder reads from the plot. */
+function contextOf(model: BarModel, reveal: Reveal): PlotContext {
+  return {
+    theme: 'light',
+    skin: resolveChartSkin('light'),
+    level: 'full',
+    reveal,
+    dissolve: () => 1,
+  };
+}
+
+/** A fake of the chart library's `api`, for a plot of `width` by `height`. */
+function apiOf(model: BarModel, width = 600, height = 200) {
+  const frame = barFrame(model);
+  const [low, high] = model.domain;
+  const inner = height - frame.top - frame.bottom;
+  return {
+    getWidth: () => width,
+    getHeight: () => height,
+    coord: ([x, v]: number[]) =>
+      model.orientation === 'horizontal'
+        ? [frame.left + ((v - low) / (high - low)) * (width - frame.left), 0]
+        : [x, frame.top + inner - ((v - low) / (high - low)) * inner],
+  };
+}
+
+/** The option and what each series draws for item `i`. */
+function drawn(data: BarChartData, layers = 1) {
+  const model = barModel(data);
+  const reveal = revealOf(model, layers);
+  const option = barOption(model, contextOf(model, reveal), {
+    frame: barFrame(model),
+  }) as unknown as {
+    series: {
+      id: string;
+      renderItem: (p: { dataIndex: number }, api: unknown) => never;
+    }[];
+  };
+  const api = apiOf(model);
+  const item = (id: string, i = 0) => {
+    const found = option.series.find((s) => s.id === id);
+    if (!found) {
+      throw new Error(`no series ${id}`);
+    }
+    return found.renderItem({ dataIndex: i }, api) as unknown as Record<
+      string,
+      any
+    >;
+  };
+  return { model, reveal, item, api };
+}
+
+describe('the bar chart entrance clocks', () => {
+  it('puts the projected bars on the measured bars’ front, with no gap', () => {
+    const model = barModel(single);
+    const t = barTiming('full');
+    expect(t.unified).toBe(true);
+    expect(t.projected.afterMs).toBe(0);
+    expect(t.projected.frontMs).toBe(t.measured.frontMs);
+    expect(t.projected.moveMs).toBe(CAP);
+    expect(t.projected.dissolveMs).toBe(CAP);
+    const plan = planReveal(t, revealLayout(plotMarks(model), 'whole'));
+    const m = [...plan.measured.values()];
+    const p = [...plan.projected.values()];
+    // One run of starts, in order, each a step on the last: the first
+    // projected bar starts no later than the next bar would have.
+    expect(m[0]).toBe(0);
+    expect([...m, ...p]).toEqual([...m, ...p].sort((a, b) => a - b));
+    const steps = [...m, ...p].map((v, i, all) => (i ? v - all[i - 1] : 0));
+    expect(p[0] - m[m.length - 1]).toBeLessThanOrEqual(Math.max(...steps));
+    // The last bar lands when the front ends: slow-03 (660 ms), no later.
+    expect(p[p.length - 1] + CAP).toBeCloseTo(t.measured.frontMs, 6);
+    expect(plan.end).toBeCloseTo(t.measured.frontMs, 6);
+  });
+
+  it('drops the now rule where the front crosses to the projected bars, on moderate-01', () => {
+    const model = barModel(single);
+    const t = barTiming('full');
+    const plan = planReveal(t, revealLayout(plotMarks(model), 'whole'));
+    const lastMeasured = Math.max(...plan.measured.values());
+    const firstProjected = Math.min(...plan.projected.values());
+    expect(plan.rule).toBeCloseTo((lastMeasured + firstProjected) / 2, 6);
+    expect(plan.rule).toBeGreaterThan(lastMeasured);
+    expect(plan.rule).toBeLessThan(firstProjected);
+    expect(t.rule.durationMs).toBe(ms['moderate-01']);
+    expect(t.rule.durationMs).toBe(
+      resolveChartMotion('full').nowRule.durationMs
+    );
+    // The rule has landed before the last bar does.
+    expect(plan.rule + t.rule.durationMs).toBeLessThan(plan.end);
+  });
+
+  it('starts each layer a stagger after the one before, all within the multi-body cap', () => {
+    expect(layerStagger(1, 160)).toBe(0);
+    expect(layerStagger(2, 160)).toBe(160);
+    expect(layerStagger(3, 160)).toBe(CAP / 2);
+    expect(layerStagger(12, 160)).toBeCloseTo(CAP / 11, 9);
+    for (const layers of [2, 5, 10, 12]) {
+      expect(layerStagger(layers, 160) * (layers - 1)).toBeLessThanOrEqual(CAP);
+    }
+    const stacked: BarChartData = {
+      layout: 'stacked',
+      series: Array.from({ length: 12 }, (_, k) => ({
+        id: `s${k}`,
+        label: `S${k}`,
+        points: points([10, 12, 14], [15]),
+      })),
+    };
+    const model = barModel(stacked);
+    const t = barTiming('full', model.series.length);
+    const plan = planReveal(t, revealLayout(plotMarks(model), 'whole'));
+    const starts = [...plan.measured.values(), ...plan.projected.values()];
+    // The twelve layers' last bar lands 880 ms in: the front and one cap.
+    expect(Math.max(...starts) + CAP).toBeCloseTo(t.measured.frontMs + CAP, 6);
+    expect(plan.end).toBeCloseTo(ms['slow-03'] + CAP, 6);
+  });
+
+  it('keeps the base clocks off the full level', () => {
+    for (const level of ['reduced', 'none'] as const) {
+      const t = barTiming(level, 12);
+      expect(t.unified).toBeUndefined();
+      expect(t.projected.afterMs).toBe(barTiming(level).projected.afterMs);
+    }
+    const reveal = createReveal(barTiming('none'), {
+      measured: [],
+      projected: [],
+    });
+    expect(sweepClock(reveal)).toMatchObject({ duration: 0, delay: 0 });
+  });
+});
+
+describe('the bar chart entrance in its option', () => {
+  it('sweeps the planned limit’s line along the front', () => {
+    const { item, reveal } = drawn(single);
+    const line = item(SERIES.reference);
+    const t = reveal.timing.measured;
+    // It starts at the left edge and draws to the right, on the front's
+    // curve, over the front's travel, meeting each bar half way up its grow.
+    expect(line.enterFrom).toEqual({ shape: { x2: 0 } });
+    expect(line.enterAnimation.duration).toBe(t.frontMs - t.moveMs);
+    expect(line.enterAnimation.delay).toBe(t.moveMs / 2);
+    expect(line.enterAnimation.easing).toBe(t.frontEase);
+    // The sweep is one with the bars: the same front as the bars' starts.
+    expect(
+      line.enterAnimation.duration + line.enterAnimation.delay
+    ).toBeLessThan(t.frontMs);
+  });
+
+  it('draws each bar from its baseline over the cap, measured or projected', () => {
+    const { item, model } = drawn(single);
+    const measured = item(SERIES.bars, 0).children;
+    const projected = item(SERIES.bars, model.marks.length - 1).children;
+    // A measured bar grows from the baseline.
+    expect(measured[0].enterFrom.shape.height).toBe(0);
+    expect(measured[0].enterAnimation.duration).toBe(CAP);
+    // A projected bar's texture and outline come in on the same cap.
+    expect(projected[1].enterAnimation.duration).toBe(CAP);
+    expect(projected[2].enterAnimation.duration).toBe(CAP);
+    // Its delay is its place on the one front: later than the last
+    // measured bar's, and on the same clock, with nothing in between.
+    const lastMeasured = item(SERIES.bars, 5).children[0].enterAnimation.delay;
+    const firstProjected = item(SERIES.bars, 6).children[1].enterAnimation
+      .delay;
+    expect(firstProjected).toBeGreaterThan(lastMeasured);
+    expect(firstProjected - lastMeasured).toBeLessThan(lastMeasured / 5);
+  });
+
+  it('brings a target’s tick in with its bar', () => {
+    const data: BarChartData = {
+      layout: 'stacked',
+      series: [
+        { id: 'a', label: 'A', points: points([10, 20, 30], [32]) },
+        { id: 'b', label: 'B', points: points([5, 6, 7], [8]) },
+      ],
+      target: [
+        { x: 0, value: 20 },
+        { x: 2, value: 40 },
+      ],
+    };
+    const { item, model } = drawn(data, 2);
+    const first = model.marks.findIndex((m) => m.slot === 2);
+    const bar = item(SERIES.bars, first).children[0].enterAnimation;
+    const tick = item(SERIES.target, 1);
+    expect(tick.enterAnimation.delay).toBe(bar.delay);
+    expect(tick.enterAnimation.duration).toBe(CAP);
+    expect(item(SERIES.target, 0).enterAnimation.delay).toBeLessThan(
+      tick.enterAnimation.delay
+    );
+  });
+});
+
+describe('the range version’s entrance', () => {
+  const range: BarChartData = {
+    projection: 'range',
+    series: [
+      {
+        id: 'users',
+        label: 'Users',
+        points: [
+          { x: 0, y: 30 },
+          { x: 1, y: 34 },
+          { x: 2, y: 36, basis: 'projected', low: 30, high: 42 },
+          { x: 3, y: 38, basis: 'projected', low: 28, high: 48 },
+        ],
+      },
+    ],
+  };
+
+  it('opens every pill and range in place from a sliver, out of sight until its turn', () => {
+    const { item, model } = drawn(range);
+    model.marks.forEach((mark, i) => {
+      const group = item(SERIES.bars, i);
+      // The pill's or range's own part: the measured bar, or the fill.
+      const part = mark.projected ? group.children[1] : group.children[0];
+      const from = part.enterFrom;
+      expect(from.style).toEqual({ opacity: 0 });
+      // The sliver sits about the final shape's middle, not below it.
+      const to = part.shape;
+      expect(from.shape.y + from.shape.height / 2).toBeCloseTo(
+        to.y + to.height / 2,
+        6
+      );
+      expect(from.shape.height).toBeLessThanOrEqual(3);
+      expect(from.shape.x + from.shape.width / 2).toBeCloseTo(
+        to.x + to.width / 2,
+        6
+      );
+      expect(from.shape.width).toBeGreaterThanOrEqual(to.width);
+    });
+  });
+
+  it('delays the projected ranges to their place on the one front', () => {
+    const { item, model } = drawn(range);
+    const delays = model.marks.map(
+      (m, i) =>
+        (m.projected
+          ? item(SERIES.bars, i).children[1]
+          : item(SERIES.bars, i).children[0]
+        ).enterAnimation.delay
+    );
+    expect(delays).toEqual([...delays].sort((a, b) => a - b));
+    expect(new Set(delays).size).toBe(delays.length);
+  });
+});
+
+describe('legible stacks', () => {
+  it('gives no gap before a segment too short to spare it', () => {
+    // A stack of a tall segment, a short one (under 6 px) and a mid one.
+    const data: BarChartData = {
+      layout: 'stacked',
+      domain: [0, 200],
+      series: [
+        { id: 'a', label: 'A', points: [{ x: 0, y: 100 }] },
+        { id: 'b', label: 'B', points: [{ x: 0, y: 4 }] },
+        { id: 'c', label: 'C', points: [{ x: 0, y: 40 }] },
+      ],
+    };
+    const { item } = drawn(data, 3);
+    const [a, b, c] = [0, 1, 2].map(
+      (i) => item(SERIES.bars, i).children[0].shape
+    );
+    // On a 156 px axis of 200: B spans 3 px, so it touches A with no gap; C,
+    // 31 px, keeps its 2 px before it.
+    expect(a.y - (b.y + b.height)).toBeCloseTo(0, 6);
+    expect(b.y - (c.y + c.height)).toBeCloseTo(2, 6);
+  });
+
+  it('draws a projected sliver under two dot pitches as a solid, not a row of dashes', () => {
+    const data: BarChartData = {
+      layout: 'stacked',
+      domain: [0, 200],
+      series: [
+        { id: 'a', label: 'A', points: [{ x: 0, y: 100, basis: 'projected' }] },
+        { id: 'b', label: 'B', points: [{ x: 0, y: 3, basis: 'projected' }] },
+      ],
+    };
+    const { item, model } = drawn(data, 2);
+    const fill = fillOf(model, 'light');
+    expect(fill.solid).toBe(false);
+    const length = 200 - barFrame(model).top - barFrame(model).bottom;
+    const [tall, thin] = model.marks;
+    expect(shortProjected(model, tall, length, fill)).toBe(false);
+    expect(shortProjected(model, thin, length, fill)).toBe(true);
+    expect(markSpan(model, thin, length)).toBeCloseTo((3 / 200) * 156, 6);
+    const [, solid, outline] = item(SERIES.bars, 1).children;
+    // The solid tone paints it, and no outline dashes round it.
+    expect(solid.style.fill).not.toBe('transparent');
+    expect(outline.invisible).toBe(true);
+    // A bar tall enough for its dots keeps them: the fill stays clear.
+    const [, dots] = item(SERIES.bars, 0).children;
+    expect(dots.style.fill).toBe('transparent');
+  });
+});

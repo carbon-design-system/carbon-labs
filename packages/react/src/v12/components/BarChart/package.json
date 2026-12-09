@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-bar-chart",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - BarChart for React (v12): measured and projected bars on the chart family's card",

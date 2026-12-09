@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.39.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.38.0...%40carbon-labs%2Fv12-review%400.39.0) (2026-12-09)
+
+### Features
+
+* **v12-area-chart:** add the AreaChart chart ([#1574](https://github.com/carbon-design-system/carbon-labs/issues/1574)) ([1e8f654](https://github.com/carbon-design-system/carbon-labs/commit/1e8f654767a644e38d004c2510a9543474c447a0))
+
+
 # [0.38.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.37.0...%40carbon-labs%2Fv12-review%400.38.0) (2026-12-09)
 
 ### Features

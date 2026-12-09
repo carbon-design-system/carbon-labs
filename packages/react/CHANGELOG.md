@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.266.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.265.0...%40carbon-labs%2Freact%400.266.0) (2026-12-09)
+
+### Features
+
+* **v12-bar-chart:** add the BarChart chart ([#1573](https://github.com/carbon-design-system/carbon-labs/issues/1573)) ([b4f596d](https://github.com/carbon-design-system/carbon-labs/commit/b4f596d9617873b4bc5e046abf24ef4214a0bacb))
+* **v12-status-card:** add the StatusCard ([#1572](https://github.com/carbon-design-system/carbon-labs/issues/1572)) ([bbf50d6](https://github.com/carbon-design-system/carbon-labs/commit/bbf50d65e018f1f7dfe0495cb37a85f2433198ef))
+
+
 # [0.265.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.264.0...%40carbon-labs%2Freact%400.265.0) (2026-12-09)
 
 ### Features

@@ -108,6 +108,26 @@ describe('the map', () => {
       const map = buildContent(root);
       expect(Object.keys(map)).toEqual(['V12/Chat', 'V12/TurnStatus']);
       expect(map['V12/TurnStatus'].title).toBe('Turn status');
+      // A title that isn't the component's name is listed.
+      expect(map.misnamed).toEqual([
+        'V12/TurnStatus: "Turn status" (want TurnStatus)',
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("takes the name its stories' title gives as the component's name too", () => {
+    const root = mkdtempSync(join(tmpdir(), 'v12-review-content-'));
+    try {
+      const stories = join(root, COMPONENTS, 'Chat', '__stories__');
+      mkdirSync(stories, { recursive: true });
+      writeFileSync(join(stories, 'Chat.mdx'), '# ChatShell\n\nWords.\n');
+      writeFileSync(
+        join(stories, 'Chat.stories.tsx'),
+        "export default { title: 'V12/ChatShell' };\n"
+      );
+      expect(buildContent(root).misnamed).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

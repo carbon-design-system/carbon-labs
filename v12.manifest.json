@@ -1131,6 +1131,21 @@
       }
     },
     {
+      "id": "labs/line-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/LineChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/line-chart",
+        "status": "unmapped"
+      }
+    },
+    {
       "id": "labs/mega-button",
       "kind": "component",
       "path": "packages/react/src/v12/components/MegaButton",

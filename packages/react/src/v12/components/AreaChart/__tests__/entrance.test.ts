@@ -20,6 +20,7 @@ import {
   dotsAlong,
   entrancePlan,
   entranceEnd,
+  leadAt,
   liftAt,
   reachMs,
   restAt,
@@ -206,8 +207,8 @@ describe('the order the series enter in', () => {
   });
 });
 
-describe('the first vertex in the entrance', () => {
-  const plan = entrancePlan(3);
+describe('the first vertex in the entrance, by the base rule', () => {
+  const plan = entrancePlan(3, 'base');
   const baseY = box.y + box.h;
   /** How far past the baseline the foot is: the clip's. */
   const below = 3;
@@ -309,34 +310,61 @@ describe('the first vertex in the entrance', () => {
     expect(col![1]).toBeLessThan(foot);
   });
 
-  it('leaves no notch at the left edge: while the first vertex is a rise down, its neighbors are no further down', () => {
-    const rest = (x: number) => {
-      for (let i = 1; i < line.length; i++) {
-        const [x0, y0] = line[i - 1];
-        const [x1, y1] = line[i];
-        if (x <= x1) {
-          return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  it.each(['base'] as const)(
+    'leaves no notch at the left edge, by the %s rule: from the foot, no neighbor is further down than the first vertex, and from the baseline the rise runs left to right',
+    (rule) => {
+      const ruled = entrancePlan(3, rule);
+      const rest = (x: number) => {
+        for (let i = 1; i < line.length; i++) {
+          const [x0, y0] = line[i - 1];
+          const [x1, y1] = line[i];
+          if (x <= x1) {
+            return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+          }
+        }
+        return line[line.length - 1][1];
+      };
+      const foot = baseY + below;
+      let checked = 0;
+      for (const te of frames) {
+        const drawn = risenLine(
+          ruled,
+          box,
+          seriesEntrance(ruled, box, te, 0),
+          line,
+          baseY,
+          below
+        );
+        if (drawn.length < 4) {
+          continue;
+        }
+        // How much of its own way from the foot to its place each vertex has
+        // left. A rule that starts a vertex a short way below its place has
+        // the first vertex (from the foot) the furthest down of its
+        // neighbors; the rule from the baseline starts every vertex at the
+        // foot, so the first, which the front reached first, has the least
+        // left and each neighbor a little more, in turn.
+        const left = drawn
+          .slice(0, 4)
+          .map(([x, y]) => (y - rest(x)) / (foot - rest(x)));
+        const px = drawn.slice(0, 4).map(([x, y]) => y - rest(x));
+        // From a fixed distance, once the first vertex is further down than
+        // that, no neighbor is further down than it.
+        if (left[0] < 0.1 || (rule === 'fixed' && px[0] < ruled.fixedPx)) {
+          continue;
+        }
+        checked++;
+        for (const i of [1, 2, 3]) {
+          if (rule === 'base') {
+            expect(left[i]).toBeGreaterThanOrEqual(left[i - 1] - 1e-9);
+          } else {
+            expect(px[i]).toBeLessThanOrEqual(px[0] + 1e-9);
+          }
         }
       }
-      return line[line.length - 1][1];
-    };
-    let checked = 0;
-    for (const te of frames) {
-      const drawn = at(te);
-      if (drawn.length < 4) {
-        continue;
-      }
-      const drop = drawn.map(([x, y]) => y - rest(x));
-      if (drop[0] < plan.risePx) {
-        continue;
-      }
-      checked++;
-      for (const i of [1, 2, 3]) {
-        expect(drop[i]).toBeLessThanOrEqual(drop[0] + 1e-9);
-      }
+      expect(checked).toBeGreaterThan(3);
     }
-    expect(checked).toBeGreaterThan(3);
-  });
+  );
 
   it('leaves the foot in a run, not a spike: neighbors stay within a rise’s slope of each other', () => {
     for (const te of frames.filter((_, i) => i % 3 === 0)) {
@@ -347,6 +375,127 @@ describe('the first vertex in the entrance', () => {
         // No step in height wider than the run lets: the line is a line.
         expect(rise).toBeLessThanOrEqual(Math.max(run, 1) * 12 + 1e-9);
       }
+    }
+  });
+});
+
+describe('the first vertex in the entrance, by the fixed rule', () => {
+  const plan = entrancePlan(3);
+  const baseY = box.y + box.h;
+  const below = 3;
+  const foot = baseY + below;
+  /** A line from the left edge, its first vertex at mid height, and two low values. */
+  const line: [number, number][] = [
+    [box.x, box.y + box.h * 0.4],
+    [box.x + 20, box.y + box.h * 0.35],
+    [box.x + 60, box.y + box.h * 0.6],
+    [box.x + 140, baseY - 3],
+    [box.x + 200, baseY],
+    [box.x + box.w, box.y + box.h * 0.5],
+  ];
+  const rest = (x: number) => {
+    for (let i = 1; i < line.length; i++) {
+      const [x0, y0] = line[i - 1];
+      const [x1, y1] = line[i];
+      if (x <= x1) {
+        return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+      }
+    }
+    return line[line.length - 1][1];
+  };
+  const at = (te: number) =>
+    risenLine(plan, box, seriesEntrance(plan, box, te, 0), line, baseY, below);
+  const frames = Array.from({ length: 60 }, (_, i) => i * 4);
+
+  it('starts the first vertex the rise below its own value, as every other, not from the foot', () => {
+    expect(plan.riseFrom).toBe('fixed');
+    expect(leadAt(plan, box, box.x)).toBe(0);
+    expect(leadAt(plan, box, box.x + 1)).toBe(0);
+    const first = at(0)[0];
+    expect(first[0]).toBe(box.x);
+    expect(first[1] - line[0][1]).toBeCloseTo(plan.fixedPx, 9);
+    // The same step as a vertex further along that the front has not reached.
+    const state = seriesEntrance(plan, box, 0, 0);
+    const far = risenLine(plan, box, state, line, baseY, below).find(
+      (p) => p[0] >= box.x + 60 - 1e-9
+    )!;
+    expect(far[1] - rest(far[0])).toBeCloseTo(plan.fixedPx, 9);
+  });
+
+  it('keeps every vertex, the first included, within the rise of its own value, rising to it, and never below the foot', () => {
+    let last = Infinity;
+    let checked = 0;
+    for (const te of frames) {
+      const drawn = at(te);
+      for (const [x, y] of drawn) {
+        const off = y - rest(x);
+        expect(off).toBeGreaterThanOrEqual(-1e-9);
+        // The foot clamps a value within one rise of it: no further.
+        expect(off).toBeLessThanOrEqual(
+          Math.min(plan.fixedPx, Math.max(0, foot - rest(x))) + 1e-9
+        );
+        expect(y).toBeLessThanOrEqual(foot + 1e-9);
+        checked++;
+      }
+      // The first vertex only ever rises.
+      const offFirst = drawn[0][1] - line[0][1];
+      expect(offFirst).toBeLessThanOrEqual(last + 1e-9);
+      last = offFirst;
+    }
+    expect(checked).toBeGreaterThan(500);
+    expect(last).toBeCloseTo(0, 6);
+  });
+
+  it('clamps a vertex within one rise of the foot at the foot, as any vertex', () => {
+    const state = seriesEntrance(plan, box, 0, 0);
+    const drawn = risenLine(plan, box, state, line, baseY, below);
+    const low = drawn.find((p) => p[0] >= box.x + 200 - 1e-9)!;
+    expect(low[1]).toBeCloseTo(Math.min(foot, baseY + plan.fixedPx), 9);
+    expect(low[1]).toBeLessThanOrEqual(foot + 1e-9);
+  });
+
+  it('draws no spike at the left edge: the line is no steeper than its own slope plus a small part of the rise', () => {
+    const own = Math.max(
+      ...line.slice(1).map(([x, y], i) => {
+        const [x0, y0] = line[i];
+        return Math.abs(y - y0) / (x - x0);
+      })
+    );
+    let steepest = 0;
+    for (const te of frames) {
+      const drawn = at(te);
+      for (let i = 1; i < drawn.length; i++) {
+        const dx = drawn[i][0] - drawn[i - 1][0];
+        if (drawn[i][0] > box.x + 100 || dx < 1e-9) {
+          continue;
+        }
+        steepest = Math.max(
+          steepest,
+          Math.abs(drawn[i][1] - drawn[i - 1][1]) / dx
+        );
+      }
+    }
+    // Neighbors, at most a few px apart, are at offsets that differ by a
+    // fraction of one rise (eased), so the slope is the line's own plus
+    // that: under one. From the foot it was several times the rise's width
+    // over one rise: tens.
+    expect(steepest).toBeGreaterThan(0);
+    expect(steepest).toBeLessThanOrEqual(own + 1);
+  });
+
+  it('is the line as it is at rest, and at the end of its clock', () => {
+    expect(
+      risenLine(
+        plan,
+        box,
+        seriesEntrance(plan, box, Infinity, 0),
+        line,
+        baseY,
+        below
+      )
+    ).toEqual(line);
+    for (const [x, y] of at(plan.frontMs + 1)) {
+      expect(y).toBeCloseTo(rest(x), 6);
     }
   });
 });

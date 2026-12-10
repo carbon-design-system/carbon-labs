@@ -183,17 +183,47 @@ describe('the area chart', () => {
         });
     }
     const region = () =>
-      document.querySelector('.cds-area-chart__label--region');
+      document.querySelector<HTMLElement>('.cds-area-chart__label--region');
+    const rule = () =>
+      document.querySelector<HTMLElement>('.cds-area-chart__label--now');
+    /** The fixture's region, moved to start `slots` after now, two slots wide. */
+    const after = (slots: number) => {
+      const { data } = area.sizes.sm;
+      const slot = 10 * 60 * 1000;
+      const from = data.now + slots * slot;
+      return propsOf(area.sizes.sm, {
+        regions: [{ from, to: from + 2 * slot, label: 'Maintenance' }],
+      });
+    };
 
-    it('stays whole when its band is wide enough', () => {
+    it('stays whole when the line above the plot has room', () => {
       const spy = measureProbe(1);
       mount();
       expect(region()?.textContent).toBe('Maintenance');
       spy.mockRestore();
     });
 
-    it('is cut with an ellipsis to end inside a narrow band', () => {
+    it('is written above the plot, on the rule’s line, from its band’s start', () => {
+      const spy = measureProbe(1);
+      mount();
+      expect(region()?.style.top).toBe(rule()?.style.top);
+      expect(region()?.style.top).toBe('21px');
+      expect(parseFloat(region()?.style.left ?? '')).toBeLessThan(
+        parseFloat(rule()?.style.left ?? '')
+      );
+      spy.mockRestore();
+    });
+
+    it('is not held to its band’s width', () => {
+      // 55px of text over a band two slots wide, about 40px.
       const spy = measureProbe(5);
+      mount();
+      expect(region()?.textContent).toBe('Maintenance');
+      spy.mockRestore();
+    });
+
+    it('is cut with an ellipsis to end before the rule’s label', () => {
+      const spy = measureProbe(14);
       mount();
       const text = region()?.textContent ?? '';
       expect(text.endsWith('\u2026')).toBe(true);
@@ -212,8 +242,33 @@ describe('the area chart', () => {
       spy.mockRestore();
     });
 
-    it('is fitted the same in a right-to-left page', () => {
+    it('runs on to the plot’s edge when its band starts past the rule’s label', () => {
       const spy = measureProbe(5);
+      mount(after(2));
+      expect(region()?.textContent).toBe('Maintenance');
+      spy.mockRestore();
+    });
+
+    it('gives way to the rule’s label where both need the place', () => {
+      // The rule's label is 300px wide: a band that starts under it has no label.
+      const spy = measureProbe(100);
+      mount(after(1));
+      expect(region()).toBeNull();
+      expect(rule()?.textContent).toBe('Now');
+      spy.mockRestore();
+    });
+
+    it('is left out when its band is out of the range in view', () => {
+      const spy = measureProbe(1);
+      const { data } = area.sizes.sm;
+      const first = data.series[0].points[0].x;
+      mount(propsOf(area.sizes.sm, { range: [first, first + 60 * 1000] }));
+      expect(region()).toBeNull();
+      spy.mockRestore();
+    });
+
+    it('is fitted the same in a right-to-left page', () => {
+      const spy = measureProbe(14);
       mount(propsOf(), undefined, 'rtl');
       const text = region()?.textContent ?? '';
       expect(text.endsWith('\u2026')).toBe(true);
@@ -361,7 +416,7 @@ describe('the area chart', () => {
     expect(tip().textContent).not.toBe(before);
   });
 
-  it('lets a pinned tooltip go when the range leaves its slot', () => {
+  it('lets a pinned tooltip go when the range leaves its slot (jsdom proves the rule goes, not its fade)', async () => {
     const xs = area.sizes.sm.data.series[0].points.map((p) => p.x);
     const { rerender } = mount();
     const canvas = document.querySelector('.cds-area-chart__canvas')!;
@@ -376,7 +431,14 @@ describe('the area chart', () => {
     });
     expect(document.querySelectorAll('.cds-chart-hover__rule')).toHaveLength(1);
     rerender(propsOf(undefined, { range: [xs[2], xs[8]] }));
-    expect(document.querySelectorAll('.cds-chart-hover__rule')).toHaveLength(0);
+    // The rule keeps its place while the box goes, then goes. jsdom has no
+    // Element.animate, so this proves only that it goes; the fade on the box's
+    // clock is asserted in Charts/__tests__/hover-exit and hover-glide.
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('.cds-chart-hover__rule')).toHaveLength(
+        0
+      )
+    );
   });
 
   it('shows the pointer’s slot, and the keyboard’s over it', () => {

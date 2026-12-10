@@ -18,13 +18,25 @@ import {
 } from '@carbon-labs/react-charts';
 import type { PlotContext } from '@carbon-labs/react-charts/plot';
 import {
+  RISE_FROM,
   dotCascade,
   entranceEnd,
   entrancePlan,
+  risenLine,
+  seriesEntrance,
   staggerFor,
+  startDrop,
+  type RiseFrom,
 } from '../components/entrance';
 import { areaModel, entranceOrder } from '../components/model';
-import { SERIES, areaOption, plotBox, plotScale } from '../components/option';
+import {
+  FOOT_BELOW,
+  footEdge,
+  SERIES,
+  areaOption,
+  plotBox,
+  plotScale,
+} from '../components/option';
 
 type Loose = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -56,9 +68,13 @@ const model = () =>
   });
 
 /** The option at a moment of the reveal's clock (null: at rest, `Infinity`: settled). */
-function drawAt(t: number, level: PlotContext['level'] = 'full') {
-  const m = model();
-  const plan = entrancePlan(m.lines.length);
+function drawAt(
+  t: number,
+  level: PlotContext['level'] = 'full',
+  rule: RiseFrom = RISE_FROM,
+  m: ReturnType<typeof model> = model()
+) {
+  const plan = entrancePlan(m.lines.length, rule);
   const context = {
     theme: 'light',
     skin: resolveChartSkin('light'),
@@ -108,12 +124,13 @@ describe('the drawn entrance of many series', () => {
     expect(lineOf(early, 'big')).toBeGreaterThan(0);
     expect(lineOf(early, 'mid')).toBe(0);
     expect(lineOf(early, 'small')).toBe(0);
-    // A stagger and a little more: the second has begun, the third not.
-    const later = drawAt(plan.staggerMs + 20);
+    // A stagger and a little more: the second has begun (drawn once its
+    // first vertex has come up over the foot), the third not.
+    const later = drawAt(plan.staggerMs + 60);
     expect(lineOf(later, 'mid')).toBeGreaterThan(0);
     expect(lineOf(later, 'small')).toBe(0);
     // Two staggers in: the third begins.
-    expect(lineOf(drawAt(2 * plan.staggerMs + 20), 'small')).toBeGreaterThan(0);
+    expect(lineOf(drawAt(2 * plan.staggerMs + 60), 'small')).toBeGreaterThan(0);
   });
 
   it('lands every series at the stagger-compressed end, and draws the rest after it', () => {
@@ -254,7 +271,11 @@ describe('the projected dots in the drawn entrance', () => {
       // It comes up from below: lower on screen than at rest, by at most
       // the line's own drop there.
       expect(drop).toBeGreaterThanOrEqual(-1e-6);
-      expect(drop).toBeLessThanOrEqual(cascade.lift(d.shape.cx) + 1e-6);
+      const foot = box.y + box.h + FOOT_BELOW;
+      const y = yAt(d.shape.cx);
+      expect(drop).toBeLessThanOrEqual(
+        cascade.lift(d.shape.cx, startDrop(plan, box, y, foot)) + 1e-6
+      );
     }
   });
 
@@ -267,5 +288,154 @@ describe('the projected dots in the drawn entrance', () => {
         m.lines.find((l) => l.id === id)!.projected.length
       );
     }
+  });
+});
+
+describe('the baseline as a mask', () => {
+  // The foot's gridline is the row [276, 277) on a 400 by 300 chart: the
+  // plot's baseline is 276, and nothing is drawn from 277 down.
+  const EDGE = 277;
+  const ids = ['small', 'big', 'mid'];
+  const named = [SERIES.washes, SERIES.lines, SERIES.projected];
+  /** The moments sampled: from the first frame to past the last series' front. */
+  const moments = () => {
+    const plan = entrancePlan(3);
+    const out: number[] = [];
+    for (let t = 0; t <= plan.frontMs + 3 * plan.staggerMs; t += 8) {
+      out.push(t);
+    }
+    return [...out, Infinity];
+  };
+
+  it('ends every drawn group\u2019s clip on the foot\u2019s row, across the plot, at every moment', () => {
+    expect(footEdge(box)).toBe(EDGE);
+    for (const t of moments()) {
+      const { item } = drawAt(t);
+      for (const name of named) {
+        for (const id of ids) {
+          const clip = item(name, id).clipPath;
+          expect(clip.type).toBe('rect');
+          expect(clip.shape.x).toBe(box.x);
+          expect(clip.shape.width).toBe(box.w);
+          expect(clip.shape.y + clip.shape.height).toBe(EDGE);
+          // Room above for a line's width, none below.
+          expect(clip.shape.y).toBeLessThan(box.y);
+        }
+      }
+    }
+  });
+
+  it.each(['base', 'fixed'] as const)(
+    'starts a vertex where its whole stroke is under the clip, and a dot where it is too, by the %s rule',
+    (rule) => {
+      // The lowest a point is drawn is the foot; its stroke or radius reaches
+      // no higher than the clip's edge, so it shows only once it is above it.
+      const foot = box.y + box.h + FOOT_BELOW;
+      expect(foot - LINE_WIDTH / 2).toBeGreaterThanOrEqual(EDGE);
+      // A series that rests on the baseline: its vertices and dots start at
+      // the foot, whatever the rule, so they are the ones the clip hides.
+      const withFlat = () =>
+        areaModel({
+          series: [
+            series('small', [1, 2, 3, 2]),
+            series('big', [5, 8, 9, 7]),
+            series('mid', [2, 3, 6, 4]),
+            series('flat', [0, 0, 0, 0]),
+          ],
+          now: 10,
+        });
+      const every = [...ids, 'flat'];
+      const plan = entrancePlan(4, rule);
+      const times: number[] = [];
+      for (let t = 0; t <= plan.frontMs + 4 * plan.staggerMs; t += 8) {
+        times.push(t);
+      }
+      times.push(Infinity);
+      const inView = footEdge(box) + LINE_WIDTH / 2;
+      let tips = 0;
+      let flatDotsSeen = 0;
+      let first = true;
+      for (const t of times) {
+        const { item } = drawAt(t, 'full', rule, withFlat());
+        for (const id of every) {
+          const line = item(SERIES.lines, id).children.find(
+            (c: Loose) => c.name === 'line'
+          );
+          const points: number[][] = line.shape.points;
+          for (const [, y] of points) {
+            expect(y).toBeLessThanOrEqual(foot + 1e-9);
+          }
+          if (points.length && Number.isFinite(t)) {
+            // The last of the line drawn is the last of it in view: its
+            // stroke reaches above the clip's edge, and nothing past it is
+            // drawn to be clipped.
+            expect(points[points.length - 1][1]).toBeLessThanOrEqual(
+              inView + 1e-6
+            );
+            tips++;
+          }
+          const coming = dots(item(SERIES.projected, id));
+          for (const d of coming) {
+            expect(d.shape.cy).toBeLessThanOrEqual(foot + 1e-9);
+            if (d.shape.cy >= foot - 3) {
+              expect(d.shape.cy - d.shape.r).toBeGreaterThanOrEqual(
+                EDGE - 1e-6
+              );
+            }
+          }
+          if (id === 'flat' && coming.length && first) {
+            // The first dots of a series that rests on the baseline are
+            // only just coming up over the clip: no more than a px of them.
+            first = false;
+            flatDotsSeen = coming.length;
+            for (const d of coming) {
+              expect(d.shape.cy - d.shape.r).toBeGreaterThanOrEqual(EDGE - 1);
+            }
+          }
+        }
+      }
+      // The assertions above ran: a test that finds nothing to look at fails.
+      expect(tips).toBeGreaterThan(20);
+      expect(flatDotsSeen).toBeGreaterThan(0);
+    }
+  );
+
+  it('brings the dots up from the foot, below the baseline, by the base rule: they are not cut off at it', () => {
+    let lowest = -Infinity;
+    for (const t of moments()) {
+      const { item } = drawAt(t, 'full', 'base');
+      for (const id of ids) {
+        for (const d of dots(item(SERIES.projected, id))) {
+          lowest = Math.max(lowest, d.shape.cy);
+        }
+      }
+    }
+    // Past the baseline (276) into the foot's drop, within the foot.
+    expect(lowest).toBeGreaterThan(box.y + box.h + 1);
+    expect(lowest).toBeLessThanOrEqual(box.y + box.h + FOOT_BELOW + 1e-6);
+  });
+
+  it('never lays a vertex below the foot, even one whose value is below the plot', () => {
+    const plan = entrancePlan(1);
+    const baseY = box.y + box.h;
+    const foot = baseY + FOOT_BELOW;
+    const state = seriesEntrance(plan, box, plan.frontMs * 0.5, 0);
+    const line: [number, number][] = [
+      [box.x, baseY - 40],
+      [box.x + 80, foot + 25],
+      [box.x + 200, baseY - 10],
+    ];
+    const risen = risenLine(plan, box, state, line, baseY, FOOT_BELOW);
+    expect(risen.length).toBeGreaterThan(0);
+    for (const [, y] of risen) {
+      expect(y).toBeLessThanOrEqual(foot + 1e-9);
+    }
+  });
+
+  it('starts each vertex the family’s rise below its place by default, and keeps the foot start as a rule', () => {
+    expect(RISE_FROM).toBe('fixed');
+    expect(entrancePlan(3).riseFrom).toBe('fixed');
+    expect(entrancePlan(1).riseFrom).toBe('fixed');
+    expect(entrancePlan(1, 'base').riseFrom).toBe('base');
   });
 });

@@ -94,18 +94,23 @@ export function seriesInk(
 }
 
 /**
- * A series' key: its line over its wash, as the mark looks. The line takes
- * the legend's focus weight.
+ * A series' key: its line over its wash, as the mark looks, or its line
+ * alone when there is no wash. The line takes the legend's focus weight.
  *
  * @param ink The series' colors.
+ * @param wash Whether the series has a wash under its line.
  * @returns The SVG.
  */
-export function areaSwatch(ink: AreaInk): string {
+export function areaSwatch(ink: AreaInk, wash = true): string {
   const weight = 'calc(2px + var(--cds-chart-swatch-weight, 0px))';
+  // Alone, the line sits at the key's middle; over a wash, at its top.
+  const y = wash ? 3 : 4;
   return (
     '<svg width="14" height="8" aria-hidden="true" style="vertical-align:middle;margin:0 6px 2px 0;overflow:visible">' +
-    `<rect x="0" y="3" width="14" height="5" fill="${ink.wash}" fill-opacity="${WASH_ALPHA * 2}" />` +
-    `<line x1="0" y1="3" x2="14" y2="3" stroke="${ink.line}" stroke-width="2" style="stroke-width:${weight}" />` +
+    (wash
+      ? `<rect x="0" y="3" width="14" height="5" fill="${ink.wash}" fill-opacity="${WASH_ALPHA * 2}" />`
+      : '') +
+    `<line x1="0" y1="${y}" x2="14" y2="${y}" stroke="${ink.line}" stroke-width="2" style="stroke-width:${weight}" />` +
     '</svg>'
   );
 }

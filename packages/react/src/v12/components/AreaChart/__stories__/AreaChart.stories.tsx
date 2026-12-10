@@ -34,7 +34,7 @@ function withMore(
   series: readonly ChartSeries[],
   count: number
 ): ChartSeries[] {
-  const out = [...series];
+  const out = series.slice(0, Math.max(1, count));
   const lead = series[0];
   for (let k = out.length; k < count; k++) {
     // Past the fourth the shares repeat, so the extra series stay in range.

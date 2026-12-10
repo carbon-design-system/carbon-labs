@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// A region's label, fitted to its band.
+// A region's label, fitted to the room its line leaves.
 
 import { describe, expect, it } from 'vitest';
 import { fitRegionLabel, LEAST_CHARS } from '../components/regionLabel';
@@ -13,7 +13,7 @@ import { fitRegionLabel, LEAST_CHARS } from '../components/regionLabel';
 /** A text's width at 6px a character. */
 const six = (text: string) => text.length * 6;
 
-describe('fitting a region label to its band', () => {
+describe('fitting a region label to its room', () => {
   it('keeps the label whole when it fits', () => {
     expect(fitRegionLabel('Maintenance', 66, six)).toBe('Maintenance');
     expect(fitRegionLabel('Maintenance', 200, six)).toBe('Maintenance');

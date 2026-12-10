@@ -50,7 +50,14 @@ import { dataStep, slotsInView, timeTicks } from './axis';
 import { areaTiming, entrancePlan, ruleDraw } from './entrance';
 import { useSlotHover, type MarkHoverHandler } from './hover';
 import { plotMarks, valuesAt, type AreaModel } from './model';
-import { SERIES, areaOption, hoverSpan, plotBox, plotScale } from './option';
+import {
+  PLOT_PAD,
+  SERIES,
+  areaOption,
+  hoverSpan,
+  plotBox,
+  plotScale,
+} from './option';
 import { bucketFor } from './range';
 import { fitRegionLabel } from './regionLabel';
 import { useLabelTravel } from './shared/labelTravel';
@@ -75,8 +82,9 @@ import type { AreaChartData } from './types';
  *              hue, and projected after it as a dotted line over a solid of
  *              its hue at a low alpha, down to the baseline; where projected
  *              areas overlap the solids show through each other
- *   rule       at now, labeled with `labels.now`; regions as quiet bands
- *              behind the areas, labeled at their start
+ *   rule       at now, labeled with `labels.now` above the plot; regions as
+ *              quiet bands behind the areas, each labeled above the plot on
+ *              that line, from its start
  *   entrance   each series rises behind one front from the left edge
  *              through now into the projection, a stagger apart (the
  *              stagger compresses as series are added, the largest area
@@ -96,12 +104,14 @@ import type { AreaChartData } from './types';
 
 export interface AreaPlotProps extends Pick<
   AreaChartData,
-  'format' | 'labels'
+  'format' | 'labels' | 'fill'
 > {
   /** The data as lines: built once by the chart, for the plot and the range selector. */
   model: AreaModel;
   /** The range in view. */
   view: readonly [number, number];
+  /** How far in from the plot's left edge the data starts, px (`labelInset`): the value labels fit before it. */
+  inset?: number;
   /** The series legend's state: hidden series leave the plot, and the focus dims the rest. */
   legend?: SeriesLegendState;
   /** Hands the owner of the legend the plot's repaint, for the legend's frames. */
@@ -126,8 +136,8 @@ const RULE_LABEL_GAP = 6;
 const PIP_MOTION: ChartPipMotion = 'slide';
 /** A value label sits this far above its gridline, px. */
 const VALUE_LABEL_GAP = 2;
-/** A region's label sits this far inside its band, px, and ends this far before the band's end. */
-const REGION_LABEL_INSET = 4;
+/** A region's label ends this far before the rule's label, px. */
+const REGION_LABEL_GAP = 4;
 
 /**
  * An element's size, kept as state, for the layers laid over the plot.
@@ -166,6 +176,8 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
     format = NO_FORMAT,
     labels,
     view,
+    inset = 0,
+    fill,
     legend,
     onLegendFrame,
     onTheme,
@@ -194,7 +206,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
   const bucket = bucketFor(
     dataStep(model),
     range[1] - range[0],
-    plotBox(width, height).w
+    plotBox(width, height, inset).w
   );
   const hoverSlots = useMemo(
     () => slotsInView(model, range, width > 0 ? bucket : undefined),
@@ -223,9 +235,11 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
         plan,
         hoverSlots,
         instant,
+        inset,
+        fill,
       });
     },
-    [range, plan, hoverSlots]
+    [range, plan, hoverSlots, inset, fill]
   );
 
   const plot = usePlot({
@@ -240,8 +254,8 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
   // The entrance: the option on every frame while the reveal runs, each
   // series risen to where its front has brought it; then once more at
   // rest. The rule's label follows the rule's draw.
-  const live = useRef({ model, range, hoverSlots });
-  live.current = { model, range, hoverSlots };
+  const live = useRef({ model, range, hoverSlots, inset, fill });
+  live.current = { model, range, hoverSlots, inset, fill };
   const driver = useRef<FrameDriver | null>(null);
   const runEntrance = useCallback(() => {
     driver.current?.stop();
@@ -265,12 +279,20 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
           plan,
           hoverSlots: h,
           instant: true,
+          inset: live.current.inset,
+          fill: live.current.fill,
         }),
         animation: false,
       });
       const el = nowLabel.current;
       if (el) {
-        const s = plotScale(m, v, chart.getWidth(), chart.getHeight());
+        const s = plotScale(
+          m,
+          v,
+          chart.getWidth(),
+          chart.getHeight(),
+          live.current.inset
+        );
         const t = reveal.t;
         el.style.opacity = Number.isFinite(t)
           ? String(ruleDraw(plan, s.box, t, s.xNow))
@@ -362,7 +384,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
     [onLegendFrame, paintFocus]
   );
 
-  const s = plotScale(model, range, width, height);
+  const s = plotScale(model, range, width, height, inset);
 
   // The plot's hover layer, from the slot the pointer or the cursor is on;
   // the stories' seam hears of it too.
@@ -446,23 +468,25 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
   const showsRule =
     sized && model.projects && s.xNow >= s.box.x && s.xNow <= right;
 
-  // Each region's label, fitted to what its band leaves: measured as the
-  // plot writes it, on a probe with the label's own style.
+  // Each region's label is written above the plot, on the rule's line, from
+  // its band's start. Its room is what that line leaves: to the plot's right
+  // edge, and short of the rule's label when that sits to its right. Both are
+  // measured as the plot writes them, on a probe with the label's own style.
+  const nowAt = showsRule ? s.xNow + RULE_LABEL_GAP : null;
   const bands = sized
-    ? model.regions.map((r) => {
+    ? model.regions.flatMap((r) => {
         const a = Math.max(s.box.x, s.x(r.from));
-        const b = Math.min(right, s.x(r.to));
-        return {
-          r,
-          a,
-          id: `${r.from}:${r.to}`,
-          room: b - a - 2 * REGION_LABEL_INSET,
-        };
+        // A band out of the range in view has no label.
+        return Math.min(right, s.x(r.to)) > a
+          ? [{ r, a, id: `${r.from}:${r.to}` }]
+          : [];
       })
     : [];
-  const fitKey = bands
-    .map(({ r, id, room }) => `${id}:${r.label}:${Math.round(room * 4)}`)
-    .join('|');
+  const fitKey = [
+    Math.round(right * 4),
+    nowAt == null ? '-' : `${Math.round(nowAt * 4)}:${words.now}`,
+    ...bands.map(({ r, id, a }) => `${id}:${r.label}:${Math.round(a * 4)}`),
+  ].join('|');
   const [fits, setFits] = useState<ReadonlyMap<string, string | null>>(
     () => new Map()
   );
@@ -476,11 +500,21 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
         probe.textContent = text;
         return probe.getBoundingClientRect().width;
       };
+      const nowEnd = nowAt == null ? 0 : nowAt + width(words.now);
+      // The rule's label wins a place both need.
+      const roomAt = (a: number) =>
+        nowAt == null
+          ? right - a
+          : a < nowAt
+            ? nowAt - a - REGION_LABEL_GAP
+            : a >= nowEnd + REGION_LABEL_GAP
+              ? right - a
+              : 0;
       const next = new Map(
-        bands.map(({ r, id, room }) => [
-          id,
-          fitRegionLabel(r.label, room, width),
-        ])
+        bands.map(({ r, id, a }) => {
+          const room = roomAt(a);
+          return [id, room > 0 ? fitRegionLabel(r.label, room, width) : null];
+        })
       );
       probe.textContent = '';
       setFits((was) =>
@@ -496,7 +530,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
     return () => {
       live = false;
     };
-    // `bands` is read through its key.
+    // `bands`, `nowAt` and `right` are read through the key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
 
@@ -520,7 +554,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
               <span
                 key={`y:${v}`}
                 className="cds-area-chart__label cds-area-chart__label--y"
-                style={{ left: s.box.x, top: s.y(v) - VALUE_LABEL_GAP }}>
+                style={{ left: PLOT_PAD.left, top: s.y(v) - VALUE_LABEL_GAP }}>
                 {valueText(v, format)}
               </span>
             ))
@@ -547,10 +581,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
                 <span
                   key={`region:${id}`}
                   className="cds-area-chart__label cds-area-chart__label--region"
-                  style={{
-                    left: a + REGION_LABEL_INSET,
-                    top: s.box.y + REGION_LABEL_INSET,
-                  }}>
+                  style={{ left: a, top: s.box.y - 3 }}>
                   {text}
                 </span>
               ) : null;

@@ -5,10 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// A region's label, fitted to its band. The label is written at the band's
-// start and must end inside it: the whole label if it fits, else the most of
-// it that does, cut with an ellipsis, else none (the plot's name still says
-// the region). Pure: the caller measures.
+// A region's label, fitted to the room its line leaves. The label is written
+// at its band's start and must end inside that room: the whole label if it
+// fits, else the most of it that does, cut with an ellipsis, else none (the
+// plot's name still says the region). Pure: the caller measures.
 
 /** The fewest characters worth showing before an ellipsis. */
 export const LEAST_CHARS = 3;
@@ -16,7 +16,7 @@ export const LEAST_CHARS = 3;
 const ELLIPSIS = '…';
 
 /**
- * The label that fits a band.
+ * The label that fits the room it has.
  *
  * @param label The label.
  * @param room The width the label may take, px.

@@ -83,6 +83,8 @@ export interface RangeBrushProps {
   theme: ChartTheme;
   format: ChartFormat;
   words: AreaLabels;
+  /** How far in from the plot's left edge the data starts, px: the strip starts there too, so a time is at one x in both. */
+  inset?: number;
 }
 
 /** The card's surface, over the strip outside the range. */
@@ -114,6 +116,7 @@ export function RangeBrush({
   theme,
   format,
   words,
+  inset = 0,
 }: RangeBrushProps) {
   const track = useRef<HTMLDivElement>(null);
   const level = useChartMotionLevel(track);
@@ -356,7 +359,7 @@ export function RangeBrush({
       dir="ltr"
       style={
         {
-          paddingInlineStart: PLOT_PAD.left,
+          paddingInlineStart: PLOT_PAD.left + inset,
           paddingInlineEnd: PLOT_PAD.right,
           // The surface inside an end's stroke and between it and its ring.
           '--cds-area-range-surface': SHADE,

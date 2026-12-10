@@ -710,8 +710,8 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
       stagger: 'moderate-01',
       markStagger: 'spread',
       easing: STANDARD,
-      rise: 'md',
-      soften: 'lg',
+      rise: 'sm',
+      soften: 'xl',
     },
     projected: {
       after: 'moderate-01',

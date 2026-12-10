@@ -19,8 +19,14 @@ states) are `ChartCard`'s; the data props draw the plot.
 - **Projected:** a dotted line in the series' own color over a solid of its hue
   at a low alpha, down to the baseline. Where projected areas overlap, the fills
   show through each other, so many series stay apart.
+- **Fill:** `fill="none"` draws the lines alone: no wash under the measured line
+  and no solid under the projected one. The entrance, the projection's dots, the
+  legend and the hover are as they are with the wash; its keys are lines. The
+  [LineChart](?path=/docs/v12-linechart--overview) is this.
 - **Regions:** `regions` are labeled windows of time, drawn as quiet bands
-  behind the areas.
+  behind the areas. A region's label is written above the plot, on the rule's
+  line, from the band's start; it is cut to what that line leaves, and left out
+  when not even a few letters fit.
 - **Range:** `range` holds the span in view. Leave it out and the chart holds
   its own, from `defaultRange`. The range selector that changes it is opt-in:
   set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it

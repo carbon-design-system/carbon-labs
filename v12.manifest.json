@@ -1795,7 +1795,10 @@
       "publishable": false,
       "motion": [
         "CHART_ZLEVEL",
+        "DurationToken",
+        "FrameDriver",
         "MotionLevel",
+        "chartRevealTokens",
         "clamp01",
         "createFrameDriver",
         "motionTokens",

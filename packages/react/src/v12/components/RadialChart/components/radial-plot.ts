@@ -20,7 +20,10 @@
 //
 // A ring enters from the center out: the stack starts small with thin
 // strokes and grows to its rest, every ring on one clock, so the gaps hold
-// on every frame and no edge moves back in. Every clock is the plot's reveal.
+// on every frame and no edge moves back in. Each ring's value is one front on
+// that clock, through the measured arc and on into the projected one, a small
+// step after the ring outside it (`entrance.ts`). The plot draws each frame
+// of it from the reveal's time. Every clock is the plot's reveal.
 
 import {
   CHART_DESIGN,
@@ -43,6 +46,13 @@ import {
 } from '@carbon-labs/react-charts/plot';
 import { CHART_ZLEVEL } from '@carbon-labs/v12-motion/charts';
 import {
+  entranceAt,
+  entering,
+  entrancePlan,
+  limitShareOf,
+  stackGrowth,
+} from './entrance';
+import {
   RADIAL_GEOMETRY,
   angleOf,
   arcOf,
@@ -53,6 +63,7 @@ import {
   ringStackAt,
   stackBand,
   tickAt,
+  type Ring,
   type RadialLayout,
   type RadialSpan,
 } from './geometry';
@@ -111,6 +122,11 @@ export interface RadialLook {
    * the one the plot's size gives, and the end labels' opacity.
    */
   frame?: { layout: RadialLayout; ends: number };
+  /**
+   * The first entrance has played: draw at rest from here on, so a later
+   * change to the data enters and moves as the plot does.
+   */
+  entered?: boolean;
 }
 
 /** The mono type the limit's label and the ends are set in. */
@@ -357,6 +373,48 @@ export function radialOption(
   const transparent = { fill: 'transparent' };
   const move = ['shape'];
 
+  // The entrance, while it draws: this moment's progress, and the rings'
+  // stack on it. The plot draws each frame itself (no enter animation), so
+  // every part reads the same clock. Null once the first entrance has played,
+  // off the full level and during a card's move.
+  const plan = entrancePlan(
+    rings.length,
+    limitShareOf(rings, threshold?.value)
+  );
+  const frame =
+    level === 'full' && !look.frame && !look.entered && entering(plan, reveal.t)
+      ? entranceAt(plan, reveal.t)
+      : null;
+  const stackOf = (lay: RadialLayout): readonly Ring[] => {
+    if (!frame) {
+      return lay.rings;
+    }
+    const { scale, thick } = stackGrowth(frame.stack);
+    return ringStackAt(lay.rings, lay.gap, scale, thick);
+  };
+  // Where ring `i`'s value reaches on its arc now: the measured arc's end,
+  // and the projected arc's, which picks up where the measured one ends.
+  // One front runs through both.
+  const reachOf = (i: number, arc: { a0: number; sweep: number }) => {
+    const ring = rings[i];
+    const value = angleOf(ring.value, ring.max, arc);
+    const top = angleOf(
+      Math.max(ring.value, ring.projected ?? 0),
+      ring.max,
+      arc
+    );
+    const front = frame ? arc.a0 + frame.fronts[i] * (top - arc.a0) : top;
+    return {
+      value,
+      top,
+      measuredEnd: Math.min(front, value),
+      projectedEnd: Math.max(value, Math.min(front, top)),
+    };
+  };
+  // What a mark enters with: nothing while the plot draws its own frames.
+  const entry = (enterFromState: unknown, clock: unknown) =>
+    frame ? {} : { enterFrom: enterFromState, enterAnimation: clock };
+
   // The projected arc's look: a solid in the ring's tone under a dotted
   // outline, or the dots (the texture is the plot's fill).
   const outlineOf = (i: number) =>
@@ -379,12 +437,13 @@ export function radialOption(
   const trackItem = (api: Loose, i: number) => {
     const lay = layoutAt(api);
     const arc = arcOf(lay, i);
-    const rest = lay.rings[i];
+    const rest = stackOf(lay)[i];
     const start = ringStackAt(lay.rings, lay.gap, g.startScale, 0)[i];
     const ring = rings[i];
     const key = keys[i];
     const projected = ring.projected != null && ring.projected > ring.value;
     const tint = !solid && projected ? fill.fill.tint : 0;
+    const reach = reachOf(i, arc);
     return {
       type: 'group',
       children: [
@@ -397,15 +456,15 @@ export function radialOption(
             r0: rest.r0,
             r: rest.r1,
             startAngle: arc.a0,
-            endAngle: arc.a0 + arc.sweep,
+            endAngle: arc.a0 + arc.sweep * (frame ? frame.stack : 1),
           },
           style: { fill: skin.grid },
           transition: move,
           updateAnimation: reveal.travel(),
-          enterFrom: {
-            shape: { r0: start.r0, r: start.r1, endAngle: arc.a0 },
-          },
-          enterAnimation: reveal.enter('measured', `m:${key}`),
+          ...entry(
+            { shape: { r0: start.r0, r: start.r1, endAngle: arc.a0 } },
+            reveal.enter('measured', `m:${key}`)
+          ),
         },
         {
           type: 'sector',
@@ -416,8 +475,8 @@ export function radialOption(
             cy: rest.cy,
             r0: rest.r0,
             r: rest.r1,
-            startAngle: angleOf(ring.value, ring.max, arc),
-            endAngle: angleOf(ring.projected ?? ring.value, ring.max, arc),
+            startAngle: reach.value,
+            endAngle: reach.projectedEnd,
           },
           style: {
             fill: inkLarge(i),
@@ -425,8 +484,10 @@ export function radialOption(
           },
           transition: move,
           updateAnimation: reveal.travel(),
-          enterFrom: enterFrom.fade(),
-          enterAnimation: reveal.enter('projected', `p:${key}`, 'dissolve'),
+          ...entry(
+            enterFrom.fade(),
+            reveal.enter('projected', `p:${key}`, 'dissolve')
+          ),
         },
       ],
     };
@@ -435,14 +496,15 @@ export function radialOption(
   const ringItem = (api: Loose, i: number) => {
     const lay = layoutAt(api);
     const arc = arcOf(lay, i);
-    const rest = lay.rings[i];
+    const rest = stackOf(lay)[i];
     const start = ringStackAt(lay.rings, lay.gap, g.startScale, 0)[i];
-    const ring = rings[i];
+    const reach = reachOf(i, arc);
     const key = keys[i];
     // The hit area: the ring's band and half a gap each side; the outer
     // ring's reaches to its limit tick's end.
-    const hitR0 = Math.max(0, rest.r0 - lay.gap / 2);
-    const hitR1 = rest.r1 + (i === 0 ? g.tickOverhang : lay.gap / 2);
+    const band = lay.rings[i];
+    const hitR0 = Math.max(0, band.r0 - lay.gap / 2);
+    const hitR1 = band.r1 + (i === 0 ? g.tickOverhang : lay.gap / 2);
     return {
       type: 'group',
       emphasisDisabled: true,
@@ -451,8 +513,8 @@ export function radialOption(
           type: 'sector',
           name: 'hit',
           shape: {
-            cx: rest.cx,
-            cy: rest.cy,
+            cx: band.cx,
+            cy: band.cy,
             r0: hitR0,
             r: hitR1,
             startAngle: arc.a0,
@@ -463,13 +525,14 @@ export function radialOption(
         {
           type: 'sector',
           name: 'fill',
+          invisible: !!frame && reach.measuredEnd - arc.a0 < 1e-3,
           shape: {
             cx: rest.cx,
             cy: rest.cy,
             r0: rest.r0,
             r: rest.r1,
             startAngle: arc.a0,
-            endAngle: angleOf(ring.value, ring.max, arc),
+            endAngle: reach.measuredEnd,
           },
           style: {
             fill: inkLarge(i),
@@ -478,10 +541,10 @@ export function radialOption(
           },
           transition: move,
           updateAnimation: reveal.travel(),
-          enterFrom: {
-            shape: { r0: start.r0, r: start.r1, endAngle: arc.a0 },
-          },
-          enterAnimation: reveal.enter('measured', `m:${key}`),
+          ...entry(
+            { shape: { r0: start.r0, r: start.r1, endAngle: arc.a0 } },
+            reveal.enter('measured', `m:${key}`)
+          ),
         },
       ],
     };
@@ -494,22 +557,39 @@ export function radialOption(
     }
     const lay = layoutAt(api);
     const arc = arcOf(lay, i);
-    const rest = lay.rings[i];
+    const rest = stackOf(lay)[i];
     const key = keys[i];
     const dim = look.dim(key);
     const outline = outlineOf(i);
+    const reach = reachOf(i, arc);
+    // The arc picks up where the measured arc ends and grows with the one
+    // front, its start where it rests.
     const body = {
       cx: rest.cx,
       cy: rest.cy,
       r0: rest.r0,
       r: rest.r1,
-      startAngle: angleOf(ring.value, ring.max, arc),
-      endAngle: angleOf(ring.projected, ring.max, arc),
+      startAngle: reach.value,
+      endAngle: reach.projectedEnd,
     };
     const dissolve = reveal.enter('projected', `p:${key}`, 'dissolve');
     // The solid and its outline share one inset: the solid reaches the
     // dots' centers, the dots' outer edge lies on the arc's edge.
     const inset = outline ? outline.lineWidth / 2 : 0;
+    // The dotted outline's pattern is fitted to the arc whole, at its rest,
+    // and kept while the arc grows: the dots stay as they are, and a new one
+    // comes in as the front reaches it.
+    const unseen = !!frame && reach.projectedEnd - reach.value < 1e-4;
+    const whole = lay.rings[i];
+    const wholeBody = {
+      cx: whole.cx,
+      cy: whole.cy,
+      r0: whole.r0,
+      r: whole.r1,
+      startAngle: reach.value,
+      endAngle: reach.top,
+      inset,
+    };
     return {
       type: 'group',
       emphasisDisabled: true,
@@ -519,6 +599,7 @@ export function radialOption(
           // What the fill paints (the dots), or the solid itself.
           type: outline ? INSET_SECTOR : 'sector',
           name: 'fill',
+          invisible: unseen,
           shape: outline ? { ...body, inset } : body,
           style: {
             fill: solid ? solidOf(i) : 'transparent',
@@ -526,31 +607,26 @@ export function radialOption(
           },
           transition: move,
           updateAnimation: reveal.travel(),
-          enterFrom: enterFrom.fade(),
-          enterAnimation: dissolve,
+          ...entry(enterFrom.fade(), dissolve),
         },
         {
           type: INSET_SECTOR,
           name: 'edge',
-          invisible: !outline,
+          invisible: !outline || unseen,
           shape: { ...body, inset },
           style: outline
             ? {
                 fill: 'none',
                 stroke: outline.stroke,
                 lineWidth: outline.lineWidth,
-                lineDash: fitOutline(
-                  outline,
-                  insetSectorLength({ ...body, inset })
-                ),
+                lineDash: fitOutline(outline, insetSectorLength(wholeBody)),
                 lineCap: outline.lineCap,
                 opacity: dim,
               }
             : { fill: 'none' },
           transition: move,
           updateAnimation: reveal.travel(),
-          enterFrom: enterFrom.fade(),
-          enterAnimation: dissolve,
+          ...entry(enterFrom.fade(), dissolve),
         },
       ],
     };
@@ -568,12 +644,17 @@ export function radialOption(
     // to the outer ring's outside; the others only keep their pointer target,
     // so each ring's segment still tells its own headroom.
     const drawn = !joined || i === 0;
-    const rest = joined ? stackBand(lay.rings) : band;
+    const stack = stackOf(lay);
+    const rest = joined ? stackBand(stack) : stack[i];
     const to = angleOf(threshold.value, ring.max, arc);
     const from = angleOf(tickFrom(i, lay), ring.max, arc);
-    const tick = tickAt(rest, to);
+    // While the entrance draws, the tick turns from one step short to its
+    // place, fading in, with every ring's on the one clock.
+    const at = frame ? from + (to - from) * frame.tick : to;
+    const tick = tickAt(rest, at);
     const early = tickAt(rest, from);
     const clock = reveal.ruleEnter();
+    const fade = frame ? { opacity: frame.tickOpacity } : {};
     const knock = g.tickWidth + SOLID_BACKING_BY_SIZE.s;
     const label =
       i === 0
@@ -587,26 +668,29 @@ export function radialOption(
                 type.caption,
                 type.captionLine
               );
-            const at = place(to, tick);
+            const placed = place(at, tick);
             const was = place(from, early);
             return [
               {
                 type: 'text',
                 name: 'label',
                 silent: true,
-                x: at.lx,
-                y: at.ly,
+                x: placed.lx,
+                y: placed.ly,
                 style: {
                   text: limitText,
                   fill: skin.ink,
                   align: 'center',
                   verticalAlign: 'middle',
                   ...mono,
+                  ...fade,
                 },
                 transition: ['x', 'y'],
                 updateAnimation: reveal.travel(),
-                enterFrom: { x: was.lx, y: was.ly, style: { opacity: 0 } },
-                enterAnimation: clock,
+                ...entry(
+                  { x: was.lx, y: was.ly, style: { opacity: 0 } },
+                  clock
+                ),
               },
             ];
           })()
@@ -618,7 +702,7 @@ export function radialOption(
         {
           type: 'line',
           name: 'hit',
-          shape: joined ? tickAt(band, to) : tick,
+          shape: tickAt(band, to),
           style: { stroke: 'transparent', lineWidth: g.tickHitWidth },
           transition: move,
           updateAnimation: reveal.travel(),
@@ -630,22 +714,20 @@ export function radialOption(
                 name: 'knockout',
                 silent: true,
                 shape: tick,
-                style: { stroke: skin.layer, lineWidth: knock },
+                style: { stroke: skin.layer, lineWidth: knock, ...fade },
                 transition: move,
                 updateAnimation: reveal.travel(),
-                enterFrom: { shape: early, style: { opacity: 0 } },
-                enterAnimation: clock,
+                ...entry({ shape: early, style: { opacity: 0 } }, clock),
               },
               {
                 type: 'line',
                 name: 'tick',
                 silent: true,
                 shape: tick,
-                style: { stroke: skin.ink, lineWidth: g.tickWidth },
+                style: { stroke: skin.ink, lineWidth: g.tickWidth, ...fade },
                 transition: move,
                 updateAnimation: reveal.travel(),
-                enterFrom: { shape: early, style: { opacity: 0 } },
-                enterAnimation: clock,
+                ...entry({ shape: early, style: { opacity: 0 } }, clock),
               },
             ]
           : []),
@@ -657,9 +739,10 @@ export function radialOption(
   // A half ring's end labels, and its caption under the baseline.
   const labelItem = (api: Loose, index: number) => {
     const lay = layoutAt(api);
-    const outer = lay.rings[0];
+    const outer = stackOf(lay)[0];
     const arc = arcOf(lay, 0);
-    const ends = look.frame ? endsShown(arc.sweep) : 1;
+    // They fade in with the stack.
+    const ends = (look.frame ? endsShown(arc.sweep) : 1) * (frame?.stack ?? 1);
     const max = rings[0].max;
     const clock = reveal.enter('measured', `m:${keys[0]}`);
     const base = {
@@ -667,8 +750,7 @@ export function radialOption(
       silent: true,
       transition: ['x', 'y'],
       updateAnimation: reveal.travel(),
-      enterFrom: { style: { opacity: 0 } },
-      enterAnimation: clock,
+      ...entry({ style: { opacity: 0 } }, clock),
     };
     if (index < 2) {
       return {

@@ -305,7 +305,7 @@ describe('the hover', () => {
     expect(tip().textContent).toContain('50%');
   });
 
-  it('lets a pinned ring go when it leaves the data', () => {
+  it('lets a pinned ring go when it leaves the data', async () => {
     const { again } = mount();
     act(() => {
       const e = new Event('pointerdown', { bubbles: true });
@@ -316,7 +316,10 @@ describe('the hover', () => {
     trigger('globalout', {});
     expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(1);
     again({ rings: RINGS.slice(0, 1) });
-    expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0);
+    // The pip keeps its place and fades out with the box (the last exit).
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0)
+    );
   });
 
   it('lets the hover go when the card changes size', async () => {
@@ -324,7 +327,9 @@ describe('the hover', () => {
     trigger('mouseover', { seriesId: 'rings', dataIndex: 0 });
     expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(1);
     again({ expanded: true });
-    expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0);
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0)
+    );
     // The expand button's icon swaps on its own frames: unmount, and let
     // them run out while the plot's stand-ins are still in place.
     cleanup();

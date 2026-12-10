@@ -19,7 +19,14 @@ import {
 } from 'react';
 import { Button } from '@carbon-labs/react-button';
 import { Maximize, Minimize } from '@carbon-labs/react-motion-icons';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import {
+  usePrefersReducedMotion,
+  type MotionLevel,
+} from '@carbon-labs/v12-motion';
+import {
+  createFrameDriver,
+  type FrameDriver,
+} from '@carbon-labs/v12-motion/charts';
 import {
   CHART_DESIGN,
   ChartCard,
@@ -60,6 +67,7 @@ import {
   type RadialLayout,
   type RadialSpan,
 } from './geometry';
+import { entering, entrancePlan, limitShareOf, radialTiming } from './entrance';
 import {
   playExpand,
   snapshotCard,
@@ -99,10 +107,12 @@ import './radial-chart.scss';
  *              the ring's key, its name and its value
  *   hover      the plot's hover layer: the ring under the pointer shows its
  *              tooltip, with a pip on its tip; the others stay as they are
- *   motion     the rings grow from the center out on one clock, then the
- *              limit's ticks turn into place and the projected arcs dissolve
- *              in; a data change moves each arc from where it is. Reduced:
- *              the plot fades in place. None: it lands at once
+ *   motion     one flowing entrance: the rings grow from the center out as
+ *              one stack, each ring's value one front through the measured
+ *              arc and on into the projected one, the rings overlapping and
+ *              the limit's ticks landing with the last front; a data change
+ *              moves each arc from where it is. Reduced: the plot fades in
+ *              place. None: it lands at once
  *   a11y       the plot is an image named by `label`, by default every
  *              ring's values and the limit in words; the legend lists the
  *              same values as text
@@ -315,12 +325,30 @@ function PlotView({
   // The data a move draws is the data now, not the data it began with.
   const dataRef = useRef(data);
   dataRef.current = data;
+  // The entrance's frame driver. Declared ahead of the plot so that, on an
+  // unmount, it stops before the plot disposes the chart: its handler comes off
+  // the chart's clock rather than staying on a disposed one.
+  const driver = useRef<FrameDriver | null>(null);
+  useLayoutEffect(
+    () => () => {
+      driver.current?.stop();
+      driver.current = null;
+    },
+    []
+  );
+  // Whether the first entrance has played: after it, the plot draws at rest.
+  const enteredRef = useRef(false);
+  const lookNow = useCallback(
+    (l: RadialLook): RadialLook =>
+      enteredRef.current ? { ...l, entered: true } : l,
+    []
+  );
   const option = useCallback(
     (d: RadialData, context: Parameters<typeof radialOption>[1]) => {
       contextRef.current = context;
-      return radialOption(d, context, look);
+      return radialOption(d, context, lookNow(look));
     },
-    [look]
+    [look, lookNow]
   );
 
   // The dots, where the ring has them: the C8 look is a texture, the rest
@@ -364,14 +392,68 @@ function PlotView({
     [textured, fillId, rings, limit, keys]
   );
 
+  // The entrance's clocks: every ring on one clock, to the last part.
+  const limitShare = limitShareOf(rings, limit);
+  const timing = useCallback(
+    (level: MotionLevel) => radialTiming(level, rings.length, limitShare),
+    [rings.length, limitShare]
+  );
+
   const plot = usePlot({
     register: registerRadial,
     data,
     marks: radialMarks,
     option,
     fill,
+    timing,
   });
   chartRef.current = plot.chart;
+
+  // The entrance: the option on every frame while the reveal runs, each part
+  // drawn where the one clock has brought it; then once more at rest.
+  const { reveal } = plot;
+  const runEntrance = useCallback(() => {
+    driver.current?.stop();
+    driver.current = null;
+    const chart = plot.chart;
+    if (!chart || chart.isDisposed() || reveal.level !== 'full') {
+      enteredRef.current = true;
+      return;
+    }
+    enteredRef.current = false;
+    const draw = () => {
+      const context = contextRef.current;
+      // A card's move draws its own frames.
+      if (!context || chart.isDisposed() || drawnRef.current) {
+        return;
+      }
+      chart.setOption({
+        ...radialOption(dataRef.current, context, lookNow(lookRef.current)),
+        animation: false,
+      });
+    };
+    const frames = createFrameDriver(chart, () => {
+      draw();
+      const plan = entrancePlan(
+        dataRef.current.rings.length,
+        limitShareOf(dataRef.current.rings, dataRef.current.threshold?.value)
+      );
+      if (!entering(plan, reveal.t)) {
+        enteredRef.current = true;
+        frames.stop();
+      }
+    });
+    driver.current = frames;
+    frames.start();
+  }, [plot.chart, reveal, drawnRef, lookNow]);
+  // The entrance plays when the plot first draws: start its frames then.
+  const plays = useRef(0);
+  useLayoutEffect(() => {
+    if (reveal.plays !== plays.current) {
+      plays.current = reveal.plays;
+      runEntrance();
+    }
+  });
 
   // The plot's hover layer: the pointer on a ring or its limit, or the
   // keyboard cursor on a ring, shows its tooltip, and a pip on the ring's

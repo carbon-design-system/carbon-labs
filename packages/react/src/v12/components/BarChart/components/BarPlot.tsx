@@ -34,6 +34,7 @@ import {
   useChartHover,
   usePlot,
   withRevealFront,
+  type ChartGlideClock,
   type ChartHoverSource,
   type ChartHoverTarget,
   type PlotContext,
@@ -99,9 +100,12 @@ import type { BarChartData } from './types';
  *              ones; a data change travels from where the marks are, and a
  *              mark that was projected grows inside its projection as the
  *              projection dissolves out
- *   hover      the plot's hover layer: the column's band jumps between
- *              slots; the tooltip says the slot, its basis and every value
- *              in it
+ *   hover      the plot's hover layer: the column's band glides between
+ *              slots on the tooltip's clock (the layer's glide: one time, one
+ *              curve, turned mid-move from where it is); the tooltip says the
+ *              slot, its basis and every value in it; a pip (opt-in) is
+ *              still: it appears with the tooltip, jumps from bar to bar
+ *              and leaves with it, with no motion of its own
  *   keyboard   one tab stop over the plot (MarkCursor): Left and Right along
  *              the slots; the band and the tooltip follow it, over the
  *              pointer's
@@ -117,6 +121,8 @@ export interface BarPlotProps extends BarChartData {
   onTheme?: (theme: ChartTheme) => void;
   /** The plot's accessible name. By default, a summary of the data. */
   label?: string;
+  /** Show a value pip on the hovered bar, still: it jumps with the tooltip and leaves with it. Off by default. */
+  pips?: boolean;
   className?: string;
 }
 
@@ -175,7 +181,7 @@ function printedSlots(
 
 /** A bar chart's plot. */
 export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
-  { label, className, legend, onTheme, onLegendFrame, ...data },
+  { label, pips = false, className, legend, onTheme, onLegendFrame, ...data },
   ref
 ) {
   const format = data.format ?? NO_FORMAT;
@@ -298,6 +304,8 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   const fill = useMemo<PlotFillSpec>(
     () => ({
       look: (theme) => fillOf(model, theme),
+      // The dots of the projected bar under the pointer ease away from it.
+      lens: true,
       shapes: (chart, context) => {
         const shapes = seriesShapes(chart, SERIES.bars, {
           filter: (i, key) => {
@@ -353,6 +361,13 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     (level: MotionLevel) => barTiming(level, layers),
     [layers]
   );
+  // The family's hover layer, here so the plot can read it: the keyboard
+  // cursor, or a tap's pin, holds the pointer's dot lens off, and the lift
+  // and the pip carry the hover.
+  const hover = useChartHover({ plot: root });
+  // The hover layer's glide clock, which the column's band moves on too.
+  const glideClock = useRef<ChartGlideClock | null>(null);
+  const [cursorOn, setCursorOn] = useState(false);
   const plot = usePlot({
     register: registerBarChartPlot,
     data: model,
@@ -361,6 +376,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     fill,
     timing,
     front: 'whole',
+    lensOff: cursorOn || hover.pinned,
   });
   const { chart, reveal } = plot;
   const level = useChartMotionLevel(root);
@@ -455,9 +471,8 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     valueShare(model, value) * Math.max(0, width - frame.left - frame.right);
   const inner = Math.max(0, height - PLOT_INSET.top - PLOT_INSET.bottom);
 
-  // The family's hover: the slot the pointer or the cursor is on, as the
-  // plot's hover layer shows it. The tooltip points at the slot's far end.
-  const hover = useChartHover({ plot: root });
+  // The slot the pointer or the cursor is on, as the plot's hover layer
+  // shows it. The tooltip points at the slot's far end.
   const targetAt = (slot: number): ChartHoverTarget | null => {
     const tip = tooltip(slot);
     const at = marksAt(model, slot);
@@ -475,26 +490,31 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     // A pip on the far end of each value: the bar's own color, a ring where
     // it is projected.
     const ctx = context.current;
-    const pips = ctx
-      ? hoverPips(model, slot, {
-          horizontal,
-          width,
-          height,
-          frame,
-          fill: geomFill,
-          color: (m) =>
-            m.projected
-              ? projectedInk(model, m, ctx.skin, ctx.theme)
-              : measuredColor(model, kind, ctx.skin, ctx.theme, m.series),
-        })
-      : undefined;
-    return { id: `slot:${model.slots[slot]}`, anchor, ...tip, pips };
+    const slotPips =
+      pips && ctx
+        ? hoverPips(model, slot, {
+            horizontal,
+            width,
+            height,
+            frame,
+            fill: geomFill,
+            color: (m) =>
+              m.projected
+                ? projectedInk(model, m, ctx.skin, ctx.theme)
+                : measuredColor(model, kind, ctx.skin, ctx.theme, m.series),
+          })
+        : undefined;
+    return { id: `slot:${model.slots[slot]}`, anchor, ...tip, pips: slotPips };
   };
   const latestTarget = useRef(targetAt);
   latestTarget.current = targetAt;
   const onColumn = useCallback(
-    (slot: number | null, source: ChartHoverSource) =>
-      hover.show(slot == null ? null : latestTarget.current(slot), source),
+    (slot: number | null, source: ChartHoverSource) => {
+      if (source === 'keyboard') {
+        setCursorOn(slot != null);
+      }
+      hover.show(slot == null ? null : latestTarget.current(slot), source);
+    },
     [hover]
   );
   const shownSlot = hover.target
@@ -545,6 +565,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     axis: horizontal ? 'y' : 'x',
     columnAt: slotSpan,
     level,
+    clock: glideClock,
     shown: shownSlot >= 0 ? shownSlot : null,
     onColumn,
   });
@@ -664,7 +685,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
             )
           : null}
       </div>
-      <ChartHoverLayer hover={hover} />
+      <ChartHoverLayer hover={hover} glide clock={glideClock} pips="still" />
       <MarkCursor
         label={summary}
         columns={model.slots.length}

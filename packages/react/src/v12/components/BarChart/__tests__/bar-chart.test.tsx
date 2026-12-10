@@ -406,8 +406,22 @@ describe('the bar chart', () => {
     expect(band.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('puts a pip on the hovered bar, a ring where it is projected', () => {
+  // Catches pips re-appearing on hover by default when not opted in.
+  it('shows no pip on the hovered bar by default', () => {
     mount();
+    const pips = () =>
+      document.querySelectorAll<HTMLElement>('.cds-chart-hover__pip');
+    expect(pips()).toHaveLength(0);
+    over(0);
+    expect(pips()).toHaveLength(0);
+    over(chartMarkCount() - 1);
+    expect(pips()).toHaveLength(0);
+    expect(tip()).not.toBeNull();
+  });
+
+  // Catches the opt-in `pips` prop failing to restore the disc/ring pip on hover.
+  it('puts a pip on the hovered bar when pips is set, a ring where it is projected', () => {
+    mount(propsOf(single.sizes.sm, { pips: true }));
     const pips = () =>
       document.querySelectorAll<HTMLElement>('.cds-chart-hover__pip');
     expect(pips()).toHaveLength(0);
@@ -422,7 +436,100 @@ describe('the bar chart', () => {
     expect(tip()).not.toBeNull();
   });
 
-  it('jumps its band between slots: it fades in once, and never slides', () => {
+  it('glides its tooltip between slots, as the area chart does', () => {
+    mount();
+    over(0);
+    expect(tip()!.hasAttribute('data-glide')).toBe(true);
+  });
+
+  // Catches the pips sliding or popping again: they are still.
+  it('moves its band and its tooltip on one glide clock between two slots, its pips jump', () => {
+    // A page lays what jsdom does not: the band by its shares, the box by its place.
+    const rects = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element) {
+        const el = this as HTMLElement;
+        if (el.classList.contains('cds-bar-chart__band')) {
+          const share = (v: string) => (parseFloat(v) || 0) / 100;
+          return new DOMRect(
+            share(el.style.insetInlineStart) * 600,
+            0,
+            share(el.style.inlineSize) * 600,
+            100
+          );
+        }
+        return new DOMRect(parseFloat(el.style.left) || 0, 0, 100, 40);
+      });
+    try {
+      mount(propsOf(undefined, { pips: true }));
+      over(2);
+      dom.animations.length = 0;
+      over(9);
+      const band = document.querySelector('.cds-bar-chart__band')!;
+      const box = dom.animations.filter(
+        (a) => a.options.id === 'chart-hover-glide'
+      );
+      const bandMoves = dom.animations.filter(
+        (a) => a.el === band && 'transform' in a.keyframes[0]
+      );
+      const pipMoves = dom.animations.filter(
+        (a) => a.options.id === 'chart-hover-pip'
+      );
+      expect(box).toHaveLength(1);
+      expect(bandMoves).toHaveLength(1);
+      // The band's clock is the box's: one time, one curve.
+      expect(bandMoves[0].options.duration).toBe(box[0].options.duration);
+      expect(bandMoves[0].options.easing).toBe(box[0].options.easing);
+      // The pips are still: they jump to the next bar with no motion.
+      expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(
+        1
+      );
+      expect(pipMoves).toHaveLength(0);
+    } finally {
+      rects.mockRestore();
+    }
+  });
+
+  // Catches a pip that scales, slides or pops with its own motion, or that
+  // does not leave with the plot's hover, at each motion level.
+  describe.each(['full', 'reduced', 'none'] as const)(
+    'a still pip at the %s level',
+    (level) => {
+      const leave = () =>
+        act(() => {
+          (chartOf() as unknown as Eventful).trigger('globalout', {});
+        });
+      const pipEl = () =>
+        document.querySelector<HTMLElement>('.cds-chart-hover__pip');
+
+      it('appears and jumps with no motion of its own, and goes with the hover', () => {
+        mount(propsOf(undefined, { pips: true }), level);
+        over(2);
+        const left = pipEl()?.style.left;
+        expect(left).toBeDefined();
+        over(9);
+        expect(pipEl()?.style.left).not.toBe(left);
+        // Every animation on a pip is its fade out, in opacity alone.
+        const own = () =>
+          dom.animations.filter((a) =>
+            (a.el as HTMLElement).classList?.contains('cds-chart-hover__pip')
+          );
+        expect(own()).toHaveLength(0);
+        leave();
+        // A fade where it stands with the tooltip (full) or on the reduced
+        // clock (reduced); at once at none.
+        expect(own()).toHaveLength(level === 'none' ? 0 : 1);
+        for (const a of own()) {
+          expect(a.options.id).toBe('chart-hover-exit');
+          expect(
+            Object.keys(a.keyframes[0]).filter((k) => k !== 'offset')
+          ).toEqual(['opacity']);
+        }
+      });
+    }
+  );
+
+  it('moves its band to the next slot, which jsdom lays no distance to', () => {
     mount();
     const band = document.querySelector<HTMLElement>('.cds-bar-chart__band')!;
     const options = screen.getAllByRole('option');

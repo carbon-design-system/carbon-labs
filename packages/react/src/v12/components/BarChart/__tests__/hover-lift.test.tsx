@@ -14,12 +14,14 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { parseCssColor } from '@carbon-labs/react-util';
+import { fitPip } from '@carbon-labs/react-charts/plot';
 import { barModel, type BarModel } from '../components/model';
 import { barFrame, fillOf, SERIES } from '../components/option';
 import {
   hoverPips,
   liftColor,
   mixColor,
+  pillExtent,
   pipMarks,
   pipValue,
 } from '../components/shared/hoverMark';
@@ -210,6 +212,106 @@ describe('the pips', () => {
     for (const m of ranged) {
       expect(pipValue(m)).toBe(m.point.y);
     }
+  });
+
+  // Catches the 8px pip covering a thin pill: a pill's and a range's pip
+  // fits them (half, at least 4px, at most 8px); a bar's stays the family's.
+  describe('on a pill or a range', () => {
+    const inner = 300 - 20 - 24;
+    const ranged = (low: number, high: number) =>
+      barModel({
+        projection: 'range',
+        series: [
+          {
+            id: 'a',
+            label: 'A',
+            points: [
+              { x: 0, y: 10 },
+              {
+                x: 1,
+                y: (low + high) / 2,
+                low,
+                high,
+                basis: 'projected' as const,
+              },
+              { x: 2, y: 20 },
+              // Pins the axis, so a range's px follow its span alone.
+              { x: 3, y: 40 },
+            ],
+          },
+        ],
+      });
+    const sizes = (model: BarModel, slot: number) =>
+      pipsOf(model, slot).map((p) => p.size);
+    const extentOf = (model: BarModel, slot: number) => {
+      const [mark] = pipMarks(model, slot);
+      return pillExtent(model, mark, inner)!;
+    };
+
+    it('takes half a thin pill, but never under 4px', () => {
+      // The measured pill is 8px tall: its pip is half of it, 4px.
+      const model = ranged(15, 25);
+      expect(pipMarks(model, 0)[0].shape).toBe('pill');
+      expect(extentOf(model, 0)).toBe(8);
+      expect(sizes(model, 0)).toEqual([4]);
+      // A range under 8px tall is thinner than that: the least, 4px.
+      const thin = ranged(19.9, 20.1);
+      expect(extentOf(thin, 1)).toBeLessThan(8);
+      expect(sizes(thin, 1)).toEqual([4]);
+      // One 12px tall takes half of it.
+      const unit = extentOf(ranged(10, 20), 1) / 10;
+      const mid = ranged(20, 20 + 12 / unit);
+      expect(extentOf(mid, 1)).toBeCloseTo(12, 5);
+      expect(sizes(mid, 1)).toEqual([6]);
+    });
+
+    it('keeps the family’s 8px on a pill or a range with room for it', () => {
+      const tall = ranged(5, 35);
+      expect(extentOf(tall, 1)).toBeGreaterThan(16);
+      expect(sizes(tall, 1)).toEqual([8]);
+      // The size is the layer's own: the number is read from one place.
+      expect(fitPip(1000)).toBe(8);
+      expect(fitPip(0)).toBe(4);
+    });
+
+    // Catches a horizontal range reaching the fit with the wrong length:
+    // the value axis runs across the plot there, so a long range keeps 8px.
+    it('fits a horizontal range to its length along the value axis', () => {
+      const horizontal = (low: number, high: number) =>
+        barModel({
+          projection: 'range',
+          orientation: 'horizontal',
+          series: [
+            {
+              id: 'a',
+              label: 'A',
+              points: [
+                { x: 0, y: 10 },
+                {
+                  x: 1,
+                  y: (low + high) / 2,
+                  low,
+                  high,
+                  basis: 'projected' as const,
+                },
+                { x: 2, y: 40 },
+              ],
+            },
+          ],
+        });
+      const tall = horizontal(5, 35);
+      const thin = horizontal(19.9, 20.1);
+      expect(pipsOf(tall, 1).map((p) => p.size)).toEqual([8]);
+      expect(pipsOf(thin, 1).map((p) => p.size)).toEqual([4]);
+      // Its length is read along the plot's width, not its height.
+      const [mark] = pipMarks(tall, 1);
+      expect(pillExtent(tall, mark, 600 - 80 - 40)).toBeGreaterThan(200);
+    });
+
+    it('leaves a bar without one: the layer draws its 8px', () => {
+      const model = barModel(data());
+      expect(pipsOf(model, 1).every((p) => p.size === undefined)).toBe(true);
+    });
   });
 
   // Catches a pip drawn on a plot that has no size yet.

@@ -307,8 +307,16 @@ describe('the pointer', () => {
     point(el, 'pointermove', inFirst(0.05)[0] + 0.5, inFirst(0.05)[1]);
     expect(tip().textContent).toBe(said);
     point(el, 'pointerleave', 0, 0);
-    expect(document.querySelectorAll('.cds-chart-hover__rule')).toHaveLength(0);
+    // The rules keep their places and fade out with the box.
+    expect(
+      document.querySelectorAll('.cds-chart-hover__rule')
+    ).not.toHaveLength(0);
     await vi.waitFor(() => expect(tip().hidden).toBe(true));
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('.cds-chart-hover__rule')).toHaveLength(
+        0
+      )
+    );
   });
 
   it('draws one hairline at the time across every multiple, with a pip on each reading', () => {
@@ -395,18 +403,18 @@ describe('the hover’s lifetime', () => {
       el.dispatchEvent(e);
     });
 
-  it('shows a tapped time again after a tap outside, with the finger never leaving', () => {
+  it('shows a tapped time again after a tap outside, with the finger never leaving', async () => {
     mount();
     const el = screen.getByRole('img');
     tap(el, ...inFirst(0.05));
     expect(rules()).toBeGreaterThan(0);
     tap(document.body, 0, 0);
-    expect(rules()).toBe(0);
+    await vi.waitFor(() => expect(rules()).toBe(0));
     tap(el, ...inFirst(0.05));
     expect(rules()).toBeGreaterThan(0);
   });
 
-  it('keeps a time dismissed after Escape until the pointer leaves', () => {
+  it('keeps a time dismissed after Escape until the pointer leaves', async () => {
     mount();
     const el = screen.getByRole('img');
     const [x, y] = inFirst(0.05);
@@ -415,7 +423,7 @@ describe('the hover’s lifetime', () => {
     act(() => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
-    expect(rules()).toBe(0);
+    await vi.waitFor(() => expect(rules()).toBe(0));
     point(el, 'pointermove', x + 0.5, y);
     expect(rules()).toBe(0);
     point(el, 'pointerleave', 0, 0);
@@ -437,13 +445,13 @@ describe('the hover’s lifetime', () => {
     expect(heading()).toBe(keyed);
   });
 
-  it('lets a pinned time go when it leaves the data', () => {
+  it('lets a pinned time go when it leaves the data', async () => {
     const { rerender } = mount();
     tap(screen.getByRole('img'), ...inFirst(0.0));
     point(screen.getByRole('img'), 'pointerleave', 0, 0);
     expect(rules()).toBeGreaterThan(0);
     rerender(later);
-    expect(rules()).toBe(0);
+    await vi.waitFor(() => expect(rules()).toBe(0));
   });
 });
 

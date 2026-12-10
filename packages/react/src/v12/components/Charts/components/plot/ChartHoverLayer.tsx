@@ -16,10 +16,14 @@ import {
   motionTokens,
   placeOnAnchor,
   snapAnimations,
+  snapClocks,
+  snapFades,
   snapProfileFor,
+  snapProfileOn,
   stepDown,
   usePrefersReducedMotion,
   useSnapSurface,
+  type DurationToken,
   type MotionLevel,
   type StillnessMember,
 } from '@carbon-labs/v12-motion';
@@ -56,21 +60,43 @@ import './hover.scss';
  *             is up, or one left within the stillness window) the next
  *             appears in place with its text changed, box and text in one
  *             frame; the last snaps out with its text held until it has
- *             gone, so the box closes full and not as an empty pill (the
- *             rules and pips go with the pointer, as they always have)
+ *             gone, so the box closes full and not as an empty pill; the
+ *             rules and pips stay where they are and fade out with it, on
+ *             the box's own exit (below)
  *   glide     opt-in (`glide`, off by default): while the run is warm the
  *             tooltip's box moves and resizes to the next reading, its text
- *             leaves and the next comes in (out over the first half, in over
- *             the second), and a slid pip travels with it, all on one clock
- *             per move: the step for the distance the box has left
- *             (`durationStepForDistance`, held to `MULTI_BODY_CAP`) on the
- *             hover's slide curve. A move that turns the box round mid-move
- *             starts from where it is and takes the step of what is left.
- *             The first tooltip and the last still snap in and out, and the
- *             exit keeps its text. Reduced: the box lands at once and the
- *             text crosses over on the reduced fade; none: at once
- *   pips      `still` (default): the pip appears, jumps and goes with the
- *             pointer. `pop`: it scales and fades in from its reading when a
+ *             changes in the first frame and holds still in the moving box
+ *             (never blank, half-swapped or reflowed: the box is never
+ *             smaller than the text it holds, so it grows at once and shrinks
+ *             on the clock), and the slid pips and rules travel with it, all
+ *             on one clock per move: the step for the distance the box has
+ *             left (`durationStepForDistance`, held to `MULTI_BODY_CAP`) on
+ *             the hover's slide curve. A reading that comes while the box is
+ *             moving starts from where it is, takes the step of what is left,
+ *             and, as a body already in motion does not ease in from rest, the
+ *             entrance's decelerating curve. The first tooltip and the last
+ *             still snap in and out, and the exit keeps its text. Reduced and
+ *             none: the box lands at once, the text and all. The glide is the
+ *             same for every way onto a reading (pointer, keyboard cursor, a
+ *             tap's pin, forced colors). A plot that draws and moves a mark
+ *             itself, such as a column's band, reads the glide's clock (`clock`)
+ *             and moves on it too; at reduced and none that mark lands at once
+ *             with the box
+ *   exit      the last tooltip's rules and pips (a plot whose pips are
+ *             `still`; the `pop` and `slide` pips have their own exit, below;
+ *             the rules `ChartHoverRules` lays under the marks fade the same
+ *             way) hold their places and fade out with the box on its exit
+ *             clock: the same time, the same hold and the same fade as the
+ *             box's own opacity, read from the box's snap profile. A reading
+ *             that comes back while they fade takes them, and the box, up
+ *             again from the opacity they have, on the box's fade (no jump to
+ *             full); a second exit starts from it. Between readings nothing
+ *             changes: they jump, in place. Reduced: a fade in place on the
+ *             reduced clock; none: they go at once. A change of props while
+ *             they fade does not cut the fade short, and unmounting puts it
+ *             away
+ *   pips      `still` (default): the pip appears and jumps; it fades out with
+ *             the box on the last exit (above). `pop`: it scales and fades in from its reading when a
  *             run opens (`fast-02`) and out a step faster; between readings it
  *             jumps. `slide`: `pop`, and between readings it slides on the
  *             glide's clock, with no pop while warm. Reduced: a fade on the
@@ -80,8 +106,9 @@ import './hover.scss';
  *             edges don't cut it
  *   direction the plot stays left to right; the tooltip's text follows the
  *             page round the plot
- *   reduced   at the reduced level and `none`, everything appears and goes
- *             in one frame
+ *   reduced   at the reduced level and `none`, the box appears and goes in one
+ *             frame; the rules and pips appear with it, and fade out in place
+ *             at reduced
  *   forced    the rule and the band in CanvasText, the pip in Highlight, the
  *             tooltip edged in CanvasText (hover.scss)
  * ========================================================================== */
@@ -92,13 +119,33 @@ const TOOLTIPS = createStillness();
 /** A pip's radius: the family's line pip. */
 const PIP_RADIUS = linePipRadius(LINE_WIDTH);
 
+/** The least a pip is drawn at, px: below it the series color is not seen. */
+const PIP_LEAST = 4;
+
+/**
+ * The diameter of a pip on a mark that is only `extent` px long where the pip
+ * sits (a thin pill): the family's pip (8px) where the mark has room, about
+ * half the mark where it has not, and never under 4px. The one place the
+ * family's size is read from, so a mark's pip and the layer's agree.
+ *
+ * @param extent The mark's length along the value axis, px.
+ * @returns The pip's diameter, px.
+ */
+export function fitPip(extent: number): number {
+  return Math.max(PIP_LEAST, Math.min(2 * PIP_RADIUS, extent / 2));
+}
+
 /** How a plot's pips move: not at all, popping in and out, or sliding between readings too. */
 export type ChartPipMotion = 'still' | 'pop' | 'slide';
 
 /** The animations' ids: the box's glide, the text's swap and a pip's move, so each can be found and stopped. */
 const GLIDE_ID = 'chart-hover-glide';
 const SWAP_ID = 'chart-hover-swap';
+const RULE_ID = 'chart-hover-rule';
 const PIP_ID = 'chart-hover-pip';
+/** The last exit's fade of a rule or a pip, and the climb back when a reading returns mid-fade. */
+const EXIT_ID = 'chart-hover-exit';
+const RETURN_ID = 'chart-hover-return';
 
 /** A pip pops in over this step and out a step faster; it starts this share of its size. */
 const PIP_IN = 'fast-02';
@@ -106,6 +153,31 @@ const PIP_FROM = 0.4;
 
 /** The glide's curve: the hover's slide. */
 const glideCurve = () => chartCurve(CHART_DESIGN.hover.slideEasing).css;
+
+/**
+ * The curve of a glide that turns a box already in motion: it does not ease
+ * in from rest, it carries on and slows to the new reading (the entrance's
+ * curve), so a run of readings is followed and not trailed.
+ */
+const carryCurve = () =>
+  chartCurve({ name: 'entrance', mode: 'productive' }).css;
+
+/**
+ * A move that turns one already in hand starts a frame in. An animation shows
+ * its first frame at its start, so a reading that came every frame, each
+ * turning the move before, would start every move at its first frame and the
+ * box would not leave its place until the pointer stopped. Starting a frame
+ * in, each turn is a frame further on.
+ */
+const CARRY_LEAD: DurationToken = 'frame';
+
+/**
+ * How the text changes in a glide: `now` in the first frame, in place (the
+ * box moves, the text holds still in it, whole); `cross` fades the leaving
+ * text out as the next fades in, over the glide's clock.
+ */
+type SwapMode = 'now' | 'cross';
+const SWAP_MODE: SwapMode = 'now';
 
 /**
  * The glide's clock for a move: the step for the distance the box has left,
@@ -119,6 +191,167 @@ export function glideMs(distance: number): number {
     motionTokens.duration[durationStepForDistance(distance)],
     motionTokens.duration[MULTI_BODY_CAP]
   );
+}
+
+/**
+ * The clock of the glide a layer just began, for what the plot draws that
+ * goes with the box (a column's band): the same time, the same curve and the
+ * same lead-in, so the box and what moves with it arrive together. The layer
+ * clears it each time its reading changes and writes it only when it glides,
+ * so a plot that finds it empty puts its mark where it goes without travel.
+ */
+export interface ChartGlideClock {
+  /** The glide's time, ms. */
+  ms: number;
+  /** Its curve, as CSS. */
+  easing: string;
+  /** How far in the move starts, ms: a move that turns one in hand starts a frame in. */
+  lead: number;
+}
+
+/** The box's exit clock, ms: the whole exit, and the fade at its end. */
+export interface ExitClock {
+  ms: number;
+  fade: number;
+}
+
+/** The animations a layer has running, so that unmounting can put them away. */
+type Live = Set<Animation>;
+
+/**
+ * Keeps an animation in a layer's set while it runs.
+ *
+ * @param a The animation.
+ * @param live The layer's set.
+ * @returns The animation.
+ */
+function keep(a: Animation, live: Live): Animation {
+  live.add(a);
+  const gone = () => {
+    live.delete(a);
+  };
+  a.finished.then(gone, gone);
+  return a;
+}
+
+/**
+ * Fades elements out, from the opacity each has: on the box's own curve at
+ * the full level (it holds its opacity, then falls linearly over the box's
+ * fade, the same frames), on the reduced clock at reduced.
+ *
+ * @param nodes The elements.
+ * @param l The motion level (not `none`).
+ * @param clock The box's exit clock (used at full).
+ * @param live The layer's running animations.
+ * @returns The animations, one per element.
+ */
+function fadeNodes(
+  nodes: HTMLElement[],
+  l: MotionLevel,
+  clock: ExitClock,
+  live: Live
+): Animation[] {
+  const reducedFade = resolveChartMotion('reduced').fade;
+  return nodes.map((node) => {
+    const o0 = opacityOf(node);
+    animationsOf(node, EXIT_ID).forEach((a) => a.cancel());
+    animationsOf(node, RETURN_ID).forEach((a) => a.cancel());
+    if (l !== 'full') {
+      return keep(
+        node.animate([{ opacity: o0 }, { opacity: 0 }], {
+          id: EXIT_ID,
+          duration: reducedFade.durationMs,
+          easing: reducedFade.css,
+          fill: 'forwards',
+        }),
+        live
+      );
+    }
+    const tail = clock.fade * o0;
+    const hold = clock.ms > 0 ? 1 - tail / clock.ms : 0;
+    return keep(
+      node.animate(
+        hold > 0
+          ? [
+              { opacity: o0, offset: 0 },
+              { opacity: o0, offset: hold },
+              { opacity: 0, offset: 1 },
+            ]
+          : [{ opacity: o0 }, { opacity: 0 }],
+        {
+          id: EXIT_ID,
+          duration: clock.ms,
+          easing: 'linear',
+          fill: 'forwards',
+        }
+      ),
+      live
+    );
+  });
+}
+
+/**
+ * Takes an element back up to full from the opacity it has, on the box's fade
+ * at the full level and the reduced fade at reduced: a reading that returns
+ * while the last one fades out, with no flash to full.
+ *
+ * @param node The element.
+ * @param from Its opacity now.
+ * @param l The motion level (not `none`).
+ * @param clock The box's exit clock (used at full).
+ * @param live The layer's running animations.
+ */
+function climbNode(
+  node: HTMLElement,
+  from: number,
+  l: MotionLevel,
+  clock: ExitClock,
+  live: Live
+): void {
+  if (from >= 1 || l === 'none' || typeof node.animate !== 'function') {
+    return;
+  }
+  const reducedFade = resolveChartMotion('reduced').fade;
+  keep(
+    node.animate([{ opacity: from }, { opacity: 1 }], {
+      id: RETURN_ID,
+      duration: l === 'full' ? clock.fade : reducedFade.durationMs,
+      easing: l === 'full' ? 'linear' : reducedFade.css,
+    }),
+    live
+  );
+}
+
+/**
+ * The clock the box's own exit takes: its length, and how much of the end of
+ * it the opacity falls over (the box holds its opacity, then fades; the
+ * snap's rule, from its profile).
+ *
+ * @param el The tooltip (none: the profile's own clock, which a layer that
+ *   has no box, the rules under the marks, reads).
+ * @param origin Where the box opened from.
+ * @returns The clock, ms: the whole exit, and the fade at its end.
+ */
+export function boxExitClock(
+  el: HTMLElement | null,
+  origin: { x: number; y: number } | null
+): ExitClock {
+  const profile = snapProfileFor('chartTooltip');
+  const at = origin ?? undefined;
+  const ms = snapClocks(snapProfileOn(profile, el, at), 'out').ms;
+  const token = snapFades(profile, el, at).out;
+  return { ms, fade: Math.min(ms, token ? motionTokens.duration[token] : ms) };
+}
+
+/**
+ * An element's opacity now, 0 to 1 (1 where it can't be read).
+ *
+ * @param el The element.
+ * @returns The opacity.
+ */
+function opacityOf(el: Element): number {
+  const v = parseFloat(getComputedStyle(el).opacity);
+  return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
 }
 
 /** A box in the viewport, px. */
@@ -261,6 +494,12 @@ export interface ChartHoverLayerProps {
   glide?: boolean;
   /** How the pips move (`still` by default; see the file's notes). */
   pips?: ChartPipMotion;
+  /**
+   * Where the layer writes the clock of each glide, for a mark the plot
+   * draws and moves itself (a column's band); read it in the same commit,
+   * after the layer's own effect.
+   */
+  clock?: { current: ChartGlideClock | null };
 }
 
 /** The rules, pips and tooltip of a plot's hover: lay it over the plot. */
@@ -270,12 +509,25 @@ export function ChartHoverLayer({
   rules: drawRules = true,
   glide = false,
   pips: pipMode = 'still',
+  clock,
 }: ChartHoverLayerProps) {
   const { target, plot } = hover;
   const tip = useRef<HTMLSpanElement>(null);
   const textEl = useRef<HTMLSpanElement>(null);
   const ghostEl = useRef<HTMLSpanElement>(null);
   const pipEls = useRef<(HTMLSpanElement | null)[]>([]);
+  const ruleEls = useRef<(HTMLSpanElement | null)[]>([]);
+  // The last reading, whose rules and pips stay drawn (where they were) while
+  // they fade out with the box; cleared once they have gone.
+  const linger = useRef<ChartHoverTarget | null>(null);
+  // Which exit's fade is the live one: a reading that returns ends it.
+  const exitSeq = useRef(0);
+  // Whether a fade is running now, and the animations the layer has running
+  // (put away at unmount), and whether it is mounted (no state set after).
+  const fadeLive = useRef(false);
+  const live = useRef<Live>(new Set());
+  const mounted = useRef(true);
+  const [, redraw] = useState(0);
   const reduced = usePrefersReducedMotion();
   const level = useRef<MotionLevel>('full');
   // The last target, whose text the box keeps while it closes: the surface
@@ -288,6 +540,17 @@ export function ChartHoverLayer({
   // Where the box last settled (viewport px), and where each pip was laid (plot px).
   const settled = useRef<Box | null>(null);
   const laid = useRef<{ x: number; y: number }[]>([]);
+  // Where each rule was laid (px in the plot), for the rules that travel.
+  const ruleLaid = useRef<number[]>([]);
+  /** The rules the plot draws under its marks (`ChartHoverRules`), which travel with this layer's glide. */
+  const underRules = () =>
+    plot.current
+      ? [
+          ...plot.current.querySelectorAll<HTMLElement>(
+            '.cds-chart-hover--under .cds-chart-hover__rule'
+          ),
+        ]
+      : [];
   const surface = useSnapSurface(tip, {
     profile: () => snapProfileFor('chartTooltip'),
     show: (el) => setVisible(el, true),
@@ -351,42 +614,146 @@ export function ChartHoverLayer({
     }
   };
 
+  /** The rules and pips that fade with the last exit: the rules, and the pips where they are still. */
+  const fading = () => [
+    ...ruleEls.current.filter((el): el is HTMLSpanElement => !!el),
+    ...(pipMode === 'still' ? livePips() : []),
+  ];
+
+  /** Draws the rules and pips no more, once they have gone. */
+  const clearLinger = () => {
+    if (!mounted.current || linger.current === null) {
+      return;
+    }
+    linger.current = null;
+    redraw((n) => n + 1);
+  };
+
+  /**
+   * The last exit: the rules and pips fade out where they are, on the box's
+   * exit clock (its hold and its fade, the same frames), on the reduced clock
+   * at reduced, and not at all at none, where they go at once.
+   *
+   * @param el The tooltip.
+   */
+  const fadeAway = (el: HTMLElement) => {
+    const seq = ++exitSeq.current;
+    const l = level.current;
+    const nodes = fading().filter((n) => typeof n.animate === 'function');
+    if (l === 'none' || !nodes.length) {
+      fadeLive.current = false;
+      clearLinger();
+      return;
+    }
+    fadeLive.current = true;
+    const runs = fadeNodes(
+      nodes,
+      l,
+      boxExitClock(el, surface.origin()),
+      live.current
+    );
+    const done = () => {
+      if (seq !== exitSeq.current) {
+        return;
+      }
+      fadeLive.current = false;
+      if (up.current === null) {
+        clearLinger();
+      }
+    };
+    Promise.all(runs.map((a) => a.finished)).then(done, done);
+  };
+
+  /**
+   * A reading comes back while the rules and pips fade: they climb from the
+   * opacity they have, with no flash to full.
+   *
+   * @param el The tooltip.
+   */
+  const bringBack = (el: HTMLElement) => {
+    exitSeq.current++;
+    fadeLive.current = false;
+    const l = level.current;
+    for (const node of fading()) {
+      const going = animationsOf(node, EXIT_ID);
+      if (!going.length) {
+        continue;
+      }
+      const o = opacityOf(node);
+      going.forEach((a) => a.cancel());
+      climbNode(node, o, l, boxExitClock(el, surface.origin()), live.current);
+    }
+    // Pips that pop out on their own exit (`pop`, `slide`) climb from the
+    // opacity they have too; `showPips` then puts the pop away. Only a pop
+    // still running is a mid-exit: one that has finished leaves its fill
+    // (opacity 0) on the pip, and a reading that returns then appears as it
+    // always did.
+    if (pipMode !== 'still') {
+      for (const node of livePips()) {
+        if (
+          animationsOf(node, PIP_ID).some(
+            (a) => a.playState !== 'finished' && a.playState !== 'idle'
+          )
+        ) {
+          climbNode(
+            node,
+            opacityOf(node),
+            l,
+            boxExitClock(el, surface.origin()),
+            live.current
+          );
+        }
+      }
+    }
+  };
+
   /**
    * The glide: the box from where it is (a move in hand included) to where it
-   * is laid, its text out and in, and the slid pips, on one clock.
+   * is laid, the slid pips and rules, and the text, on one clock.
    *
    * @param el The tooltip.
    * @param from Where the box was, and its size.
-   * @param next The target's pips.
+   * @param next The target's pips and the rules' places.
+   * @param carry A move was in hand: the box is turned from where it is.
    */
   const glideTo = (
     el: HTMLElement,
     from: Box,
-    next: readonly { x: number; y: number }[]
+    next: { pips: readonly { x: number; y: number }[]; rules: number[] },
+    carry: boolean
   ) => {
     const text = textEl.current;
     const ghost = ghostEl.current;
     const l = level.current;
-    // The text in the box takes the clock's second half, the one leaving the first.
-    const swap = (ms: number, halves: boolean) => {
-      if (!text || !ghost || ms <= 0 || typeof text.animate !== 'function') {
+    // The text that leaves fades out as the next fades in (`cross`); in `now`
+    // it has changed in the commit and nothing is animated.
+    const swap = (ms: number) => {
+      if (!text) {
+        return;
+      }
+      animationsOf(text, SWAP_ID).forEach((a) => a.cancel());
+      if (ghost) {
+        animationsOf(ghost, SWAP_ID).forEach((a) => a.cancel());
+      }
+      if (
+        SWAP_MODE !== 'cross' ||
+        !ghost ||
+        ms <= 0 ||
+        typeof text.animate !== 'function'
+      ) {
         return;
       }
       const easing = glideCurve();
-      const out = halves ? ms / 2 : ms;
       const shown = parseFloat(getComputedStyle(text).opacity);
       const starts = Number.isFinite(shown) ? shown : 1;
-      animationsOf(ghost, SWAP_ID).forEach((a) => a.cancel());
-      animationsOf(text, SWAP_ID).forEach((a) => a.cancel());
       ghost.animate([{ opacity: starts }, { opacity: 0 }], {
         id: SWAP_ID,
-        duration: out,
+        duration: ms,
         easing,
       });
       text.animate([{ opacity: 0 }, { opacity: 1 }], {
         id: SWAP_ID,
-        duration: out,
-        delay: halves ? ms - out : 0,
+        duration: ms,
         easing,
         fill: 'backwards',
       });
@@ -395,29 +762,47 @@ export function ChartHoverLayer({
       return;
     }
     if (l === 'reduced') {
-      // No travel: the box is where it goes, and the text crosses over on
-      // the reduced fade.
-      swap(resolveChartMotion('reduced').fade.durationMs, false);
+      // No travel: the box is where it goes and the text is the next's.
+      swap(resolveChartMotion('reduced').fade.durationMs);
       return;
     }
+    /** Starts a turned move a frame in. */
+    const lead = (a: Animation) => {
+      if (carry) {
+        a.currentTime = motionTokens.duration[CARRY_LEAD];
+      }
+    };
     const to = el.getBoundingClientRect();
     const dx = from.x - to.x;
     const dy = from.y - to.y;
     const ms = glideMs(Math.hypot(dx, dy));
-    const easing = glideCurve();
+    // A box already in motion carries on and slows; one from rest eases in.
+    const easing = carry ? carryCurve() : glideCurve();
+    if (clock) {
+      clock.current = {
+        ms,
+        easing,
+        lead: carry ? motionTokens.duration[CARRY_LEAD] : 0,
+      };
+    }
+    // The box is never smaller than the text it holds: it grows at once to
+    // the larger of the two and shrinks to the new one on the clock.
+    const wide = Math.max(from.w, el.offsetWidth);
+    const high = Math.max(from.h, el.offsetHeight);
     const grew =
-      Math.abs(from.w - el.offsetWidth) > 0.5 ||
-      Math.abs(from.h - el.offsetHeight) > 0.5;
+      Math.abs(wide - el.offsetWidth) > 0.5 ||
+      Math.abs(high - el.offsetHeight) > 0.5;
     if (typeof el.animate === 'function' && (dx || dy || grew)) {
       el.dataset.gliding = '';
       const box = el.animate(
         {
           translate: [`${dx}px ${dy}px`, '0px 0px'],
-          width: [`${from.w}px`, `${el.offsetWidth}px`],
-          height: [`${from.h}px`, `${el.offsetHeight}px`],
+          width: [`${wide}px`, `${el.offsetWidth}px`],
+          height: [`${high}px`, `${el.offsetHeight}px`],
         },
         { id: GLIDE_ID, duration: ms, easing }
       );
+      lead(box);
       // The box is clipped to itself while it moves, so no text shows outside it.
       const done = () => {
         if (!animationsOf(el, GLIDE_ID).length) {
@@ -426,24 +811,50 @@ export function ChartHoverLayer({
       };
       box.finished.then(done, done);
     }
-    swap(ms, true);
+    swap(ms);
+    /** Slides an element from where it was laid to where it is, on the box's clock. */
+    const slide = (
+      node: HTMLElement,
+      id: string,
+      a: { x: number; y: number },
+      b: { x: number; y: number }
+    ) => {
+      const now = shiftOf(node);
+      const sx = a.x - b.x + now.x;
+      const sy = a.y - b.y + now.y;
+      animationsOf(node, id).forEach((m) => m.cancel());
+      if (Math.abs(sx) > 0.25 || Math.abs(sy) > 0.25) {
+        lead(
+          node.animate(
+            { translate: [`${sx}px ${sy}px`, '0px 0px'] },
+            { id, duration: ms, easing }
+          )
+        );
+      }
+    };
     if (pipMode === 'slide') {
       const was = laid.current;
       livePips().forEach((pip, i) => {
         const a = was[i];
-        const b = next[i];
-        if (!a || !b || typeof pip.animate !== 'function') {
-          return;
+        const b = next.pips[i];
+        if (a && b && typeof pip.animate === 'function') {
+          slide(pip, PIP_ID, a, b);
         }
-        const now = shiftOf(pip);
-        const sx = a.x - b.x + now.x;
-        const sy = a.y - b.y + now.y;
-        animationsOf(pip, PIP_ID).forEach((m) => m.cancel());
-        if (Math.abs(sx) > 0.25 || Math.abs(sy) > 0.25) {
-          pip.animate(
-            { translate: [`${sx}px ${sy}px`, '0px 0px'] },
-            { id: PIP_ID, duration: ms, easing }
-          );
+      });
+    }
+    // The rules are the reading's: they travel with its pips and its box.
+    const wasRules = ruleLaid.current;
+    for (const nodes of [ruleEls.current, underRules()]) {
+      nodes.forEach((rule, i) => {
+        const a = wasRules[i];
+        const b = next.rules[i];
+        if (
+          rule &&
+          a != null &&
+          b != null &&
+          typeof rule.animate === 'function'
+        ) {
+          slide(rule, RULE_ID, { x: a, y: 0 }, { x: b, y: 0 });
         }
       });
     }
@@ -527,21 +938,36 @@ export function ChartHoverLayer({
   useLayoutEffect(() => {
     const el = tip.current;
     const box = plot.current;
+    if (clock) {
+      clock.current = null;
+    }
     if (!el) {
       return;
     }
     if (key === null || anchorX == null || anchorY == null || !box) {
       if (up.current === null) {
+        // Closed already: a fade in hand runs on (a change to `reduced`,
+        // `glide`, `pips`, the plot or the surface does not cut it short).
+        if (!fadeLive.current) {
+          clearLinger();
+        }
         return;
       }
       up.current = null;
       animationsOf(el, GLIDE_ID).forEach((a) => a.cancel());
+      for (const rule of [...ruleEls.current, ...underRules()]) {
+        if (rule) {
+          animationsOf(rule, RULE_ID).forEach((a) => a.cancel());
+        }
+      }
       // The text that is held is whole while the box closes: a swap that was
       // part way through is put away, not left faded or blank.
       animationsOf(el, SWAP_ID).forEach((a) => a.cancel());
+      animationsOf(el, RETURN_ID).forEach((a) => a.cancel());
       delete el.dataset.gliding;
       TOOLTIPS.leave(member.current);
       popOut();
+      fadeAway(el);
       if (level.current === 'full') {
         void surface.close();
       } else {
@@ -573,13 +999,21 @@ export function ChartHoverLayer({
     const was = up.current;
     up.current = key;
     const next = target?.pips ?? [];
-    const remember = () => {
+    const nextRules = (target?.rules ?? []).map((r) => Math.round(r.x - 0.5));
+    /**
+     * Notes where the box is laid and how big it is at rest. A glide's
+     * animation holds the box at its first frame's size (the larger of the
+     * two) until it ends, so a size read after `glideTo` is not the resting
+     * one: the glide's caller passes the size it read before animating.
+     */
+    const remember = (size?: { w: number; h: number }) => {
       laid.current = next.map((p) => ({ x: p.x, y: p.y }));
+      ruleLaid.current = nextRules;
       settled.current = {
         x: parseFloat(el.style.left) || 0,
         y: parseFloat(el.style.top) || 0,
-        w: el.offsetWidth,
-        h: el.offsetHeight,
+        w: size?.w ?? el.offsetWidth,
+        h: size?.h ?? el.offsetHeight,
       };
     };
     if (was !== null) {
@@ -598,19 +1032,33 @@ export function ChartHoverLayer({
         : old;
       animationsOf(el, GLIDE_ID).forEach((a) => a.cancel());
       place(el);
+      // The resting size, read before the glide animates the box's size.
+      const resting = { w: el.offsetWidth, h: el.offsetHeight };
       if (from) {
-        glideTo(el, from, next);
+        glideTo(el, from, { pips: next, rules: nextRules }, moving);
       }
-      remember();
+      remember(resting);
       return;
     }
     level.current = levelAt(box, reduced);
     setDir(pageDirection(box));
+    bringBack(el);
     showPips();
     const still = TOOLTIPS.warm(member.current);
     TOOLTIPS.claim(member.current);
+    // A box that is closing has the opacity it has: it climbs from there on
+    // the same clock as the rules and pips, not a jump to full.
+    const boxFrom =
+      level.current === 'full' && surface.leaving() ? opacityOf(el) : 1;
     if (still || level.current !== 'full') {
       surface.set(true);
+      climbNode(
+        el,
+        boxFrom,
+        level.current,
+        boxExitClock(el, surface.origin()),
+        live.current
+      );
       place(el);
       remember();
       if (!still) {
@@ -668,14 +1116,24 @@ export function ChartHoverLayer({
     shown.current = target;
   });
 
-  // Unmounting: nothing stays claimed.
+  // Unmounting: nothing stays claimed, nothing keeps running, and nothing
+  // sets state after.
   useLayoutEffect(() => {
     const self = member.current;
-    return () => TOOLTIPS.gone(self);
+    const running = live.current;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      exitSeq.current++;
+      running.forEach((a) => a.cancel());
+      running.clear();
+      TOOLTIPS.gone(self);
+    };
   }, []);
 
   if (target) {
     held.current = target;
+    linger.current = target;
   }
   // The reading the text in the box came from, shown as the leaving text: the
   // one committed before this render's, kept until the next change. Written
@@ -685,9 +1143,11 @@ export function ChartHoverLayer({
       ? shown.current
       : left.current;
   const content = target ?? held.current;
-  const rules = drawRules ? (target?.rules ?? []) : [];
+  // The last reading's rules and pips stay drawn, where they were, while they fade out.
+  const drawn = target ?? linger.current;
+  const rules = drawRules ? (drawn?.rules ?? []) : [];
   // Where pips move, they stay drawn while they go out.
-  const pips = (pipMode === 'still' ? target : content)?.pips ?? [];
+  const pips = (pipMode === 'still' ? drawn : content)?.pips ?? [];
   return (
     // Hidden from assistive technology: the keyboard cursor names each
     // position itself, so the tooltip would only say it twice.
@@ -695,6 +1155,9 @@ export function ChartHoverLayer({
       {rules.map((r, i) => (
         <span
           key={`rule:${i}`}
+          ref={(node) => {
+            ruleEls.current[i] = node;
+          }}
           className="cds-chart-hover__rule"
           style={{
             left: Math.round(r.x - 0.5),
@@ -712,10 +1175,10 @@ export function ChartHoverLayer({
           className="cds-chart-hover__pip"
           data-projected={p.projected ? '' : undefined}
           style={{
-            left: p.x - PIP_RADIUS,
-            top: p.y - PIP_RADIUS,
-            width: 2 * PIP_RADIUS,
-            height: 2 * PIP_RADIUS,
+            left: p.x - (p.size ?? 2 * PIP_RADIUS) / 2,
+            top: p.y - (p.size ?? 2 * PIP_RADIUS) / 2,
+            width: p.size ?? 2 * PIP_RADIUS,
+            height: p.size ?? 2 * PIP_RADIUS,
             color: p.color,
           }}
         />
@@ -733,7 +1196,7 @@ export function ChartHoverLayer({
         <span ref={textEl} className="sel__tip-text">
           {content ? <HoverContent target={content} /> : null}
         </span>
-        {glide ? (
+        {glide && SWAP_MODE === 'cross' ? (
           <span
             ref={ghostEl}
             className="cds-chart-hover__ghost"
@@ -756,17 +1219,102 @@ export interface ChartHoverRulesProps {
  * The hover's rules, for a plot that draws them under its marks: lay it
  * under the plot's canvas, with `ChartHoverLayer`'s `rules` off. The marks'
  * own fills then lie over the rule as they do over the ground, so the rule
- * keeps its step off whatever is behind it.
+ * keeps its step off whatever is behind it. On the last exit the rules stay
+ * where they are and fade with the box on its exit clock (the layer's own
+ * rules do the same), and a reading that returns mid-fade takes them up from
+ * the opacity they have.
  */
 export function ChartHoverRules({ hover, className }: ChartHoverRulesProps) {
-  const rules = hover.target?.rules ?? [];
+  const target = hover.target;
+  const key = target?.id ?? null;
+  const root = useRef<HTMLDivElement>(null);
+  const ruleEls = useRef<(HTMLSpanElement | null)[]>([]);
+  const reduced = usePrefersReducedMotion();
+  // The last reading, whose rules stay drawn while they fade out with the
+  // box (the layer's own exit); and what the layer keeps for the fade.
+  const linger = useRef<ChartHoverTarget | null>(null);
+  const shown = useRef(false);
+  const exitSeq = useRef(0);
+  const live = useRef<Live>(new Set());
+  const mounted = useRef(true);
+  const [, redraw] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = root.current;
+    const running = live.current;
+    mounted.current = true;
+    const nodes = () =>
+      ruleEls.current.filter((n): n is HTMLSpanElement => !!n);
+    const clear = () => {
+      if (mounted.current && linger.current !== null) {
+        linger.current = null;
+        redraw((n) => n + 1);
+      }
+    };
+    const l = levelAt(el, reduced);
+    const clock = boxExitClock(null, null);
+    if (key !== null) {
+      if (!shown.current) {
+        // A reading that returns while the last one fades climbs from the
+        // opacity the rules have.
+        shown.current = true;
+        exitSeq.current++;
+        for (const node of nodes()) {
+          const going = animationsOf(node, EXIT_ID);
+          if (going.length) {
+            const o = opacityOf(node);
+            going.forEach((a) => a.cancel());
+            climbNode(node, o, l, clock, running);
+          }
+        }
+      }
+    } else if (shown.current) {
+      // The last exit: the rules fade out where they are, on the box's clock.
+      shown.current = false;
+      const seq = ++exitSeq.current;
+      const fading = nodes().filter((n) => typeof n.animate === 'function');
+      if (l === 'none' || !fading.length) {
+        clear();
+      } else {
+        const done = () => {
+          if (seq === exitSeq.current) {
+            clear();
+          }
+        };
+        Promise.all(
+          fadeNodes(fading, l, clock, running).map((a) => a.finished)
+        ).then(done, done);
+      }
+    }
+    // A change to `reduced` while a fade runs does not cut it short: only a
+    // change of reading does anything.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useLayoutEffect(() => {
+    const running = live.current;
+    return () => {
+      mounted.current = false;
+      exitSeq.current++;
+      running.forEach((a) => a.cancel());
+      running.clear();
+    };
+  }, []);
+
+  if (target) {
+    linger.current = target;
+  }
+  const rules = (target ?? linger.current)?.rules ?? [];
   return (
     <div
+      ref={root}
       className={cx('cds-chart-hover', 'cds-chart-hover--under', className)}
       aria-hidden="true">
       {rules.map((r, i) => (
         <span
           key={`rule:${i}`}
+          ref={(node) => {
+            ruleEls.current[i] = node;
+          }}
           className="cds-chart-hover__rule"
           style={{
             left: Math.round(r.x - 0.5),

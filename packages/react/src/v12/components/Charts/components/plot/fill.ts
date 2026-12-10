@@ -21,6 +21,10 @@
 //              chart just drew, so the texture is never a frame behind a
 //              moving mark; `redraw` draws between paints
 //
+//   lens       a family may opt in to the dot field (`lens.ts`): the pointer
+//              over a dotted mark pushes that mark's own dots out from it. The
+//              surface is handed the field's pulse with every draw
+//
 // A list of marks returned again by identity, with the same look and size,
 // is not drawn twice.
 
@@ -35,10 +39,12 @@ import {
   detectGpu,
   type BandFill,
   type BandFillParams,
+  type BandFillPulse,
   type CpuBandFill,
   type FillShape,
 } from '@carbon-labs/v12-motion/gpu';
 import { CHART_DESIGN } from '../design';
+import { createLens, type PlotLens } from './lens';
 import type { PlotChart } from './runtime';
 
 /** The surface a fill draws on; `none` when the chart has no slot for one. */
@@ -62,6 +68,12 @@ export interface PlotFillOptions {
   renderer?: 'auto' | 'cpu';
   /** Called when the surface changes, with why it isn't WebGL. */
   onTier?: (tier: FillTier, reason: string) => void;
+  /**
+   * Opts the fill in to the dot field under the pointer. Read live: whether
+   * it may run now (the motion level, the keyboard cursor, a tap's pin).
+   * Left out, the fill's marks never move.
+   */
+  lens?: () => boolean;
 }
 
 /** A chart's fill. */
@@ -76,6 +88,8 @@ export interface PlotFill {
    * on this surface: on the 2D canvas, past the family's count.
    */
   steps(projectedMarks: number): boolean;
+  /** Reads `lens` again: it changed from allowed to not, or back. */
+  refreshLens(): void;
   dispose(): void;
 }
 
@@ -97,8 +111,13 @@ export function createPlotFill(
   const layer: FillLayer | null = createFillLayer(chart);
   let surface: Surface | null = null;
   let reason = layer ? '' : 'no-fill-slot';
-  let drawn: { shapes: readonly FillShape[]; key: string } | null = null;
+  let drawn: {
+    shapes: readonly FillShape[];
+    key: string;
+    params: BandFillParams;
+  } | null = null;
   let disposed = false;
+  let lens: PlotLens | null = null;
 
   const tierOf = (): FillTier => surface?.tier ?? 'none';
   const report = () => options.onTier?.(tierOf(), reason);
@@ -180,6 +199,7 @@ export function createPlotFill(
     const shapes = look ? options.shapes(chart) : null;
     if (!look || !shapes?.length) {
       drawn = null;
+      lens?.marksChanged();
       fill.clear();
       return;
     }
@@ -190,10 +210,42 @@ export function createPlotFill(
     if (drawn?.shapes === shapes && drawn.key === key && !sized) {
       return;
     }
+    if (drawn && drawn.shapes.length !== shapes.length) {
+      lens?.marksChanged();
+    }
     fill.setParams(params);
     fill.setShape({ kind: 'shapes', shapes });
+    if (lens) {
+      fill.setPulse(lens.pulse());
+    }
     fill.draw();
-    drawn = { shapes, key };
+    drawn = { shapes, key, params };
+  };
+
+  /** The marks the lens may move: a lattice's, as last drawn. */
+  const lensMarks = () => {
+    if (
+      !drawn ||
+      (drawn.params.texture !== 'dots' && drawn.params.texture !== 'cells')
+    ) {
+      return null;
+    }
+    return {
+      shapes: drawn.shapes,
+      clip: drawn.params.clip,
+      pitch: drawn.params.pitch,
+    };
+  };
+
+  const drawLens = (pulse: BandFillPulse | null) => {
+    if (disposed || !surface || chart.isDisposed()) {
+      return;
+    }
+    if (surface.tier === 'gpu' && surface.fill.lost) {
+      return;
+    }
+    surface.fill.setPulse(pulse);
+    surface.fill.draw();
   };
 
   const clipOf = (): BandFillParams['clip'] => {
@@ -236,6 +288,14 @@ export function createPlotFill(
   }
   const offPaint = layer?.onPaint(sync);
   report();
+  if (layer && surface && options.lens && !chart.isDisposed()) {
+    lens = createLens({
+      zr: chart.getZr?.() ?? null,
+      marks: lensMarks,
+      draw: drawLens,
+    });
+    lens?.setEnabled(options.lens());
+  }
   sync();
 
   return {
@@ -246,6 +306,9 @@ export function createPlotFill(
       return reason;
     },
     redraw: sync,
+    refreshLens() {
+      lens?.setEnabled(!!options.lens?.());
+    },
     steps: (projectedMarks) =>
       tierOf() === 'cpu' &&
       projectedMarks > CHART_DESIGN.fillRules.cpuSteppedAbove,
@@ -255,6 +318,8 @@ export function createPlotFill(
       }
       disposed = true;
       offPaint?.();
+      lens?.dispose();
+      lens = null;
       close();
       layer?.dispose();
     },

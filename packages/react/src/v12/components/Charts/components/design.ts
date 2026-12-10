@@ -282,10 +282,16 @@ export interface HoverDesign {
     duration: DurationToken;
     easing: ChartEasing;
   };
-  /** The dots near the pointer ease away from it. */
+  /**
+   * The dot field, read by the plot's lens (`plot/lens.ts`): the dots of the
+   * projected mark under the pointer ease away from it, inside that mark's
+   * own outline. Pointer only.
+   */
   field: {
     on: boolean;
+    /** The push at its crest, px. */
     push: number;
+    /** The most any mark's lens reaches, px. */
     radius: number;
     /** The radius as a multiple of the mark's size, at most `radius`. */
     scale: number;

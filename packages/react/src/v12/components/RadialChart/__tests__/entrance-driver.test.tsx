@@ -71,8 +71,11 @@ const pass = (ms: number) =>
   act(async () => {
     await new Promise((resolve) => setTimeout(resolve, ms));
   });
-/** Longer than the longest entrance and any move that follows it. */
-const SETTLE = 1000;
+/** The longest entrance (three or more rings) and a margin; never waited on alone. */
+const ENTRANCE = 800;
+/** How often a wait reads the chart again, and the most it waits. */
+const POLL = 120;
+const WAIT_CAP = 6000;
 
 /** Where each ring's arc ends now, rad, for a series. */
 const endsOf = (series: 'rings' | 'projected', count: number) => {
@@ -83,10 +86,31 @@ const endsOf = (series: 'rings' | 'projected', count: number) => {
   });
 };
 
+/**
+ * Waits until the chart has stopped moving: at least one entrance has passed,
+ * and two reads of every arc, `POLL` ms apart, are the same. A fixed wait is
+ * not enough on a busy machine, where the page's clock starts late.
+ */
+async function untilStill(count: number) {
+  const read = () =>
+    JSON.stringify([endsOf('rings', count), endsOf('projected', count)]);
+  await pass(ENTRANCE);
+  let last = read();
+  for (let waited = ENTRANCE; waited < WAIT_CAP; waited += POLL) {
+    await pass(POLL);
+    const next = read();
+    if (next === last) {
+      return;
+    }
+    last = next;
+  }
+  throw new Error(`the chart was still moving after ${WAIT_CAP} ms`);
+}
+
 /** The chart with `count` rings, drawn and at rest. */
 async function atRest(count: number) {
   const view = render(tree(count));
-  await pass(SETTLE);
+  await untilStill(count);
   const ends = {
     rings: endsOf('rings', count),
     projected: endsOf('projected', count),
@@ -103,13 +127,13 @@ describe('a ring added after the entrance has settled', () => {
     it(`goes from ${from} rings to ${to}: the last enters, and every arc lands at rest`, async () => {
       const rest = await atRest(to);
       const view = render(tree(from));
-      await pass(SETTLE);
+      await untilStill(from);
       view.rerender(tree(to));
       // The new ring's measured arc is entering: drawn short of rest, not
       // already there.
       const entering = endsOf('rings', to)[to - 1];
       expect(entering).toBeLessThan(rest.rings[to - 1] - 0.5);
-      await pass(SETTLE);
+      await untilStill(to);
       const now = {
         rings: endsOf('rings', to),
         projected: endsOf('projected', to),
@@ -124,14 +148,14 @@ describe('a ring added after the entrance has settled', () => {
 
 describe('unmounting mid-entrance', () => {
   /** Frame handlers left on the chart's clock after an unmount `ms` in. */
-  async function leftAfter(ms: number) {
+  async function leftAfter(ms: number | 'still') {
     const view = render(tree(3));
     const chart = getInstanceByDom(screen.getByRole('img'))!;
     const animation = chart.getZr().animation as unknown as {
       _$handlers?: { frame?: unknown[] };
     };
     const frames = () => animation._$handlers?.frame?.length ?? 0;
-    await pass(ms);
+    await (ms === 'still' ? untilStill(3) : pass(ms));
     const during = frames();
     view.unmount();
     await pass(200);
@@ -141,7 +165,7 @@ describe('unmounting mid-entrance', () => {
   it('leaves no frame handler and no console error', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     // Settled, the chart's own handlers are all that remain.
-    const settled = await leftAfter(SETTLE);
+    const settled = await leftAfter('still');
     const mid = await leftAfter(80);
     // Mid-entrance the driver's handler is live; after the unmount it is gone.
     expect(mid.during).toBeGreaterThan(settled.during);

@@ -64,6 +64,14 @@ sides, so the fill alone is the seam. What is raised in an inset workspace (a
 card, a tile, a raised region) is the page's raised surface, the one a flush
 main's cards have, so both layouts share one ladder.
 
+Over an inset workspace the band from the window's top to the workspace is the
+bar and the gutter under it (3rem and 16px). The bar keeps its 3rem, and so do
+its parts (the home link and the IconButtons at the bar's full height, their
+hover and focus ring the same size), but they stand half the gutter lower, so
+the name is centered in the whole band rather than the bar alone. A flush
+workspace at compact sits on the bar and does not move them; neither does a
+header in the nav column.
+
 ## Motion
 
 Most of the motion is the parts' own: the rail's fold is the SideNav's, and the

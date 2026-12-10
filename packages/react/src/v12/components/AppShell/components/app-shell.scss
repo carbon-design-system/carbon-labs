@@ -56,6 +56,10 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
 
 $_header-h: var(--cds-app-header-height);
 
+/* The inset workspace's gutter: how far it stands from the page's edges (and from the bar above
+   it). Written once; the main column's padding and the bar's centering below read it. */
+$_gutter: $spacing-05;
+
 /* The fold toggle: a ghost lg IconButton. */
 $_fold-toggle: $spacing-09;
 
@@ -564,11 +568,31 @@ $_fold-toggle: $spacing-09;
   > .cds-app-shell__body
   > .cds-app-shell__main-col {
   box-sizing: border-box;
-  padding: $spacing-05;
+  padding: $_gutter;
 
   &[data-beside-nav] {
     padding-inline-start: $spacing-03;
   }
+}
+
+/* The band over an inset workspace: from the window's top to the workspace's is the bar and the
+   gutter under it (3rem + 16 = 64px), all the chrome's one ground (the bar is ghost). Centered in
+   the bar alone, the name reads high (24px above it, 40px below); so the bar's contents (the
+   menu button, the home link, the search and the actions) stand half the gutter lower, centered in
+   the whole band. The bar keeps its height (`--cds-app-header-height`, so everything that reads
+   it, the nav's top, the panel's top, the workspace's top, still lines up), and so do its parts:
+   each at the bar's full height, its hover and ring unchanged. A relative offset, not a
+   transform: nothing in the bar gets a containing block or a stacking context of its own, and a
+   tooltip or menu measured from a button lands on the button where it's drawn.
+   Only where there's a gutter under a ghost bar: a flush workspace (compact) sits on the bar,
+   the header in the nav column has no bar, and a header with a surface of its own (`frame="flush"`)
+   keeps its hairline at its foot, so it is not moved off it. */
+.cds-app-shell[data-main-frame='inset'][data-header-placement='bar']
+  > .cds-app-shell__header
+  .cds-app-header--ghost:not(.cds-app-header--in-nav)
+  > * {
+  position: relative;
+  inset-block-start: calc(#{$_gutter} / 2);
 }
 
 /* The panel on an inset shell: a second inset surface beside the

@@ -155,7 +155,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Charts/components/plot/fill.ts",
-      "line": 150,
+      "line": 169,
       "text": "chart-projected-fill — A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue. TBD"
     },
     {
@@ -175,7 +175,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Charts/components/plot/fill.ts",
-      "line": 150,
+      "line": 169,
       "text": "chart-projected-fill — A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue. TBD"
     },
     {

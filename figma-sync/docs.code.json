@@ -54,6 +54,7 @@
       "firstSentence": "The frame an app sits in: a header, a nav, the page, and an optional side panel.",
       "summary": "The frame an app sits in: a header, a nav, the page, and an optional side panel. `AppShell` takes the header, the nav (a SideNav) and a `panel`; the page is its children. The shell sizes itself from its own width, not the window's: | Size class | Width | Nav | Panel | | ---------- | -------------- | ----------------------------- | ---------------- | | Compact | under 672px | overlay, from the menu button | full-width sheet | | Medium | 672 to 1055px | rail of icons | covers the page | | Expanded | 1056 to 1311px | column | pushes the page | | Large | 1312px and up | column | pushes the page | - `scope=\"page\"` fixes the header and scrolls the page with the window; `scope=\"container\"` fills its container. - `frame=\"inset\"` puts the page on a rounded workspace, and `headerPlacement=\"nav\"` puts the header at the top of the nav column. - The header and nav are ghost by default, on chrome that is dark in every theme (`chromeTheme`). The page follows the theme; `mainTheme` gives it one of its own, and `inverse` is the opposite of the theme's. - `Header` is the 48px global header, `NavOverlay` the overlay nav alone, and `Region` one area of a screen, with its surface, corners and scroll.",
       "sections": [
+        "Chrome",
         "Motion",
         "Reduced motion"
       ]

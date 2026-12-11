@@ -11,6 +11,7 @@
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/corners';
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* AppShell, Header and Region — AppShell.tsx, Header.tsx, Region.tsx.
  *
@@ -32,7 +33,15 @@
  *   nav col   the header as its top row (ghost), the nav, and the header's
  *             actions pinned to its foot, all on the page's background
  *   panel     a second inset surface beside the workspace: its gutter (16)
- *             and its corners (16) */
+ *             and its corners (16)
+ *
+ * The chrome (the header bar, the nav column and the frame round an inset
+ * workspace), in the page's theme (`chromeTheme="page"`), in the v12 themes: the
+ * quiet step off the page's ground, the canvas (the workspace) the ground, the
+ * header's hairline kept and, in a flush layout, the rail's line at its canvas
+ * edge; what is raised in an inset workspace is the page's raised surface, as
+ * in a flush main (the last section before Region). A chrome in a theme of its
+ * own is what it was. */
 
 $_surface: var(--cds-surface, #{theme.$layer-01});
 $_rule: var(--cds-surface-rule, #{theme.$border-subtle-01});
@@ -46,6 +55,10 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
 }
 
 $_header-h: var(--cds-app-header-height);
+
+/* The inset workspace's gutter: how far it stands from the page's edges (and from the bar above
+   it). Written once; the main column's padding and the bar's centering below read it. */
+$_gutter: $spacing-05;
 
 /* The fold toggle: a ghost lg IconButton. */
 $_fold-toggle: $spacing-09;
@@ -555,11 +568,31 @@ $_fold-toggle: $spacing-09;
   > .cds-app-shell__body
   > .cds-app-shell__main-col {
   box-sizing: border-box;
-  padding: $spacing-05;
+  padding: $_gutter;
 
   &[data-beside-nav] {
     padding-inline-start: $spacing-03;
   }
+}
+
+/* The band over an inset workspace: from the window's top to the workspace's is the bar and the
+   gutter under it (3rem + 16 = 64px), all the chrome's one ground (the bar is ghost). Centered in
+   the bar alone, the name reads high (24px above it, 40px below); so the bar's contents (the
+   menu button, the home link, the search and the actions) stand half the gutter lower, centered in
+   the whole band. The bar keeps its height (`--cds-app-header-height`, so everything that reads
+   it, the nav's top, the panel's top, the workspace's top, still lines up), and so do its parts:
+   each at the bar's full height, its hover and ring unchanged. A relative offset, not a
+   transform: nothing in the bar gets a containing block or a stacking context of its own, and a
+   tooltip or menu measured from a button lands on the button where it's drawn.
+   Only where there's a gutter under a ghost bar: a flush workspace (compact) sits on the bar,
+   the header in the nav column has no bar, and a header with a surface of its own (`frame="flush"`)
+   keeps its hairline at its foot, so it is not moved off it. */
+.cds-app-shell[data-main-frame='inset'][data-header-placement='bar']
+  > .cds-app-shell__header
+  .cds-app-header--ghost:not(.cds-app-header--in-nav)
+  > * {
+  position: relative;
+  inset-block-start: calc(#{$_gutter} / 2);
 }
 
 /* The panel on an inset shell: a second inset surface beside the
@@ -665,7 +698,7 @@ $_fold-toggle: $spacing-09;
     border-radius: corners.$over;
     block-size: calc(100vh - 2 * #{$spacing-05});
     /* Twice the gutter: the shadow's own outer corners round, outside the clip. */
-    box-shadow: 0 0 0 calc(2 * #{$spacing-05}) theme.$background;
+    box-shadow: 0 0 0 calc(2 * #{$spacing-05}) var(--cds-app-shell-mat);
     clip-path: inset(calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05}));
     content: '';
     inset-block-start: $spacing-05;
@@ -725,12 +758,24 @@ $_fold-toggle: $spacing-09;
     inset-block-start: calc(#{$_header-h} + #{$spacing-05});
   }
 
+  /* The frame's mat (below its corners): the page's background, or the chrome's fill (the chrome in
+     the page's theme, last section). */
+  &[data-main-frame='inset'] > .cds-app-shell__body > .cds-app-shell__main-col {
+    --cds-app-shell-mat: #{theme.$background};
+  }
+
   &[data-main-frame='inset']
     > .cds-app-shell__body
     > .cds-app-shell__main-col[data-beside-nav]::before {
-    clip-path: inset(
-      calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
-        calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+    /* The chrome in the page's theme names its own (below): the mat stops at the workspace's edge,
+       on the nav's side too, so it never reaches over the rail (the clip is logical there, where this
+       one is physical). */
+    clip-path: var(
+      --cds-app-shell-mat-clip,
+      inset(
+        calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
+          calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+      )
     );
   }
 }
@@ -761,6 +806,230 @@ $_fold-toggle: $spacing-09;
   .cds-app-shell__workspace,
   .cds-app-shell__main-scroller {
     block-size: 100%;
+  }
+}
+
+/* ── The chrome in the page's theme ──────────────────────────────────────── */
+
+/* The header bar, the nav column (the rail) and the frame round an inset workspace are the chrome,
+   and the workspace is the canvas. Where the chrome is in the page's theme (no `chromeTheme` zone
+   of its own: `chromeTheme="page"`), in the v12 themes with relative color, the chrome is the quiet
+   step off the page's ground (`ground.inset-step(quiet)`: away from the ink where there is room,
+   toward it where there is none: on a v12 page base of #f9fafd on light and #0a0b0d on dark, #eaebee and
+   #1a1b1d) and the
+   canvas is the page's ground, so each seam is 1.14:1. The header keeps its hairline, and a flush
+   layout's rail gets the same line at its canvas edge, each the line step off the chrome (1.27:1).
+   An inset layout has no rail line: the canvas's corners are round and its other three sides have
+   no line, and the straight one ran up past the corner into the header's hairline; the fill alone
+   (1.14:1) is the seam there.
+   What is in the chrome publishes it as the ground it stands on, so the nav's rows and the
+   header's controls step off it. A chrome in a theme of its own (the stories' dark default),
+   white, g10, g90 and g100, and a browser without relative color keep what they were above.
+   `--cds-app-shell-ground`, `--cds-app-shell-chrome` and `--cds-app-shell-line` are the shell's:
+   the ground it stands on (the page's, or the surface round the shell), the chrome's fill and its
+   line, solved once on the shell, so the canvas, which publishes the ground itself, can name it. */
+$_chrome: '.cds-app-shell:not([data-cds-theme])';
+
+/* The same, in a flush layout: where the rail's edge line is drawn (an inset layout's canvas is rounded
+   and has no line on its other sides). */
+$_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset])';
+
+/* What stands on the chrome: the ground it publishes, and the ground a nav's ghost rows step off. */
+@mixin _on-chrome {
+  @supports #{ground.$supports} {
+    @include ground.v12 {
+      --cds-ground: var(--cds-app-shell-chrome);
+      --cds-ground-base: var(--cds-app-shell-chrome);
+      --cds-ground-step-from: var(--cds-app-shell-chrome);
+      --sel-ghost-page: var(--cds-app-shell-chrome);
+    }
+  }
+}
+
+/* The header bar's own fill and hairline: the chrome, and the line step off it. */
+@mixin _bar-on-chrome {
+  @include ground.paint(background-color, var(--cds-app-shell-chrome), null);
+  @include ground.paint(
+    box-shadow,
+    inset 0 -1px 0 var(--cds-app-shell-line),
+    null
+  );
+  @include _on-chrome;
+}
+
+#{$_chrome} {
+  @include ground.paint(
+    --cds-app-shell-ground,
+    var(--cds-ground-base, #{theme.$background}),
+    null
+  );
+  @include ground.paint(
+    --cds-app-shell-chrome,
+    ground.inset-step(quiet, var(--cds-app-shell-ground)),
+    null
+  );
+  @include ground.paint(
+    --cds-app-shell-line,
+    ground.step(line, var(--cds-app-shell-chrome)),
+    null
+  );
+  @include ground.paint(background-color, var(--cds-app-shell-chrome), null);
+}
+
+/* The bar across the top: on the page it is fixed over what scrolls, so it paints the chrome; a
+   ghost header (the default) is on it, a flush bar paints it itself. */
+#{$_chrome} > .cds-app-shell__header {
+  @include ground.paint(background-color, var(--cds-app-shell-chrome), null);
+  @include _on-chrome;
+}
+
+#{$_chrome}
+  > .cds-app-shell__header
+  > .cds-app-header:not(.cds-app-header--ghost) {
+  &:not([data-cds-theme]) {
+    @include _bar-on-chrome;
+  }
+
+  /* A bar in a zone of the page's own theme (a light bar on a light page, a dark one on a dark page)
+     is the same chrome; one of the other theme is a bar of its own and keeps its surface. The page's
+     direction is the parent's, read with a style query. */
+  @container style(--cds-step-dir: -1) {
+    &[data-cds-theme='light'] {
+      @include _bar-on-chrome;
+    }
+  }
+
+  @container style(--cds-step-dir: 1) {
+    &[data-cds-theme='dark'] {
+      @include _bar-on-chrome;
+    }
+  }
+}
+
+/* The nav's column and its scroller (in the column, or the body's when the header is a bar). */
+#{$_chrome}
+  > .cds-app-shell__body
+  > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav),
+#{$_chrome}
+  > .cds-app-shell__body
+  > .cds-app-shell__nav-col
+  > .cds-scroller.cds-app-shell__nav {
+  @include ground.paint(background-color, var(--cds-app-shell-chrome), null);
+  @include _on-chrome;
+}
+
+/* A flush layout's column carries the line at its canvas edge, at the end of the column (mirrored right
+   to left): drawn on the column and on the scroller in it, which paints over the column's. An inset
+   layout has none (above). */
+#{$_chrome-flush}
+  > .cds-app-shell__body
+  > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav),
+#{$_chrome-flush}
+  > .cds-app-shell__body
+  > .cds-app-shell__nav-col
+  > .cds-scroller.cds-app-shell__nav {
+  @include ground.paint(
+    box-shadow,
+    inset -1px 0 0 var(--cds-app-shell-line),
+    null
+  );
+
+  &:dir(rtl) {
+    @include ground.paint(
+      box-shadow,
+      inset 1px 0 0 var(--cds-app-shell-line),
+      null
+    );
+  }
+}
+
+/* The dock is the chrome's toggle, not a column: it paints nothing, and stands on the chrome. */
+#{$_chrome} > .cds-app-shell__body > .cds-app-shell__fold-dock {
+  @include _on-chrome;
+}
+
+#{$_chrome} > .cds-app-shell__body > .cds-side-panel.cds-app-shell__nav-sheet {
+  @include _on-chrome;
+
+  .cds-side-panel__frame {
+    @include ground.paint(background-color, var(--cds-app-shell-chrome), null);
+  }
+}
+
+/* The canvas: the page's ground. A flush main paints it over its column (the chrome behind it
+   shows nowhere); an inset workspace's fill is it, and its page header's, so what steps off the
+   workspace steps off the ground. */
+#{$_chrome}:not([data-main-frame='inset'])
+  > .cds-app-shell__body
+  > .cds-app-shell__main-col {
+  @include ground.paint(background-color, var(--cds-app-shell-ground), null);
+}
+
+#{$_chrome}[data-main-frame='inset']
+  > .cds-app-shell__body
+  > .cds-app-shell__main-col
+  > .cds-app-shell__workspace[data-frame='inset']:not([data-cds-theme]) {
+  @include ground.paint(
+    --cds-workspace-fill,
+    var(--cds-app-shell-ground),
+    null
+  );
+  @include ground.paint(
+    --cds-page-header-ground,
+    var(--cds-app-shell-ground),
+    null
+  );
+}
+
+/* What is raised in an inset workspace (a card, a tile, a raised region, a table's rows, the skeleton
+   bars: everything that reads `--cds-surface-up`, above) is the page's raised surface, the one a flush
+   main's cards paint, so an inset and a flush layout share one ladder on the same canvas: 1.045:1 off it
+   on v12 light (#f4f5f8 on #f9fafd) and 1.167:1 on v12 dark (#1c1d1f on #0a0b0d). `--cds-surface-up` was
+   the surface that stood one step off the workspace's old fill (the quiet surface, itself): fixed, and on
+   dark darker than that fill, so on the canvas, which is now the ground, it sat 1.088:1 lighter and not
+   1.167:1. It is read where it is the page's, on the workspace itself (what is in it re-names
+   `--cds-surface`). A table's header and stripes are a quiet step off its rows, so they follow them. */
+#{$_chrome}[data-main-frame='inset']
+  > .cds-app-shell__body
+  > .cds-app-shell__main-col
+  > .cds-app-shell__workspace[data-frame='inset']:not([data-cds-theme]) {
+  @include ground.paint(--cds-surface-up, var(--cds-surface), null);
+}
+
+/* An inset panel is a second canvas beside the workspace: the ground too, so what is in it steps off
+   the ground as the workspace's content does. (A flush panel, attached to the shell's edge, keeps
+   its surface.) */
+#{$_chrome}
+  > .cds-app-shell__body
+  > .cds-app-shell__panel-zone:not([data-cds-theme])
+  > .cds-side-panel.cds-app-shell__panel--inset {
+  @include ground.paint(--cds-surface, var(--cds-app-shell-ground), null);
+}
+
+/* The frame's mat over the workspace's gutters, on the page: the chrome. */
+#{$_chrome}.cds-app-shell--page[data-main-frame='inset']
+  > .cds-app-shell__body
+  > .cds-app-shell__main-col {
+  @include ground.paint(--cds-app-shell-mat, var(--cds-app-shell-chrome), null);
+  @include ground.paint(
+    --cds-app-shell-mat-clip,
+    inset(
+      calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
+        calc(-1 * #{$spacing-05}) 0
+    ),
+    null
+  );
+
+  /* The column is at the other side right to left: the mat stops at the workspace's end. */
+  &:dir(rtl) {
+    @include ground.paint(
+      --cds-app-shell-mat-clip,
+      inset(
+        calc(-1 * #{$spacing-05}) 0 calc(-1 * #{$spacing-05})
+          calc(-1 * #{$spacing-05})
+      ),
+      null
+    );
   }
 }
 
@@ -825,5 +1094,38 @@ $_fold-toggle: $spacing-09;
   .cds-region--quiet,
   .cds-region--raised {
     border: 1px solid CanvasText;
+  }
+
+  /* The rail's canvas edge, where it is drawn (a flush layout, the chrome in the page's theme, v12: the
+     line it draws as a box-shadow otherwise) is a border on a pseudo-element on the end of the column,
+     so the column keeps its width. Mirrored right to left by the logical edge. The width is set where
+     the line is drawn (the v12 gate, on the element: a pseudo-element can't carry it), so v11 and a
+     chrome in a theme of its own have none, and an inset layout, which draws no line, has no border
+     either (its workspace keeps its own, above). In a container the column is positioned to hold it;
+     on the page it is already sticky. */
+  #{$_chrome-flush}
+    > .cds-app-shell__body
+    > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
+    @supports #{ground.$supports} {
+      @include ground.v12 {
+        --cds-app-shell-edge: 1px;
+      }
+    }
+
+    &::after {
+      position: absolute;
+      z-index: 1;
+      border-inline-end: var(--cds-app-shell-edge, 0px) solid CanvasText;
+      content: '';
+      inset-block: 0;
+      inset-inline-end: 0;
+      pointer-events: none;
+    }
+  }
+
+  #{$_chrome-flush}.cds-app-shell--container
+    > .cds-app-shell__body
+    > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
+    position: relative;
   }
 }

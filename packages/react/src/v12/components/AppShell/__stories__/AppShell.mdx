@@ -50,6 +50,29 @@ The shell sizes itself from its own width, not the window's:
 
 <Canvas of={AppShellStories.Regions} />
 
+## Chrome
+
+The header bar, the nav and the frame round an inset workspace are the chrome,
+and the workspace is the canvas. In a theme of its own (`chromeTheme` dark, the
+default, light or inverse) the chrome keeps its own fills. In the page's theme
+(`chromeTheme="page"`) in v12 light and dark, the chrome is the quiet step off
+the page's ground and the canvas is the ground, so on the v12 page base (#f9fafd
+on light, #0a0b0d on dark) the header and the rail each stand 1.14:1 off the
+canvas. The header keeps its hairline, 1.27:1 off the chrome. A flush layout's
+rail gets the same line at its canvas edge; an inset layout's rail does not,
+since the canvas is rounded and has no line on its other sides, so the fill
+alone is the seam. What is raised in an inset workspace (a card, a tile, a
+raised region) is the page's raised surface, the one a flush main's cards have,
+so both layouts share one ladder.
+
+Over an inset workspace the band from the window's top to the workspace is the
+bar and the gutter under it (3rem and 16px). The bar keeps its 3rem, and so do
+its parts (the home link and the IconButtons at the bar's full height, their
+hover and focus ring the same size), but they stand half the gutter lower, so
+the name is centered in the whole band rather than the bar alone. A flush
+workspace at compact sits on the bar and does not move them; neither does a
+header in the nav column.
+
 ## Motion
 
 Most of the motion is the parts' own: the rail's fold is the SideNav's, and the

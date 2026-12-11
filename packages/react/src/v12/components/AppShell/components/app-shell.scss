@@ -815,7 +815,8 @@ $_fold-toggle: $spacing-09;
    and the workspace is the canvas. Where the chrome is in the page's theme (no `chromeTheme` zone
    of its own: `chromeTheme="page"`), in the v12 themes with relative color, the chrome is the quiet
    step off the page's ground (`ground.inset-step(quiet)`: away from the ink where there is room,
-   toward it where there is none, as on both v12 pages: #eaebee on light, #1a1b1d on dark) and the
+   toward it where there is none: on a v12 page base of #f9fafd on light and #0a0b0d on dark, #eaebee and
+   #1a1b1d) and the
    canvas is the page's ground, so each seam is 1.14:1. The header keeps its hairline, and a flush
    layout's rail gets the same line at its canvas edge, each the line step off the chrome (1.27:1).
    An inset layout has no rail line: the canvas's corners are round and its other three sides have
@@ -937,38 +938,6 @@ $_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset
     @include ground.paint(
       box-shadow,
       inset 1px 0 0 var(--cds-app-shell-line),
-      null
-    );
-  }
-}
-
-/* A floating rail's track paints over the column's too, and its corners are round: the line is its
-   last pixel column as a background, which the corners clip short instead of curving it in. Open
-   (`data-floating`), the panel has its own edge. In an inset layout the floating rail has no line,
-   the fill alone is its edge. */
-#{$_chrome-flush}
-  > .cds-app-shell__body
-  > .cds-app-shell__nav-col--float
-  > .sidenav:not([data-floating])
-  > .sel.sidenav__track {
-  @include ground.paint(
-    background-image,
-    linear-gradient(
-      to right,
-      transparent calc(100% - 1px),
-      var(--cds-app-shell-line) 0
-    ),
-    null
-  );
-
-  &:dir(rtl) {
-    @include ground.paint(
-      background-image,
-      linear-gradient(
-        to left,
-        transparent calc(100% - 1px),
-        var(--cds-app-shell-line) 0
-      ),
       null
     );
   }
@@ -1127,19 +1096,13 @@ $_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset
     border: 1px solid CanvasText;
   }
 
-  /* The header's hairline is a box-shadow, which forced colors drop: a bar's foot is a border (the
-     header is border-box, so its 48px holds). */
-  .cds-app-header:not(.cds-app-header--ghost) {
-    border-block-end: 1px solid CanvasText;
-  }
-
   /* The rail's canvas edge, where it is drawn (a flush layout, the chrome in the page's theme, v12: the
      line it draws as a box-shadow otherwise) is a border on a pseudo-element on the end of the column,
      so the column keeps its width. Mirrored right to left by the logical edge. The width is set where
      the line is drawn (the v12 gate, on the element: a pseudo-element can't carry it), so v11 and a
      chrome in a theme of its own have none, and an inset layout, which draws no line, has no border
      either (its workspace keeps its own, above). In a container the column is positioned to hold it;
-     on the page it is already sticky, and a floating one is relative. */
+     on the page it is already sticky. */
   #{$_chrome-flush}
     > .cds-app-shell__body
     > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
@@ -1164,12 +1127,5 @@ $_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset
     > .cds-app-shell__body
     > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
     position: relative;
-  }
-
-  /* A floating rail's panel, open past the column, has its own edge. */
-  #{$_chrome-flush}
-    > .cds-app-shell__body
-    > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after {
-    content: none;
   }
 }

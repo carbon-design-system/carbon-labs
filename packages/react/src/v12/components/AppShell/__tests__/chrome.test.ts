@@ -236,7 +236,7 @@ const rules = [...surface.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
     ])
   ),
 }));
-/** The v12 page base the chrome is measured on (the page's `--cds-background` in the Storybook themes). The step is solved off whatever the page's background is; these are the values the documented hexes and ratios use. */
+/** The v12 page base the documented hexes and ratios are measured on. The step is solved off whatever the page's background is, so the 1.14 and 1.27 ratios hold on any base; the hexes and the raised-surface ratios below hold on this one. */
 const PAGE: Record<string, string> = {
   'v12-light': '#f9fafd',
   'v12-dark': '#0a0b0d',
@@ -554,26 +554,16 @@ describe('the AppShell chrome in the page’s theme', () => {
         sel
       ).toEqual([`inset 1px 0 0 ${line}`]);
     }
-    // A floating rail's track paints over both, with round corners: the line is its last pixel column.
-    const track = `${flushBody} > .cds-app-shell__nav-col--float > .sidenav:not([data-floating]) > .sel.sidenav__track`;
-    expect(declared(css.relative, track, 'background-image')).toEqual([
-      `linear-gradient(to right, transparent calc(100% - 1px), ${line} 0)`,
-    ]);
-    expect(
-      declared(css.relative, `${track}:dir(rtl)`, 'background-image')
-    ).toEqual([
-      `linear-gradient(to left, transparent calc(100% - 1px), ${line} 0)`,
-    ]);
   });
 
   it('an inset layout draws no rail line: the canvas is rounded and has none on its other sides', () => {
-    // The page-themed column, its scroller and a floating rail's track carry no line outside the flush gate.
+    // The page-themed column and its scroller carry no line outside the flush gate.
     expect(declared(css.relative, column, 'box-shadow')).toEqual([]);
     expect(declared(css.relative, `${column}:dir(rtl)`, 'box-shadow')).toEqual(
       []
     );
     for (const r of walk(css.relative)) {
-      // The rail's own: the nav's column, its scroller and a floating rail's track (not the header's hairline).
+      // The rail's own: the nav's column and its scroller (not the header's hairline).
       if (!/--cds-app-shell-line/.test(r.body)) {
         continue;
       }
@@ -665,11 +655,10 @@ describe('the AppShell chrome in the page’s theme', () => {
     return text.slice(open + 1, end);
   };
 
-  it('in forced colors the header’s foot and a flush layout’s rail edge are borders, which keep the layout', () => {
-    // Forced colors drop box shadows: the hairline and the edge line are borders in a system color there. The
-    // rail's is on a pseudo-element on the end of the column (logical, so mirrored right to left), so the
-    // column's width holds; the header is border-box, so its 48px does. An inset layout draws no rail line, so
-    // it has no border either (its workspace has its own).
+  it('in forced colors a flush layout’s rail edge is a border, which keeps the layout', () => {
+    // Forced colors drop box shadows: the edge line is a border in a system color there. It is on a
+    // pseudo-element on the end of the column (logical, so mirrored right to left), so the column's width
+    // holds. An inset layout draws no rail line, so it has no border either (its workspace has its own).
     const forced = atRule(
       compile(path.join(components, 'AppShell/components/app-shell.scss')),
       '@media (forced-colors: active)'
@@ -685,9 +674,6 @@ describe('the AppShell chrome in the page’s theme', () => {
           ...r.body.matchAll(new RegExp(`${prop}:\\s*([^;]+);`, 'g')),
         ])
         .map((d) => d[1].trim());
-    expect(
-      at('.cds-app-header:not(.cds-app-header--ghost)', 'border-block-end')
-    ).toEqual(['1px solid CanvasText']);
     const edge = `${flushColumn}::after`;
     expect(at(edge, 'border-inline-end')).toEqual([
       'var(--cds-app-shell-edge, 0px) solid CanvasText',
@@ -699,19 +685,13 @@ describe('the AppShell chrome in the page’s theme', () => {
     expect(forced).toMatch(/--cds-app-shell-edge: 1px/);
     expect(forced).toContain('@container style(--cds-ground-on: 1)');
     expect(forced).not.toMatch(/border-inline-end: 1px/);
-    // The column holds it in a container; a floating rail's open panel has its own edge.
+    // The column holds it in a container.
     expect(
       at(
         `${flushShell}.cds-app-shell--container > .cds-app-shell__body > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav)`,
         'position'
       )
     ).toEqual(['relative']);
-    expect(
-      at(
-        `${flushBody} > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after`,
-        'content'
-      )
-    ).toEqual(['none']);
     // No rule in forced colors draws or positions a rail edge outside a flush layout.
     for (const r of rules) {
       if (/app-shell__nav/.test(r.sel)) {
@@ -832,7 +812,7 @@ describe('the AppShell chrome in the page’s theme', () => {
     });
 
     for (const theme of ['v12-light', 'v12-dark']) {
-      it(`the raised surface is the page's quiet surface off the canvas, the ratio a flush main has, ${theme}`, () => {
+      it(`on the v12 page base, the raised surface is the page's quiet surface off the canvas, the ratio a flush main has, ${theme}`, () => {
         const canvas = rgb(themeValue(theme, '--cds-background'));
         const raised = rgb(themeValue(theme, '--cds-surface'));
         const old = rgb(themeValue(theme, '--cds-surface-up'));
@@ -876,7 +856,7 @@ describe('the AppShell chrome in the page’s theme', () => {
     });
   }
 
-  it('is #eaebee on the v12 light page and #1a1b1d on the dark one', () => {
+  it('is #eaebee on a #f9fafd page and #1a1b1d on a #0a0b0d one', () => {
     for (const [theme, want] of [
       ['v12-light', '#eaebee'],
       ['v12-dark', '#1a1b1d'],

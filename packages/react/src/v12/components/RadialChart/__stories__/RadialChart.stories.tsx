@@ -160,6 +160,9 @@ export default {
         'series-focus-dim',
         'duration-moderate-02',
         'duration-slow-01',
+        'duration-slow-02',
+        'duration-fast-00',
+        'duration-fast-01',
         'duration-fast-02',
       ],
       reduced: {
@@ -172,6 +175,9 @@ export default {
         'series-focus-dim': 'shorter-clock',
         'duration-moderate-02': 'shorter-clock',
         'duration-slow-01': 'shorter-clock',
+        'duration-slow-02': 'shorter-clock',
+        'duration-fast-00': 'shorter-clock',
+        'duration-fast-01': 'shorter-clock',
         'duration-fast-02': 'shorter-clock',
       },
       states: [

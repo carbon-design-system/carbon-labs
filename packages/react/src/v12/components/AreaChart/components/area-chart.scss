@@ -43,7 +43,7 @@
   white-space: nowrap;
 }
 
-/* A value label sits at the plot's left edge, over its gridline. */
+/* A value label sits at the frame's left edge, over its gridline, clear of the data that starts after it. */
 .cds-area-chart__label--y {
   transform: translateY(-100%);
 }
@@ -59,7 +59,9 @@
   visibility: hidden;
 }
 
-.cds-area-chart__label--now {
+/* The rule's label and the regions' labels share the line above the plot. */
+.cds-area-chart__label--now,
+.cds-area-chart__label--region {
   transform: translateY(-100%);
 }
 

@@ -14,7 +14,10 @@
 //          dims and nothing grows
 //   pip    the far end of each hovered bar carries the series' pip: a disc in
 //          the series color, a ring for a projected bar; the hover layer
-//          draws it (`ChartHoverTarget.pips`)
+//          draws it (`ChartHoverTarget.pips`). A pill (a measured value
+//          beside a range) and a range are thin, so their pip fits them:
+//          the family's 8px where there is room, about half the pill where
+//          there is not, never under 4px (`fitPip`); a bar keeps the 8px
 //
 // Pure: the hover layer, the plot's paint and the tests read the same.
 
@@ -25,9 +28,9 @@ import {
   type RGBA,
 } from '@carbon-labs/v12-motion';
 import type { ChartFill } from '@carbon-labs/react-charts';
-import type { ChartHoverPip } from '@carbon-labs/react-charts/plot';
+import { fitPip, type ChartHoverPip } from '@carbon-labs/react-charts/plot';
 import type { BarFrame } from '../option';
-import { markPlace, slotAxis } from '../option';
+import { markPlace, PILL, slotAxis } from '../option';
 import { valueShare, type BarMark, type BarModel } from '../model';
 
 /** `#rrggbb` of a color's channels. */
@@ -135,6 +138,32 @@ export function pipValue(mark: BarMark): number {
 }
 
 /**
+ * How long a pill or a range is along the value axis, which is what its pip
+ * has to fit in: a pill's own height, a range's span. A bar is not a pill:
+ * it has none.
+ *
+ * @param model The model.
+ * @param mark The mark.
+ * @param inner The value axis' length, px.
+ * @returns The length, px, or null for a bar.
+ */
+export function pillExtent(
+  model: BarModel,
+  mark: BarMark,
+  inner: number
+): number | null {
+  if (mark.shape === 'pill') {
+    return PILL.height;
+  }
+  if (mark.shape === 'range') {
+    return (
+      Math.abs(valueShare(model, mark.hi) - valueShare(model, mark.lo)) * inner
+    );
+  }
+  return null;
+}
+
+/**
  * The pips of a hovered slot, in plot px: on the far end of each value, in
  * its series' color, a ring where it is projected.
  *
@@ -160,11 +189,13 @@ export function hoverPips(
     const place = markPlace(model, axis.length, g.fill, mark);
     const across = axis.start + place.left + place.width / 2;
     const along = valueShare(model, pipValue(mark)) * inner;
+    const extent = pillExtent(model, mark, inner);
     return {
       x: horizontal ? frame.left + along : across,
       y: horizontal ? across : frame.top + inner - along,
       color: g.color(mark),
       projected: mark.projected ? true : undefined,
+      ...(extent === null ? {} : { size: fitPip(extent) }),
     };
   });
 }

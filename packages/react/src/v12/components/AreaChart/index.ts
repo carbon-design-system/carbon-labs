@@ -12,6 +12,7 @@
 export { AreaChart, type AreaChartProps } from './components/AreaChart';
 export type {
   AreaChartData,
+  AreaFill,
   AreaLabels,
   AreaLegend,
   AreaRange,

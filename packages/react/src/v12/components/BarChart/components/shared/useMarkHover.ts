@@ -15,9 +15,12 @@
 //             tap's `click`, so a tap on the column a dismissed tooltip was
 //             on shows it again), and `globalout` when it leaves
 //   keyboard  `onCursorMove` from MarkCursor
-//   band      fades in where it first lands, jumps to the next column (or
-//             slides there, behind `BAND_MOVE`), fades out one step faster
-//             than it came in. Reduced and `none`: it lands and leaves at once
+//   band      fades in where it first lands, fades out one step faster than
+//             it came in. Between columns it goes where the tooltip's box goes
+//             (the layer's `clock`): from where it is drawn, on the box's one
+//             clock and curve, turned mid-move from where it is. Where the
+//             layer does not glide, it jumps. Reduced and `none`: it is at
+//             the next column at once, as the box, text, pips and rules are
 
 import {
   useCallback,
@@ -27,7 +30,6 @@ import {
   type RefObject,
 } from 'react';
 import {
-  durationStepForDistance,
   motionTokens,
   stepDown,
   useLatest,
@@ -39,6 +41,7 @@ import {
   type MarkCursorPosition,
 } from '@carbon-labs/react-charts';
 import type {
+  ChartGlideClock,
   ChartHoverSource,
   PlotChart,
 } from '@carbon-labs/react-charts/plot';
@@ -49,12 +52,6 @@ export interface BandColumn {
   end: number;
 }
 
-/**
- * How the band goes from one column to the next: it jumps there, as the
- * hover's pip and tooltip do, or it slides from where it is drawn.
- */
-const BAND_MOVE: 'jump' | 'slide' = 'jump';
-
 /** A share as a percentage, at four places at most. */
 const percent = (share: number) => `${+(share * 100).toFixed(4)}%`;
 
@@ -64,12 +61,15 @@ const percent = (share: number) => `${+(share * 100).toFixed(4)}%`;
  * @param band The band's element.
  * @param column The column it is on, or null when it is away.
  * @param level The motion level at the plot.
+ * @param axis Which way the columns run.
+ * @param clock The hover layer's glide clock, when the layer glides.
  */
 function useColumnBand(
   band: RefObject<HTMLElement | null>,
   column: BandColumn | null,
   level: MotionLevel,
-  axis: 'x' | 'y'
+  axis: 'x' | 'y',
+  clock?: { current: ChartGlideClock | null }
 ): void {
   const shown = useRef(false);
   const move = useRef<Animation | null>(null);
@@ -83,8 +83,12 @@ function useColumnBand(
       return;
     }
     const full = level === 'full' && typeof el.animate === 'function';
-    const { slide, slideEasing, l1q } = CHART_DESIGN.hover;
-    const curve = chartCurve(slideEasing).css;
+    const { l1q } = CHART_DESIGN.hover;
+    // The layer's clock for this reading, taken once: a stale one is never read twice.
+    const glide = clock?.current ?? null;
+    if (clock) {
+      clock.current = null;
+    }
 
     if (start == null || end == null) {
       if (!shown.current) {
@@ -124,7 +128,7 @@ function useColumnBand(
       }
       return;
     }
-    if (!before || !full || BAND_MOVE === 'jump') {
+    if (!before || !full || !glide) {
       return;
     }
     const after = el.getBoundingClientRect();
@@ -138,19 +142,19 @@ function useColumnBand(
     }
     const translate = across ? 'translateX' : 'translateY';
     const length = across ? 'inlineSize' : 'blockSize';
-    move.current = el.animate(
+    const slide = el.animate(
       [
         { transform: `${translate}(${travel}px)`, [length]: `${from}px` },
         { transform: `${translate}(0)`, [length]: `${to}px` },
       ],
-      {
-        duration: Math.min(
-          motionTokens.duration[durationStepForDistance(Math.abs(travel))],
-          motionTokens.duration[slide]
-        ),
-        easing: curve,
-      }
+      { duration: glide.ms, easing: glide.easing }
     );
+    if (glide.lead) {
+      slide.currentTime = glide.lead;
+    }
+    move.current = slide;
+    // The layer's clock is not a dependency: it is read when the column changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [band, start, end, level, axis]);
 }
 
@@ -168,6 +172,11 @@ export interface MarkHoverOptions {
   columnAt: (index: number) => BandColumn;
   /** The motion level at the plot. */
   level: MotionLevel;
+  /**
+   * The hover layer's glide clock (`ChartHoverLayer`'s `clock`): the band
+   * moves between columns on it. Without one, the band jumps.
+   */
+  clock?: { current: ChartGlideClock | null };
   /** The column the hover layer shows, or null: the band marks it. */
   shown: number | null;
   /** A column came under the pointer or the cursor, or the hover left (null). */
@@ -193,6 +202,7 @@ export function useMarkHover({
   axis = 'x',
   columnAt,
   level,
+  clock,
   shown,
   onColumn,
 }: MarkHoverOptions): MarkHover {
@@ -227,6 +237,12 @@ export function useMarkHover({
     [tell]
   );
 
-  useColumnBand(band, shown == null ? null : columnAt(shown), level, axis);
+  useColumnBand(
+    band,
+    shown == null ? null : columnAt(shown),
+    level,
+    axis,
+    clock
+  );
   return { onCursorMove };
 }

@@ -15,6 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import { MULTI_BODY_CAP, motionTokens } from '@carbon-labs/v12-motion';
 import {
+  chartCurve,
   resolveChartMotion,
   resolveChartSkin,
 } from '@carbon-labs/react-charts';
@@ -22,10 +23,16 @@ import type { PlotContext } from '@carbon-labs/react-charts/plot';
 import {
   createReveal,
   planReveal,
+  revealTiming,
   type Reveal,
 } from '../../Charts/components/plot/reveal';
 import { revealLayout } from '../../Charts/components/plot/usePlot';
-import { barTiming, layerStagger, sweepClock } from '../components/entrance';
+import {
+  BAR_ENTRANCE_EASING,
+  barTiming,
+  layerStagger,
+  sweepClock,
+} from '../components/entrance';
 import { barModel, plotMarks, type BarModel } from '../components/model';
 import {
   barFrame,
@@ -142,6 +149,34 @@ describe('the bar chart entrance clocks', () => {
     // The last bar lands when the front ends: slow-03 (660 ms), no later.
     expect(p[p.length - 1] + CAP).toBeCloseTo(t.measured.frontMs, 6);
     expect(plan.end).toBeCloseTo(t.measured.frontMs, 6);
+  });
+
+  // Catches per-bar easing drifting off entrance-productive (or stagger ease changing).
+  it('enters measured and projected bars on entrance-productive while keeping the front stagger', () => {
+    const t = barTiming('full');
+    const base = revealTiming('full');
+    const expected = chartCurve(BAR_ENTRANCE_EASING).ease;
+    expect(BAR_ENTRANCE_EASING).toEqual({
+      name: 'entrance',
+      mode: 'productive',
+    });
+    for (const u of [0.1, 0.25, 0.5, 0.75]) {
+      expect(t.measured.ease(u)).toBeCloseTo(expected(u), 6);
+      expect(t.projected.ease(u)).toBeCloseTo(expected(u), 6);
+    }
+    // Entrance launches faster than standard-productive at u=0.25.
+    expect(t.measured.ease(0.25)).toBeGreaterThan(base.measured.ease(0.25));
+    // Stagger front curve stays untouched.
+    for (const u of [0.1, 0.25, 0.5, 0.75]) {
+      expect(t.measured.frontEase?.(u)).toBeCloseTo(
+        base.measured.frontEase?.(u) ?? 0,
+        6
+      );
+      expect(t.projected.frontEase?.(u)).toBeCloseTo(
+        base.measured.frontEase?.(u) ?? 0,
+        6
+      );
+    }
   });
 
   it('drops the now rule where the front crosses to the projected bars, on moderate-01', () => {

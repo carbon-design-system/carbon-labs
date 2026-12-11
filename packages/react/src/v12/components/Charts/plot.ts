@@ -54,6 +54,8 @@ export {
   ChartHoverBand,
   ChartHoverLayer,
   ChartHoverRules,
+  fitPip,
+  type ChartGlideClock,
   type ChartHoverBandProps,
   type ChartHoverLayerProps,
   type ChartHoverRulesProps,

@@ -24,6 +24,9 @@
 //              plot fades in place; a data change cross-fades) or none
 //   fill       the textured fill of the projected marks, on WebGL or its
 //              2D fallback
+//   lens       a family may opt its fill in to the dot field under the
+//              pointer (`lens.ts`); it runs at the full level only, and a
+//              family can hold it off (`lensOff`)
 
 import {
   useCallback,
@@ -44,6 +47,7 @@ import {
 import { CHART_DESIGN, type ChartFill } from '../design';
 import type { ChartBasis } from '../types';
 import { createPlotFill, type FillTier, type PlotFill } from './fill';
+import { lensAllowed } from './lens';
 import { fillSurfaceParams, type FillFalloff } from './look';
 import {
   createReveal,
@@ -106,6 +110,11 @@ export interface PlotFillSpec {
   falloff?: (chart: PlotChart) => FillFalloff;
   /** What the texture is clipped to. Default `plot`. */
   clip?: 'plot' | 'chart';
+  /**
+   * The dots of the mark under the pointer ease away from it, inside the
+   * mark's own outline. Pointer only, and at the full motion level only.
+   */
+  lens?: boolean;
 }
 
 export interface PlotOptions<D> {
@@ -134,6 +143,11 @@ export interface PlotOptions<D> {
    * the measured).
    */
   front?: 'phases' | 'whole';
+  /**
+   * Holds the fill's lens off while true: the keyboard cursor is on a mark,
+   * or a tap pinned one.
+   */
+  lensOff?: boolean;
 }
 
 /** A mounted plot. */
@@ -288,6 +302,14 @@ export function usePlot<D>(options: PlotOptions<D>): PlotApi {
       renderer,
       clip: live.current.options.fill?.clip,
       onTier: setFillTier,
+      lens: live.current.options.fill?.lens
+        ? () =>
+            lensAllowed(
+              !!live.current.options.fill?.lens,
+              live.current.level,
+              !!live.current.options.lensOff
+            )
+        : undefined,
       shapes: (c) => live.current.options.fill?.shapes(c, context) ?? null,
       look: (c) => {
         const spec = live.current.options.fill;
@@ -317,6 +339,12 @@ export function usePlot<D>(options: PlotOptions<D>): PlotApi {
       setChart(null);
     };
   }, [reveal, context, renderer]);
+
+  // The lens follows the motion level and the family's hold.
+  const lensOff = options.lensOff;
+  useLayoutEffect(() => {
+    fill.current?.refreshLens();
+  }, [chart, level, lensOff]);
 
   // The option: the entrance the first time, a data change when `data` is
   // new, a redraw in place for anything else.

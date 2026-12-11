@@ -54,6 +54,8 @@ export interface BarChartProps
   extends Omit<ChartCardProps, 'children' | 'legend'>, BarChartData {
   /** The plot's accessible name: what the data shows. By default, a summary of the data. */
   label?: string;
+  /** Show a value pip on the hovered bar (disc for measured, ring for projected), still: it jumps with the tooltip and leaves with it. Off by default. */
+  pips?: boolean;
 }
 
 /** The stories' extra: a ref to the plot, for a replay control. Not public. */
@@ -80,6 +82,7 @@ export const BarChartStory = forwardRef<HTMLDivElement, BarChartStoryProps>(
       otherValue,
       labels,
       label,
+      pips,
       plotRef,
       className,
       ...card
@@ -157,6 +160,7 @@ export const BarChartStory = forwardRef<HTMLDivElement, BarChartStoryProps>(
           otherValue={otherValue}
           labels={labels}
           label={label}
+          pips={pips}
           legend={keyed ? legend : undefined}
           onTheme={setTheme}
           onLegendFrame={(repaint) => {

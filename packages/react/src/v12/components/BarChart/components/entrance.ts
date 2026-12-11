@@ -47,11 +47,18 @@ export function layerStagger(layers: number, stagger: number): number {
     : 0;
 }
 
+/** Per-bar grow and projected fill-in easing: immediate launch from baseline, smooth settle. */
+export const BAR_ENTRANCE_EASING = {
+  name: 'entrance',
+  mode: 'productive',
+} as const;
+
 /**
  * The reveal's clocks for the bar chart. At the full level the projected
  * bars take the measured bars' front, move and stagger and start with them
- * (`unified`), and the rule starts where the front crosses to the projected
- * bars. Off the full level, the base's.
+ * (`unified`), each bar (measured and projected) enters on `entrance-productive`
+ * while keeping the front's stagger unchanged, and the rule starts where the
+ * front crosses to the projected bars. Off the full level, the base's.
  *
  * @param level The motion level.
  * @param layers How many series start a stagger apart: 1 for a single
@@ -63,8 +70,10 @@ export function barTiming(level: MotionLevel, layers = 1): RevealTiming {
   if (level !== 'full') {
     return base;
   }
+  const barEase = chartCurve(BAR_ENTRANCE_EASING).ease;
   const measured = {
     ...base.measured,
+    ease: barEase,
     staggerMs: layerStagger(layers, base.measured.staggerMs),
   };
   return {

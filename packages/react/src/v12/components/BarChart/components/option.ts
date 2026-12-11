@@ -77,7 +77,7 @@ const GAP_MIN = 6;
 /** How far a target's tick reaches past its bar on each side, px. */
 const TARGET_REACH = 3;
 /** A pill's height and a range's corners, px. */
-const PILL = { height: 8, radius: 4 };
+export const PILL = { height: 8, radius: 4 };
 const RANGE_RADIUS = 5;
 /** A projected bar under this many dot pitches is a solid, not a row of dots. */
 const SHORT_PITCHES = 2;

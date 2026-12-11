@@ -50,6 +50,11 @@ export interface ChartHoverPip {
   color: string;
   /** A projected reading: drawn hollow. */
   projected?: boolean;
+  /**
+   * The pip's diameter, px, centered on its place (the family's pip, 8px,
+   * where it is not given). A mark too thin for it takes `fitPip`'s.
+   */
+  size?: number;
 }
 
 /** A hairline rule down the plot at `x`, from `top` to `bottom`, plot px. */

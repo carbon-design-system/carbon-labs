@@ -8,21 +8,26 @@
 // @vitest-environment jsdom
 
 // The tooltip's glide (`glide` on the layer, off by default): a warm move
-// takes the box, its text swap and a slid pip on one clock, the step for the
-// distance; a move that turns mid-move starts from where the box is and takes
-// the step of what is left; reduced crosses the text over in place and none
-// lands at once. The first tooltip and the last still snap in and out, and
-// the exit keeps its text. The animations here are held by the test.
+// takes the box, a slid pip and the rules on one clock, the step for the
+// distance, and the text changes in the first frame, never blank or half
+// swapped; a move that turns mid-move starts from where the box is, takes the
+// step of what is left, and carries on (the entrance's curve, a frame in);
+// reduced and none land at once. The first tooltip and the last still snap in
+// and out, and the exit keeps its text. The animations here are held by the
+// test.
 
 import React, { useRef } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { motionTokens } from '@carbon-labs/v12-motion';
+import { CHART_DESIGN } from '../components/design';
+import { chartCurve } from '../components/motion';
 import {
   ChartHoverBand,
   ChartHoverLayer,
   ChartHoverRules,
   useChartHover,
+  type ChartGlideClock,
   type ChartHover,
   type ChartHoverTarget,
   type ChartPipMotion,
@@ -51,11 +56,13 @@ function Harness({
   glide = true,
   pips,
   rules,
+  clock,
 }: {
   level?: 'full' | 'reduced' | 'none';
   glide?: boolean;
   pips?: ChartPipMotion;
   rules?: boolean;
+  clock?: { current: ChartGlideClock | null };
 }) {
   const plot = useRef<HTMLDivElement>(null);
   hover = useChartHover({ plot });
@@ -69,6 +76,7 @@ function Harness({
           glide={glide}
           pips={pips}
           rules={rules}
+          clock={clock}
         />
       </div>
     </div>
@@ -106,6 +114,9 @@ const live = (id?: string, within?: Element) =>
   );
 const glides = () => live('chart-hover-glide', tip());
 const swaps = () => live('chart-hover-swap', tip());
+/** What is animating the text: nothing, in a glide. */
+const textRuns = () =>
+  held.filter((a) => !a.done && text().contains(a.el) && a.el !== tip());
 const slides = () =>
   live('chart-hover-pip').filter((a) =>
     Object.keys(a.keyframes as object).includes('translate')
@@ -193,7 +204,7 @@ async function openAt(props: React.ComponentProps<typeof Harness> = {}) {
 }
 
 describe('the glide of a warm move', () => {
-  it('moves the box, its text swap and the text on one clock: the step for the distance', async () => {
+  it('moves the box on one clock, the step for the distance, and changes the text at once', async () => {
     const from = parseFloat(await openAt());
     act(() => hover.show(target('b', 120)));
     const to = parseFloat(tip().style.left);
@@ -214,13 +225,10 @@ describe('the glide of a warm move', () => {
     const frames = box[0].keyframes as Record<string, string[]>;
     expect(frames.translate).toEqual([`${from - to}px 0px`, '0px 0px']);
     expect(frames.width.at(-1)).toBe('100px');
-    // The text leaves over the first half and the next comes in over the
-    // second: both on the same clock.
-    const [out, enter] = swaps();
-    expect(out.options.duration).toBe(ms / 2);
-    expect(out.options.delay ?? 0).toBe(0);
-    expect(enter.options.duration).toBe(ms / 2);
-    expect(enter.options.delay).toBe(ms / 2);
+    // The text changes in the first frame and holds still in the moving box:
+    // nothing fades it, out or in.
+    expect(swaps()).toHaveLength(0);
+    expect(textRuns()).toHaveLength(0);
     // The text and the box change in one commit.
     expect(heading()).toBe('Heading b');
     expect(tip().hidden).toBe(false);
@@ -271,10 +279,24 @@ describe('the glide of a warm move', () => {
     const frames = next[0].keyframes as Record<string, string[]>;
     expect(frames.translate[0]).toBe(`${away + 10 - turned}px 0px`);
     expect(from).not.toBe(away);
-    // The text is the newest, once, whole, and the leaving text restarts.
+    // The text is the newest, once, whole.
     expect(heading()).toBe('Heading c');
-    expect(swaps().length).toBeGreaterThan(0);
-    expect(swaps().every((a) => !a.done)).toBe(true);
+    expect(swaps()).toHaveLength(0);
+    // A move turned in hand does not ease in from rest: it carries on, on the
+    // entrance's curve, and starts a frame in, so a reading every frame
+    // does not hold the box at its first frame.
+    expect(String(next[0].options.easing)).toBe(
+      String(chartCurve({ name: 'entrance', mode: 'productive' }).css)
+    );
+    expect(String(first[0].options.easing)).toBe(
+      String(chartCurve(CHART_DESIGN.hover.slideEasing).css)
+    );
+    expect((next[0] as unknown as { currentTime: number }).currentTime).toBe(
+      motionTokens.duration.frame
+    );
+    expect(
+      (first[0] as unknown as { currentTime?: number }).currentTime
+    ).toBeUndefined();
     await finishAll();
     expect(heading()).toBe('Heading c');
     expect(tip().dataset.gliding).toBeUndefined();
@@ -348,36 +370,110 @@ describe('the glide after the page moves', () => {
 });
 
 describe('the glide’s text', () => {
-  it('puts a swap away on leave: the held text is whole for the close', async () => {
-    await openAt();
-    act(() => hover.show(target('b', 200)));
-    // At the start of the glide: the text is out, the next not yet in.
-    expect(swaps().length).toBeGreaterThan(0);
-    act(() => hover.show(null));
-    expect(swaps()).toHaveLength(0);
-    expect(live('chart-hover-swap')).toHaveLength(0);
-    expect(tip().dataset.leaving).toBe('');
-    expect(heading()).toBe('Heading b');
-    await finishAll();
-    expect(tip().hidden).toBe(true);
-  });
-
-  it('keeps the reading it left in the leaving copy, and keeps it through a render with no change', async () => {
+  it('has the next reading’s text in the first frame, whole in every frame: no leaving copy, no fade, no blank', async () => {
     const { rerender } = render(<Harness level="full" />);
     act(() => hover.show(target('a', 40)));
     await finishAll();
     act(() => hover.show(target('b', 200)));
-    const ghost = () =>
-      tip().querySelector('.cds-chart-hover__ghost')?.textContent ?? '';
-    expect(ghost()).toContain('Heading a');
-    rerender(<Harness level="full" />);
-    expect(ghost()).toContain('Heading a');
+    // The commit that moves the box has the new text, whole, and nothing is
+    // left to animate: no frame has the box empty or the text half in.
     expect(heading()).toBe('Heading b');
+    expect(text().querySelectorAll('.cds-chart-hover__row')).toHaveLength(1);
+    expect(tip().querySelector('.cds-chart-hover__ghost')).toBeNull();
+    expect(swaps()).toHaveLength(0);
+    expect(textRuns()).toHaveLength(0);
+    expect(
+      held.filter((a) => 'opacity' in Object.assign({}, a.keyframes as object))
+    ).toHaveLength(0);
+    rerender(<Harness level="full" />);
+    expect(heading()).toBe('Heading b');
+    // A run of readings, a frame apart, one turning the next: whole each time.
+    for (const [id, x] of [
+      ['c', 220],
+      ['d', 240],
+      ['e', 260],
+      ['f', 280],
+    ] as const) {
+      act(() => hover.show(target(id, x)));
+      expect(heading()).toBe(`Heading ${id}`);
+      expect(textRuns()).toHaveLength(0);
+    }
+  });
+
+  it('never has the box smaller than the text it holds: it grows to the larger of the two at once and shrinks on the clock', async () => {
+    render(<Harness level="full" />);
+    act(() => hover.show(target('a', 40)));
+    await finishAll();
+    // The next reading's box is wider and taller than the last (a note line).
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get');
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
+    width.mockReturnValue(140);
+    height.mockReturnValue(64);
+    act(() => hover.show(target('b', 200)));
+    let frames = glides()[0].keyframes as Record<string, string[]>;
+    expect(frames.width).toEqual(['140px', '140px']);
+    expect(frames.height).toEqual(['64px', '64px']);
+    await finishAll();
+    // And back to a smaller one: the box shrinks to it, from the larger.
+    width.mockReturnValue(100);
+    height.mockReturnValue(40);
+    act(() => hover.show(target('c', 320)));
+    frames = glides()[0].keyframes as Record<string, string[]>;
+    expect(frames.width).toEqual(['140px', '100px']);
+    expect(frames.height).toEqual(['64px', '40px']);
+  });
+
+  it("remembers the box's resting size, not the first frame's of the glide that holds it larger", async () => {
+    // A box in a glide measures as its animation's first frame, as a page does.
+    let natural = 56;
+    let tall = 40;
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        const run = held.find(
+          (a) => !a.done && a.id === 'chart-hover-glide' && a.el === this
+        );
+        return run
+          ? parseFloat((run.keyframes as Record<string, string[]>).width[0])
+          : natural;
+      }
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        const run = held.find(
+          (a) => !a.done && a.id === 'chart-hover-glide' && a.el === this
+        );
+        return run
+          ? parseFloat((run.keyframes as Record<string, string[]>).height[0])
+          : tall;
+      }
+    );
+    render(<Harness level="full" />);
+    act(() => hover.show(target('a', 40)));
+    await finishAll();
+    // Wide, then narrow again: the box settles at the narrow size.
+    natural = 281;
+    tall = 90;
+    act(() => hover.show(target('b', 120)));
+    await finishAll();
+    natural = 56;
+    tall = 40;
+    act(() => hover.show(target('c', 200)));
+    let frames = glides()[0].keyframes as Record<string, string[]>;
+    expect(frames.width).toEqual(['281px', '56px']);
+    await finishAll();
+    // The next reading's glide starts from the 56 the box rests at, not the
+    // 281 the last glide began with: no pop on its first frame.
+    natural = 143;
+    tall = 40;
+    act(() => hover.show(target('d', 280)));
+    frames = glides()[0].keyframes as Record<string, string[]>;
+    expect(frames.width).toEqual(['143px', '143px']);
+    expect(frames.height).toEqual(['40px', '40px']);
   });
 });
 
 describe('the glide at the reduced and none levels', () => {
-  it('reduced: the box is where it goes, the text crosses over on the reduced fade', async () => {
+  it('reduced: the box and the text land at once, nothing is animated', async () => {
     render(<Harness level="reduced" />);
     act(() => hover.show(target('a', 40)));
     await finishAll();
@@ -385,15 +481,8 @@ describe('the glide at the reduced and none levels', () => {
     expect(glides()).toHaveLength(0);
     expect(slides()).toHaveLength(0);
     expect(tip().dataset.gliding).toBeUndefined();
-    const fade = swaps();
-    expect(fade.length).toBeGreaterThan(0);
-    const reducedMs = fade[0].options.duration as number;
-    expect(reducedMs).toBeGreaterThan(0);
-    // No travel, so no step for a distance: the same time however far.
-    for (const a of fade) {
-      expect(a.options.duration).toBe(reducedMs);
-      expect(a.options.delay ?? 0).toBe(0);
-    }
+    expect(swaps()).toHaveLength(0);
+    expect(textRuns()).toHaveLength(0);
     expect(heading()).toBe('Heading b');
   });
 
@@ -429,6 +518,25 @@ describe('the pips’ options', () => {
     ).toHaveLength(0);
   });
 
+  it('slide: a pip on a turned move starts a frame in, as the box does', async () => {
+    await openAt({ pips: 'slide' });
+    act(() => hover.show(target('b', 240)));
+    const first = slides();
+    expect(first).toHaveLength(1);
+    expect(
+      (first[0] as unknown as { currentTime?: number }).currentTime
+    ).toBeUndefined();
+    midShift = { x: 10, y: 0 };
+    act(() => hover.show(target('c', 100)));
+    const turned = slides();
+    expect(turned).toHaveLength(1);
+    expect(turned[0]).not.toBe(first[0]);
+    expect((turned[0] as unknown as { currentTime: number }).currentTime).toBe(
+      motionTokens.duration.frame
+    );
+    expect(turned[0].options.easing).toBe(glides()[0].options.easing);
+  });
+
   it('pop and slide: a pip scales and fades in over fast-02 as a run opens', async () => {
     for (const pips of ['pop', 'slide'] as const) {
       held = [];
@@ -453,6 +561,91 @@ describe('the pips’ options', () => {
       );
     }
   });
+
+  it('slide: a reading that returns while a pip pops out takes it up from its opacity', async () => {
+    await openAt({ pips: 'slide' });
+    act(() => hover.show(null));
+    const pip = document.querySelector('.cds-chart-hover__pip') as HTMLElement;
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => {
+      const style = real(el, p);
+      return el === pip
+        ? (new Proxy(style, {
+            get: (t, k) => {
+              if (k === 'opacity') {
+                return '0.4';
+              }
+              const v = Reflect.get(t, k);
+              return typeof v === 'function' ? v.bind(t) : v;
+            },
+          }) as CSSStyleDeclaration)
+        : style;
+    });
+    act(() => hover.show(target('a', 40)));
+    expect(live('chart-hover-return', pip)[0].keyframes).toEqual([
+      { opacity: 0.4 },
+      { opacity: 1 },
+    ]);
+  });
+
+  // Catches a pop-out that has finished (it leaves its fill, opacity 0, on the
+  // pip, as a real browser's getAnimations still lists it) being taken for a
+  // pop-out in hand: a reading that returns once the pips have gone appears as
+  // it always did, with no climb.
+  it.each(['pop', 'slide'] as const)(
+    '%s: a reading that returns after the pop-out has finished appears at once, with no climb',
+    async (pips) => {
+      await openAt({ pips });
+      const pip = document.querySelector(
+        '.cds-chart-hover__pip'
+      ) as HTMLElement;
+      act(() => hover.show(null));
+      // The pop-out ends before the box's own exit does, so the pips are
+      // still drawn, hidden, when the reading comes back.
+      await act(async () => {
+        live('chart-hover-pip', pip).forEach((a) => a.finish());
+        for (let i = 0; i < 6; i++) {
+          await Promise.resolve();
+        }
+      });
+      expect(pip.style.visibility).toBe('hidden');
+      // A finished animation with a fill stays in the page's list.
+      Element.prototype.getAnimations = function (this: Element) {
+        return held
+          .filter((a) => this.contains(a.el))
+          .map((a) => {
+            if (!('playState' in a)) {
+              Object.defineProperty(a, 'playState', {
+                get() {
+                  return this.done ? 'finished' : 'running';
+                },
+              });
+            }
+            return a;
+          }) as unknown as Animation[];
+      };
+      const real = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => {
+        const style = real(el, p);
+        return el === pip
+          ? (new Proxy(style, {
+              get: (t, k) => {
+                if (k === 'opacity') {
+                  return '0';
+                }
+                const v = Reflect.get(t, k);
+                return typeof v === 'function' ? v.bind(t) : v;
+              },
+            }) as CSSStyleDeclaration)
+          : style;
+      });
+      act(() => hover.show(target('a', 40)));
+      expect(document.querySelector('.cds-chart-hover__pip')).toBe(pip);
+      expect(live('chart-hover-return', pip)).toHaveLength(0);
+      expect(pip.style.visibility).toBe('');
+      expect(live('chart-hover-pip', pip)).toHaveLength(0);
+    }
+  );
 
   it('pop: a pip jumps between readings, no slide', async () => {
     await openAt({ pips: 'pop' });
@@ -487,8 +680,80 @@ describe('the pips’ options', () => {
   });
 });
 
+describe('the rules in a glide', () => {
+  const ruleSlides = () => live('chart-hover-rule');
+
+  it.each([false, true])(
+    'travel with the box and the pips, on the box’s clock (layer’s own rules: %s)',
+    async (own) => {
+      await openAt({ pips: 'slide', rules: own });
+      act(() => hover.show(target('b', 200)));
+      const moves = ruleSlides();
+      // The harness lays the under layer's rule, and the layer's own too.
+      expect(moves).toHaveLength(own ? 2 : 1);
+      const box = glides()[0];
+      expect(moves[0].options.duration).toBe(box.options.duration);
+      expect(moves[0].options.easing).toBe(box.options.easing);
+      // From where the rule was laid (40) to where it is (200).
+      expect(
+        (moves[0].keyframes as Record<string, string[]>).translate
+      ).toEqual(['-160px 0px', '0px 0px']);
+      expect(slides()[0].options.duration).toBe(moves[0].options.duration);
+      // A reading that turns the move: from where the rule is (60px along its way: 200 - 120 - 60 = 20), on the carried curve.
+      const real = window.getComputedStyle.bind(window);
+      const style = vi.spyOn(window, 'getComputedStyle');
+      const rule = document.querySelector(
+        '.cds-chart-hover__rule'
+      ) as HTMLElement;
+      style.mockImplementation((el, p) => {
+        const v = real(el, p);
+        return el === rule
+          ? (new Proxy(v, {
+              get: (t, k) =>
+                k === 'translate'
+                  ? '-60px 0px'
+                  : Reflect.get(t, k) instanceof Function
+                    ? (Reflect.get(t, k) as () => unknown).bind(t)
+                    : Reflect.get(t, k),
+            }) as CSSStyleDeclaration)
+          : v;
+      });
+      act(() => hover.show(target('c', 120)));
+      expect(moves[0].done).toBe(true);
+      const turned = ruleSlides();
+      expect(turned.length).toBe(moves.length);
+      const first = turned.find((a) => a.el === rule)!;
+      expect((first.keyframes as Record<string, string[]>).translate).toEqual([
+        '20px 0px',
+        '0px 0px',
+      ]);
+      expect(turned[0].options.easing).toBe(glides()[0].options.easing);
+      // The turned rules start a frame in, as the box does; the first moves, from rest, did not.
+      for (const a of turned) {
+        expect((a as unknown as { currentTime: number }).currentTime).toBe(
+          motionTokens.duration.frame
+        );
+      }
+      for (const a of moves) {
+        expect(
+          (a as unknown as { currentTime?: number }).currentTime
+        ).toBeUndefined();
+      }
+      // The last exit puts the move away: the rule fades where it is laid.
+      act(() => hover.show(null));
+      expect(ruleSlides()).toHaveLength(0);
+    }
+  );
+
+  it('stay where they are when the glide is off', async () => {
+    await openAt({ glide: false, rules: true });
+    act(() => hover.show(target('b', 200)));
+    expect(ruleSlides()).toHaveLength(0);
+  });
+});
+
 describe('the rule layer', () => {
-  it('lays the rules under the plot’s marks when the layer’s own are off', async () => {
+  it('lays the rules under the plot’s marks when the layer’s own are off, and fades them out with the box', async () => {
     render(<Harness level="full" rules={false} />);
     act(() => hover.show(target('a', 40)));
     const rules = document.querySelectorAll('.cds-chart-hover__rule');
@@ -499,8 +764,122 @@ describe('the rule layer', () => {
     expect(
       under.compareDocumentPosition(tip()) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    // Where the pointer goes, the rule goes.
+    // Where the pointer goes, the rule stays where it is and fades with the
+    // box, on the box's own clock; then it goes.
+    const rule = rules[0] as HTMLElement;
+    const left = rule.style.left;
     act(() => hover.show(null));
+    expect(document.querySelectorAll('.cds-chart-hover__rule')).toHaveLength(1);
+    expect(rule.style.left).toBe(left);
+    const box = held.find(
+      (a) =>
+        !a.done &&
+        a.el === tip() &&
+        Array.isArray(a.keyframes) &&
+        (a.keyframes as object[]).some((f) => 'opacity' in f)
+    );
+    const fade = live('chart-hover-exit', rule)[0];
+    expect(box).toBeDefined();
+    expect(fade).toBeDefined();
+    expect(fade.options.duration).toBe(box!.options.duration);
+    expect(fade.options.easing).toBe('linear');
+    await finishAll();
     expect(document.querySelectorAll('.cds-chart-hover__rule')).toHaveLength(0);
+  });
+
+  it('takes a reading that returns mid-fade up from the rule’s opacity, and puts the fade away on unmount', async () => {
+    const { unmount } = render(<Harness level="full" rules={false} />);
+    act(() => hover.show(target('a', 40)));
+    await finishAll();
+    act(() => hover.show(null));
+    const rule = document.querySelector(
+      '.cds-chart-hover__rule'
+    ) as HTMLElement;
+    expect(live('chart-hover-exit', rule)).toHaveLength(1);
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => {
+      const style = real(el, p);
+      return el === rule
+        ? (new Proxy(style, {
+            get: (t, k) =>
+              k === 'opacity'
+                ? '0.5'
+                : Reflect.get(t, k) instanceof Function
+                  ? (Reflect.get(t, k) as () => unknown).bind(t)
+                  : Reflect.get(t, k),
+          }) as CSSStyleDeclaration)
+        : style;
+    });
+    act(() => hover.show(target('a', 40)));
+    expect(live('chart-hover-exit', rule)).toHaveLength(0);
+    expect(live('chart-hover-return', rule)[0].keyframes).toEqual([
+      { opacity: 0.5 },
+      { opacity: 1 },
+    ]);
+    // Leave again and unmount mid-fade: everything is put away.
+    act(() => hover.show(null));
+    expect(live('chart-hover-exit', rule)).toHaveLength(1);
+    unmount();
+    expect(live('chart-hover-exit')).toHaveLength(0);
+    expect(live('chart-hover-return')).toHaveLength(0);
+  });
+});
+
+describe('the clock a glide hands to the plot', () => {
+  const taken = (): { current: ChartGlideClock | null } => ({ current: null });
+
+  it("is the box's own: its time, its curve, and no lead from rest", async () => {
+    const clock = taken();
+    await openAt({ clock });
+    expect(clock.current).toBeNull();
+    act(() => hover.show(target('b', 120)));
+    const box = glides()[0];
+    expect(clock.current).toEqual({
+      ms: box.options.duration,
+      easing: String(box.options.easing),
+      lead: 0,
+    });
+  });
+
+  it('starts a turned move a frame in, on the carrying curve', async () => {
+    const clock = taken();
+    await openAt({ clock });
+    act(() => hover.show(target('b', 240)));
+    midShift = { x: 10, y: 0 };
+    act(() => hover.show(target('c', 100)));
+    expect(clock.current).toEqual({
+      ms: glides()[0].options.duration,
+      easing: String(chartCurve({ name: 'entrance', mode: 'productive' }).css),
+      lead: motionTokens.duration.frame,
+    });
+  });
+
+  it('is empty where there is no glide: the first reading, a layer that does not glide, reduced and none', async () => {
+    const clock = taken();
+    render(<Harness level="full" clock={clock} />);
+    act(() => hover.show(target('a', 40)));
+    expect(clock.current).toBeNull();
+    cleanup();
+    for (const props of [
+      { glide: false },
+      { level: 'reduced' as const },
+      { level: 'none' as const },
+    ]) {
+      clock.current = { ms: 1, easing: 'stale', lead: 0 };
+      await openAt({ ...props, clock });
+      clock.current = { ms: 1, easing: 'stale', lead: 0 };
+      act(() => hover.show(target('b', 200)));
+      expect(clock.current).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('is cleared when the reading goes, so no band reads a stale one', async () => {
+    const clock = taken();
+    await openAt({ clock });
+    act(() => hover.show(target('b', 200)));
+    expect(clock.current).not.toBeNull();
+    act(() => hover.show(null));
+    expect(clock.current).toBeNull();
   });
 });

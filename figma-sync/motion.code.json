@@ -4752,6 +4752,101 @@
       ]
     },
     {
+      "key": "v12/labs/line-chart",
+      "id": "labs/line-chart",
+      "title": "V12/LineChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "chartReveal-front",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-front"
+          ]
+        },
+        {
+          "item": "chartReveal-move",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-move"
+          ]
+        },
+        {
+          "item": "chartReveal-phaseGap",
+          "reduced": "at-once",
+          "tokens": [
+            "chartReveal-phaseGap"
+          ]
+        },
+        {
+          "item": "chartReveal-rule",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-rule"
+          ]
+        },
+        {
+          "item": "pattern-relayout-distance-steps",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "pattern-relayout-distance-steps"
+          ]
+        },
+        {
+          "item": "duration-fast-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-fast-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-02"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "duration-slow-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-slow-03",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-03"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": []
+    },
+    {
       "key": "v12/link",
       "id": "link",
       "title": "V12/Link",
@@ -6004,6 +6099,27 @@
           ]
         },
         {
+          "item": "duration-slow-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-02"
+          ]
+        },
+        {
+          "item": "duration-fast-00",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-00"
+          ]
+        },
+        {
+          "item": "duration-fast-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
           "item": "duration-fast-02",
           "reduced": "shorter-clock",
           "tokens": [
@@ -6024,7 +6140,10 @@
       ],
       "seam": [
         "CHART_ZLEVEL",
+        "DurationToken",
+        "FrameDriver",
         "MotionLevel",
+        "chartRevealTokens",
         "clamp01",
         "createFrameDriver",
         "motionTokens",

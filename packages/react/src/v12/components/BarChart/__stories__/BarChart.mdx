@@ -70,7 +70,8 @@ hairlines in the bars; one small series alone stays as it is. `labels.other` and
 ## Motion
 
 One front crosses the chart from the first bar to the last. Measured and
-projected bars grow from the baseline as it reaches them, so a projected bar
+projected bars grow from the baseline on `entrance-productive` as it reaches
+them, so each bar launches cleanly and settles smoothly while a projected bar
 continues the measured ones in the same motion. The limit line sweeps along with
 the front, and the Now rule drops in where the front passes from measured to
 projected. Range pills start invisible and open in place around their center. A
@@ -81,15 +82,27 @@ place; `none` lands at once.
 
 ## Hover and keyboard
 
-A quiet wash marks the column (or row) in hover and jumps between them. The bar
-under the pointer lifts, its fill stepping toward the hover shade, and a pip
-marks the value (a disc, or a ring where the bar is projected); at reduced
-motion and `none` the lift lands in one frame. The tooltip names the slot, its
-basis and its values. The first tooltip snaps in, the next ones appear in place,
-and the last snaps out. A tap pins the tooltip; Escape or a tap outside the plot
-lets it go. The plot is one tab stop: Left and Right, Home and End move along
-the slots, Up and Down between the series, and the wash and the tooltip follow,
-over the pointer's. Escape puts the cursor away.
+A quiet wash marks the column (or row) in hover and glides between them on the
+tooltip's clock: one time for the distance, one curve, and a move that turns
+mid-way starts from where the wash is. At reduced motion and `none` the wash is
+at the next column at once, as the box is. The bar under the pointer lifts, its
+fill stepping toward the hover shade; at reduced motion and `none` the lift
+lands in one frame. Set `pips` to also show a value pip on the hovered bar (a
+disc, or a ring where the bar is projected; on a thin pill or range it shrinks
+to fit, to half the pill and no less than 4px). The pip is still: it appears
+with the tooltip, jumps from bar to bar and fades out with the tooltip, with no
+motion of its own. Under a mouse or pen, the dots of a projected bar also ease
+out from the pointer, a little, inside that bar only, and settle back when it
+leaves; a tap, the keyboard cursor, forced colors, reduced motion and `none`
+leave the dots still. The tooltip names the slot, its
+basis and its values. The first tooltip snaps in, the next ones glide from one
+slot to the next with their text changed in the first frame, and the last snaps
+out. The wash and the box glide the same for the pointer, the keyboard cursor, a
+tap's pin and forced colors; a pip jumps to the next bar with them. A tap pins
+the tooltip; Escape or a tap outside the plot lets it go. The plot is one tab
+stop: Left and Right, Home and End move along the slots, Up and Down between the
+series, and the wash and the tooltip follow, over the pointer's. Escape puts the
+cursor away.
 
 ## Props
 

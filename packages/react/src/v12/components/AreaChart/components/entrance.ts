@@ -18,10 +18,17 @@
 // the same front through now, a dot at a time (the dotted line's own marks),
 // each dot under the same soft edge the solid line fades under and rising from
 // the same drop at its place, so the front passes the join with no pause, gap
-// or restart; its flat fill follows on the same front. A series' first vertex
-// starts below the plot's foot, clipped by it, and rises on the same clock as
-// the front, over a run of one rise. Reduced: the plot fades in place (the
-// base's reveal); none: at once. Pure: the clock is the base reveal's.
+// or restart; its flat fill follows on the same front. Under the default rule
+// every vertex, the first included, starts the family's rise below its own
+// place (never past the foot) and rises on the same clock as the front; under
+// the `base` and `share` rules a series' first vertex starts at the plot's
+// foot, clipped by it, and runs to its place over one rise. The soft edge rides the
+// front while the line's end is in view; where a vertex starts low enough to
+// be under the foot's clip (a value near the foot, or the `base` rule's start
+// at the foot), it rides the line's visible tip instead, where the rising
+// line comes up over the foot, so the fade is never laid where it can't be
+// seen. Reduced: the plot fades in place (the base's reveal); none: at once.
+// Pure: the clock is the base reveal's.
 
 import {
   motionTokens,
@@ -39,6 +46,24 @@ import {
   type RevealTiming,
 } from '@carbon-labs/react-charts/plot';
 import { densify, edgeEase, invertEase, type Px } from './geometry';
+
+/**
+ * Where a vertex starts its rise, below its place:
+ *   base    at the baseline: each vertex rises out of the plot's foot, the
+ *           whole way to its value, so the mask the foot makes is what shows
+ *           the rise. No number of its own: the distance is the vertex's own
+ *           height, and the clock is the multi-body cap's for every vertex.
+ *   fixed   the family's rise (`measured.rise`, a distance token) below its
+ *           place.
+ *   share   a share of the plot's height below its place (`RISE_SHARE`).
+ * A vertex never starts below the foot, and the foot is clipped.
+ */
+export type RiseFrom = 'base' | 'fixed' | 'share';
+
+/** The rule the plot enters by. */
+export const RISE_FROM: RiseFrom = 'fixed';
+/** The `share` rule's share of the plot's height. */
+const RISE_SHARE = 0.25;
 
 /** The most stagger between one series and the next. */
 const STAGGER_STEP: DurationToken = 'fast-02';
@@ -74,9 +99,13 @@ export interface EntrancePlan {
   frontMs: number;
   /** The front's travel, ms. */
   travelMs: number;
-  /** Each point's rise, ms, and how far below its place it starts, px. */
+  /** Each point's rise, ms; and the family's rise, px: how far below its place a vertex starts under `fixed`, and the width of the first vertex's run from the foot under the other rules. */
   riseMs: number;
   risePx: number;
+  /** Where a vertex starts, and the distances the other rules take. */
+  riseFrom: RiseFrom;
+  fixedPx: number;
+  share: number;
   /** The soft leading edge, px. */
   softPx: number;
   /** Between one series and the next, ms: set by how many are drawn. */
@@ -93,9 +122,13 @@ export interface EntrancePlan {
  * The entrance's clocks, from the family's measured front.
  *
  * @param count How many series are drawn: the stagger between them follows.
+ * @param riseFrom Where a vertex starts its rise.
  * @returns The plan.
  */
-export function entrancePlan(count = 1): EntrancePlan {
+export function entrancePlan(
+  count = 1,
+  riseFrom: RiseFrom = RISE_FROM
+): EntrancePlan {
   const m = resolveChartMotion('full');
   const frontMs = m.measured.frontMs;
   const riseMs = Math.min(frontMs - 1, m.measured.moveMs);
@@ -104,6 +137,9 @@ export function entrancePlan(count = 1): EntrancePlan {
     travelMs: Math.max(1, frontMs - riseMs),
     riseMs,
     risePx: m.measured.rise,
+    riseFrom,
+    fixedPx: m.measured.rise,
+    share: RISE_SHARE,
     softPx: m.measured.soften,
     staggerMs: staggerFor(count),
     count,
@@ -239,28 +275,60 @@ export function restAt(
 }
 
 /**
- * How far below its place a point sits, px: its whole rise until the front
+ * How far a point at `y` starts below its place, px: by the plan's rule,
+ * and never past the foot.
+ *
+ * @param plan The plan.
+ * @param box The plot.
+ * @param y The point's place, chart px.
+ * @param foot The foot, chart px: the lowest a point is drawn.
+ * @returns The distance.
+ */
+export function startDrop(
+  plan: EntrancePlan,
+  box: PlotBox,
+  y: number,
+  foot: number
+): number {
+  const far = Math.max(0, foot - y);
+  switch (plan.riseFrom) {
+    case 'fixed':
+      return Math.min(far, plan.fixedPx);
+    case 'share':
+      return Math.min(far, plan.share * box.h);
+    default:
+      return far;
+  }
+}
+
+/**
+ * How far below its place a point sits, px: its whole drop until the front
  * reaches it, then easing up over the rise.
  *
  * @param plan The plan.
  * @param box The plot.
  * @param state The series' entrance.
  * @param x The point, chart px.
+ * @param drop How far below its place the point starts, px (`startDrop`).
  * @returns The drop.
  */
 export function liftAt(
   plan: EntrancePlan,
   box: PlotBox,
   state: SeriesEntrance,
-  x: number
+  x: number,
+  drop: number = plan.risePx
 ): number {
-  return plan.risePx * restAt(plan, box, state, x);
+  return drop * restAt(plan, box, state, x);
 }
 
 /**
  * How much a point is held to the plot's foot rather than to its rise: 1 at
  * the plot's left edge, where a series' first vertex is, easing to 0 over
  * one rise, so the line leaves the foot in a short run and not in a spike.
+ * Only the rules that start vertices far below their place have it (`base`,
+ * `share`): under `fixed` every vertex, the first included, starts the same
+ * step below its own place, so there is no run from the foot to ease.
  *
  * @param plan The plan.
  * @param box The plot.
@@ -268,14 +336,17 @@ export function liftAt(
  * @returns The weight, 0 to 1.
  */
 export function leadAt(plan: EntrancePlan, box: PlotBox, x: number): number {
-  return plan.risePx > 0 ? 1 - edgeEase((x - box.x) / plan.risePx) : 0;
+  return plan.risePx > 0 && plan.riseFrom !== 'fixed'
+    ? 1 - edgeEase((x - box.x) / plan.risePx)
+    : 0;
 }
 
 /**
  * A line as it stands in the entrance: a vertex every few px under the
- * front, each dropped by its rise; the first vertex, at the plot's left
- * edge, starts at the plot's foot (`below` px beyond the baseline, past the
- * clip) and rises on its own clock, never below that start.
+ * front, each dropped by its rise; under the `base` and `share` rules the
+ * first vertex, at the plot's left edge, starts at the plot's foot (`below` px
+ * beyond the baseline, past the clip) and rises on its own clock, never below
+ * that start; under `fixed` it starts as every vertex does.
  *
  * @param plan The plan.
  * @param box The plot.
@@ -298,8 +369,9 @@ export function risenLine(
   }
   const reach = Math.min(state.front, box.x + box.w + plan.softPx);
   const foot = baseY + below;
-  // The run from the foot is on the first vertex's clock, so it only ever
-  // settles: a vertex ahead of it never starts a rise the run has left.
+  // Where there is a run from the foot it is on the first vertex's clock, so
+  // it only ever settles: a vertex ahead of it never starts a rise the run
+  // has left.
   const first = restAt(plan, box, state, box.x);
   return densify(line, box.x, reach, RISE_STEP).map(([x, y]): Px => {
     // At the left edge the drop is the first vertex's: the whole way from
@@ -310,7 +382,7 @@ export function risenLine(
     const lead = leadAt(plan, box, x);
     const drop =
       lead * first * Math.max(0, foot - y) +
-      (1 - lead) * plan.risePx * restAt(plan, box, state, x);
+      (1 - lead) * startDrop(plan, box, y, foot) * restAt(plan, box, state, x);
     return [x, Math.min(foot, y + drop)];
   });
 }
@@ -331,6 +403,100 @@ export function softAt(plan: EntrancePlan, front: number, x: number): number {
     ? edgeEase((front - x) / plan.softPx)
     : 1;
 }
+
+/** A series' soft leading edge in the entrance, chart px. */
+export interface SoftEdge {
+  /** Where the series is last in view: past it the line is under the foot, or the front has not reached. `-Infinity` before any of it is. */
+  tip: number;
+  /** Where the edge is clear: the tip while the series is coming up into view; the front once the end of what is drawn is in view. */
+  clear: number;
+}
+
+/** Where a line is last in view. */
+export interface Visible {
+  /** The place, chart px. */
+  x: number;
+  /** Whether the line's drawn end is in view, so its soft edge is on the front. */
+  atEnd: boolean;
+}
+
+/**
+ * Where a risen line is last in view: the right-most place it is above
+ * `limit`, on the line between the last vertex above it and the next.
+ * A vertex under the foot's clip is not in view, so where a vertex starts
+ * low (from the foot, or from a fixed distance clamped at it) the line's end
+ * in view can be behind the front.
+ *
+ * @param points The line as it stands, cut at its front, x ascending.
+ * @param limit The lowest y in view, chart px.
+ * @returns The place, or null when none of the line is in view.
+ */
+export function visibleTip(
+  points: readonly Px[],
+  limit: number
+): Visible | null {
+  for (let i = points.length - 1; i >= 0; i--) {
+    const [x, y] = points[i];
+    if (y < limit) {
+      if (i === points.length - 1) {
+        return { x, atEnd: true };
+      }
+      // The next vertex is at or under the limit and this one above it, so
+      // `y1 - y` is positive.
+      const [x1, y1] = points[i + 1];
+      return { x: x + ((x1 - x) * (limit - y)) / (y1 - y), atEnd: false };
+    }
+  }
+  return null;
+}
+
+/**
+ * A series' soft leading edge: clear at its tip, so the line fades out over
+ * the soft edge behind the place it comes into view. While the end of what
+ * is drawn (the front) is in view the edge is on the front, which runs the
+ * soft edge past the series' end so the whole series is whole as it lands.
+ * Where the line comes up from under the foot behind the front, the edge is
+ * on the tip, and runs on the soft edge past the series' end as the last of
+ * it comes into view, never ahead of the front.
+ *
+ * @param plan The plan.
+ * @param seen Where the series is last in view, or null when none of it is.
+ * @param end The series' last place, chart px.
+ * @param front The series' front, chart px; Infinity once past the plot.
+ * @returns The edge.
+ */
+export function softEdge(
+  plan: EntrancePlan,
+  seen: Visible | null,
+  end: number,
+  front: number
+): SoftEdge {
+  if (seen === null) {
+    return { tip: -Infinity, clear: -Infinity };
+  }
+  if (seen.atEnd) {
+    return { tip: front, clear: front };
+  }
+  const soft = plan.softPx;
+  const done =
+    soft > 0 ? Math.min(1, Math.max(0, (seen.x - (end - soft)) / soft)) : 0;
+  return { tip: seen.x, clear: Math.min(front, seen.x + soft * done) };
+}
+
+/**
+ * The soft edge's strength at a place, 0 to 1: 0 at and past where it is
+ * clear, 1 a soft edge behind that.
+ *
+ * @param plan The plan.
+ * @param edge The series' edge.
+ * @param x The place, chart px.
+ * @returns The strength.
+ */
+export const edgeAt = (
+  plan: EntrancePlan,
+  edge: SoftEdge,
+  x: number
+): number => (plan.softPx > 0 ? edgeEase((edge.clear - x) / plan.softPx) : 1);
 
 /**
  * The rule's draw, 0 to 1: it starts as the first front crosses now.
@@ -371,8 +537,8 @@ export interface DotCascade {
   settled: number;
   /** A dot's strength at a place, 0 to 1: 0 ahead of the front, easing in behind it as the line's soft edge does, 1 a soft edge behind. */
   pop(x: number): number;
-  /** How far below its place a dot at `x` sits, px: the line's own rise there. */
-  lift(x: number): number;
+  /** How far below its place a dot at `x` sits, px: the line's own rise there, from the `drop` it starts (`startDrop`). */
+  lift(x: number, drop?: number): number;
 }
 
 /**
@@ -389,13 +555,16 @@ export interface DotCascade {
  * @param box The plot.
  * @param t The reveal's time, or null at rest.
  * @param place The series' place in the order.
+ * @param edge The series' soft edge, where its dots come into view: by
+ *   default the soft edge is on the front.
  * @returns The cascade, or null at rest or once landed.
  */
 export function dotCascade(
   plan: EntrancePlan,
   box: PlotBox,
   t: number | null,
-  place: number
+  place: number,
+  edge?: SoftEdge
 ): DotCascade | null {
   if (t == null || !Number.isFinite(t)) {
     return null;
@@ -407,7 +576,11 @@ export function dotCascade(
   const state = seriesEntrance(plan, box, t, place);
   const front = frontAt(plan, box, te);
   // Whole under the soft edge, and risen: both have to be behind it.
-  const behind = Number.isFinite(front) ? front - plan.softPx : Infinity;
+  const behind = edge
+    ? edge.clear - plan.softPx
+    : Number.isFinite(front)
+      ? front - plan.softPx
+      : Infinity;
   const risen =
     plan.risePx > 0 && te <= plan.riseMs
       ? -Infinity
@@ -415,8 +588,8 @@ export function dotCascade(
   return {
     front,
     settled: Math.min(behind, risen),
-    pop: (x) => softAt(plan, front, x),
-    lift: (x) => liftAt(plan, box, state, x),
+    pop: (x) => (edge ? edgeAt(plan, edge, x) : softAt(plan, front, x)),
+    lift: (x, drop) => liftAt(plan, box, state, x, drop),
   };
 }
 

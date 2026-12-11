@@ -35,7 +35,8 @@ import { dataStep } from './axis';
 import { areaModel, clampRange, plottedSeries } from './model';
 import { RangeBrush } from './RangeBrush';
 import { useSameData } from './shared/stable';
-import { areaLabels, areaSwatch, nameOf, seriesInk } from './text';
+import { labelInset } from './option';
+import { areaLabels, areaSwatch, nameOf, seriesInk, valueText } from './text';
 import type { AreaChartData, AreaRange } from './types';
 import './area-chart.scss';
 
@@ -50,6 +51,8 @@ import './area-chart.scss';
  *   range      `range` holds the span in view; without it the chart holds
  *              its own from `defaultRange`; `rangeSelector` (off by default)
  *              adds the strip that changes it and calls `onRangeChange`
+ *   fill       `wash` (default): each line over a wash of its hue;
+ *              `none`: the lines alone (`LineChart` is this)
  *   legend     `chips` (default with more than one series): a chip per
  *              series shows or hides it, and pointing at one dims the rest;
  *              `none` leaves it out
@@ -90,6 +93,7 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
       ticks,
       format,
       legend: legendMode,
+      fill,
       otherValue,
       labels,
       label,
@@ -142,7 +146,7 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
             id: s.id,
             label: s.label,
             name: s.grouped ? nameOf(s, words) : undefined,
-            swatch: areaSwatch(ink),
+            swatch: areaSwatch(ink, fill !== 'none'),
             color: ink.line,
           };
         })
@@ -166,6 +170,11 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [lo, hi, least, held?.[0], held?.[1]]
     );
+    // The data starts after the value labels, which stay at the card's edge.
+    const inset = useMemo(
+      () => labelInset(model.ticks, (v) => valueText(v, format ?? NO_FORMAT)),
+      [model.ticks, format]
+    );
     const brush =
       rangeSelector &&
       CHART_DESIGN.range.mode !== 'off' &&
@@ -188,6 +197,7 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
                   theme={theme}
                   format={format ?? NO_FORMAT}
                   words={words}
+                  inset={inset}
                 />
               ) : null}
               {keyed ? (
@@ -207,6 +217,8 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
           labels={labels}
           label={label}
           view={view}
+          inset={inset}
+          fill={fill}
           legend={keyed ? legend : undefined}
           onTheme={setTheme}
           onMarkHover={onMarkHover}

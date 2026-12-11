@@ -716,6 +716,9 @@
         "live": {
           "figma": "BOOLEAN"
         },
+        "pips": {
+          "figma": "BOOLEAN"
+        },
         "theme": {
           "figma": "VARIANT",
           "values": [
@@ -5198,6 +5201,111 @@
       "stateColors": []
     },
     {
+      "key": "v12/labs/line-chart",
+      "id": "labs/line-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "unmapped"
+      },
+      "title": "V12/LineChart",
+      "stories": [
+        "v12-linechart--default",
+        "v12-linechart--one-series",
+        "v12-linechart--many-series",
+        "v12-linechart--range-selector",
+        "v12-linechart--loading",
+        "v12-linechart--empty",
+        "v12-linechart--live-update"
+      ],
+      "docs": "v12-linechart--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "rangeSelector": {
+          "figma": "BOOLEAN"
+        },
+        "legend": {
+          "figma": "VARIANT",
+          "values": [
+            "chips",
+            "none"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "zoomed": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [
+        "series"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "pattern-relayout-distance-steps",
+        "duration-fast-01",
+        "duration-fast-02",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "duration-slow-01",
+        "duration-slow-03"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "duration-fast-01": "at-once",
+        "duration-fast-02": "at-once",
+        "duration-moderate-01": "at-once",
+        "duration-moderate-02": "at-once",
+        "duration-slow-01": "at-once",
+        "duration-slow-03": "shorter-clock"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/labs/mega-button",
       "id": "labs/mega-button",
       "kind": "component",
@@ -7770,6 +7878,9 @@
         "series-focus-dim",
         "duration-moderate-02",
         "duration-slow-01",
+        "duration-slow-02",
+        "duration-fast-00",
+        "duration-fast-01",
         "duration-fast-02"
       ],
       "reduced": {
@@ -7782,6 +7893,9 @@
         "series-focus-dim": "shorter-clock",
         "duration-moderate-02": "shorter-clock",
         "duration-slow-01": "shorter-clock",
+        "duration-slow-02": "shorter-clock",
+        "duration-fast-00": "shorter-clock",
+        "duration-fast-01": "shorter-clock",
         "duration-fast-02": "shorter-clock"
       },
       "departures": [],

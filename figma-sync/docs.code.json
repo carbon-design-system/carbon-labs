@@ -66,7 +66,7 @@
       "status": "draft",
       "docs": "v12-areachart--overview",
       "firstSentence": "Areas over time on the chart family's card: each series measured up to now and projected after it.",
-      "summary": "Areas over time on the chart family's card: each series measured up to now and projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points, x a time in ms; `now` is the last measured time. Between two points the value is read on the line that joins them. - **Measured:** a line over a wash of its hue that fades toward the baseline. - **Projected:** a dotted line in the series' own color over a solid of its hue at a low alpha, down to the baseline. Where projected areas overlap, the fills show through each other, so many series stay apart. - **Regions:** `regions` are labeled windows of time, drawn as quiet bands behind the areas. - **Range:** `range` holds the span in view. Leave it out and the chart holds its own, from `defaultRange`. The range selector that changes it is opt-in: set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it is a slider's thumb: a pill with a 1px outline and a 24px hit area, the Slider's hover, press and keyboard ring, and the arrow, Page and Home and End keys. The window's box and the strip's base line are one hairline. - **Legend:** more than one series is keyed in chips under the plot. A chip hides its series, and pointing at one dims the others. `legend=\"none\"` leaves it out. - **Words:** `labels` holds every word the plot writes, each English by default.",
+      "summary": "Areas over time on the chart family's card: each series measured up to now and projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points, x a time in ms; `now` is the last measured time. Between two points the value is read on the line that joins them. - **Measured:** a line over a wash of its hue that fades toward the baseline. - **Projected:** a dotted line in the series' own color over a solid of its hue at a low alpha, down to the baseline. Where projected areas overlap, the fills show through each other, so many series stay apart. - **Fill:** `fill=\"none\"` draws the lines alone: no wash under the measured line and no solid under the projected one. The entrance, the projection's dots, the legend and the hover are as they are with the wash; its keys are lines. The [LineChart](?path=/docs/v12-linechart--overview) is this. - **Regions:** `regions` are labeled windows of time, drawn as quiet bands behind the areas. A region's label is written above the plot, on the rule's line, from the band's start; it is cut to what that line leaves, and left out when not even a few letters fit. - **Range:** `range` holds the span in view. Leave it out and the chart holds its own, from `defaultRange`. The range selector that changes it is opt-in: set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it is a slider's thumb: a pill with a 1px outline and a 24px hit area, the Slider's hover, press and keyboard ring, and the arrow, Page and Home and End keys. The window's box and the strip's base line are one hairline. - **Legend:** more than one series is keyed in chips under the plot. A chip hides its series, and pointing at one dims the others. `legend=\"none\"` leaves it out. - **Words:** `labels` holds every word the plot writes, each English by default.",
       "sections": [
         "Many series",
         "Range selector",
@@ -691,6 +691,19 @@
         "On surfaces",
         "Inside a menu",
         "Getting started"
+      ]
+    },
+    {
+      "key": "v12/labs/line-chart",
+      "id": "labs/line-chart",
+      "title": "V12/LineChart",
+      "name": "LineChart",
+      "status": "draft",
+      "docs": "v12-linechart--overview",
+      "firstSentence": "Lines over time on the chart family's card: each series measured up to now and projected after it, with nothing drawn under the lines.",
+      "summary": "Lines over time on the chart family's card: each series measured up to now and projected after it, with nothing drawn under the lines. It is the [AreaChart](?path=/docs/v12-areachart--overview) with its wash off (`fill=\"none\"`), so everything the two share is the AreaChart's, and its props are the AreaChart's but `fill`. - **Measured:** a line in the series' hue. - **Projected:** the same line, dotted, with no fill under it. - **Shared with the AreaChart:** the data props (`series`, `now`, `regions`, `domain`, `ticks`, `format`), the range and its selector, the legend, the hover and the keyboard reading, the entrance and the data change, and the reduced and `none` motion levels. See the AreaChart's page for each. - **Words:** `labels` holds every word the plot writes, each English by default. The plot's name is a summary of the data unless `label` is given.",
+      "sections": [
+        "Many series"
       ]
     },
     {

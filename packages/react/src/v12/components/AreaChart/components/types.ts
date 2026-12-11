@@ -26,6 +26,13 @@ export interface AreaRegion {
 /** How the series are keyed under the plot. */
 export type AreaLegend = 'chips' | 'none';
 
+/**
+ * What is drawn under a measured line and a projected one: `wash` (default),
+ * the line's hue fading toward the baseline and, under a projection, a flat
+ * low-alpha solid; `none`, the lines alone.
+ */
+export type AreaFill = 'wash' | 'none';
+
 /** The data an area chart draws, and how. */
 export interface AreaChartData {
   /**
@@ -74,6 +81,8 @@ export interface AreaChartData {
    * shares, where a sum would claim more than any series measured.
    */
   otherValue?: OtherCombine;
+  /** What is drawn under the lines: `wash` (default), or `none` for the lines alone, keyed as lines. */
+  fill?: AreaFill;
   /** The words the plot writes, for another language. Each defaults to the English. */
   labels?: Partial<AreaLabels>;
 }

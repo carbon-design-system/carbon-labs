@@ -16,12 +16,12 @@
     "gzip": 7730
   },
   "AreaChart": {
-    "raw": 32920,
-    "gzip": 12877
+    "raw": 35272,
+    "gzip": 13953
   },
   "BarChart": {
-    "raw": 31143,
-    "gzip": 11945
+    "raw": 31533,
+    "gzip": 12112
   },
   "Breadcrumb": {
     "raw": 3030,
@@ -37,7 +37,7 @@
   },
   "Charts": {
     "raw": 40178,
-    "gzip": 15357
+    "gzip": 15359
   },
   "Charts:runtime": {
     "raw": 470336,
@@ -191,6 +191,10 @@
     "raw": 3122,
     "gzip": 1327
   },
+  "LineChart": {
+    "raw": 338,
+    "gzip": 225
+  },
   "Link": {
     "raw": 1542,
     "gzip": 799
@@ -276,8 +280,8 @@
     "gzip": 457
   },
   "RadialChart": {
-    "raw": 29674,
-    "gzip": 11926
+    "raw": 32704,
+    "gzip": 13104
   },
   "RadioButton": {
     "raw": 4369,

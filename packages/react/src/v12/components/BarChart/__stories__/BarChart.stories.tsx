@@ -88,6 +88,8 @@ interface BarArgs {
   size: ChartSize;
   state: ChartState;
   live: boolean;
+  /** A value pip on the hovered bar. */
+  pips: boolean;
   theme: 'page' | 'light' | 'dark' | 'inverse';
 }
 
@@ -96,9 +98,18 @@ interface BarArgs {
  * entrance (a story control: the component never replays on its own).
  *
  * @param args The story's args.
+ * @param args.pips Whether a value pip shows on the hovered bar.
  * @returns The chart.
  */
-function BarStory({ dataset, series, size, state, live, theme }: BarArgs) {
+function BarStory({
+  dataset,
+  series,
+  size,
+  state,
+  live,
+  pips,
+  theme,
+}: BarArgs) {
   const { set, projection, kind } = DATASETS[dataset] ?? DATASETS[NAMES[0]];
   const fixture = (live ? set.next : set.sizes)[size === 'lg' ? 'lg' : 'sm'];
   const { card, data } = fixture;
@@ -141,6 +152,7 @@ function BarStory({ dataset, series, size, state, live, theme }: BarArgs) {
       orientation={data.orientation}
       projection={projection}
       kind={kind}
+      pips={pips}
     />
   );
 }
@@ -200,6 +212,7 @@ export default {
       options: ['ready', 'loading', 'empty', 'error'],
     },
     live: { control: 'boolean', name: 'live update' },
+    pips: { control: 'boolean', name: 'value pips on hover' },
     theme: {
       control: 'inline-radio',
       options: ['page', 'light', 'dark', 'inverse'],
@@ -211,6 +224,7 @@ export default {
     size: 'lg',
     state: 'ready',
     live: false,
+    pips: false,
     theme: 'page',
   },
   render: (args: BarArgs) => <BarStory {...args} />,

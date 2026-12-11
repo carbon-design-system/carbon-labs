@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-line-chart",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - LineChart for React (v12): measured and projected lines over time on the chart family's card",

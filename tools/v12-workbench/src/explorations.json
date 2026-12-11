@@ -23,7 +23,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/AppShell/components/AppShell.tsx",
-      "line": 369,
+      "line": 372,
       "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
     },
     {
@@ -47,7 +47,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/AppShell/components/app-shell.scss",
-      "line": 519,
+      "line": 532,
       "text": "surface-step — Surfaces stepped up in elevation: the outlined selector's lift, a workspace's content, a field on it. TBD"
     }
   ],

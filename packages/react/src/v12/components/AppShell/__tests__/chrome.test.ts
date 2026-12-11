@@ -236,7 +236,7 @@ const rules = [...surface.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
     ])
   ),
 }));
-/** The v12 themes' page grounds (the Storybook themes': the page's `--cds-background`). */
+/** The v12 page base the chrome is measured on (the page's `--cds-background` in the Storybook themes). The step is solved off whatever the page's background is; these are the values the documented hexes and ratios use. */
 const PAGE: Record<string, string> = {
   'v12-light': '#f9fafd',
   'v12-dark': '#0a0b0d',

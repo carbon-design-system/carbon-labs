@@ -562,6 +562,7 @@ const customThemeColors = {
   '--clabs-global-header-link-color': 'green',
   '--clabs-global-header-link-hover': 'limegreen',
   '--clabs-global-header-border-color': 'burlywood',
+  '--clabs-global-header-interactive-color': 'magenta',
 };
 
 const defaultG100Colors = {
@@ -574,6 +575,7 @@ const defaultG100Colors = {
   '--clabs-global-header-link-color': '#78a9ff',
   '--clabs-global-header-link-hover': '#a6c8ff',
   '--clabs-global-header-border-color': '#393939',
+  '--clabs-global-header-interactive-color': '#4589ff',
 };
 
 const setCustomTheme = () => {

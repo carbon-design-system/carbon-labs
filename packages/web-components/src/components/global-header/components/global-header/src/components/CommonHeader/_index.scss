@@ -23,6 +23,7 @@
   --cds-link-primary: var(--clabs-global-header-link-color);
   --cds-link-primary-hover: var(--clabs-global-header-link-hover);
   --cds-border-subtle: var(--clabs-global-header-border-color);
+  --cds-border-interactive: var(--clabs-global-header-interactive-color);
 }
 
 .#{automation.$namespace-prefix}__header-name {

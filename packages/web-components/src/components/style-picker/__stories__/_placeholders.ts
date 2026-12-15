@@ -70,6 +70,9 @@ type ColorSwatch = Record<string, string>;
 /**
  * Carbon color scales are numeric records, and the "Others" group is a
  * string-keyed object. Normalize both so group labels stay strings.
+ *
+ * @param {string} label The color family name shown on the group.
+ * @param {object} swatch The scale, keyed by step.
  */
 const colorGroup = (label: string, swatch: object): Group<Item<ColorItem>> => ({
   label,

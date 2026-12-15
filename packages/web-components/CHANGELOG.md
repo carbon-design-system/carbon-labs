@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.209.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.208.0...%40carbon-labs%2Fweb-components%400.209.0) (2026-12-15)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
 # [0.208.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.207.0...%40carbon-labs%2Fweb-components%400.208.0) (2026-11-19)
 
 ### Features

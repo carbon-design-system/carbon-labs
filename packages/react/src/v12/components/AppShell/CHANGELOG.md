@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.24.0...%40carbon-labs%2Freact-app-shell%400.25.0) (2026-12-15)
+
+### Features
+
+* **v12-appshell:** step the shell's chrome off the page ground and center its header band ([#1580](https://github.com/carbon-design-system/carbon-labs/issues/1580)) ([5908cdc](https://github.com/carbon-design-system/carbon-labs/commit/5908cdce7881bdcb836a43a94c4a6da54c3bf3ee)), closes [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd) [#0a0b0d](https://github.com/carbon-design-system/carbon-labs/issues/0a0b0d) [#eaebee](https://github.com/carbon-design-system/carbon-labs/issues/eaebee) [#1a1b1d](https://github.com/carbon-design-system/carbon-labs/issues/1a1b1d) [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd)
+
+
 # [0.24.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.23.0...%40carbon-labs%2Freact-app-shell%400.24.0) (2026-12-09)
 
 ### Features

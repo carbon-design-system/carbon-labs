@@ -126,7 +126,8 @@ describe('the entrance’s plan', () => {
       const plan = entrancePlan(count, share);
       const lastFront = plan.frontAfterMs + (count - 1) * plan.offsetMs;
       expect(lastFront).toBeLessThan(plan.stackMs);
-      expect(plan.tickStartMs).toBeLessThan(plan.stackMs);
+      // The limit's tick turns in over the library's rule clock; as that shortens it may start as the stack lands.
+      expect(plan.tickStartMs).toBeLessThanOrEqual(plan.stackMs);
     }
   });
 

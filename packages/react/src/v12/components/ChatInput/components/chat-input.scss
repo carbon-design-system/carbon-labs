@@ -29,6 +29,10 @@ $block: '#{$prefix}--chat-input';
   display: flex;
   flex-direction: column;
   gap: $spacing-02;
+  // It fills its container. Where it sits in a chat column, the column caps
+  // it through this property: 682 for Carbon's 640 content column (see the
+  // stories).
+  max-inline-size: var(--cds-chat-input-max-inline-size, none);
 }
 
 // ---- the box ---------------------------------------------------------------
@@ -41,7 +45,7 @@ $block: '#{$prefix}--chat-input';
   // 24 is a full pill at 48, and unlike $border-radius-max it interpolates:
   // the corners ease to 16 as the box grows instead of snapping at the end.
   border-radius: $border-radius-24;
-  // @carbon-proposal token: chat-input-background — in dark, the card's own fill with its rule until the v12 themes land (carbon-labs#1417); then the shell, so FileChip steps up from it. TBD
+  // @carbon-proposal token: chat-input-background — in v12 dark, the shell ($layer-03) so FileChip steps up from it; Carbon's chat-prompt-background in light. TBD
   background-color: custom-property.get-var(
     'chat-input-background',
     $chat-prompt-background
@@ -200,6 +204,13 @@ $block: '#{$prefix}--chat-input';
 }
 
 // ---- menus: Carbon's Menu, inverse ----------------------------------------
+// Carbon's Menu runs from 160 to 288. These three read as one family: no
+// narrower than 224, no wider than 280, and a longer label is cut with an
+// ellipsis (Carbon's own `__label` rule) rather than widening the panel.
+.#{$block}__menu.#{$prefix}--menu {
+  max-inline-size: 17.5rem;
+  min-inline-size: 14rem;
+}
 
 // The <Theme> that hosts a menu takes no space; it only re-themes.
 .#{$block}__menu-host {
@@ -250,7 +261,7 @@ $block: '#{$prefix}--chat-input';
 
 // Carbon hovers a menu row on $layer-hover, a plain neutral. On the blue-gray
 // ladder hover is one step from the surface and selected is two, so the two
-// read as the same ladder rather than a grey and then a tint.
+// read as the same ladder rather than a gray and then a tint.
 .#{$block}__menu .#{$prefix}--menu-item:hover {
   // @carbon-proposal token: chat-input-menu-hover — Carbon's menu hover is a neutral, not a step on the selected ladder. TBD
   background-color: custom-property.get-var(
@@ -338,8 +349,20 @@ $block: '#{$prefix}--chat-input';
 }
 
 .#{$block}__command--active {
-  background-color: $layer-hover;
+  // @carbon-proposal token: chat-input-menu-hover — the listbox's active option is a transient highlight, so it takes the menus' blue-gray hover step, not a neutral and not the selected step. TBD
+  background-color: custom-property.get-var(
+    'chat-input-menu-hover',
+    $layer-hover
+  );
   color: $text-primary;
+}
+
+.#{$block}__command--active:active {
+  // @carbon-proposal token: chat-input-menu-active — the press on a command row, one step past hover on the same blue-gray ladder. replaces: layer-active-01. TBD
+  background-color: custom-property.get-var(
+    'chat-input-menu-active',
+    $layer-active
+  );
 }
 
 .#{$block}__command-name {

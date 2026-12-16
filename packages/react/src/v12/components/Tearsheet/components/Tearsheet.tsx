@@ -113,7 +113,7 @@ import './tearsheet.scss';
  *            (the snap entrance's content clock,
  *            `tearsheetContentClock`). The sliver guard both ways (`sliver: true`)
  *   leave    the snap's collapse, its top edge back down to the bottom at
- *            full width, two steps shorter than the entrance; its content
+ *            full width, one step shorter than the entrance; its content
  *            held still, the clip passing over it (`tearsheetExitProfile`).
  *            Square at the bottom on every frame
  *   recede   the page behind draws back to depth (`DEPTH.recedeScale`, 98%)
@@ -237,7 +237,8 @@ export function tearsheetSnapProfile(): SnapProfile {
 }
 
 /** Axial's clocks for `el`, a step shorter in and two shorter out: a sheet the height of the page
- * reads slow on the shared travel steps, its exit most. */
+ * reads slow on the shared travel steps, its exit most. Played, the snap's exit rule times the
+ * exit again, one step shorter than the entrance (`tearsheetPlayedClock` reads that one). */
 export function tearsheetProfileOn(
   p: SnapProfile,
   el: Element | null,
@@ -259,7 +260,7 @@ export function tearsheetProfileOn(
     typeof v === 'number' ? Math.round(v * k * 1000) / 1000 : v;
   return {
     ...played,
-    // Resolved here, so the snap plays these clocks as they are.
+    // Resolved here; the snap plays the entrance as it is and sets the exit by its one exit rule.
     timing: 'own',
     in: inT,
     out: outT,
@@ -278,6 +279,20 @@ export function tearsheetProfileOn(
  */
 export function tearsheetExitProfile(p: SnapProfile): SnapProfile {
   return { ...p, contentOffset: 0 };
+}
+
+/**
+ * The clock the snap plays for `phase`, from the profile as the snap resolves it on `el`
+ * (`snapProfileOn`: its exit rule times the exit one step shorter than the entrance). The page's
+ * recede, the dim and the blur run on this one, so they end on the frame the sheet leaves.
+ */
+export function tearsheetPlayedClock(
+  p: SnapProfile,
+  el: Element | null,
+  origin: SnapOrigin | undefined,
+  phase: 'in' | 'out'
+) {
+  return snapClocks(snapProfileOn(p, el, origin), phase);
 }
 
 /**
@@ -672,8 +687,12 @@ const TearsheetShell = forwardRef<
    * in, exit-productive out) for the dim and the blur.
    */
   const clock = (phase: 'in' | 'out') => {
-    const p = played();
-    const { ms } = snapClocks(p, phase);
+    const { ms } = tearsheetPlayedClock(
+      played(),
+      surfaceRef.current,
+      origin(),
+      phase
+    );
     const toEasing = (tok: keyof typeof motionTokens.easing) => easingCss(tok);
     const presenceTok =
       phase === 'in' ? 'entrance-productive' : 'exit-productive';

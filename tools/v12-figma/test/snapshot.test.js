@@ -14,7 +14,7 @@ import { ROOT } from '../src/config.js';
 import { runSnapshot } from '../src/snapshot.js';
 
 // A small lane: one component with a story file, a docs page, a proposal
-// and a mixed colour, and the real lane's installed packages.
+// and a mixed color, and the real lane's installed packages.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'v12-figma-'));
 const COMPONENT = 'packages/react/src/v12/components/Widget';
 
@@ -152,6 +152,18 @@ beforeAll(async () => {
           'com.ibm.harness.fallback': { white: '#0043CF', g100: '#0F62FE' },
         },
       },
+      // A v12 theme's own value, and one that falls back.
+      shell: {
+        $type: 'color',
+        $description: 'A shell.',
+        $extensions: {
+          'carbon.themes': {
+            white: '{layer-02}',
+            g100: '{layer-01}',
+            'v12-dark': '{layer-03}',
+          },
+        },
+      },
     },
   });
   write(
@@ -238,7 +250,7 @@ describe('the snapshots', () => {
     expect(styles.figma).toEqual({ status: 'code-only' });
   });
 
-  it('carries each mixed colour with a placeholder per theme until a render resolves it', () => {
+  it('carries each mixed color with a placeholder per theme until a render resolves it', () => {
     const { items, stateColors } = read('components');
     const colors = items.find((i) => i.id === 'widget').stateColors;
     expect(
@@ -321,6 +333,15 @@ describe('the snapshots', () => {
     expect(fill.values.g10).toEqual({ alias: '--cds-layer-01' });
     expect(fill.values.g90).toEqual({ hex: '#abcdef', alpha: 1 });
     expect(fill.gamut).toBe('outside-srgb');
+    // A v12 theme without a value of its own takes its Carbon theme's.
+    expect(fill.values['v12-dark']).toEqual(fill.values.g100);
+    const shell = tokens.find((t) => t.css === '--cds-widget-shell');
+    expect(shell.values).toEqual({
+      white: { alias: '--cds-layer-02' },
+      g100: { alias: '--cds-layer-01' },
+      'v12-light': { alias: '--cds-layer-02' },
+      'v12-dark': { alias: '--cds-layer-03' },
+    });
     const radius = tokens.find((t) => t.name === 'explore/radius-field');
     expect(radius.values.full).toEqual({ number: 6, unit: 'px' });
     expect(tokens.some((t) => t.name === 'explore/elevated')).toBe(false);

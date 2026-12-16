@@ -96,6 +96,52 @@
       }
     },
     {
+      "id": "area-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/AreaChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/area-chart",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "bar-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/BarChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/bar-chart",
+        "status": "code-only"
+      }
+    },
+    {
       "id": "breadcrumb",
       "kind": "component",
       "path": "packages/react/src/v12/components/Breadcrumb",
@@ -256,6 +302,29 @@
       "figma": {
         "key": "v12/code-snippet",
         "status": "unmapped"
+      }
+    },
+    {
+      "id": "cone-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/ConeChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/cone-chart",
+        "status": "code-only"
       }
     },
     {
@@ -463,6 +532,29 @@
       "figma": {
         "key": "v12/disclosure",
         "status": "unmapped"
+      }
+    },
+    {
+      "id": "dot-matrix",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/DotMatrix",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/dot-matrix",
+        "status": "code-only"
       }
     },
     {
@@ -1035,6 +1127,21 @@
       },
       "figma": {
         "key": "v12/labs/keyboard-shortcut",
+        "status": "unmapped"
+      }
+    },
+    {
+      "id": "labs/line-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/LineChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/line-chart",
         "status": "unmapped"
       }
     },
@@ -1681,6 +1788,33 @@
       }
     },
     {
+      "id": "radial-chart",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/RadialChart",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CHART_ZLEVEL",
+        "DurationToken",
+        "FrameDriver",
+        "MotionLevel",
+        "chartRevealTokens",
+        "clamp01",
+        "createFrameDriver",
+        "motionTokens",
+        "staggerSteps",
+        "usePrefersReducedMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "a7bc936cf11fac0bec56bba750b02a1793f15def"
+      },
+      "figma": {
+        "key": "v12/radial-chart",
+        "status": "code-only"
+      }
+    },
+    {
       "id": "radio-button",
       "kind": "component",
       "path": "packages/react/src/v12/components/RadioButton",
@@ -2031,6 +2165,33 @@
       },
       "figma": {
         "key": "v12/snap",
+        "status": "code-only"
+      }
+    },
+    {
+      "id": "status-card",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/StatusCard",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [
+        "CueSeverity",
+        "MotionLevel",
+        "STAGGER",
+        "attachRollover",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "playCue",
+        "stepDown",
+        "useFeedbackMotion"
+      ],
+      "source": {
+        "repo": "carbon-next",
+        "ref": "46d1704ba1198f9474d941fecfc9eb45164ec81a"
+      },
+      "figma": {
+        "key": "v12/status-card",
         "status": "code-only"
       }
     },

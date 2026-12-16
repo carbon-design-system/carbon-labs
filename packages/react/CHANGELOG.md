@@ -3,6 +3,118 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.269.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.268.0...%40carbon-labs%2Freact%400.269.0) (2026-12-15)
+
+### Features
+
+* **v12-appshell:** step the shell's chrome off the page ground and center its header band ([#1580](https://github.com/carbon-design-system/carbon-labs/issues/1580)) ([5908cdc](https://github.com/carbon-design-system/carbon-labs/commit/5908cdce7881bdcb836a43a94c4a6da54c3bf3ee)), closes [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd) [#0a0b0d](https://github.com/carbon-design-system/carbon-labs/issues/0a0b0d) [#eaebee](https://github.com/carbon-design-system/carbon-labs/issues/eaebee) [#1a1b1d](https://github.com/carbon-design-system/carbon-labs/issues/1a1b1d) [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd)
+
+
+# [0.268.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.267.0...%40carbon-labs%2Freact%400.268.0) (2026-12-11)
+
+### Features
+
+* **v12-charts:** add LineChart, a soft draw-in for area charts, and chart hover and entrance motion ([#1579](https://github.com/carbon-design-system/carbon-labs/issues/1579)) ([d45e188](https://github.com/carbon-design-system/carbon-labs/commit/d45e18888dbaf3e5d19cc47f0c166b5e8da65e74))
+
+
+# [0.267.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.266.0...%40carbon-labs%2Freact%400.267.0) (2026-12-09)
+
+### Features
+
+* **v12-area-chart:** add the AreaChart chart ([#1574](https://github.com/carbon-design-system/carbon-labs/issues/1574)) ([1e8f654](https://github.com/carbon-design-system/carbon-labs/commit/1e8f654767a644e38d004c2510a9543474c447a0))
+
+
+# [0.266.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.265.0...%40carbon-labs%2Freact%400.266.0) (2026-12-09)
+
+### Features
+
+* **v12-bar-chart:** add the BarChart chart ([#1573](https://github.com/carbon-design-system/carbon-labs/issues/1573)) ([b4f596d](https://github.com/carbon-design-system/carbon-labs/commit/b4f596d9617873b4bc5e046abf24ef4214a0bacb))
+* **v12-status-card:** add the StatusCard ([#1572](https://github.com/carbon-design-system/carbon-labs/issues/1572)) ([bbf50d6](https://github.com/carbon-design-system/carbon-labs/commit/bbf50d65e018f1f7dfe0495cb37a85f2433198ef))
+
+
+# [0.265.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.264.0...%40carbon-labs%2Freact%400.265.0) (2026-12-09)
+
+### Features
+
+* **v12-radial-chart:** add the RadialChart chart ([#1571](https://github.com/carbon-design-system/carbon-labs/issues/1571)) ([85bab59](https://github.com/carbon-design-system/carbon-labs/commit/85bab596b350f41d7556be99b01890b030cdc48f))
+
+
+# [0.264.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.263.0...%40carbon-labs%2Freact%400.264.0) (2026-12-09)
+
+### Features
+
+* **v12-cone-chart:** add the ConeChart chart ([#1570](https://github.com/carbon-design-system/carbon-labs/issues/1570)) ([8ca0553](https://github.com/carbon-design-system/carbon-labs/commit/8ca0553aebd1a874b6b07b9e43900bda7d76f544))
+* **v12-review:** check that a page's title is its component's name ([#1563](https://github.com/carbon-design-system/carbon-labs/issues/1563)) ([4711a60](https://github.com/carbon-design-system/carbon-labs/commit/4711a608beb0367e15a9e32e96feb2ff2f81e6dc))
+
+
+# [0.263.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.262.0...%40carbon-labs%2Freact%400.263.0) (2026-12-09)
+
+### Features
+
+* **v12-dot-matrix:** add the DotMatrix chart ([#1569](https://github.com/carbon-design-system/carbon-labs/issues/1569)) ([5b34938](https://github.com/carbon-design-system/carbon-labs/commit/5b34938b4c3bf07b90979064eee4d99add07092b))
+
+
+# [0.262.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.261.0...%40carbon-labs%2Freact%400.262.0) (2026-12-08)
+
+### Features
+
+* **v12-selection-kit:** add the list entry ([#1564](https://github.com/carbon-design-system/carbon-labs/issues/1564)) ([ebe5f8b](https://github.com/carbon-design-system/carbon-labs/commit/ebe5f8bf5c6d2d83d482830c3b3e3c2b28ed8aa8))
+
+
+# [0.261.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.260.0...%40carbon-labs%2Freact%400.261.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.260.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.259.0...%40carbon-labs%2Freact%400.260.0) (2026-12-01)
+
+### Bug Fixes
+
+* **v12-chat-input:** shell fill in dark, 682 max width, menu widths ([#1532](https://github.com/carbon-design-system/carbon-labs/issues/1532)) ([f283ad8](https://github.com/carbon-design-system/carbon-labs/commit/f283ad820167098ee1992dd3b51e92a7c0cd11e9)), closes [#1489](https://github.com/carbon-design-system/carbon-labs/issues/1489)
+* **v12-tooltip:** use Carbon tokens, declare the proposals it makes ([#1530](https://github.com/carbon-design-system/carbon-labs/issues/1530)) ([d1a64ae](https://github.com/carbon-design-system/carbon-labs/commit/d1a64ae50f29f4168c1ce2d77e7fd522e550b7be)), closes [#0f62fe](https://github.com/carbon-design-system/carbon-labs/issues/0f62fe)
+* **v12:** Tooltip and ChatInput follow-ups: hero tokens, v12 dark slot ([#1546](https://github.com/carbon-design-system/carbon-labs/issues/1546)) ([e7ab752](https://github.com/carbon-design-system/carbon-labs/commit/e7ab752dcefae7c57337c50496e3927b384fe745)), closes [#161616](https://github.com/carbon-design-system/carbon-labs/issues/161616)
+
+
+# [0.259.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.258.0...%40carbon-labs%2Freact%400.259.0) (2026-11-22)
+
+### Features
+
+* **v12-scenes:** add a behavior tier that checks every frame ([#1539](https://github.com/carbon-design-system/carbon-labs/issues/1539)) ([9b9c237](https://github.com/carbon-design-system/carbon-labs/commit/9b9c237d32212914dbfe9df32fdadee4c233a86a))
+
+
+# [0.258.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.257.0...%40carbon-labs%2Freact%400.258.0) (2026-11-21)
+
+**Note:** Version bump only for package @carbon-labs/react
+
+
+
+
+
+# [0.257.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.256.0...%40carbon-labs%2Freact%400.257.0) (2026-11-21)
+
+### Bug Fixes
+
+* **v12-mega-button:** add the proposals README the ledger reads ([#1529](https://github.com/carbon-design-system/carbon-labs/issues/1529)) ([bc7c9de](https://github.com/carbon-design-system/carbon-labs/commit/bc7c9de4b38830fef737d7a22cb2b0487f506f55))
+
+
+# [0.256.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.255.0...%40carbon-labs%2Freact%400.256.0) (2026-11-20)
+
+### Bug Fixes
+
+* **v12-file-chip:** mark every video chip with the video badge ([#1531](https://github.com/carbon-design-system/carbon-labs/issues/1531)) ([ef258a2](https://github.com/carbon-design-system/carbon-labs/commit/ef258a2c6e57aa2ddd0fea7f828f7d562bac5f0d))
+* **v12-keyboard-shortcut:** borderless keycap, centred caps, proposals ([#1528](https://github.com/carbon-design-system/carbon-labs/issues/1528)) ([c9d6a8f](https://github.com/carbon-design-system/carbon-labs/commit/c9d6a8f1e88ef99ece2eb83c36558d2f4ab81b4c)), closes [high-contrast](https://github.com/hi/issues/contrast)
+
+
+# [0.255.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.254.0...%40carbon-labs%2Freact%400.255.0) (2026-11-17)
+
+### Bug Fixes
+
+* **v12:** compile the v12 Storybook's sheets without a byte-order mark ([#1525](https://github.com/carbon-design-system/carbon-labs/issues/1525)) ([46f2773](https://github.com/carbon-design-system/carbon-labs/commit/46f277353a08c34f2b4205dd02ee0a01b650a104))
+
+
 # [0.254.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.253.0...%40carbon-labs%2Freact%400.254.0) (2026-11-13)
 
 ### Bug Fixes

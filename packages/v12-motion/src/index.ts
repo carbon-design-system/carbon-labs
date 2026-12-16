@@ -225,6 +225,9 @@ export {
 // core primitives/stagger
 export { STAGGER, easedStaggerAt } from '@carbon-labs/motion-core';
 
+// The lane's own clock rules (src/caps.ts)
+export { MULTI_BODY_CAP } from './caps';
+
 // core primitives/stillness
 export { createStillness } from '@carbon-labs/motion-core';
 export type { StillnessMember } from '@carbon-labs/motion-core';

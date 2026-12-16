@@ -1,0 +1,26 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [0.4.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-status-card%400.3.0...%40carbon-labs%2Freact-status-card%400.4.0) (2026-12-11)
+
+**Note:** Version bump only for package @carbon-labs/react-status-card
+
+
+
+
+
+# [0.3.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-status-card%400.2.0...%40carbon-labs%2Freact-status-card%400.3.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-status-card
+
+
+
+
+
+# 0.2.0 (2026-12-09)
+
+### Features
+
+* **v12-status-card:** add the StatusCard ([#1572](https://github.com/carbon-design-system/carbon-labs/issues/1572)) ([bbf50d6](https://github.com/carbon-design-system/carbon-labs/commit/bbf50d65e018f1f7dfe0495cb37a85f2433198ef))

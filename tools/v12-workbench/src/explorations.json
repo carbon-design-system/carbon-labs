@@ -23,7 +23,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/AppShell/components/AppShell.tsx",
-      "line": 369,
+      "line": 372,
       "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
     },
     {
@@ -47,7 +47,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/AppShell/components/app-shell.scss",
-      "line": 519,
+      "line": 532,
       "text": "surface-step — Surfaces stepped up in elevation: the outlined selector's lift, a workspace's content, a field on it. TBD"
     }
   ],
@@ -135,7 +135,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Card/components/Card.tsx",
-      "line": 128,
+      "line": 132,
       "text": "api: logical-positions — Placement values are logical, `start` and `end`, so they follow the reading direction. TBD"
     },
     {
@@ -151,42 +151,94 @@
       "text": "hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD"
     }
   ],
+  "V12/Charts": [
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/fill.ts",
+      "line": 169,
+      "text": "chart-projected-fill — A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/reveal.ts",
+      "line": 256,
+      "text": "chart-reveal — A chart arrives once, in three phases: the measured marks on one front from left to right, the now rule, then the projected marks dissolving in. A data change moves marks from where they are and never replays it. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/runtime.ts",
+      "line": 17,
+      "text": "chart-library — Charts draw on ECharts, each mark a custom series, with only the parts a chart family uses registered when its plot mounts. TBD"
+    }
+  ],
+  "V12/Charts/Plot": [
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/fill.ts",
+      "line": 169,
+      "text": "chart-projected-fill — A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/reveal.ts",
+      "line": 256,
+      "text": "chart-reveal — A chart arrives once, in three phases: the measured marks on one front from left to right, the now rule, then the projected marks dissolving in. A data change moves marks from where they are and never replays it. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Charts/components/plot/runtime.ts",
+      "line": 17,
+      "text": "chart-library — Charts draw on ECharts, each mark a custom series, with only the parts a chart family uses registered when its plot mounts. TBD"
+    }
+  ],
   "V12/ChatInput": [
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
-      "line": 44,
-      "text": "token: chat-input-background — in dark, the card's own fill with its rule until the v12 themes land (carbon-labs#1417); then the shell, so FileChip steps up from it. TBD"
+      "line": 48,
+      "text": "token: chat-input-background — in v12 dark, the shell ($layer-03) so FileChip steps up from it; Carbon's chat-prompt-background in light. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
-      "line": 82,
+      "line": 86,
       "text": "composer-corner — the send corner of the grown box reads concentric with the 32px send control. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
-      "line": 255,
+      "line": 266,
       "text": "token: chat-input-menu-hover — Carbon's menu hover is a neutral, not a step on the selected ladder. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
-      "line": 265,
+      "line": 276,
       "text": "token: chat-input-menu-selected — Carbon's Menu has no selected tint; the checkmark stays. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
-      "line": 270,
+      "line": 281,
       "text": "token: chat-input-menu-selected-text — the brand label solved on the selected tint. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
-      "line": 281,
+      "line": 292,
       "text": "token: chat-input-menu-active — Carbon's menu press is a neutral, not a step on the selected ladder. replaces: layer-active-01. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
+      "line": 352,
+      "text": "token: chat-input-menu-hover — the listbox's active option is a transient highlight, so it takes the menus' blue-gray hover step, not a neutral and not the selected step. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/ChatInput/components/chat-input.scss",
+      "line": 361,
+      "text": "token: chat-input-menu-active — the press on a command row, one step past hover on the same blue-gray ladder. replaces: layer-active-01. TBD"
     }
   ],
   "V12/ChatPanels": [
@@ -567,14 +619,32 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/KeyboardShortcut/components/keyboard-shortcut.scss",
-      "line": 66,
+      "line": 67,
       "text": "mixin: keycap-slashed-zero — Carbon's type styles have no slashed-zero option, and a keycap 0 must not read as the letter O. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/KeyboardShortcut/components/keyboard-shortcut.scss",
+      "line": 93,
+      "text": "token: keyboard-shortcut-keycap-inverse — a keycap in a high-contrast popover, one step past the inverse ground and darker in both polarities; Carbon's inverse-hover is lighter than the ground in the light theme and only read as a key through a border. replaces: background-inverse-hover. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/KeyboardShortcut/proposals/README.md",
       "line": 6,
       "text": "api: menu-item-shortcut-node — widen `MenuItem`'s `shortcut?: string` to `string | ReactElement` (propTypes `oneOfType([string, element])`) so `KeyboardShortcut` can be its hint and the menu item is named \"Copy Command C\". `MenuItem` already renders `{shortcut}` in its `__shortcut` div, so nothing else changes. A separate core change at graduation. Callout: `__stories__/KeyboardShortcut.stories.tsx`. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/KeyboardShortcut/proposals/README.md",
+      "line": 13,
+      "text": "mixin: keycap-slashed-zero — Carbon's type styles have no slashed-zero option; a keycap's `0` must not read as the letter `O`. The keycap sets `font-variant-numeric: slashed-zero` on top of `label-01`; where the font has no slashed zero the browser draws a plain zero, which is the fallback. At graduation: a `type-style` option or a `$slashed-zero` mixin in `@carbon/styles`, or removal. Callout: `components/keyboard-shortcut.scss`. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/KeyboardShortcut/proposals/README.md",
+      "line": 21,
+      "text": "token: keyboard-shortcut-keycap-inverse — see `tokens.json`. A keycap in a high-contrast popover, one step past the inverse ground and darker in both polarities, with no border. Callout: `components/keyboard-shortcut.scss`. TBD"
     }
   ],
   "V12/KitDefaults": [
@@ -827,6 +897,36 @@
       "file": "packages/react/src/v12/components/MegaButton/components/mega-button.scss",
       "line": 485,
       "text": "token: mega-button-tonal-text-disabled — its label, on that tint. replaces: text-disabled. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/MegaButton/proposals/README.md",
+      "line": 6,
+      "text": "`api: mega-button-kinds` — Carbon's `secondary` is the fill and its `tertiary` the outline; MegaButton swaps them on purpose (the outline reads better beside a neutral primary) and has two red kinds, `danger` and `danger--secondary`."
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/MegaButton/proposals/README.md",
+      "line": 9,
+      "text": "`api: mega-button-key-command` — a visible key command on a button, shown with KeyboardShortcut and announced through `aria-keyshortcuts`. Carbon's Button has none."
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/MegaButton/proposals/README.md",
+      "line": 12,
+      "text": "`api: mega-button-icon-position` — the one icon may lead or trail the label. Carbon's Button only trails it."
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/MegaButton/proposals/README.md",
+      "line": 14,
+      "text": "`api: mega-button-danger-icon-only` — the two danger kinds are allowed icon-only. Carbon's IconButton has no danger kinds."
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/MegaButton/proposals/README.md",
+      "line": 16,
+      "text": "`api: mega-button-hide-tooltip` — an icon-only button inside a group that shares one tooltip can leave out its own; the label still names the button through `aria-label`. Carbon's IconButton always draws its own tooltip."
     }
   ],
   "V12/Menu": [
@@ -897,7 +997,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Notification/components/ToastStack.tsx",
-      "line": 204,
+      "line": 205,
       "text": "corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD"
     },
     {
@@ -1257,6 +1357,14 @@
       "text": "corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD"
     }
   ],
+  "V12/StatusCard": [
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/StatusCard/components/Pip.tsx",
+      "line": 28,
+      "text": "status-pips — A status marked on a plot is a small solid shape: a circle for success, a diamond for warning and a square for danger, each with the circle's area, a rim and a knockout band. A status icon is too large to sit on a line. TBD"
+    }
+  ],
   "V12/StatusIndicator": [
     {
       "kind": "proposal",
@@ -1599,20 +1707,38 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Tooltip/components/tooltip.scss",
-      "line": 154,
-      "text": "token: hero-color — The hero tokens: brand colour for a line, a fill, a hover, an ink on a page and on a fill. replaces: `$border-interactive` / `$interactive`, `$button-primary`, `-hover`, `-active`, `$link-primary`, `$link-inverse`. TBD"
+      "line": 155,
+      "text": "token: hero-color — The hero tokens give the brand color for a line, a fill and its hover and press, and an ink on a page and on a fill; with no brand set, each is its Carbon token. replaces: `$border-interactive`, `$interactive`, `$button-primary` and its hover and active, `$link-primary`, `$link-inverse`. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Tooltip/components/tooltip.scss",
-      "line": 164,
+      "line": 169,
       "text": "button-secondary-quiet — The secondary Button as a quiet fill one step off what it sits on, re-solved on raised surfaces. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Tooltip/components/tooltip.scss",
-      "line": 189,
+      "line": 194,
       "text": "tertiary-neutral — The outlined Button in a neutral ink on light themes. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Tooltip/proposals/README.md",
+      "line": 6,
+      "text": "`api: button-axes` — `IconButton` splits Button's old kinds into `kind` (the role), `variant` (outlined, tonal) and `frame` (ghost, none), so each prop says one thing."
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Tooltip/proposals/README.md",
+      "line": 9,
+      "text": "`api: variant-prop` — the color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure."
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Tooltip/proposals/README.md",
+      "line": 12,
+      "text": "`api: frame-prop` — what a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color."
     }
   ],
   "V12/TreeView": [

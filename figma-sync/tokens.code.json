@@ -2,7 +2,7 @@
   "schema": "v12-figma/tokens@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.1.1",
+    "carbonMotion": "0.1.3",
     "carbonThemes": "11.83.0"
   },
   "modes": {
@@ -1884,7 +1884,7 @@
           "alias": "--cds-chat-prompt-background"
         },
         "v12-dark": {
-          "alias": "--cds-layer-01"
+          "alias": "--cds-layer-03"
         }
       },
       "scopes": [
@@ -2898,6 +2898,82 @@
       ],
       "description": "The video glyph on a thumbnail's 16px round $overlay backing.",
       "origin": "packages/react/src/v12/components/FileChip/proposals/tokens.json"
+    },
+    {
+      "css": "--cds-keyboard-shortcut-keycap-inverse",
+      "name": "keyboard-shortcut/keycap-inverse",
+      "collection": "v12 / Proposals",
+      "type": "color",
+      "status": "proposal",
+      "values": {
+        "white": {
+          "hex": "#2e2f31",
+          "alpha": 1,
+          "oklch": [
+            0.305,
+            0.004,
+            262
+          ],
+          "gamut": "srgb"
+        },
+        "g10": {
+          "hex": "#2e2f31",
+          "alpha": 1,
+          "oklch": [
+            0.305,
+            0.004,
+            262
+          ],
+          "gamut": "srgb"
+        },
+        "g90": {
+          "hex": "#d9dbdd",
+          "alpha": 1,
+          "oklch": [
+            0.89,
+            0.004,
+            262
+          ],
+          "gamut": "srgb"
+        },
+        "g100": {
+          "hex": "#d9dbdd",
+          "alpha": 1,
+          "oklch": [
+            0.89,
+            0.004,
+            262
+          ],
+          "gamut": "srgb"
+        },
+        "v12-light": {
+          "hex": "#2e2f31",
+          "alpha": 1,
+          "oklch": [
+            0.305,
+            0.004,
+            262
+          ],
+          "gamut": "srgb"
+        },
+        "v12-dark": {
+          "hex": "#d9dbdd",
+          "alpha": 1,
+          "oklch": [
+            0.89,
+            0.004,
+            262
+          ],
+          "gamut": "srgb"
+        }
+      },
+      "gamut": "srgb",
+      "scopes": [
+        "FRAME_FILL",
+        "SHAPE_FILL"
+      ],
+      "description": "The keycap fill inside a high-contrast popover (Tooltip, DefinitionTooltip, IconButton label): one 0.04 step past the popover ground (background-inverse, L 0.345 light, 0.967 dark), darker in both.",
+      "origin": "packages/react/src/v12/components/KeyboardShortcut/proposals/tokens.json"
     },
     {
       "css": "--cds-mega-button-danger-key-command-active",
@@ -5246,6 +5322,21 @@
       "origin": "@carbon-labs/motion-core"
     },
     {
+      "css": "--cds-motion-pattern-jump-out-share",
+      "name": "pattern/jump-out-share",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 0.3333333333333333
+        }
+      },
+      "scopes": [],
+      "description": "A jump runs on one clock in two phases: out where it was, then in where it lands.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
       "css": "--cds-motion-pattern-selection-lead-curve",
       "name": "pattern/selection/lead-curve",
       "collection": "v12 / Motion",
@@ -5290,6 +5381,37 @@
       },
       "scopes": [],
       "description": "How far the selector's leading edge runs ahead mid-glide (0 = rigid).",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
+      "css": "--cds-motion-pattern-view-sweep-soft-min",
+      "name": "pattern/view-sweep/soft-min",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 24,
+          "unit": "px"
+        }
+      },
+      "scopes": [],
+      "description": "The edge's least width, so a short reach keeps a soft edge.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
+      "css": "--cds-motion-pattern-view-sweep-soft-share",
+      "name": "pattern/view-sweep/soft-share",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 0.2
+        }
+      },
+      "scopes": [],
+      "description": "The edge is soft over this share of the reach (the distance from the origin to the farthest corner).",
       "origin": "@carbon-labs/motion-core"
     },
     {

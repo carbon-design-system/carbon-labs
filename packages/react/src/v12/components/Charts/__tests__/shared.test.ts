@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CHART_COLOR_ROLE_NAMES,
   chartColorVar,
+  formatChartNumber,
   formatChartX,
   formatDelta,
   formatMetric,
@@ -96,6 +97,19 @@ describe('formats', () => {
     ).toBe('3 pts');
   });
 
+  it('writes a value that is not a finite number as a dash, never NaN or a throw', () => {
+    for (const value of [Number.NaN, Infinity, -Infinity]) {
+      expect(formatChartNumber(value, undefined, 'en-US')).toBe('\u2013');
+      expect(formatChartNumber(value, (v) => `${v} of 10`)).toBe('\u2013');
+      expect(formatMetric({ value }, { locale: 'en-US' })).toBe('\u2013');
+      expect(formatDelta({ value, unit: '%', direction: 'up' }, 'en-US')).toBe(
+        '\u2013'
+      );
+      expect(formatChartX(value, { locale: 'en-US' })).toBe('\u2013');
+      expect(formatChartX(value, { x: (i) => `#${i}` })).toBe('\u2013');
+    }
+  });
+
   it('writes the x axis as a time, or by the format’s function', () => {
     const t = Date.UTC(2030, 0, 7, 9, 50);
     expect(
@@ -126,11 +140,21 @@ describe('swatchSvg', () => {
       'pill',
       'none',
       'solidBand',
+      'outline',
     ] as const) {
       const svg = swatchSvg(kind, '#000');
       expect(svg).toMatch(/^<svg width="14" height="8" aria-hidden="true"/);
       expect(svg.endsWith('</svg>')).toBe(true);
     }
+  });
+
+  it('empties a key to an outline in its color, on either footprint', () => {
+    const band = swatchSvg('outline', '#123456');
+    expect(band).toContain('fill="none" stroke="#123456" stroke-width="1"');
+    expect(band).toContain('width="13" height="5"');
+    expect(swatchSvg('outline', '#123456', { area: 'bar' })).toContain(
+      'width="7" height="7"'
+    );
   });
 
   it('draws a texture sample in whole marks on its pitch', () => {

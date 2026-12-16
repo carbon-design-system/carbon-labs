@@ -18,7 +18,17 @@
   --cds-background-hover: var(--clabs-global-header-background-hover);
   --cds-text-primary: var(--clabs-global-header-text-color);
   --cds-text-secondary: var(--clabs-global-header-text-secondary);
+  --cds-text-placeholder: var(--clabs-global-header-text-secondary);
   --cds-icon-primary: var(--clabs-global-header-icon-color);
+  --cds-icon-secondary: var(--clabs-global-header-icon-color);
+  --cds-layer: var(--clabs-global-header-background-layer);
+  --cds-link-primary: var(--clabs-global-header-link-color);
+  --cds-link-primary-hover: var(--clabs-global-header-link-hover);
+  --cds-border-subtle: var(--clabs-global-header-border-color);
+  --cds-border-strong: var(--clabs-global-header-border-color);
+  --cds-border-interactive: var(--clabs-global-header-interactive-color);
+  --cds-field: var(--clabs-global-header-background-color);
+  --cds-field-hover: var(--clabs-global-header-background-hover);
 }
 
 .#{automation.$namespace-prefix}__header-name {

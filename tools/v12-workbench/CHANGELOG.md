@@ -3,6 +3,88 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.38.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.37.0...%40carbon-labs%2Fv12-workbench%400.38.0) (2026-12-15)
+
+### Features
+
+* **v12-appshell:** step the shell's chrome off the page ground and center its header band ([#1580](https://github.com/carbon-design-system/carbon-labs/issues/1580)) ([5908cdc](https://github.com/carbon-design-system/carbon-labs/commit/5908cdce7881bdcb836a43a94c4a6da54c3bf3ee)), closes [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd) [#0a0b0d](https://github.com/carbon-design-system/carbon-labs/issues/0a0b0d) [#eaebee](https://github.com/carbon-design-system/carbon-labs/issues/eaebee) [#1a1b1d](https://github.com/carbon-design-system/carbon-labs/issues/1a1b1d) [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd)
+
+
+# [0.37.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.36.0...%40carbon-labs%2Fv12-workbench%400.37.0) (2026-12-11)
+
+### Features
+
+* **v12-charts:** add LineChart, a soft draw-in for area charts, and chart hover and entrance motion ([#1579](https://github.com/carbon-design-system/carbon-labs/issues/1579)) ([d45e188](https://github.com/carbon-design-system/carbon-labs/commit/d45e18888dbaf3e5d19cc47f0c166b5e8da65e74))
+
+
+# [0.36.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.35.0...%40carbon-labs%2Fv12-workbench%400.36.0) (2026-12-09)
+
+### Features
+
+* **v12-status-card:** add the StatusCard ([#1572](https://github.com/carbon-design-system/carbon-labs/issues/1572)) ([bbf50d6](https://github.com/carbon-design-system/carbon-labs/commit/bbf50d65e018f1f7dfe0495cb37a85f2433198ef))
+
+
+# [0.35.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.34.0...%40carbon-labs%2Fv12-workbench%400.35.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
+# [0.34.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.33.0...%40carbon-labs%2Fv12-workbench%400.34.0) (2026-12-09)
+
+### Features
+
+* **v12-dot-matrix:** add the DotMatrix chart ([#1569](https://github.com/carbon-design-system/carbon-labs/issues/1569)) ([5b34938](https://github.com/carbon-design-system/carbon-labs/commit/5b34938b4c3bf07b90979064eee4d99add07092b))
+
+
+# [0.33.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.32.0...%40carbon-labs%2Fv12-workbench%400.33.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
+# [0.32.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.31.0...%40carbon-labs%2Fv12-workbench%400.32.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
+# [0.31.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.30.0...%40carbon-labs%2Fv12-workbench%400.31.0) (2026-12-01)
+
+### Bug Fixes
+
+* **v12-chat-input:** shell fill in dark, 682 max width, menu widths ([#1532](https://github.com/carbon-design-system/carbon-labs/issues/1532)) ([f283ad8](https://github.com/carbon-design-system/carbon-labs/commit/f283ad820167098ee1992dd3b51e92a7c0cd11e9)), closes [#1489](https://github.com/carbon-design-system/carbon-labs/issues/1489)
+* **v12-tooltip:** use Carbon tokens, declare the proposals it makes ([#1530](https://github.com/carbon-design-system/carbon-labs/issues/1530)) ([d1a64ae](https://github.com/carbon-design-system/carbon-labs/commit/d1a64ae50f29f4168c1ce2d77e7fd522e550b7be)), closes [#0f62fe](https://github.com/carbon-design-system/carbon-labs/issues/0f62fe)
+* **v12:** Tooltip and ChatInput follow-ups: hero tokens, v12 dark slot ([#1546](https://github.com/carbon-design-system/carbon-labs/issues/1546)) ([e7ab752](https://github.com/carbon-design-system/carbon-labs/commit/e7ab752dcefae7c57337c50496e3927b384fe745)), closes [#161616](https://github.com/carbon-design-system/carbon-labs/issues/161616)
+
+
+# [0.30.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.29.0...%40carbon-labs%2Fv12-workbench%400.30.0) (2026-11-22)
+
+### Features
+
+* **v12-workbench:** scroll every story page on the kit's scroller ([#1538](https://github.com/carbon-design-system/carbon-labs/issues/1538)) ([1bb4dfa](https://github.com/carbon-design-system/carbon-labs/commit/1bb4dfaed16aa296408ebeacfaa7457658af77bb))
+
+
+# [0.29.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.28.0...%40carbon-labs%2Fv12-workbench%400.29.0) (2026-11-21)
+
+### Bug Fixes
+
+* **v12-mega-button:** add the proposals README the ledger reads ([#1529](https://github.com/carbon-design-system/carbon-labs/issues/1529)) ([bc7c9de](https://github.com/carbon-design-system/carbon-labs/commit/bc7c9de4b38830fef737d7a22cb2b0487f506f55))
+
+
+# [0.28.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.27.0...%40carbon-labs%2Fv12-workbench%400.28.0) (2026-11-20)
+
+### Bug Fixes
+
+* **v12-keyboard-shortcut:** borderless keycap, centred caps, proposals ([#1528](https://github.com/carbon-design-system/carbon-labs/issues/1528)) ([c9d6a8f](https://github.com/carbon-design-system/carbon-labs/commit/c9d6a8f1e88ef99ece2eb83c36558d2f4ab81b4c)), closes [high-contrast](https://github.com/hi/issues/contrast)
+
+
 # [0.27.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.26.0...%40carbon-labs%2Fv12-workbench%400.27.0) (2026-11-13)
 
 ### Bug Fixes

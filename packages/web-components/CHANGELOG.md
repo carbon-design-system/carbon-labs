@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.209.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.208.0...%40carbon-labs%2Fweb-components%400.209.0) (2026-12-15)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.208.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.207.0...%40carbon-labs%2Fweb-components%400.208.0) (2026-11-19)
+
+### Features
+
+* **global-header:** more theming ([#1526](https://github.com/carbon-design-system/carbon-labs/issues/1526)) ([4ecb6b6](https://github.com/carbon-design-system/carbon-labs/commit/4ecb6b6f14122ea0a7bf9e2f50d63cdef2e64c0c))
+
+
+# [0.207.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.206.0...%40carbon-labs%2Fweb-components%400.207.0) (2026-11-16)
+
+### Bug Fixes
+
+* **global-header:** Change app switcher icon colours on hover ([#1521](https://github.com/carbon-design-system/carbon-labs/issues/1521)) ([da34337](https://github.com/carbon-design-system/carbon-labs/commit/da343376d7ee77fdf99aa434d73924438aac0076))
+
+
 # [0.206.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.205.0...%40carbon-labs%2Fweb-components%400.206.0) (2026-11-12)
 
 ### Bug Fixes

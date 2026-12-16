@@ -16,7 +16,10 @@ import {
 } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { setReducedMotion } from '../../../vitest.dom';
+import { FEEDBACK_SNAP } from '@carbon-labs/react-feedback';
+import { snapDurationMs } from '@carbon-labs/v12-motion';
 import { ToastStack, useToasts, type Toasts } from '../index';
+import { deckSnapMs } from '../components/ToastStack';
 
 setReducedMotion(true);
 
@@ -388,5 +391,12 @@ describe('ToastStack announcements', () => {
       ref.api.show({ id: 'x', kind: 'success', title: 'Synced', timeout: 0 });
     });
     await waitFor(() => expect(polite().textContent).toBe('Synced'));
+  });
+});
+
+describe('ToastStack deck clock under frontChange="snap"', () => {
+  it('moves on the clock the snap plays: the notification enters on fast-02, not its raw fast-01', () => {
+    expect(snapDurationMs(FEEDBACK_SNAP.in)).toBe(80);
+    expect(deckSnapMs()).toBe(120);
   });
 });

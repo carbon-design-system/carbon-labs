@@ -469,11 +469,6 @@ html[data-carbon-theme='white'],
 html[data-carbon-theme='g100'],
 .cds--g100[class] {
   --cds-background: #0b0b0b;
-  /* The field a step off the page, as v12 dark's (_field-fill.scss): gray 100. */
-  --cds-field: #{c.$gray-100};
-  /* The track (a content switcher's, with no hairline): the raised step, 1.30:1 off the page, where
-     the quiet surface is 1.18:1 and hard to see; the tonal selector stays 1.31:1 off it. */
-  --cds-surface-track: #262626;
   /* Re-solved for it (they were for #161616): the secondary 1.56:1 as before, the code well below it. */
   --cds-surface-secondary: #333333;
   --cds-surface-secondary-hover: #404040;

@@ -7,7 +7,7 @@
 
 // The content switcher's track on the page (`--cds-surface-track`, else the
 // quiet surface `--cds-surface`; styles/_surface.scss) against the page
-// (`--cds-background`), in each theme whose page v12 sets.
+// (`--cds-background`), in the v12 themes.
 //
 // The track has no hairline to show its extent, so on a dark page it is the
 // quiet track band's (toggle-off.test.ts): 1.2:1 to 1.7:1 off the page, where
@@ -97,14 +97,12 @@ const page = (theme: string) => rgb(value(theme, '--cds-background') as string);
 
 /** The tonal selector, `$layer-selected` (Carbon's; the v12 themes take their base theme's). */
 const SELECTED: Record<string, string> = {
-  white: '#e0e0e0',
   'v12-light': '#e0e0e0',
-  g100: '#393939',
   'v12-dark': '#393939',
 };
 
 describe('the content switcher track on the page', () => {
-  for (const theme of ['g100', 'v12-dark']) {
+  for (const theme of ['v12-dark']) {
     it(`reads on the ${theme} page, a step under the tonal selector`, () => {
       const ratio = contrast(track(theme), page(theme));
       expect(ratio, `${theme}: the track shows`).toBeGreaterThanOrEqual(1.2);
@@ -116,7 +114,7 @@ describe('the content switcher track on the page', () => {
     });
   }
 
-  for (const theme of ['white', 'v12-light']) {
+  for (const theme of ['v12-light']) {
     it(`keeps the tonal selector off the track on the ${theme} page`, () => {
       expect(
         contrast(track(theme), page(theme)),

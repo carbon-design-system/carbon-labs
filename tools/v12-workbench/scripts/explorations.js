@@ -11,6 +11,12 @@
 // (`V12/<Name>`). The panel runs in the browser and cannot read the sources,
 // so it reads this map. `--check` writes nothing and exits 1 when the
 // committed map is out of date.
+//
+// A mark's line number is not kept: it moves whenever anything above the mark
+// is edited, so the map went stale (and merges conflicted) on changes that did
+// not touch a mark. A mark is found by its file and its name, the first words
+// of its text. `yarn v12:departures` reports a mark's line from the sources
+// when it needs one.
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -71,15 +77,15 @@ function walk(dir, top = false) {
  *
  * @param {string} text The file's text.
  * @param {string} file Its path from the root.
- * @returns {{ kind: 'explore' | 'proposal', file: string, line: number, text: string }[]} The marks.
+ * @returns {{ kind: 'explore' | 'proposal', file: string, text: string }[]} The marks.
  */
 export function marksIn(text, file) {
   const marks = [];
-  text.split('\n').forEach((source, i) => {
+  text.split('\n').forEach((source) => {
     const match = MARK.exec(source);
     if (match) {
       const body = match[2].replace(/\s*\*\/\s*$/, '').trim();
-      marks.push({ kind: match[1], file, line: i + 1, text: body });
+      marks.push({ kind: match[1], file, text: body });
     }
   });
   return marks;
@@ -87,21 +93,21 @@ export function marksIn(text, file) {
 
 /**
  * The proposals in a component's `proposals/README.md`: one per list item,
- * with an item's wrapped lines joined. The line is the item's first.
+ * with an item's wrapped lines joined.
  *
  * @param {string} text The README's text.
  * @param {string} file Its path from the root.
- * @returns {{ kind: 'proposal', file: string, line: number, text: string }[]} The proposals.
+ * @returns {{ kind: 'proposal', file: string, text: string }[]} The proposals.
  */
 export function proposalsIn(text, file) {
-  /** @type {{ kind: 'proposal', file: string, line: number, text: string }[]} */
+  /** @type {{ kind: 'proposal', file: string, text: string }[]} */
   const marks = [];
-  /** @type {{ kind: 'proposal', file: string, line: number, text: string } | null} */
+  /** @type {{ kind: 'proposal', file: string, text: string } | null} */
   let open = null;
-  text.split('\n').forEach((source, i) => {
+  text.split('\n').forEach((source) => {
     const item = /^[-*]\s+(.+)$/.exec(source);
     if (item) {
-      open = { kind: 'proposal', file, line: i + 1, text: item[1].trim() };
+      open = { kind: 'proposal', file, text: item[1].trim() };
       marks.push(open);
     } else if (open && /^\s+\S/.test(source)) {
       open.text = `${open.text} ${source.trim()}`;
@@ -114,15 +120,15 @@ export function proposalsIn(text, file) {
 
 /**
  * Scans the components and builds the map: each story title that has a mark,
- * sorted, to its marks in file and line order. A folder with marks and no
+ * sorted, to its marks in file order. A folder with marks and no
  * `V12/` story title is keyed `V12/<folder>`.
  *
  * @param {string} [root] The repository's root.
- * @returns {Record<string, { kind: 'explore' | 'proposal', file: string, line: number, text: string }[]>} The map.
+ * @returns {Record<string, { kind: 'explore' | 'proposal', file: string, text: string }[]>} The map.
  */
 export function buildMap(root = ROOT) {
   const base = join(root, COMPONENTS);
-  /** @type {Record<string, { kind: 'explore' | 'proposal', file: string, line: number, text: string }[]>} */
+  /** @type {Record<string, { kind: 'explore' | 'proposal', file: string, text: string }[]>} */
   const map = {};
   const folders = readdirSync(base, { withFileTypes: true })
     .filter((d) => d.isDirectory())

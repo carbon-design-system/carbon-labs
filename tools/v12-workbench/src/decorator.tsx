@@ -170,7 +170,9 @@ export function WorkbenchFrame({
 
   // Before paint, so a story never paints a frame in the previous theme,
   // direction or motion level (Applied writes the level), and a story's
-  // useEffect reads the picks already on <html>.
+  // useEffect reads the picks already on <html>. A view sweep commits the
+  // new theme inside its transition, and the new view is taken as that
+  // commit ends.
   useLayoutEffect(() => {
     const html = document.documentElement;
     html.setAttribute('data-carbon-theme', globals.theme);

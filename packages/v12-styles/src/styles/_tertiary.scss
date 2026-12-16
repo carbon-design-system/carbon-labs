@@ -7,14 +7,14 @@
 
 @use '@carbon/react/scss/theme';
 
-/* The tertiary kind's colour, `--cds-tertiary`, neutral in hue on the light
+/* The tertiary kind's color, `--cds-tertiary`, neutral in hue on the light
    themes: its outline, label, icon, focus ring and toned hover.
 
      white        `$text-primary` (gray 100), not Carbon's `$button-tertiary`
                   (blue 60)
      g100         Carbon's `$button-tertiary`, white. It is already
                   neutral; `$text-primary` there is gray 10, a step off it,
-                  so the dark themes keep Carbon's colour.
+                  so the dark themes keep Carbon's color.
 
    The Button, the icon-only Button (IconButton) and the button shell's
    tertiary (ComboButton, MenuButton, ButtonGrid) read it. `danger--tertiary`
@@ -26,7 +26,7 @@
 .cds--white,
 [data-carbon-theme='v12-light'],
 .cds--v12-light {
-  // @carbon-explore tertiary-neutral — The outlined Button draws in the neutral text colour on light themes, keeping blue for the one primary action. TBD
+  // @carbon-explore tertiary-neutral — The outlined Button draws in the neutral text color on light themes, keeping blue for the one primary action. TBD
   --cds-tertiary: #{theme.$text-primary};
 }
 

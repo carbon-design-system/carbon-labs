@@ -5,8 +5,17 @@
 // LICENSE file in the root directory of this source tree.
 //
 
+@use 'sass:color';
 @use 'sass:list';
 @use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/colors' as c;
+@use 'ground';
+@use 'state';
+
+// `states-on-surface` (styles/_state.scss) is this module's too.
+@forward 'state' show states-on-surface;
+// So are `secondary-quiet` and `secondary-step` (styles/_secondary.scss), the secondary Button's paint.
+@forward 'secondary' show secondary-quiet, secondary-step;
 
 /* The kit's standard surface: the side nav's panel fill and hairline,
    defined here once, per theme, and read by every quiet surface in the kit
@@ -32,7 +41,7 @@
                           white and g100 (their fill is 3.8 L* off the
                           page toward the line)
 
-     --cds-selected-wash   the share of the text colour washed over a row
+     --cds-selected-wash   the share of the text color washed over a row
                           that is one of many chosen (many chosen data rows
                           get a checkbox and the wash): a
                           data table's selected row, a structured list's
@@ -41,7 +50,7 @@
                           A percentage, so a row can mix it into its own
                           fill (`color-mix(in srgb, $text-primary <wash>,
                           fill)`) or wash it over the surface behind
-                          (`… <wash>, transparent)`): the same colour.
+                          (`… <wash>, transparent)`): the same color.
 
      --cds-surface-field   the fill of a field on the surface (styles/_field-fill.scss): one
                           Carbon field token off it, so the field reads on the card and its
@@ -49,7 +58,7 @@
                           (#ffffff on #f4f4f4), Carbon's field one layer up;
                           g100: `$field-01` (#262626 on #1e1e1e),
                           as the quiet dark surface sits below Carbon's `$layer-01`, where
-                          `$field-02` would land on the hairline's own colour. A
+                          `$field-02` would land on the hairline's own color. A
                           surface puts it on itself with `fields-on-surface` (below).
 
      --cds-surface-code    the fill of code: a code snippet's well, inline code
@@ -71,7 +80,7 @@
                           dark) and `--cds-secondary-hover-share` (24.75% / 22.75%):
                           1.46–1.66:1 off what's behind, and about 5 L* more
                           on hover. On the page they're set here per theme
-                          from the page's own colour (white #d5d5d5,
+                          from the page's own color (white #d5d5d5,
                           g100 #393939; the formula
                           gives these to a unit). A raised surface re-solves
                           them from its own fill with `secondary-on-surface`
@@ -126,7 +135,8 @@
 }
 
 /* The v12 themes (v12 light and dark, on the page or as a zone class), solved as white's and g100's are,
-   off their own page and text, in their own neutral (a v12 gray: OKLCH chroma 0.004, hue 262). Light keeps
+   off their own page and text, in their own neutral (a v12 gray: the gray family, `ground.$family-chroma` and
+   `ground.$family-hue`, OKLCH chroma 0.004, hue 262). Light keeps
    its own `$layer-01` for the fill, and its field the white one layer up (v12 light's `$field-02` is its
    `$layer-01`); dark's field is its raised step. */
 [data-carbon-theme='v12-light'],
@@ -142,6 +152,23 @@
   --cds-surface-code: #edeff2;
   --cds-surface-secondary: #d7d7d7;
   --cds-surface-secondary-hover: #c7c8c8;
+  /* The edges of a field on each ground its fill steps off (`fields-on-ground`): the half-step ladder's
+     nearest to 1.40, 2.0 and 3.0:1 off that fill, in the v12 neutral at the step's OKLCH lightness
+     (_field-fill.scss has the ladder).
+     - The surface (a card, a tile, a side panel, a popover, a modal, a tearsheet): gray 30, gray 40 and
+       gray 50–60 (1.37, 1.91, 3.25:1 off its field).
+     - A tearsheet's influencer: gray 20–30, gray 30–40 and gray 50.
+     - The contained list's band (white), whose field steps toward the ink: gray 20–30, 40 and 50
+       (1.31, 2.09, 2.91:1 off #eff0f3, the gray family's field at the lightness #f0f0f0 was). */
+  --cds-surface-field-edge: #{ground.family(82.66%)};
+  --cds-surface-field-edge-hover: #{ground.family(73.16%)};
+  --cds-surface-field-edge-press: #{ground.family(59.31%)};
+  --cds-surface-influencer-field-edge: #{ground.family(86.69%)};
+  --cds-surface-influencer-field-edge-hover: #{ground.family(77.94%)};
+  --cds-surface-influencer-field-edge-press: #{ground.family(64.34%)};
+  --cds-surface-band-field-edge: #{ground.family(86.69%)};
+  --cds-surface-band-field-edge-hover: #{ground.family(73.16%)};
+  --cds-surface-band-field-edge-press: #{ground.family(64.34%)};
 }
 
 [data-carbon-theme='v12-dark'],
@@ -157,6 +184,23 @@
   --cds-surface-code: #0e0e10;
   --cds-surface-secondary: #3a3a3b;
   --cds-surface-secondary-hover: #464647;
+  /* (The fields' edges, as light's.)
+     - The surface and the modal: gray 80–90, 70–80 and 60–70 (1.45, 2.03, 3.09:1 off a card's field,
+       1.32, 1.84, 2.81 off a modal's).
+     - A tearsheet's influencer: gray 80, 70 and 60.
+     - The contained list's band (#161616), whose field steps toward the ink (#212224, 1.14:1 off the
+       band: the gray family's field at the lightness #222222 was): gray 80, 70 and 60 as the
+       influencer's (1.37–1.38, 2.03–2.04, 3.16–3.17:1 off that field, as a float and as the painted
+       pixel). */
+  --cds-surface-field-edge: #{ground.family(30.92%)};
+  --cds-surface-field-edge-hover: #{ground.family(39.42%)};
+  --cds-surface-field-edge-press: #{ground.family(49.26%)};
+  --cds-surface-influencer-field-edge: #{ground.family(34.46%)};
+  --cds-surface-influencer-field-edge-hover: #{ground.family(43.86%)};
+  --cds-surface-influencer-field-edge-press: #{ground.family(54.17%)};
+  --cds-surface-band-field-edge: #{ground.family(34.46%)};
+  --cds-surface-band-field-edge-hover: #{ground.family(43.86%)};
+  --cds-surface-band-field-edge-press: #{ground.family(54.17%)};
 }
 
 /* `--cds-surface-raised-rule`: the hairline of a surface drawn on the raised fill (a modal on the
@@ -190,8 +234,29 @@
 .cds--v12-dark {
   --cds-panel: var(--cds-surface);
   --cds-rule: var(--cds-surface-rule);
-  // @carbon-explore selected-wash — A row that is one of many chosen takes a 10% wash of the text colour, so it reads on any surface without a fill of its own. TBD
+  // @carbon-explore selected-wash — A row that is one of many chosen takes a 10% wash of the text color, so it reads on any surface without a fill of its own. TBD
   --cds-selected-wash: 10%;
+}
+
+/* The page's state colors: the color system's state tokens (`--cds-state-hover`, `-active`,
+   `-selected`, v12's lightness steps off the page), which a neutral control on the page takes
+   for its rollover (`@mixin rollover-state-neutral`, styles/_rollover.scss). Set on every theme
+   scope, so a zone resolves its own theme's; a theme without the tokens (v11's) leaves them
+   unset, and the rollover derives its colors as before. The steps are off the page, so a kit
+   surface unsets them (`states-on-surface`, styles/_state.scss), and so does a Carbon layer zone
+   (below): a control on either steps off its fill. Zero specificity, so a surface or a layer always
+   wins, wherever it loads; a theme zone inside one is a page again. */
+:where(
+  :root,
+  [data-carbon-theme],
+  .cds--white,
+  .cds--g100,
+  .cds--v12-light,
+  .cds--v12-dark
+) {
+  --rollover-page-hover: var(--cds-state-hover);
+  --rollover-page-press: var(--cds-state-active);
+  --rollover-page-selected: var(--cds-state-selected);
 }
 
 /* The secondary's step off what it sits on (`--cds-surface-secondary`, above): a share of the text. */
@@ -262,9 +327,9 @@
 }
 
 /* A raised surface's tracks (a content switcher's): one quiet step off the surface's own fill, as the
-   page's track is off the page. Without it a track on the surface is the surface's own colour. */
+   page's track is off the page. Without it a track on the surface is the surface's own color. */
 @mixin track-on-surface($fill: var(--cds-surface)) {
-  // @carbon-explore track-step — A track is one quiet step off the surface it sits on, the text colour mixed in at 5% light and 3.75% dark, so it reads on any surface. TBD
+  // @carbon-explore track-step — A track is one quiet step off the surface it sits on, the text color mixed in at 5% light and 3.75% dark, so it reads on any surface. TBD
   --cds-surface-track: color-mix(
     in srgb,
     #{$fill},
@@ -272,31 +337,93 @@
   );
 }
 
+/* The fields on a ground (styles/_ground.scss): in the v12 themes a field's fill is the inset quiet step
+   off the ground it sits on (1.14:1, away from the ink where the ratio can be reached that way, toward it
+   past that), and its edge the step on the palette's half-step ladder nearest 1.40:1 off that fill (hover
+   and press: 2.0 and 3.0). The edge is the ground's own, named per theme below: `--cds-surface-field-edge`
+   (a card, a tile, a side panel, a popover, a modal, a tearsheet), `--cds-surface-influencer-field-edge`
+   and `--cds-surface-band-field-edge`, each with `-hover` and `-press`; `$edge` is the name up to
+   `-field-edge`. A surface that paints a ground puts this on the element that publishes it. Each follows
+   the fixed fill and edge already set, which stay for white, g10, g90 and g100, and without relative
+   color.
+
+   `$toward-ink: true` steps the field's fill the other way, toward the ink (lighter on a dark theme,
+   darker on a light one), for a band that is a ground of its own: the contained list's. On white it is
+   the inset step already; on #161616 it is #222222 (#212224 with the family), 1.14:1 off the band.
+
+   `$family: true` takes the gray family's chroma and hue (`ground.$family-hue`, `ground.$family-chroma`)
+   for the fill instead of the ground's own. It is for a field on a neutral ground, one with no chroma
+   to carry (the contained list's band: white, #161616), whose field would otherwise be the one neutral
+   gray among the family's fills. It is its own switch, not tied to `$toward-ink`: the direction and the
+   tint are different choices. The lightness is the same, so the fill stays 1.14:1 off its ground. */
+@mixin fields-on-ground($edge: surface, $toward-ink: false, $family: false) {
+  @if $toward-ink {
+    @include ground.paint(
+      --cds-field-fill,
+      ground.step(quiet, null, $family),
+      null
+    );
+  } @else {
+    @include ground.paint(
+      --cds-field-fill,
+      ground.inset-step(quiet, null, $family),
+      null
+    );
+  }
+  @include ground.paint(--cds-field-edge, var(--cds-#{$edge}-field-edge), null);
+  @include ground.paint(
+    --cds-field-edge-hover,
+    var(--cds-#{$edge}-field-edge-hover),
+    null
+  );
+  @include ground.paint(
+    --cds-field-edge-press,
+    var(--cds-#{$edge}-field-edge-press),
+    null
+  );
+}
+
 /* A kit surface (a card, a tile, a side panel, a popover, a modal) puts this on the element that
    paints its fill (or its root, when a frame behind the content paints it): the controls on it
    step off its fill, not the page's: the fields take `--cds-surface-field`, or the `$field` given,
-   instead of the page's `$field` (styles/_field-fill.scss), and the secondary Button its step off
-   `--cds-surface` (`secondary-on-surface`). */
-@mixin fields-on-surface($field: var(--cds-surface-field)) {
+   instead of the page's `$field` (styles/_field-fill.scss), the secondary Button its step off
+   `--cds-surface` (`secondary-on-surface`), and a neutral control's rollover its own steps, not
+   the page's state colors (`states-on-surface`). `$step: false` leaves out the fields' step off the ground
+   (`fields-on-ground`), for a surface whose own stylesheet publishes the ground. */
+@mixin fields-on-surface(
+  $field: var(--cds-surface-field),
+  $edge: surface,
+  $step: true
+) {
   /* A table on this surface draws on it, not on the workspace's table steps round it. */
   --cds-table-fill: initial;
   --cds-table-raised: initial;
   --cds-field-fill: #{$field};
+  @if $step {
+    @include fields-on-ground($edge);
+  }
+  /* An off toggle on it: the quiet surface's step (the v12 layer-01; `--cds-toggle-off`, below). */
+  --cds-toggle-off: var(--cds-toggle-off-01);
 
   @include secondary-on-surface;
   @include track-on-surface;
+  @include state.states-on-surface;
 }
 
 .cds-side-panel {
-  @include fields-on-surface;
+  /* The fields' step off its ground is side-panel.scss's, where the panel publishes the ground. */
+  @include fields-on-surface($step: false);
 }
 
 /* The modal family sets `--cds-surface` to its own fill on its container (modal.scss,
    tearsheet.scss): the raised fill on the dark themes. */
 .cds-modal__container,
 .cds-tearsheet__container {
+  --cds-toggle-off: var(--cds-toggle-off-01);
+
   @include secondary-on-surface;
   @include track-on-surface;
+  @include state.states-on-surface;
 }
 
 .cds-tearsheet__container {
@@ -320,7 +447,8 @@
 }
 
 /* The page's base: white–gray 10's middle (#fafafa) and black–gray 100's (#0b0b0b), so light steps
-   darker off it and dark lighter. Over Carbon's own page and zone rules (`html[…]`, `[class]`). */
+   darker off it and dark lighter. Over Carbon's own page and zone rules (`html[…]`, `[class]`).
+   The v12 themes' are below. */
 html[data-carbon-theme='white'],
 .cds--white[class] {
   // @carbon-explore page-base — The page's background is a half step off white and black (#fafafa light, #0b0b0b dark), so the surfaces on it can step darker in light themes and lighter in dark ones. TBD
@@ -341,6 +469,11 @@ html[data-carbon-theme='white'],
 html[data-carbon-theme='g100'],
 .cds--g100[class] {
   --cds-background: #0b0b0b;
+  /* The field a step off the page, as v12 dark's (_field-fill.scss): gray 100. */
+  --cds-field: #{c.$gray-100};
+  /* The track (a content switcher's, with no hairline): the raised step, 1.30:1 off the page, where
+     the quiet surface is 1.18:1 and hard to see; the tonal selector stays 1.31:1 off it. */
+  --cds-surface-track: #262626;
   /* Re-solved for it (they were for #161616): the secondary 1.56:1 as before, the code well below it. */
   --cds-surface-secondary: #333333;
   --cds-surface-secondary-hover: #404040;
@@ -358,9 +491,9 @@ html[data-carbon-theme='g100'],
              (`block-start`, `block-end`, `inline-start`, `inline-end`), a
              divider between items: a border on that edge
 
-   Forced colours draw no box shadow, so the line round the box becomes an
-   outline there, drawn inside, in the text colour; an edge's border takes
-   the system colour by itself. */
+   Forced colors draw no box shadow, so the line round the box becomes an
+   outline there, drawn inside, in the text color; an edge's border takes
+   the system color by itself. */
 @mixin hairline($line: rule, $edge: all) {
   @if not list.index((rule, divider, raised-rule), $line) {
     @error 'hairline: $line is rule, divider or raised-rule, not #{$line}';
@@ -382,4 +515,177 @@ html[data-carbon-theme='g100'],
   } @else {
     @error 'hairline: $edge is all or one logical edge, not #{$edge}';
   }
+}
+
+/* The v12 themes' page base: the same step off the background (Carbon's, #ffffff and #161616, which the
+   v12 themes keep) as white's and g100's, drawn in the v12 neutral (the gray family: OKLCH chroma 0.004, hue 262): the
+   OKLCH lightness of #fafafa (98.51%) and of #0b0b0b (14.96%). `html:root[…]` outweighs the theme the
+   page is built on (`:root[data-carbon-theme]`, styles.theme in the generated v12 themes).
+
+   Light's field and hairline are the theme's own, one step off the base (v12 light's `$field-01` and
+   `$border-subtle-01`, not white's #f4f4f4 and #e0e0e0); its code well, track and secondary are
+   white's, in the neutral at the same lightness. Dark's track is the raised step, as g100's. The
+   secondary is the formula (`--cds-secondary-share` of the text over the base, in srgb): light
+   #d2d3d5 and #c3c4c7, dark #303133 and #3d3e40. */
+html:root[data-carbon-theme='v12-light'],
+.cds--v12-light[class] {
+  --cds-background: #f9fafd;
+  --cds-field: var(--cds-field-01);
+  --cds-border-subtle: var(--cds-border-subtle-01);
+  --cds-surface-code: #e9eaed;
+  --cds-surface-track: #eaebee;
+  --cds-shell-selected-page: 17.25%;
+  --cds-surface-secondary: #d2d3d5;
+  --cds-surface-secondary-hover: #c3c4c7;
+}
+
+html:root[data-carbon-theme='v12-dark'],
+.cds--v12-dark[class] {
+  --cds-background: #0a0b0d;
+  /* The field: the inset quiet step off the page (1.14:1; the theme's `$field-02` was 1.09:1 off it, and
+     `$field-01` is the base, 1.01:1 off it). A near-black page leaves no room below, so it steps up. */
+  --cds-field: #1a1b1d;
+  /* The track: the raised step, 1.28:1 off the page (the quiet surface is 1.17:1). */
+  --cds-surface-track: #242527;
+  --cds-surface-secondary: #303133;
+  --cds-surface-secondary-hover: #3d3e40;
+  --cds-surface-code: #040506;
+  --cds-shell-selected-page: 13.5%;
+  // @carbon-proposal token: layer-accent-dark — In a dark theme a layer's accent steps up from its layer, toward the text, as light's steps down (v12 light: 6 L below each layer; Carbon's g100: gray 80 on gray 90). The v12 dark proposal (themes.json) steps it down instead, below the page (12% on a 16% base), so an off toggle's track or a hover-and-press pill on it nearly vanishes. Here: 6 L above each layer, OKLCH 26, 30 and 22% (layer-01 20, layer-02 24, layer-03 16). replaces: `$layer-accent-01`, `$layer-accent-02`, `$layer-accent-03`. TBD
+  --cds-layer-accent-01: #232426;
+  --cds-layer-accent-02: #2d2e30;
+  --cds-layer-accent-03: #1a1b1c;
+}
+
+/* The off toggle's track, a step per ground: `--cds-toggle-off` is contextual, as the layer accent is
+   (Carbon's layer sets: `$layer-accent` is `$layer-accent-0N` in the Nth layer zone). Each theme names
+   the step for the page (`--cds-toggle-off-page`) and for layers 01, 02 and 03; a layer zone
+   (`.cds--layer-one`, `-two`, `-three`, Carbon's <Layer>) takes its layer's, and a quiet surface the
+   surface's, the v12 layer-01: a kit surface (`fields-on-surface`), the modal family, and the
+   components that paint the surface themselves (DataTable, SideNav's panel, ContextualBar, FormLayout's
+   unsaved-changes bar) set `--cds-toggle-off: var(--cds-toggle-off-01)` where they paint it, and drop
+   the page's state colors there (`states-on-surface`).
+
+   The steps are on the gray ramp's half-step ladder (a palette gray, or the sRGB middle of two
+   neighbors, as the field steps; the v12 themes draw it in the v12 neutral at its OKLCH lightness).
+
+   Every theme: the track is a quiet fill and the knob carries the contrast. The track is the step off
+   its ground (darker on a light theme, lighter on a dark one) nearest to 1.5:1 against it, the quiet
+   step the secondary Button's fill takes off what it sits on (1.44–1.66:1), where a field's fill is
+   1.09–1.14:1 and the quiet surface 1.17–1.18:1 off the page. The off knob (`--cds-toggle-off-knob`)
+   is the one that contrasts with a quiet fill: on a light theme `$icon-primary`, dark, as the tonal
+   toggle's; on a dark one `$icon-on-color`, white. It is 3:1 or more on the track and 5:1 or more on
+   every ground. Layer-01's step is also the quiet surface's (and a modal's raised fill's): it is the
+   one whose ratios on those grounds come nearest 1.5:1 together. White and gray 10 name their layers
+   the other way round (white's layer-01 is gray 10, gray 10's is white), so each has its own steps.
+
+     ground     white          g10            v12 light      v12 dark       g100           g90
+     page       gray 20–30     gray 30        gray 20–30     gray 80–90     gray 80–90     gray 70–80
+                1.43           1.55           1.43           1.49           1.49           1.60
+     layer-01   gray 30 1.55   gray 20–30     gray 30 1.57   gray 80 1.57   gray 80 1.31   gray 70 1.48
+                               1.50
+     layer-02   gray 20–30     gray 30 1.55   gray 20–30     gray 80 1.43   gray 70 1.48   gray 60 1.56
+                1.50                          1.49
+     layer-03   gray 30 1.55   gray 20–30     gray 30 1.43   gray 80–90     gray 60 1.56   gray 50 1.51
+                               1.50                          1.47
+     surface    gray 30 1.55   (white's)      gray 30 1.57   gray 80 1.46   gray 80 1.44   (white's)
+     knob       10.59–12.09    10.59–12.09    9.66–11.02     11.56–13.21    5.02–13.20     3.32–9.44
+
+   The tonal toggle's on track (toggle.scss) is `$layer-selected`, a quiet fill itself; it steps
+   `--cds-toggle-tonal-on-share` of `$text-primary` off it, so on stays a step apart from the quiet
+   off track: 17% on the dark themes (the secondary's step), 30% on the light ones, where the
+   selected layer is lighter than the off track and has to cross it (1.42:1 or more apart). (Measured; the test is
+   __tests__/toggle-off.test.ts.) */
+html:root,
+html[data-carbon-theme='white'],
+.cds--white[class] {
+  // @carbon-proposal token: toggle-off-layers — An off toggle's track takes a step per ground, contextual as the layer accent is. It is a quiet fill and the knob carries the 3:1: the step on the gray ramp's half steps off the page and each layer nearest to 1.5:1 against it (the secondary Button's quiet step), the off knob (`--cds-toggle-off-knob`) dark on a light theme and white on a dark one, 3:1 or more on the track. White: gray 20–30 on the page and layer-02, gray 30 on layers 01 and 03 and the quiet surface (Carbon's gray 50 is 3.32:1 on the page). A tonal toggle's on track steps a share of the text off `$layer-selected` (`--cds-toggle-tonal-on-share`), so it stays a step apart from the quiet off track. replaces: `$toggle-off`. TBD
+  --cds-toggle-off: var(--cds-toggle-off-page);
+  --cds-toggle-off-page: #{color.mix(c.$gray-20, c.$gray-30)};
+  --cds-toggle-off-01: #{c.$gray-30};
+  --cds-toggle-off-02: #{color.mix(c.$gray-20, c.$gray-30)};
+  --cds-toggle-off-03: #{c.$gray-30};
+  --cds-toggle-off-knob: #{theme.$icon-primary};
+  --cds-toggle-tonal-on-share: 30%;
+}
+
+html[data-carbon-theme='g10'],
+.cds--g10[class] {
+  // @carbon-proposal token: toggle-off-layers — g10: gray 30 on the page and layer-02, gray 20–30 on layers 01 and 03, the off knob dark. TBD
+  --cds-toggle-off: var(--cds-toggle-off-page);
+  --cds-toggle-off-page: #{c.$gray-30};
+  --cds-toggle-off-01: #{color.mix(c.$gray-20, c.$gray-30)};
+  --cds-toggle-off-02: #{c.$gray-30};
+  --cds-toggle-off-03: #{color.mix(c.$gray-20, c.$gray-30)};
+  --cds-toggle-off-knob: #{theme.$icon-primary};
+  --cds-toggle-tonal-on-share: 30%;
+}
+
+html[data-carbon-theme='g90'],
+.cds--g90[class] {
+  // @carbon-proposal token: toggle-off-layers — g90: gray 70–80 on the page, 70, 60 and 50 on the layers (Carbon's gray 50 is 4.56:1 on the page and 2.35:1 on layer-02), the off knob white. TBD
+  --cds-toggle-off: var(--cds-toggle-off-page);
+  --cds-toggle-off-page: #{color.mix(c.$gray-70, c.$gray-80)};
+  --cds-toggle-off-01: #{c.$gray-70};
+  --cds-toggle-off-02: #{c.$gray-60};
+  --cds-toggle-off-03: #{c.$gray-50};
+  --cds-toggle-off-knob: #{theme.$icon-on-color};
+  --cds-toggle-tonal-on-share: 17%;
+}
+
+html[data-carbon-theme='g100'],
+.cds--g100[class] {
+  // @carbon-proposal token: toggle-off-layers — g100: gray 80–90 on the page, gray 80 on layer-01 and the quiet surface, 70 on layer-02 and 60 on layer-03 (Carbon's gray 60 is 3.92:1 on the page and 2.30:1 on layer-02), the off knob white. TBD
+  --cds-toggle-off: var(--cds-toggle-off-page);
+  --cds-toggle-off-page: #{color.mix(c.$gray-80, c.$gray-90)};
+  --cds-toggle-off-01: #{c.$gray-80};
+  --cds-toggle-off-02: #{c.$gray-70};
+  --cds-toggle-off-03: #{c.$gray-60};
+  --cds-toggle-off-knob: #{theme.$icon-on-color};
+  --cds-toggle-tonal-on-share: 17%;
+}
+
+html:root[data-carbon-theme='v12-light'],
+.cds--v12-light[class] {
+  // @carbon-proposal token: toggle-off-v12 — v12 light, in the v12 neutral, a quiet fill with a dark knob carrying the 3:1: gray 20–30 (OKLCH 86.69%) on the page and layer-02, gray 30 (82.66%) on layers 01 and 03 and the quiet surface. replaces: `$toggle-off`. TBD
+  --cds-toggle-off: var(--cds-toggle-off-page);
+  --cds-toggle-off-page: #d2d3d6;
+  --cds-toggle-off-01: #c5c6c9;
+  --cds-toggle-off-02: #d2d3d6;
+  --cds-toggle-off-03: #c5c6c9;
+  --cds-toggle-off-knob: #{theme.$icon-primary};
+  --cds-toggle-tonal-on-share: 30%;
+}
+
+html:root[data-carbon-theme='v12-dark'],
+.cds--v12-dark[class] {
+  // @carbon-proposal token: toggle-off-v12 — v12 dark, in the v12 neutral, a quiet fill with the knob carrying the 3:1: gray 80–90 (OKLCH 30.92%) on the page and layer-03, gray 80 (34.46%) on layers 01 and 02 and the quiet surface. replaces: `$toggle-off`. TBD
+  --cds-toggle-off: var(--cds-toggle-off-page);
+  --cds-toggle-off-page: #2f3032;
+  --cds-toggle-off-01: #38393b;
+  --cds-toggle-off-02: #38393b;
+  --cds-toggle-off-03: #2f3032;
+  --cds-toggle-off-knob: #{theme.$icon-on-color};
+  --cds-toggle-tonal-on-share: 17%;
+}
+
+/* After the theme scopes: a layer zone inside a theme zone takes its layer's step. A layer is its own
+   ground for the state colors too: they are steps off the page, so a layer drops them and its
+   controls step off the layer (`states-on-surface`). */
+.cds--layer-one {
+  --cds-toggle-off: var(--cds-toggle-off-01);
+
+  @include state.states-on-surface;
+}
+
+.cds--layer-two {
+  --cds-toggle-off: var(--cds-toggle-off-02);
+
+  @include state.states-on-surface;
+}
+
+.cds--layer-three {
+  --cds-toggle-off: var(--cds-toggle-off-03);
+
+  @include state.states-on-surface;
 }

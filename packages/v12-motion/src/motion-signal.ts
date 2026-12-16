@@ -174,7 +174,7 @@ function untilEnded(moves: Animation[]): Promise<unknown> {
 /** When the moves running on `el` now have ended. */
 const settledOf = (el: Element) => untilEnded(movesOn(el));
 
-/** carbon-motion's `playContentSwap`, signalling the content it moves. */
+/** carbon-motion's `playContentSwap`, signaling the content it moves. */
 export const playContentSwap: typeof coreContentSwap = (options) => {
   const swap = coreContentSwap(options);
   for (const el of new Set([options.out, options.in])) {
@@ -185,7 +185,7 @@ export const playContentSwap: typeof coreContentSwap = (options) => {
   return swap;
 };
 
-/** carbon-motion's `playPaneContent`, signalling the pane content it moves. */
+/** carbon-motion's `playPaneContent`, signaling the pane content it moves. */
 export const playPaneContent: typeof corePaneContent = (inner, ...rest) => {
   const run = corePaneContent(inner, ...rest);
   signalMotion(inner, settledOf(inner));
@@ -193,7 +193,7 @@ export const playPaneContent: typeof corePaneContent = (inner, ...rest) => {
 };
 
 /**
- * carbon-motion's `attachStack`, signalling the stack's root when its items
+ * carbon-motion's `attachStack`, signaling the stack's root when its items
  * start to move: an arrival, a leave or a reflow called on it, and the
  * reflows it runs itself when an item comes, goes (checked as the change
  * lands) or resizes (checked on the next frame, so a frame late). It does
@@ -242,7 +242,7 @@ export const attachStack: typeof coreAttachStack = (root, options) => {
   };
   switches.add(sw);
   sw();
-  /** A call that can start moves: signalled as it returns. */
+  /** A call that can start moves: signaled as it returns. */
   const moving =
     <A extends unknown[], R>(run: (...args: A) => R) =>
     (...args: A): R => {

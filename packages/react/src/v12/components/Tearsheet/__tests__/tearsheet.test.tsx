@@ -148,7 +148,7 @@ describe('tearsheetContentClock', () => {
   it('sets contentIn just after the sheet’s entrance clock', () => {
     const base = tearsheetSnapProfile();
     const withClock = tearsheetContentClock(base, null, { x: 400, y: 600 });
-    // Just after the sheet's entrance clock (moderate-03, 300ms): 280ms.
+    // Just after the sheet's entrance clock: the step's 220ms (moderate-02) and 60ms.
     expect(withClock.contentIn).toBe(280);
   });
 });

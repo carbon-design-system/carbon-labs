@@ -121,7 +121,7 @@ describe('the entrance’s plan', () => {
     }
   });
 
-  it('starts every part before the stack has landed: no second stage', () => {
+  it('starts every ring’s front before the stack has landed, and the limit’s tick as it lands', () => {
     for (const count of [1, 2, 3, 4, 6]) {
       const plan = entrancePlan(count, share);
       const lastFront = plan.frontAfterMs + (count - 1) * plan.offsetMs;

@@ -50,18 +50,47 @@ const compile = (source: string) =>
   }).css;
 
 /**
- * The custom properties in a CSS string, as name to value.
+ * The custom properties a sheet sets on its top-level `:root` rules, as name
+ * to value. Rules nested in an at-rule (the reduced-motion media query) and
+ * rules for another selector (the `[data-motion-level]` and
+ * `[data-motion-mode]` blocks) are left out: they are not the defaults. Where
+ * two `:root` rules set one property, the later one stands, as in the cascade.
  *
  * @param {string} css - The CSS.
  * @returns {Record<string, string>} The custom properties.
  */
-const customProperties = (css: string) =>
-  Object.fromEntries(
-    [...css.matchAll(/(--cds-motion-[\w-]+):\s*([^;]+);/g)].map((m) => [
-      m[1],
-      m[2].trim(),
-    ])
-  );
+const rootProperties = (css: string) => {
+  const props: Record<string, string> = {};
+  const sheet = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  let depth = 0;
+  let selector = '';
+  let body = '';
+  let head = '';
+  for (const ch of sheet) {
+    if (ch === '{') {
+      if (depth === 0) {
+        selector = head.trim();
+        body = '';
+      }
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0 && selector === ':root') {
+        for (const m of body.matchAll(/(--cds-motion-[\w-]+):\s*([^;]+);/g)) {
+          props[m[1]] = m[2].trim();
+        }
+      }
+      if (depth === 0) {
+        head = '';
+      }
+    } else if (depth === 0) {
+      head += ch;
+    } else {
+      body += ch;
+    }
+  }
+  return props;
+};
 
 /**
  * carbon-motion's generated tokens CSS.
@@ -104,10 +133,13 @@ describe('@carbon-labs/v12-styles/scss', () => {
           /^-?\d*\.\d+$/.test(v) ? String(Number(Number(v).toFixed(10))) : v,
         ])
       );
-    const emitted = atSassPrecision(customProperties(css));
-    const expected = atSassPrecision(customProperties(generatedCss()));
+    const emitted = atSassPrecision(rootProperties(css));
+    const expected = atSassPrecision(rootProperties(generatedCss()));
     expect(Object.keys(expected).length).toBeGreaterThan(0);
     expect(emitted).toEqual(expected);
+    // The mixin emits the defaults (the `:root` rules) only. The sheet's
+    // `[data-motion-level]` and `[data-motion-mode]` blocks are not its to emit:
+    // they come with carbon-motion's own stylesheet, which an app loads.
     expect(emitted['--cds-motion-duration-fast-02']).toBe('120ms');
   });
 });

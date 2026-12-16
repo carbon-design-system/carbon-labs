@@ -2,7 +2,7 @@
   "schema": "v12-figma/motion@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.1.3",
+    "carbonMotion": "0.3.0",
     "contract": "docs/v12/motion-contract.md"
   },
   "levels": [
@@ -18,7 +18,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 400,
+          "value": 220,
           "unit": "ms"
         },
         "easing": {
@@ -34,7 +34,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 520,
+          "value": 660,
           "unit": "ms"
         },
         "easing": {
@@ -82,7 +82,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 400,
+          "value": 660,
           "unit": "ms"
         },
         "easing": {
@@ -98,7 +98,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 220,
+          "value": 160,
           "unit": "ms"
         },
         "easing": {
@@ -113,6 +113,13 @@
       "type": "dimension",
       "status": "exploring",
       "value": "16px"
+    },
+    {
+      "name": "depth-recede-blur",
+      "css": "--cds-motion-depth-recede-blur",
+      "type": "dimension",
+      "status": "exploring",
+      "value": "2.25px"
     },
     {
       "name": "depth-recede-dim",
@@ -153,7 +160,7 @@
       "name": "distance-sm",
       "css": "--cds-motion-distance-sm",
       "type": "dimension",
-      "status": "exploring",
+      "status": "proposed",
       "value": "8px"
     },
     {
@@ -363,17 +370,39 @@
       "name": "pattern-axial-default",
       "css": null,
       "type": "carbon-motion.axial",
-      "status": "exploring",
+      "status": "proposed",
       "value": {
         "lead": "auto",
         "leadShare": 0.5,
+        "totalSteps": [
+          {
+            "under": 24,
+            "token": "moderate-01"
+          },
+          {
+            "under": 120,
+            "token": "moderate-02"
+          },
+          {
+            "under": 480,
+            "token": "moderate-03"
+          },
+          {
+            "under": 900,
+            "token": "slow-01"
+          },
+          {
+            "under": null,
+            "token": "slow-02"
+          }
+        ],
         "in": {
-          "lead": "entrance-productive",
-          "follow": "entrance-expressive"
+          "lead": "standard-productive",
+          "follow": "standard-productive"
         },
         "out": {
           "lead": "exit-productive",
-          "follow": "exit-expressive"
+          "follow": "exit-productive"
         }
       }
     },
@@ -500,6 +529,20 @@
       }
     },
     {
+      "name": "pattern-page-change",
+      "css": null,
+      "type": "carbon-motion.page-change",
+      "status": "exploring",
+      "value": {
+        "out": "fast-02",
+        "in": "moderate-01",
+        "inStartsAt": "fast-02",
+        "outEase": "exit-expressive",
+        "inEase": "entrance-expressive",
+        "backSinkPx": 16
+      }
+    },
+    {
       "name": "pattern-pointer-origin",
       "css": null,
       "type": "carbon-motion.pointer-origin",
@@ -521,7 +564,7 @@
       "name": "pattern-relayout-distance-steps",
       "css": null,
       "type": "carbon-motion.timing-table",
-      "status": "exploring",
+      "status": "proposed",
       "value": [
         {
           "under": 24,
@@ -547,13 +590,10 @@
     },
     {
       "name": "pattern-relayout-page-cap",
-      "css": null,
+      "css": "--cds-motion-pattern-relayout-page-cap",
       "type": "carbon-motion.travel-cap",
-      "status": "exploring",
-      "value": {
-        "value": 220,
-        "unit": "ms"
-      }
+      "status": "proposed",
+      "value": "300ms"
     },
     {
       "name": "pattern-relayout-reflow",
@@ -761,7 +801,7 @@
           1
         ],
         "exitEase": [
-          0.6,
+          0.4,
           0,
           1,
           1
@@ -800,9 +840,10 @@
       "name": "pattern-snap-surface",
       "css": null,
       "type": "carbon-motion.snap-profile",
-      "status": "exploring",
+      "status": "proposed",
       "value": {
         "from": 0.75,
+        "fromCross": 0.3,
         "in": "moderate-01",
         "out": "fast-02",
         "ease": "entrance-productive",
@@ -810,7 +851,9 @@
         "blinkOff": false,
         "exitMode": "collapse",
         "collapseAxis": "auto",
-        "timing": "axial"
+        "timing": "axial",
+        "contentLead": "larger",
+        "contentDistance": 16
       }
     },
     {
@@ -911,7 +954,7 @@
         },
         "easing": {
           "name": "exit",
-          "mode": "expressive"
+          "mode": "productive"
         },
         "distance": "4px"
       }
@@ -1253,12 +1296,6 @@
       "entry": null
     },
     {
-      "name": "playContentSwap",
-      "kind": "function",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
       "name": "staggerSteps",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -1310,6 +1347,48 @@
       "name": "toEasing",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "MOTION_SIGNAL",
+      "kind": "constant",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "signalMotion",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "watchMotion",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "attachStack",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "playContentSwap",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "playPaneContent",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "MotionSignal",
+      "kind": "type",
+      "from": "./motion-signal",
       "entry": null
     },
     {
@@ -1385,8 +1464,20 @@
       "entry": null
     },
     {
-      "name": "attachStack",
+      "name": "attachBackdrop",
       "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "Backdrop",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "BackdropOptions",
+      "kind": "type",
       "from": "@carbon-labs/motion-core",
       "entry": null
     },
@@ -1584,12 +1675,6 @@
     },
     {
       "name": "paneMove",
-      "kind": "function",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
-      "name": "playPaneContent",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
       "entry": null
@@ -2033,6 +2118,132 @@
       "entry": null
     },
     {
+      "name": "VIEW_SWEEP",
+      "kind": "constant",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "attachViewSweepWarmup",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "planViewSweep",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "playViewSweep",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "warmViewSweep",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "ViewSweepCause",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "ViewSweepOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "ViewSweepPlan",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "MORPH_FRAME",
+      "kind": "constant",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "morphIn",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "morphOut",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "morphStop",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "Morph",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "MorphOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PAGE_CHANGE",
+      "kind": "constant",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "pageChangeWay",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "playPageChange",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangePlay",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangePlayOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangeTravel",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangeWay",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
       "name": "cubicBezier",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -2131,6 +2342,36 @@
     {
       "name": "useStagger",
       "kind": "hook",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "usePageChange",
+      "kind": "hook",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "PageChangeSlot",
+      "kind": "type",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "UsePageChangeOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "useViewSweep",
+      "kind": "hook",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "UseViewSweepOptions",
+      "kind": "type",
       "from": "@carbon-labs/motion-react",
       "entry": null
     },

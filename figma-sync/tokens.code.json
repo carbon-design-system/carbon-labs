@@ -2,7 +2,7 @@
   "schema": "v12-figma/tokens@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.1.3",
+    "carbonMotion": "0.3.0",
     "carbonThemes": "11.83.0"
   },
   "modes": {
@@ -4930,6 +4930,22 @@
       "origin": "@carbon-labs/motion-core"
     },
     {
+      "css": "--cds-motion-depth-recede-blur",
+      "name": "depth/recede-blur",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 2.25,
+          "unit": "px"
+        }
+      },
+      "scopes": [],
+      "description": "How much a receding surface blurs, when it blurs: a modal backdrop's blur over the page it covers.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
       "css": "--cds-motion-depth-recede-dim",
       "name": "depth/recede-dim",
       "collection": "v12 / Motion",
@@ -5012,7 +5028,7 @@
       "name": "distance/sm",
       "collection": "v12 / Motion",
       "type": "number",
-      "status": "exploring",
+      "status": "proposed",
       "values": {
         "full": {
           "number": 8,
@@ -5180,7 +5196,7 @@
         }
       },
       "scopes": [],
-      "description": "300ms, between moderate-02 and slow-01: travel of 480–900px (large surfaces, most of a page).",
+      "description": "300ms, between moderate-02 and slow-01.",
       "origin": "@carbon-labs/motion-core"
     },
     {
@@ -5503,7 +5519,7 @@
         }
       },
       "scopes": [],
-      "description": "The width of the gradient a moving clip edge fades content over, instead of a hard line: the snap's container edges (every floating surface, in and out) and the side nav's group reveal.",
+      "description": "The width of the gradient content fades over where it leaves through an edge, instead of a hard line.",
       "origin": "@carbon-labs/motion-core"
     },
     {

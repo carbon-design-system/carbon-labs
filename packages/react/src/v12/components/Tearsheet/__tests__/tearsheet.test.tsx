@@ -82,39 +82,38 @@ describe('tearsheetSnapProfile', () => {
 
 describe('tearsheetProfileOn', () => {
   it('a step shorter in than the travel steps, and played one step shorter out, each axis by the same share', () => {
-    // 1440 × 900 page: the wide sheet 1312 × 852, the narrow 640 × 852 (852px of travel: moderate-03).
+    // 1440 × 900 page: the wide sheet 1312 × 852, the narrow 640 × 852 (852px of travel: slow-01, the library's page cap).
     for (const w of [1312, 640]) {
       const el = sheet(w, 852);
       const origin = { x: w / 2, y: 852 };
       const axial = snapProfileOn(tearsheetSnapProfile(), el, origin);
       const p = tearsheetProfileOn(tearsheetSnapProfile(), el, origin);
-      expect(axial.in).toBe('moderate-03');
-      expect(axial.out).toBe('moderate-02');
-      expect(p.in).toBe('moderate-02');
-      expect(p.out).toBe('fast-02');
-      expect(snapClocks(p, 'in').ms).toBe(220);
-      expect(snapClocks(p, 'out').ms).toBe(120);
+      expect(axial.in).toBe('slow-01');
+      expect(axial.out).toBe('moderate-03');
+      expect(p.in).toBe('moderate-03');
+      expect(p.out).toBe('moderate-01');
+      expect(snapClocks(p, 'in').ms).toBe(300);
+      expect(snapClocks(p, 'out').ms).toBe(160);
       // The width still leads, done at the same share.
       expect(Number(p.inX) / Number(p.inY)).toBeCloseTo(
         Number(axial.inX) / Number(axial.inY),
         6
       );
       // Played, the snap's one exit rule times the exit again: one step faster than the
-      // entrance (carbon-motion 0.1.3), 160ms, where the sheet's own steps said 120ms.
+      // entrance, 220ms, where the sheet's own steps said 160ms.
       const played = snapProfileOn(p, el, origin);
-      expect(played.in).toBe('moderate-02');
-      expect(played.out).toBe('moderate-01');
-      expect(snapClocks(played, 'out').ms).toBe(160);
+      expect(played.in).toBe('moderate-03');
+      expect(played.out).toBe('moderate-02');
+      expect(snapClocks(played, 'out').ms).toBe(220);
     }
-    // A taller page (over 900px of travel: slow-01): 300ms in, 160ms out on the sheet's own
-    // steps; played, the exit rule makes it one step faster than the entrance, 220ms.
+    // A taller page (over 900px of travel): 400ms in, 220ms out on the sheet's own steps.
     const el = sheet(1312, 952);
     const origin = { x: 656, y: 952 };
     const tall = tearsheetProfileOn(tearsheetSnapProfile(), el, origin);
     expect([snapClocks(tall, 'in').ms, snapClocks(tall, 'out').ms]).toEqual([
-      300, 160,
+      400, 220,
     ]);
-    expect(snapClocks(snapProfileOn(tall, el, origin), 'out').ms).toBe(220);
+    expect(snapClocks(snapProfileOn(tall, el, origin), 'out').ms).toBe(300);
   });
 
   it('with no element, the profile as it is', () => {
@@ -123,10 +122,10 @@ describe('tearsheetProfileOn', () => {
   });
 
   it('the receding page runs on the clock the snap plays, in and out', () => {
-    // 900px page (852 tall sheet): 220 in, 160 out. A taller page (952): 300 in, 220 out.
+    // 900px page (852 tall sheet): 300 in, 220 out. A taller page (952): 400 in, 300 out.
     for (const [h, inMs, outMs] of [
-      [852, 220, 160],
-      [952, 300, 220],
+      [852, 300, 220],
+      [952, 400, 300],
     ]) {
       const el = sheet(1312, h);
       const origin = { x: 656, y: h };
@@ -149,8 +148,8 @@ describe('tearsheetContentClock', () => {
   it('sets contentIn just after the sheet’s entrance clock', () => {
     const base = tearsheetSnapProfile();
     const withClock = tearsheetContentClock(base, null, { x: 400, y: 600 });
-    // Base SNAP.surface entrance clock is moderate-01 (160ms) -> 220ms (moderate-02: the step and 60ms agree).
-    expect(withClock.contentIn).toBe(220);
+    // Just after the sheet's entrance clock: the step's 220ms (moderate-02) and 60ms.
+    expect(withClock.contentIn).toBe(280);
   });
 });
 

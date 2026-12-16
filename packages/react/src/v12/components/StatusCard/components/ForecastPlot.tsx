@@ -425,7 +425,11 @@ export function ForecastPlot({
   // A new standing at a reading already drawn: its pip pops in its new shape.
   const cue = (kind: StatusCardKind, mark: HTMLElement | null) => {
     if (motionAt(mark).level !== 'none') {
-      playCue(mark, SEVERITY[kind], { reduced, timeScale, landed: false });
+      playCue(mark, SEVERITY[kind], {
+        level: reduced ? 'reduced' : 'full',
+        timeScale,
+        landed: false,
+      });
     }
   };
 

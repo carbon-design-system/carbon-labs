@@ -59,11 +59,11 @@ describe('Tearsheet: the page behind it recedes on the clock the snap plays', ()
     delete (HTMLElement.prototype as Partial<HTMLElement>).offsetHeight;
   });
 
-  // The profile's own steps say 120ms out (160ms on the taller page); the snap plays 160ms
-  // (220ms): the dim, blur and page scale must end when the sheet does.
+  // The profile's own steps say 160ms out (220ms on the taller page); the snap plays 220ms
+  // (300ms): the dim, blur and page scale must end when the sheet does.
   for (const [h, inMs, outMs] of [
-    [852, 220, 160],
-    [952, 300, 220],
+    [852, 300, 220],
+    [952, 400, 300],
   ]) {
     it(`dims in over ${inMs}ms and out over ${outMs}ms on a ${h}px sheet`, () => {
       sized(h);

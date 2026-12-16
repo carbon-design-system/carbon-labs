@@ -394,7 +394,7 @@ describe('items whose name is also a plain word', () => {
 
   it("keeps the selection engine's family on the rows that run it", () => {
     expect(tokensOf('tile', 'selection')).toEqual([]);
-    // Chat is left as it was until its work is in.
+    // A row in `GATE_SKIP` keeps the match by name alone.
     expect(tokensOf('chat', 'selection')).toContain('pattern-selection-timing');
   });
 });

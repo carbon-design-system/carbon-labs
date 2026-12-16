@@ -95,7 +95,7 @@ export const GATE_VIA_CHILD = {
   toggletip: ['snap'],
 };
 
-/** Rows the gates leave as they were, until their owner's work is in. */
+/** Rows the gates do not narrow: they keep the match by name alone. */
 export const GATE_SKIP = new Set(['chat']);
 
 /**

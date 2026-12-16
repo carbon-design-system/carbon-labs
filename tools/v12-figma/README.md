@@ -70,8 +70,8 @@ or path outside the repository, so the same tree always writes the same bytes.
   `selection` are also plain words (a slider's value snap, a tile's checked
   state), so they own their family only when the row's own seam imports an
   export of it (`FAMILY_GATES`), or the row is listed as running it through a
-  component it renders (`GATE_VIA_CHILD`); otherwise their `tokens` are empty.
-  The Chat row is left as it was (`GATE_SKIP`).
+  component it renders (`GATE_VIA_CHILD`); otherwise their `tokens` are empty. A
+  row listed in `GATE_SKIP` is not narrowed and keeps the match by name alone.
 - **`docs.code.json`**: per row with a docs page, its summary and first
   sentence, the description a library component starts with.
 

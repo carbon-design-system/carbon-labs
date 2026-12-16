@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.39.0",
+    "axe-core": "^4.10.0",
     "vitest": "^4.0.0"
   }
 }

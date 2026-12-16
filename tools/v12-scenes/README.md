@@ -3,7 +3,8 @@
 Three tiers on the built v12 Storybook, in Playwright's bundled Chromium:
 
 - **load**: every story of the components a change touches loads with no console
-  or page error, and each `Matrix` story renders in v12 light and v12 dark.
+  or page error, each `Matrix` story renders in v12 light and v12 dark, and the
+  components' accessibility checks pass.
 - **behaviors**: components driven in realistic hosts while every frame is
   sampled, then checked against the house motion rules.
 - **budgets**: runtime counts for every story at rest and for a set of
@@ -15,6 +16,36 @@ browser once
 (`yarn workspace @carbon-labs/v12-scenes playwright install chromium`; when that
 build is missing, the behavior tier takes the newest Chromium Playwright has
 installed).
+
+## The accessibility checks
+
+`src/a11y.js` lists them, per component and story; the load tier runs a
+component's with its stories. Each runs on its story in the built Storybook, in
+the Storybook's theme or in each of its `themes`:
+
+```js
+{
+  id: 'keyboard-shortcut/default', // <component>/<what>
+  component: 'KeyboardShortcut',   // the component's folder
+  story: 'default',                // the story's id after `--`
+  checks: [
+    ['noViolations'],
+    ['tabSkips', { selector: 'kbd.cds--keyboard-shortcut' }],
+  ],
+}
+```
+
+- `noViolations`: axe-core finds no WCAG 2.0 or 2.1 A or AA violation on the
+  page. Text whose contrast axe-core can't decide (pseudo-element content,
+  glyphs) is listed in the output and as an annotation, and does not fail:
+  contrast is not covered by axe for that text, which is KeyboardShortcut's
+  glyph keys.
+- `ariaSnapshot`: an element's accessibility tree matches a snapshot.
+- `attribute`, `visible`: an element has an attribute's value; it is visible.
+- `tabFocuses`, `tabSkips`: the first Tab focuses an element; it focuses neither
+  an element nor anything in it.
+
+An element is a `role` with its accessible `name`, or a `selector`.
 
 ## The behavior tier
 

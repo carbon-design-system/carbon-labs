@@ -5768,6 +5768,7 @@ __metadata:
     "@playwright/test": "npm:^1.39.0"
     vitest: "npm:^4.0.0"
   languageName: unknown
+    axe-core: "npm:^4.10.0"
   linkType: soft
 
 "@carbon-labs/v12-styles@workspace:*, @carbon-labs/v12-styles@workspace:packages/v12-styles":

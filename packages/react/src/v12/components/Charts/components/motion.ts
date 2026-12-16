@@ -8,7 +8,8 @@
 // The family's motion, from token names to times and easing functions. Every
 // value comes through the motion seam: durations from its tokens, curves from
 // its easings. At the reduced level each change fades in place on the reduced
-// clock; at `none` it lands at once.
+// clock; at `none` it lands at once. The level is the page's
+// `data-motion-level` where one is set, else the reduced setting.
 
 import {
   bezierEase,
@@ -107,6 +108,30 @@ export function chartCurve(ref: ChartEasing | 'linear'): ChartCurve {
   }
   const curve = toEasing(ref);
   return { ease: bezierEase(curve), css: cubicBezier(curve) };
+}
+
+/**
+ * The motion level at an element: the nearest `data-motion-level`, as the
+ * motion tokens' stylesheet reads it, else the reduced setting.
+ *
+ * @param el The element; the page when there is none.
+ * @param reduced The reduced setting, from `usePrefersReducedMotion`.
+ * @returns The level.
+ */
+export function chartMotionLevel(
+  el: Element | null | undefined,
+  reduced: boolean
+): MotionLevel {
+  const from =
+    el ?? (typeof document === 'undefined' ? null : document.documentElement);
+  const set = from
+    ?.closest('[data-motion-level]')
+    ?.getAttribute('data-motion-level');
+  return set === 'full' || set === 'reduced' || set === 'none'
+    ? set
+    : reduced
+      ? 'reduced'
+      : 'full';
 }
 
 /**

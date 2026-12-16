@@ -95,6 +95,11 @@ describe('@carbon-labs/v12-motion', () => {
     expect(src).not.toMatch(/from '@carbon-labs\/motion-(charts|gpu)/);
   });
 
+  it("gives the lane's multi-body cap, on a carbon-motion duration token", () => {
+    expect(seam.MULTI_BODY_CAP).toBe('moderate-02');
+    expect(seam.motionTokens.duration[seam.MULTI_BODY_CAP]).toBe(220);
+  });
+
   it('gives the selection layer whole at its own subpath', async () => {
     const sub = await import('../selection');
     const layer = await import('@carbon-labs/motion-react/motion/selection');

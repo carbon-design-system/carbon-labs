@@ -57,7 +57,8 @@ function radial(count: number, eyebrow: string) {
       threshold: { value: LIMIT, label: 'Limit' },
     };
     const lead = data.rings[0];
-    const near = (lead.projected ?? lead.value) >= LIMIT - 5;
+    // The ring turns the warning color from 80% of the limit, on its measured value.
+    const near = Math.max(lead.value, 0) >= LIMIT * 0.8 - 1e-9;
     return {
       data,
       format: {

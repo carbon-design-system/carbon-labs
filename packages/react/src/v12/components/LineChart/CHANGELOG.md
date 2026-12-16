@@ -1,0 +1,10 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# 0.2.0 (2026-12-11)
+
+### Features
+
+* **v12-charts:** add LineChart, a soft draw-in for area charts, and chart hover and entrance motion ([#1579](https://github.com/carbon-design-system/carbon-labs/issues/1579)) ([d45e188](https://github.com/carbon-design-system/carbon-labs/commit/d45e18888dbaf3e5d19cc47f0c166b5e8da65e74))

@@ -3,6 +3,54 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.26.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-empty-state%400.25.0...%40carbon-labs%2Freact-empty-state%400.26.0) (2026-12-15)
+
+**Note:** Version bump only for package @carbon-labs/react-empty-state
+
+
+
+
+
+# [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-empty-state%400.24.0...%40carbon-labs%2Freact-empty-state%400.25.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-empty-state
+
+
+
+
+
+# [0.24.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-empty-state%400.23.0...%40carbon-labs%2Freact-empty-state%400.24.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-empty-state
+
+
+
+
+
+# [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-empty-state%400.22.0...%40carbon-labs%2Freact-empty-state%400.23.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-empty-state
+
+
+
+
+
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-empty-state%400.21.0...%40carbon-labs%2Freact-empty-state%400.22.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-empty-state
+
+
+
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-empty-state%400.20.0...%40carbon-labs%2Freact-empty-state%400.21.0) (2026-12-01)
+
+**Note:** Version bump only for package @carbon-labs/react-empty-state
+
+
+
+
+
 # [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-empty-state%400.19.0...%40carbon-labs%2Freact-empty-state%400.20.0) (2026-11-13)
 
 **Note:** Version bump only for package @carbon-labs/react-empty-state

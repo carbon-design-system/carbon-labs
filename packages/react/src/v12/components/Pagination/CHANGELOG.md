@@ -3,6 +3,46 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-pagination%400.22.0...%40carbon-labs%2Freact-pagination%400.23.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-pagination
+
+
+
+
+
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-pagination%400.21.0...%40carbon-labs%2Freact-pagination%400.22.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-pagination
+
+
+
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-pagination%400.20.0...%40carbon-labs%2Freact-pagination%400.21.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-pagination
+
+
+
+
+
+# [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-pagination%400.19.0...%40carbon-labs%2Freact-pagination%400.20.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-pagination
+
+
+
+
+
+# [0.19.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-pagination%400.18.0...%40carbon-labs%2Freact-pagination%400.19.0) (2026-12-01)
+
+**Note:** Version bump only for package @carbon-labs/react-pagination
+
+
+
+
+
 # [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-pagination%400.17.0...%40carbon-labs%2Freact-pagination%400.18.0) (2026-11-13)
 
 **Note:** Version bump only for package @carbon-labs/react-pagination

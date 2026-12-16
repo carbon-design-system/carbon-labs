@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ROOT } from '../src/config.js';
+import { ROOT, SOURCES } from '../src/config.js';
 import { runSnapshot } from '../src/snapshot.js';
 
 // A small lane: one component with a story file, a docs page, a proposal
@@ -114,7 +114,6 @@ beforeAll(async () => {
       {
         kind: 'proposal',
         file: 'x',
-        line: 1,
         text: '`api: widget-kinds` — why.',
       },
     ],
@@ -166,6 +165,11 @@ beforeAll(async () => {
       },
     },
   });
+  // The hover legs are read from the shared rollover stylesheet.
+  write(
+    SOURCES.rolloverStyles,
+    fs.readFileSync(path.join(ROOT, SOURCES.rolloverStyles), 'utf8')
+  );
   write(
     'packages/v12-styles/src/styles/_thing.scss',
     '.t { color: color-mix(in oklab, red, blue); }\n'
@@ -356,6 +360,14 @@ describe('the snapshots', () => {
     expect(widget.items[0]).toMatchObject({
       item: 'hover',
       reduced: 'at-once',
+    });
+    expect(widget.items[0].timing.in).toMatchObject({
+      token: 'duration-fast-02',
+      ms: 120,
+    });
+    expect(widget.items[0].timing.out).toMatchObject({
+      token: 'duration-fast-01',
+      ms: 80,
     });
     expect(widget.items[1].reduced).toBeNull();
     expect(widget.seam).toEqual(['attachRollover']);

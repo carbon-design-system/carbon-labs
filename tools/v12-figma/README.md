@@ -18,9 +18,10 @@ yarn v12:figma snapshot tokens components  # writes those
 yarn v12:figma snapshot --check            # writes nothing; exits 1 when one is stale
 ```
 
-CI runs `--check`. After a change to a theme, a proposal, a story's `argTypes`
-or `parameters.v12`, a docs page, a mixed color, the manifest or the
-carbon-motion version, run `yarn v12:figma snapshot` and commit the files.
+CI runs `yarn v12:regen --check`, which runs this check with v12's other
+generated files. After a change to a theme, a proposal, a story's `argTypes` or
+`parameters.v12`, a docs page, a mixed color, the manifest or the carbon-motion
+version, run `yarn v12:figma snapshot` and commit the files.
 
 ## The snapshots
 
@@ -54,7 +55,23 @@ or path outside the repository, so the same tree always writes the same bytes.
 - **`motion.code.json`**: every carbon-motion token with its status (from
   `docs/v12/motion-contract.md`) and value at 1x; the seam's exports; and per
   row, its motion items with the tokens each owns, its reduced behavior and the
-  seam names it imports.
+  seam names it imports. An item owns tokens by whole-word name (`snap` owns
+  `pattern-snap-*`, `roll` does not own `pattern-rollover-*`). The state items
+  `hover` and `press` own none by name: a row that imports `attachRollover`
+  lists the rollover family for them, and its `hover` item carries `timing`, the
+  in and out legs (duration, easing) read from the shared rollover stylesheet,
+  which a prototype's reaction is checked against. The legs are the hover
+  color's fade on the shared rollover surface; the pointer glow is a separate
+  layer and is not in it. The `glide` item of the toggle and the content
+  switcher carries `timing` too: the steps of `pattern-selection-timing` (a
+  duration by travel distance), the body's easing and the leading edge's curve,
+  at the components' default props (`motion` and `timeScale` change them). Other
+  selection rows get one as their source is read. The items `snap` and
+  `selection` are also plain words (a slider's value snap, a tile's checked
+  state), so they own their family only when the row's own seam imports an
+  export of it (`FAMILY_GATES`), or the row is listed as running it through a
+  component it renders (`GATE_VIA_CHILD`); otherwise their `tokens` are empty.
+  The Chat row is left as it was (`GATE_SKIP`).
 - **`docs.code.json`**: per row with a docs page, its summary and first
   sentence, the description a library component starts with.
 

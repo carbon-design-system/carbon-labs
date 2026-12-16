@@ -5667,6 +5667,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/v12-figma@workspace:tools/v12-figma"
   dependencies:
+    "@carbon/themes": "npm:^11.83.0"
     storybook: "npm:^9.1.2"
     typescript: "npm:^5.7.2"
     vitest: "npm:^4.0.0"

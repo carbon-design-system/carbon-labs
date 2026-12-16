@@ -31,11 +31,47 @@ component that is carried over.
 
 One value is the lane's own, not carbon-motion's: `MULTI_BODY_CAP`
 (`src/caps.ts`), the slowest step a motion of more than one body takes, on
-carbon-motion's tokens. The charts time by it.
+carbon-motion's tokens. Disclosure and the charts both time by it.
 
 `@carbon-labs/v12-motion/selection` is carbon-motion's selection layer whole
 (`src/selection.ts`), for a component that re-exports it with `export *`; from
 the root that would re-export the whole seam.
+
+## The motion signal
+
+A script animation (`element.animate`) raises no event, so something placed from
+an element, such as a menu on its trigger, can't see it start. The seam adds a
+signal for it (`src/motion-signal.ts`, this package's own):
+
+```ts
+import { signalMotion, watchMotion } from '@carbon-labs/v12-motion';
+
+// An element starts moving or resizing until `settled`:
+signalMotion(el, animation.finished);
+
+// Each element that starts moving under `document`, until `stop()`:
+const stop = watchMotion(document, (moving, settled) => {});
+```
+
+- `signalMotion` dispatches a bubbling `cds-motion-signal` event
+  (`MOTION_SIGNAL`, detail `{ settled }`) on the moving element.
+- `watchMotion` captures it at the root, and also reads carbon-motion's
+  `layouttransactionstart` as the same signal, so every layout transaction
+  (`beginLayout`, `animateLayout`, a reflow, the disclosure) counts.
+- The seam's `playContentSwap`, `playPaneContent` and `attachStack` are
+  carbon-motion's, sending the signal for the elements they move. A stack
+  signals its root when an arrival, a leave or a reflow starts its items moving,
+  its own reflows included, and only while something watches: with no watcher it
+  adds no observer.
+- Every signal settles: a helper's waits on running animations only (a paused
+  one never finishes), at most twice the longest one's time left, and a
+  watcher's copy settles within a fixed cap whatever it was sent with.
+- carbon-motion's `layouttransactionstart` isn't composed: a transaction inside
+  a shadow root isn't seen from outside it.
+- The floating surfaces (Popover, Menu, the Dropdown list, DatePickerV2's
+  calendar) watch only while open, and read their anchor once a frame until the
+  motion settles when the moving element holds the anchor or comes before it in
+  the document.
 
 ## Chart motion
 
@@ -54,15 +90,10 @@ fill surfaces whole (`src/gpu.ts`): the textured fill on WebGL and on a 2D
 canvas, and the shapes both take.
 
 The chart entry loads ECharts, which this package takes as an optional peer
-(`echarts` and `zrender`, 6.1.x): a package that imports the chart entry lists
-both as its own peers, so a page holds one copy and one registry. The gpu entry
-needs neither. The root entry imports neither entry, and a test walks its import
-graph to prove it, so a component that isn't a chart never loads ECharts.
-
-The root and both entries depend on the same `@carbon-labs/motion-core`
-`^0.1.3`, so a page holds one copy of it and one draft state. `applyDraft` and
-`getDraft` from the root retune the chart entries' durations too, and the motion
-level reaches them the same way.
+(`echarts` and `zrender`, 6.1.x): a package that imports either entry lists both
+as its own peers, so a page holds one copy and one registry. The root entry
+imports neither entry, and a test walks its import graph to prove it, so a
+component that isn't a chart never loads ECharts.
 
 ## Sass
 

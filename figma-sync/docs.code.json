@@ -207,7 +207,7 @@
       "status": "draft",
       "docs": "v12-conechart--overview",
       "firstSentence": "Small multiples: each a measured line and the range it is projected to, such as headroom by region, or load by service.",
-      "summary": "Small multiples: each a measured line and the range it is projected to, such as headroom by region, or load by service. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one multiple for each entry of `multiples`, each in its own frame with no series colors, so there is no series cap and no Other. ```tsx </ChartCard> ```",
+      "summary": "Small multiples: each a measured line and the range it is projected to, such as headroom by region, or load by service. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one multiple for each entry of `multiples`, each in its own frame with no series colors, so there is no series cap and no Other. ```tsx <ChartCard title=\"Headroom by region\" size=\"sm\"> <ConeChart label=\"Headroom by region, each projected to a range\" multiples={[ { label: 'Region A', points: [ { x: 0, y: 46 }, { x: 1, y: 44 }, { x: 2, y: 43 }, ], cone: { low: 28, mid: 38, high: 48, at: 6 }, }, { label: 'Region B', kind: 'danger', points: [ { x: 0, y: 22 }, { x: 1, y: 17 }, { x: 2, y: 13 }, ], cone: { low: 0, mid: 0, high: 9, at: 6 }, }, ]} format={{ value: { maximumFractionDigits: 0 } }} /> </ChartCard> ```",
       "sections": [
         "Data",
         "Marks",
@@ -336,7 +336,7 @@
       "status": "draft",
       "docs": "v12-dotmatrix--overview",
       "firstSentence": "One value for each row and column, drawn as dots: sign-ins by weekday and week, requests by hour and region.",
-      "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week, requests by hour and region. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one dot for each cell, in a few shades of one color. It takes no list of series, so there is no series cap and no Other. ```tsx </ChartCard> ```",
+      "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week, requests by hour and region. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one dot for each cell, in a few shades of one color. It takes no list of series, so there is no series cap and no Other. ```tsx <ChartCard title=\"Sign-ins by day\" size=\"sm\"> <DotMatrix label=\"Sign-ins by weekday and week\" rows={['Mon', 'Tue', 'Wed']} columns={['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4']} cells={[ [8, 9, 10, 11], [8, 9, 10, 11], [7, 8, 9, 10], ]} now={1} format={{ value: { maximumFractionDigits: 1 }, locale: 'en-US' }} /> </ChartCard> ```",
       "sections": [
         "Data",
         "Marks",
@@ -543,7 +543,7 @@
       "status": "draft",
       "docs": "v12-kitdefaults--overview",
       "firstSentence": "`KitDefaults` sets `density`, `corners`, `containerCorners`, `variant`, `brand`, `frame` and `shadow` for everything inside it.",
-      "summary": "`KitDefaults` sets `density`, `corners`, `containerCorners`, `variant`, `brand`, `frame` and `shadow` for everything inside it. A component uses them only for a prop it isn't given, so **its own prop always wins**. With no provider, every component keeps its own defaults. Recipes use it per region (a filter bar is usually `compact`); see `../recipes/README.md` (\"Density\"). ```tsx </KitDefaults> ```",
+      "summary": "`KitDefaults` sets `density`, `corners`, `containerCorners`, `variant`, `brand`, `frame` and `shadow` for everything inside it. A component uses them only for a prop it isn't given, so **its own prop always wins**. With no provider, every component keeps its own defaults. Recipes use it per region (a filter bar is usually `compact`); see `../recipes/README.md` (\"Density\"). ```tsx import { KitDefaults } from '@carbon-labs/react-kit-defaults'; <KitDefaults density=\"compact\" corners=\"rounded\"> <Search labelText=\"Filter\" /> {/* sm 32, 8px */} <Dropdown … /> {/* sm 32 */} <Button size=\"lg\">Create</Button> {/* lg 48: the prop wins */} <KitDefaults density=\"spacious\"> {/* nests: corners stay rounded */} <TextInput … /> {/* lg 48 */} </KitDefaults> </KitDefaults> ```",
       "sections": []
     },
     {

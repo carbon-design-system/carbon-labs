@@ -3189,11 +3189,42 @@
           "item": "hover",
           "reduced": "at-once",
           "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+            "duration-fast-01",
+            "duration-fast-02",
+            "easing-standard-productive",
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ],
+          "timing": {
+            "in": {
+              "token": "duration-fast-02",
+              "ms": 120,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            },
+            "out": {
+              "token": "duration-fast-01",
+              "ms": 80,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            }
+          }
         },
         {
           "item": "size",
@@ -3508,16 +3539,52 @@
           "item": "hover",
           "reduced": "at-once",
           "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+            "duration-fast-01",
+            "duration-fast-02",
+            "easing-standard-productive",
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ],
+          "timing": {
+            "in": {
+              "token": "duration-fast-02",
+              "ms": 120,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            },
+            "out": {
+              "token": "duration-fast-01",
+              "ms": 80,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            }
+          }
         },
         {
           "item": "press",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ]
         },
         {
           "item": "status-ring",
@@ -3742,7 +3809,58 @@
         {
           "item": "glide",
           "reduced": "shorter-clock",
-          "tokens": []
+          "tokens": [
+            "duration-fast-00",
+            "duration-fast-01",
+            "duration-fast-02",
+            "duration-moderate-01",
+            "easing-standard-productive",
+            "pattern-selection-lead-curve",
+            "pattern-selection-timing"
+          ],
+          "timing": {
+            "by": "travel",
+            "steps": [
+              {
+                "under": 16,
+                "token": "duration-fast-00",
+                "ms": 40
+              },
+              {
+                "under": 64,
+                "token": "duration-fast-01",
+                "ms": 80
+              },
+              {
+                "under": 128,
+                "token": "duration-fast-02",
+                "ms": 120
+              },
+              {
+                "under": null,
+                "token": "duration-moderate-01",
+                "ms": 160
+              }
+            ],
+            "easing": {
+              "token": "easing-standard-productive",
+              "bezier": [
+                0.4,
+                0,
+                0.2,
+                1
+              ]
+            },
+            "leadCurve": {
+              "token": "pattern-selection-lead-curve",
+              "bezier": [
+                0.05,
+                0.7,
+                0.1,
+                1
+              ]
+            }
+          }
         },
         {
           "item": "press-and-reach",
@@ -3757,12 +3875,7 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+          "tokens": []
         },
         {
           "item": "tooltip",
@@ -4062,12 +4175,7 @@
         {
           "item": "roll",
           "reduced": "at-once",
-          "tokens": [
-            "pattern-rollover-expressive",
-            "pattern-rollover-lightness",
-            "pattern-rollover-rehover",
-            "pattern-rollover-shape"
-          ]
+          "tokens": []
         }
       ],
       "states": [
@@ -5268,12 +5376,7 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+          "tokens": []
         },
         {
           "item": "press-and-release",
@@ -5616,12 +5719,7 @@
         {
           "item": "roll",
           "reduced": "at-once",
-          "tokens": [
-            "pattern-rollover-expressive",
-            "pattern-rollover-lightness",
-            "pattern-rollover-rehover",
-            "pattern-rollover-shape"
-          ]
+          "tokens": []
         },
         {
           "item": "outline-ladder",
@@ -6412,16 +6510,52 @@
           "item": "hover",
           "reduced": "at-once",
           "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+            "duration-fast-01",
+            "duration-fast-02",
+            "easing-standard-productive",
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ],
+          "timing": {
+            "in": {
+              "token": "duration-fast-02",
+              "ms": 120,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            },
+            "out": {
+              "token": "duration-fast-01",
+              "ms": 80,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            }
+          }
         },
         {
           "item": "press",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ]
         },
         {
           "item": "status-ring",
@@ -6528,12 +6662,7 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+          "tokens": []
         },
         {
           "item": "press",
@@ -6615,12 +6744,7 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+          "tokens": []
         },
         {
           "item": "rollover",
@@ -6747,12 +6871,7 @@
         {
           "item": "hover",
           "reduced": null,
-          "tokens": [
-            "pattern-hover-intent-close",
-            "pattern-hover-intent-grace",
-            "pattern-hover-intent-open",
-            "pattern-hover-intent-side-nav-open"
-          ]
+          "tokens": []
         },
         {
           "item": "loading",
@@ -7093,13 +7212,7 @@
         {
           "item": "snap",
           "reduced": "shorter-clock",
-          "tokens": [
-            "pattern-snap-floating",
-            "pattern-snap-mark",
-            "pattern-snap-notification",
-            "pattern-snap-surface",
-            "pattern-snap-tooltip"
-          ]
+          "tokens": []
         },
         {
           "item": "hover-and-press",
@@ -7414,7 +7527,12 @@
         {
           "item": "press",
           "reduced": null,
-          "tokens": []
+          "tokens": [
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ]
         },
         {
           "item": "drag",
@@ -7848,15 +7966,7 @@
         {
           "item": "selection",
           "reduced": "at-once",
-          "tokens": [
-            "pattern-selection-arrival",
-            "pattern-selection-lead-curve",
-            "pattern-selection-list-timing",
-            "pattern-selection-reach",
-            "pattern-selection-reach-duration",
-            "pattern-selection-stretch",
-            "pattern-selection-timing"
-          ]
+          "tokens": []
         },
         {
           "item": "fold",
@@ -7955,7 +8065,58 @@
         {
           "item": "glide",
           "reduced": "shorter-clock",
-          "tokens": []
+          "tokens": [
+            "duration-fast-00",
+            "duration-fast-01",
+            "duration-fast-02",
+            "duration-moderate-01",
+            "easing-standard-productive",
+            "pattern-selection-lead-curve",
+            "pattern-selection-timing"
+          ],
+          "timing": {
+            "by": "travel",
+            "steps": [
+              {
+                "under": 16,
+                "token": "duration-fast-00",
+                "ms": 40
+              },
+              {
+                "under": 64,
+                "token": "duration-fast-01",
+                "ms": 80
+              },
+              {
+                "under": 128,
+                "token": "duration-fast-02",
+                "ms": 120
+              },
+              {
+                "under": null,
+                "token": "duration-moderate-01",
+                "ms": 160
+              }
+            ],
+            "easing": {
+              "token": "easing-standard-productive",
+              "bezier": [
+                0.4,
+                0,
+                0.2,
+                1
+              ]
+            },
+            "leadCurve": {
+              "token": "pattern-selection-lead-curve",
+              "bezier": [
+                0.05,
+                0.7,
+                0.1,
+                1
+              ]
+            }
+          }
         },
         {
           "item": "color",

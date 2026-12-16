@@ -13,8 +13,18 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 18
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "shorter-clock"
     }
   },
   "V12/Accordion": {
@@ -31,8 +41,19 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Side nav leads",
+        "Rollover"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 2
+      },
+      "scenes": 1,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/ActivityFeed": {
@@ -49,8 +70,20 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Soft edge",
+        "Feedback",
+        "Content swap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 2,
+        "cases": 6
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/AppShell": {
@@ -71,8 +104,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent",
+        "Soft edge",
+        "Relayout",
+        "Rollover"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 5,
+        "cases": 44
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/AreaChart": {
@@ -97,8 +143,20 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 17,
+        "cases": 221
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/BarChart": {
@@ -123,8 +181,20 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 13,
+        "cases": 143
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Breadcrumb": {
@@ -141,8 +211,22 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 12
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Button": {
@@ -159,8 +243,22 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 3
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Card": {
@@ -177,8 +275,19 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Rollover"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 2,
+        "cases": 23
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Charts": {
@@ -231,8 +340,30 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stillness",
+        "Stagger",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02",
+        "moderate-03",
+        "slow-01",
+        "slow-02",
+        "slow-03"
+      ],
+      "unit": {
+        "files": 24,
+        "cases": 340
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Chat": {
@@ -253,8 +384,30 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Loading",
+        "Skeleton wave",
+        "Elevation",
+        "Soft edge",
+        "Feedback",
+        "Content swap",
+        "Relayout",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 3,
+        "cases": 24
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/ChatInput": {
@@ -283,12 +436,23 @@
       },
       {
         "title": "Getting started",
-        "text": "```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-chat-input\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <ChatInput onSubmit={(prompt) => send(prompt)} />;\n}\n```\n\n### SCSS\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-mega-button/scss/mega-button';\n@use '@carbon-labs/react-file-chip/scss/file-chip';\n@use '@carbon-labs/react-chat-input/scss/chat-input';\n```"
+        "text": "```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-chat-input\n```\n\n### JS (via import)\n\n```javascript\nimport { ChatInput } from '@carbon-labs/react-chat-input/es/index';\n\nfunction App() {\n  return <ChatInput onSubmit={(prompt) => send(prompt)} />;\n}\n```\n\n### SCSS\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-mega-button/scss/mega-button';\n@use '@carbon-labs/react-file-chip/scss/file-chip';\n@use '@carbon-labs/react-chat-input/scss/chat-input';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 25
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/ChatPanels": {
@@ -305,8 +469,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 2,
+        "cases": 19
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/ChatThread": {
@@ -319,12 +491,22 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-chat-thread\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <ChatThread />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-chat-thread/scss/chat-thread';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-chat-thread\n```\n\n### JS (via import)\n\n```javascript\nimport { ChatThread } from '@carbon-labs/react-chat-thread/es/index';\n\nfunction App() {\n  return <ChatThread />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-chat-thread/scss/chat-thread';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 12
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/ChatsPanel": {
@@ -337,12 +519,22 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-chats-panel\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <ChatsPanel />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-chats-panel/scss/chats-panel';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-chats-panel\n```\n\n### JS (via import)\n\n```javascript\nimport { ChatsPanel } from '@carbon-labs/react-chats-panel/es/index';\n\nfunction App() {\n  return <ChatsPanel />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-chats-panel/scss/chats-panel';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-02"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 26
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/Checkbox": {
@@ -359,8 +551,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 8
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/CodeSnippet": {
@@ -377,8 +582,20 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent",
+        "Soft edge",
+        "Rollover"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/CodeSnippetAlt": {
@@ -403,17 +620,27 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-code-snippet-alt\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <CodeSnippet language=\"JavaScript\" code={source} />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-code-snippet-alt/scss/code-snippet';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-code-snippet-alt\n```\n\n### JS (via import)\n\n```javascript\nimport { CodeSnippet } from '@carbon-labs/react-code-snippet-alt/es/index';\n\nfunction App() {\n  return <CodeSnippet language=\"JavaScript\" code={source} />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-code-snippet-alt/scss/code-snippet';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 8
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/ConeChart": {
     "title": "ConeChart",
-    "summary": "Small multiples: each a measured line and the range it is projected to, such as\nheadroom by region, or load by service. It is the plot of a `ChartCard`, which\ngives it its size, its title and its loading, empty and error states. It loads\nthe chart runtime (ECharts, a peer).\n\nIt draws one multiple for each entry of `multiples`, each in its own frame with\nno series colors, so there is no series cap and no Other.\n\n```tsx\n</ChartCard>\n```",
+    "summary": "Small multiples: each a measured line and the range it is projected to, such as\nheadroom by region, or load by service. It is the plot of a `ChartCard`, which\ngives it its size, its title and its loading, empty and error states. It loads\nthe chart runtime (ECharts, a peer).\n\nIt draws one multiple for each entry of `multiples`, each in its own frame with\nno series colors, so there is no series cap and no Other.\n\n```tsx\n<ChartCard title=\"Headroom by region\" size=\"sm\">\n  <ConeChart\n    label=\"Headroom by region, each projected to a range\"\n    multiples={[\n      {\n        label: 'Region A',\n        points: [\n          { x: 0, y: 46 },\n          { x: 1, y: 44 },\n          { x: 2, y: 43 },\n        ],\n        cone: { low: 28, mid: 38, high: 48, at: 6 },\n      },\n      {\n        label: 'Region B',\n        kind: 'danger',\n        points: [\n          { x: 0, y: 22 },\n          { x: 1, y: 17 },\n          { x: 2, y: 13 },\n        ],\n        cone: { low: 0, mid: 0, high: 9, at: 6 },\n      },\n    ]}\n    format={{ value: { maximumFractionDigits: 0 } }}\n  />\n</ChartCard>\n```",
     "sections": [
       {
         "title": "Data",
@@ -437,8 +664,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 10,
+        "cases": 144
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/ContainedList": {
@@ -455,8 +690,23 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stagger",
+        "Content swap",
+        "Relayout",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/ContentSwitcher": {
@@ -473,8 +723,19 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 13
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/ContextualBar": {
@@ -491,8 +752,26 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Soft edge",
+        "Content swap",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "moderate-01",
+        "moderate-02"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 5
+      },
+      "scenes": 2,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/CopyButton": {
@@ -509,8 +788,20 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent"
+      ],
+      "durations": [
+        "slow-01"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/DataTable": {
@@ -527,8 +818,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Loading",
+        "Stagger",
+        "Soft edge",
+        "Feedback",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 5
+      },
+      "scenes": 1,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/DatePicker": {
@@ -541,7 +849,7 @@
       },
       {
         "title": "Usage",
-        "text": "```tsx\n\n</DatePicker>;\n```\n\nThe component uses the `Temporal` API for dates and needs `Temporal` in the\nglobal scope. The package doesn't include a polyfill."
+        "text": "```tsx\nimport { DatePicker, DatePickerInput } from '@carbon-labs/react-date-picker';\nimport '@carbon-labs/react-date-picker/scss/date-picker.scss';\n\n<DatePicker datePickerType=\"single\" onChange={(dates) => console.log(dates)}>\n  <DatePickerInput id=\"date\" labelText=\"Date\" />\n</DatePicker>;\n```\n\nThe component uses the `Temporal` API for dates and needs `Temporal` in the\nglobal scope. The package doesn't include a polyfill."
       },
       {
         "title": "Motion",
@@ -565,7 +873,7 @@
       },
       {
         "title": "Component API",
-        "text": "### `DatePicker`\n\n| Prop             | Type                              | Default    | Description                                                                  |\n| ---------------- | --------------------------------- | ---------- | ---------------------------------------------------------------------------- |\n| `children`       | `ReactNode`                       | -          | The `DatePickerInput`s                                                       |\n| `className`      | `string`                          | -          | Class names for the wrapper                                                  |\n| `closeOnSelect`  | `boolean`                         | `true`     | Close the calendar when a date (or a range's end date) is chosen             |\n| `dateFormat`     | `string`                          | `'m/d/Y'`  | How a chosen date is written in the field                                    |\n| `datePickerType` | `'simple' \\| 'single' \\| 'range'` | `'single'` | The kind of picker                                                           |\n| `light`          | `boolean`                         | `false`    | Adds the `cds--date-picker--light` class                                     |\n| `maxDate`        | `string`                          | -          | The last day that can be chosen                                              |\n| `minDate`        | `string`                          | -          | The first day that can be chosen                                             |\n| `onChange`       | `(dates: Date[]) => void`         | -          | Called when the chosen dates change: one date, or a range's start, then both |\n| `onClose`        | `() => void`                      | -          | Called when the calendar closes                                              |\n| `onOpen`         | `() => void`                      | -          | Called when the calendar opens                                               |\n| `readOnly`       | `boolean`                         | `false`    | Makes every field read-only                                                  |\n| `short`          | `boolean`                         | `false`    | Adds the `cds--date-picker--short` class                                     |\n| `value`          | `string`                          | -          | Stored on the state machine; see [`value`](#date-picker-value)               |\n\n### `DatePickerInput`\n\nProps not listed here are passed to the `<input>`.\n\n| Prop              | Type                   | Default           | Description                                                        |\n| ----------------- | ---------------------- | ----------------- | ------------------------------------------------------------------ |\n| `autoComplete`    | `string`               | `'off'`           | The field's `autocomplete`                                         |\n| `className`       | `string`               | -                 | Class names for the field's wrapper                                |\n| `decorator`       | `ReactNode`            | -                 | A decorator such as an AI label                                    |\n| `disabled`        | `boolean`              | `false`           | Disables the field and its calendar icon                           |\n| `helperText`      | `ReactNode`            | -                 | Text under the field, when there is no error or warning            |\n| `hideIcon`        | `boolean`              | `false`           | Hides the calendar icon (always hidden in `simple`)                |\n| `hideLabel`       | `boolean`              | `false`           | Hides the label visually; screen readers still read it             |\n| `iconDescription` | `string`               | `'Open calendar'` | The calendar icon's accessible name                                |\n| `id`              | `string`               | -                 | **Required.** The field's id                                       |\n| `invalid`         | `boolean`              | `false`           | Shows the error state                                              |\n| `invalidText`     | `ReactNode`            | -                 | The error message                                                  |\n| `labelText`       | `ReactNode`            | -                 | The label                                                          |\n| `name`            | `string`               | -                 | The field's `name`                                                 |\n| `onBlur`          | `(event) => void`      | -                 | Blur handler                                                       |\n| `onChange`        | `(event) => void`      | -                 | Change handler                                                     |\n| `onClick`         | `(event) => void`      | -                 | Click handler                                                      |\n| `onFocus`         | `(event) => void`      | -                 | Focus handler                                                      |\n| `onIconClick`     | `() => void`           | -                 | Called when the calendar icon is clicked                           |\n| `onKeyDown`       | `(event) => void`      | -                 | Key-down handler                                                   |\n| `pattern`         | `string`               | -                 | The field's `pattern`                                              |\n| `placeholder`     | `string`               | `'mm/dd/yyyy'`    | Placeholder text                                                   |\n| `readOnly`        | `boolean`              | `false`           | Makes the field read-only and disables the calendar icon           |\n| `required`        | `boolean`              | `false`           | Marks the field as required                                        |\n| `size`            | `'sm' \\| 'md' \\| 'lg'` | `'md'`            | The field's size                                                   |\n| `slug`            | `ReactNode`            | -                 | Deprecated: use `decorator`                                        |\n| `type`            | `string`               | `'text'`          | The field's `type`                                                 |\n| `value`           | `string`               | -                 | The field's text; when set, it is shown instead of the chosen date |\n| `warn`            | `boolean`              | `false`           | Shows the warning state (ignored while `invalid`)                  |\n| `warnText`        | `ReactNode`            | -                 | The warning message                                                |\n\nInside `DatePicker` the field is always controlled, so `defaultValue` has no\neffect there.\n\n### Date picker `dateFormat`\n\n`dateFormat` sets how a chosen date is written in the field. The default is\n`m/d/Y`. The tokens are:\n\n- `Y`: four-digit year\n- `y`: two-digit year\n- `m`: month, two digits (`01`-`12`)\n- `n`: month, no leading zero (`1`-`12`)\n- `d`: day, two digits (`01`-`31`)\n- `j`: day, no leading zero (`1`-`31`)\n\n```tsx\n</DatePicker>\n```\n\n### Date picker `minDate` and `maxDate`\n\nDays before `minDate` or after `maxDate` are disabled in the calendar. Both\nlimits are inclusive. Each takes `mm/dd/yyyy` (or `m/d/yyyy`) or `yyyy-mm-dd`,\nwhatever `dateFormat` is.\n\n```tsx\n</DatePicker>\n```\n\n### Date picker `value`\n\n`value` on `DatePicker` is stored on the state machine but doesn't choose a date\nor fill the field. `value` on `DatePickerInput` sets the field's text, and that\ntext is shown while it is set."
+        "text": "### `DatePicker`\n\n| Prop             | Type                              | Default    | Description                                                                  |\n| ---------------- | --------------------------------- | ---------- | ---------------------------------------------------------------------------- |\n| `children`       | `ReactNode`                       | -          | The `DatePickerInput`s                                                       |\n| `className`      | `string`                          | -          | Class names for the wrapper                                                  |\n| `closeOnSelect`  | `boolean`                         | `true`     | Close the calendar when a date (or a range's end date) is chosen             |\n| `dateFormat`     | `string`                          | `'m/d/Y'`  | How a chosen date is written in the field                                    |\n| `datePickerType` | `'simple' \\| 'single' \\| 'range'` | `'single'` | The kind of picker                                                           |\n| `light`          | `boolean`                         | `false`    | Adds the `cds--date-picker--light` class                                     |\n| `maxDate`        | `string`                          | -          | The last day that can be chosen                                              |\n| `minDate`        | `string`                          | -          | The first day that can be chosen                                             |\n| `onChange`       | `(dates: Date[]) => void`         | -          | Called when the chosen dates change: one date, or a range's start, then both |\n| `onClose`        | `() => void`                      | -          | Called when the calendar closes                                              |\n| `onOpen`         | `() => void`                      | -          | Called when the calendar opens                                               |\n| `readOnly`       | `boolean`                         | `false`    | Makes every field read-only                                                  |\n| `short`          | `boolean`                         | `false`    | Adds the `cds--date-picker--short` class                                     |\n| `value`          | `string`                          | -          | Stored on the state machine; see [`value`](#date-picker-value)               |\n\n### `DatePickerInput`\n\nProps not listed here are passed to the `<input>`.\n\n| Prop              | Type                   | Default           | Description                                                        |\n| ----------------- | ---------------------- | ----------------- | ------------------------------------------------------------------ |\n| `autoComplete`    | `string`               | `'off'`           | The field's `autocomplete`                                         |\n| `className`       | `string`               | -                 | Class names for the field's wrapper                                |\n| `decorator`       | `ReactNode`            | -                 | A decorator such as an AI label                                    |\n| `disabled`        | `boolean`              | `false`           | Disables the field and its calendar icon                           |\n| `helperText`      | `ReactNode`            | -                 | Text under the field, when there is no error or warning            |\n| `hideIcon`        | `boolean`              | `false`           | Hides the calendar icon (always hidden in `simple`)                |\n| `hideLabel`       | `boolean`              | `false`           | Hides the label visually; screen readers still read it             |\n| `iconDescription` | `string`               | `'Open calendar'` | The calendar icon's accessible name                                |\n| `id`              | `string`               | -                 | **Required.** The field's id                                       |\n| `invalid`         | `boolean`              | `false`           | Shows the error state                                              |\n| `invalidText`     | `ReactNode`            | -                 | The error message                                                  |\n| `labelText`       | `ReactNode`            | -                 | The label                                                          |\n| `name`            | `string`               | -                 | The field's `name`                                                 |\n| `onBlur`          | `(event) => void`      | -                 | Blur handler                                                       |\n| `onChange`        | `(event) => void`      | -                 | Change handler                                                     |\n| `onClick`         | `(event) => void`      | -                 | Click handler                                                      |\n| `onFocus`         | `(event) => void`      | -                 | Focus handler                                                      |\n| `onIconClick`     | `() => void`           | -                 | Called when the calendar icon is clicked                           |\n| `onKeyDown`       | `(event) => void`      | -                 | Key-down handler                                                   |\n| `pattern`         | `string`               | -                 | The field's `pattern`                                              |\n| `placeholder`     | `string`               | `'mm/dd/yyyy'`    | Placeholder text                                                   |\n| `readOnly`        | `boolean`              | `false`           | Makes the field read-only and disables the calendar icon           |\n| `required`        | `boolean`              | `false`           | Marks the field as required                                        |\n| `size`            | `'sm' \\| 'md' \\| 'lg'` | `'md'`            | The field's size                                                   |\n| `slug`            | `ReactNode`            | -                 | Deprecated: use `decorator`                                        |\n| `type`            | `string`               | `'text'`          | The field's `type`                                                 |\n| `value`           | `string`               | -                 | The field's text; when set, it is shown instead of the chosen date |\n| `warn`            | `boolean`              | `false`           | Shows the warning state (ignored while `invalid`)                  |\n| `warnText`        | `ReactNode`            | -                 | The warning message                                                |\n\nInside `DatePicker` the field is always controlled, so `defaultValue` has no\neffect there.\n\n### Date picker `dateFormat`\n\n`dateFormat` sets how a chosen date is written in the field. The default is\n`m/d/Y`. The tokens are:\n\n- `Y`: four-digit year\n- `y`: two-digit year\n- `m`: month, two digits (`01`-`12`)\n- `n`: month, no leading zero (`1`-`12`)\n- `d`: day, two digits (`01`-`31`)\n- `j`: day, no leading zero (`1`-`31`)\n\n```tsx\n<DatePicker dateFormat=\"Y-m-d\">\n  <DatePickerInput\n    id=\"date-picker-format\"\n    placeholder=\"yyyy-mm-dd\"\n    labelText=\"ISO format\"\n  />\n</DatePicker>\n```\n\n### Date picker `minDate` and `maxDate`\n\nDays before `minDate` or after `maxDate` are disabled in the calendar. Both\nlimits are inclusive. Each takes `mm/dd/yyyy` (or `m/d/yyyy`) or `yyyy-mm-dd`,\nwhatever `dateFormat` is.\n\n```tsx\n<DatePicker minDate=\"01/01/2024\" maxDate=\"12/31/2024\">\n  <DatePickerInput id=\"date\" placeholder=\"mm/dd/yyyy\" />\n</DatePicker>\n```\n\n### Date picker `value`\n\n`value` on `DatePicker` is stored on the state machine but doesn't choose a date\nor fill the field. `value` on `DatePickerInput` sets the field's text, and that\ntext is shown while it is set."
       },
       {
         "title": "How it is built",
@@ -577,8 +885,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": null
+      "status": null,
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 7
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/DatePickerV2": {
@@ -591,8 +907,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Content swap",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "slow-02"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 13
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/DescriptionList": {
@@ -609,8 +942,18 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-01"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "shorter-clock"
     }
   },
   "V12/Disclosure": {
@@ -631,13 +974,33 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Soft edge",
+        "Relayout"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02",
+        "moderate-03",
+        "slow-01",
+        "slow-02",
+        "slow-03"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/DotMatrix": {
     "title": "DotMatrix",
-    "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week,\nrequests by hour and region. It is the plot of a `ChartCard`, which gives it its\nsize, its title and its loading, empty and error states. It loads the chart\nruntime (ECharts, a peer).\n\nIt draws one dot for each cell, in a few shades of one color. It takes no list\nof series, so there is no series cap and no Other.\n\n```tsx\n</ChartCard>\n```",
+    "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week,\nrequests by hour and region. It is the plot of a `ChartCard`, which gives it its\nsize, its title and its loading, empty and error states. It loads the chart\nruntime (ECharts, a peer).\n\nIt draws one dot for each cell, in a few shades of one color. It takes no list\nof series, so there is no series cap and no Other.\n\n```tsx\n<ChartCard title=\"Sign-ins by day\" size=\"sm\">\n  <DotMatrix\n    label=\"Sign-ins by weekday and week\"\n    rows={['Mon', 'Tue', 'Wed']}\n    columns={['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4']}\n    cells={[\n      [8, 9, 10, 11],\n      [8, 9, 10, 11],\n      [7, 8, 9, 10],\n    ]}\n    now={1}\n    format={{ value: { maximumFractionDigits: 1 }, locale: 'en-US' }}\n  />\n</ChartCard>\n```",
     "sections": [
       {
         "title": "Data",
@@ -661,8 +1024,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 9,
+        "cases": 89
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Dropdown": {
@@ -679,8 +1050,23 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Content swap",
+        "Relayout",
+        "Snap"
+      ],
+      "durations": [
+        "fast-01"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/DurationBar": {
@@ -697,8 +1083,16 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "shorter-clock"
     }
   },
   "V12/EasingGraph": {
@@ -715,8 +1109,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 3
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/EmptyState": {
@@ -733,8 +1140,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 4
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Feedback": {
@@ -747,8 +1162,30 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stack",
+        "Loading",
+        "Skeleton wave",
+        "Feedback",
+        "Content swap",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 14
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/FileChip": {
@@ -773,12 +1210,23 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-file-chip\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <FileChip />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-file-chip/scss/file-chip';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-file-chip\n```\n\n### JS (via import)\n\n```javascript\nimport { FileChip } from '@carbon-labs/react-file-chip/es/index';\n\nfunction App() {\n  return <FileChip />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-file-chip/scss/file-chip';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-02",
+        "moderate-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 17
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/FileUploader": {
@@ -795,8 +1243,25 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stagger",
+        "Feedback",
+        "Content swap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-02"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/FilterPanel": {
@@ -809,8 +1274,18 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stagger"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 9
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/FormLayout": {
@@ -827,8 +1302,19 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/FullPageError": {
@@ -845,8 +1331,24 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Loading",
+        "Stagger",
+        "Feedback",
+        "Snap"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 6
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/HistoryRail": {
@@ -859,12 +1361,22 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-history-rail\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <HistoryRail />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-history-rail/scss/history-rail';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-history-rail\n```\n\n### JS (via import)\n\n```javascript\nimport { HistoryRail } from '@carbon-labs/react-history-rail/es/index';\n\nfunction App() {\n  return <HistoryRail />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-history-rail/scss/history-rail';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 21
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/IconMotion": {
@@ -877,8 +1389,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 3
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/Illustrations": {
@@ -886,8 +1406,16 @@
     "summary": "Line drawings in isometric projection for empty states and tiles, drawn with\nhidden lines and no fills.",
     "sections": [],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 1
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/InlineEdit": {
@@ -904,8 +1432,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Feedback",
+        "Content swap",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 4
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/JobsTray": {
@@ -922,8 +1467,20 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Content swap",
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 2,
+        "cases": 8
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/JumpTo": {
@@ -940,8 +1497,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Elevation",
+        "Soft edge",
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 3,
+        "cases": 10
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/KeyboardShortcut": {
@@ -970,21 +1540,37 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-keyboard-shortcut\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <KeyboardShortcut keys={['mod', 'K']} />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-keyboard-shortcut/scss/keyboard-shortcut';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-keyboard-shortcut\n```\n\n### JS (via import)\n\n```javascript\nimport { KeyboardShortcut } from '@carbon-labs/react-keyboard-shortcut/es/index';\n\nfunction App() {\n  return <KeyboardShortcut keys={['mod', 'K']} />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-keyboard-shortcut/scss/keyboard-shortcut';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 2,
+        "cases": 34
+      },
+      "scenes": 0,
+      "a11y": 5,
+      "reduced": null
     }
   },
   "V12/KitDefaults": {
     "title": "KitDefaults",
-    "summary": "`KitDefaults` sets `density`, `corners`, `containerCorners`, `variant`, `brand`,\n`frame` and `shadow` for everything inside it. A component uses them only for a\nprop it isn't given, so **its own prop always wins**. With no provider, every\ncomponent keeps its own defaults. Recipes use it per region (a filter bar is\nusually `compact`); see `../recipes/README.md` (\"Density\").\n\n```tsx\n\n</KitDefaults>\n```",
+    "summary": "`KitDefaults` sets `density`, `corners`, `containerCorners`, `variant`, `brand`,\n`frame` and `shadow` for everything inside it. A component uses them only for a\nprop it isn't given, so **its own prop always wins**. With no provider, every\ncomponent keeps its own defaults. Recipes use it per region (a filter bar is\nusually `compact`); see `../recipes/README.md` (\"Density\").\n\n```tsx\nimport { KitDefaults } from '@carbon-labs/react-kit-defaults';\n\n<KitDefaults density=\"compact\" corners=\"rounded\">\n  <Search labelText=\"Filter\" />           {/* sm 32, 8px */}\n  <Dropdown … />                          {/* sm 32 */}\n  <Button size=\"lg\">Create</Button>       {/* lg 48: the prop wins */}\n  <KitDefaults density=\"spacious\">        {/* nests: corners stay rounded */}\n    <TextInput … />                       {/* lg 48 */}\n  </KitDefaults>\n</KitDefaults>\n```",
     "sections": [],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/LineChart": {
@@ -997,8 +1583,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 2,
+        "cases": 17
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Link": {
@@ -1011,8 +1605,19 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent",
+        "Rollover"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/List": {
@@ -1025,8 +1630,16 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/ListReflow": {
@@ -1034,8 +1647,21 @@
     "summary": "A short row whose items come and go (a breadcrumb's trail, the page numbers in a\npagination nav), moved as one change: items that leave fade where they stood,\nthe rest slide to their new places.",
     "sections": [],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Relayout"
+      ],
+      "durations": [
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 2
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "shorter-clock"
     }
   },
   "V12/Loading": {
@@ -1052,8 +1678,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Skeleton wave",
+        "Feedback",
+        "Content swap"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-03"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 12
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/MegaButton": {
@@ -1074,12 +1717,25 @@
       },
       {
         "title": "Getting started",
-        "text": "```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-mega-button\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return (\n  );\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-mega-button/scss/mega-button';\n```"
+        "text": "```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-mega-button\n```\n\n### JS (via import)\n\n```javascript\nimport { MegaButton } from '@carbon-labs/react-mega-button/es/index';\nimport { Save } from '@carbon/icons-react';\n\nfunction App() {\n  return (\n    <MegaButton kind=\"primary\" renderIcon={Save} keyCommand={['mod', 's']}>\n      Save\n    </MegaButton>\n  );\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-mega-button/scss/mega-button';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 15
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/Menu": {
@@ -1100,8 +1756,24 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent",
+        "Selection",
+        "Elevation",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01"
+      ],
+      "unit": {
+        "files": 6,
+        "cases": 55
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Modal": {
@@ -1118,8 +1790,23 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Content swap",
+        "Snap"
+      ],
+      "durations": [
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 27
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/MotionIcons": {
@@ -1132,8 +1819,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 90,
+        "cases": 903
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/Notification": {
@@ -1150,8 +1845,29 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stack",
+        "Elevation",
+        "Feedback",
+        "Content swap",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 24
+      },
+      "scenes": 1,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/NotificationsPanel": {
@@ -1168,8 +1884,28 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stagger",
+        "Elevation",
+        "Soft edge",
+        "Content swap",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 12
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/NumberInput": {
@@ -1186,8 +1922,18 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/OptionsTile": {
@@ -1204,8 +1950,22 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Content swap",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 2
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/PageHeader": {
@@ -1222,8 +1982,20 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Soft edge",
+        "Relayout",
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 3,
+        "cases": 25
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Pagination": {
@@ -1240,8 +2012,18 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Content swap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 2
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/PaginationNav": {
@@ -1258,8 +2040,19 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Soft edge"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 2,
+        "cases": 6
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Plot": {
@@ -1268,7 +2061,7 @@
     "sections": [
       {
         "title": "What a family uses",
-        "text": "```tsx\n  Plot,\n  registerBarPlot,\n  seriesShapes,\n} from '@carbon-labs/react-charts/plot';\n\n</ChartCard>;\n```\n\n- **`register`** names the family: `registerBarPlot`, `registerAreaPlot`,\n  `registerMatrixPlot`, `registerRadialPlot` or `registerConePlot`. Each\n  registers only the parts of the chart library its family draws with, when the\n  plot mounts.\n- **`data`** is the chart's data. A new value is a data change.\n- **`marks`** lists the data's marks: a key that survives a data change, whether\n  the mark is measured or projected, and where its leading edge sits in the\n  plot.\n- **`option`** builds the chart's option from the data and the plot's context:\n  its colors as sRGB, its theme, its motion level and its reveal. Memoize it; a\n  new function redraws the chart.\n- **`fill`** is the projected marks' fill: the chart's look and the shapes to\n  paint, read off the chart as it draws them.\n- `usePlot` is the same as a hook, for a plot that needs its own element."
+        "text": "```tsx\nimport {\n  Plot,\n  registerBarPlot,\n  seriesShapes,\n} from '@carbon-labs/react-charts/plot';\n\n<ChartCard title=\"Job queue\">\n  <Plot\n    label=\"Jobs waiting every 10 minutes\"\n    register={registerBarPlot}\n    data={data}\n    marks={marksOf}\n    option={optionOf}\n    fill={{\n      look: (theme) => chartFill('C2', theme === 'dark'),\n      shapes: (chart, context) =>\n        seriesShapes(chart, 'bars', {\n          reveal: (_i, key) => context.dissolve(key),\n        }),\n    }}\n  />\n</ChartCard>;\n```\n\n- **`register`** names the family: `registerBarPlot`, `registerAreaPlot`,\n  `registerMatrixPlot`, `registerRadialPlot` or `registerConePlot`. Each\n  registers only the parts of the chart library its family draws with, when the\n  plot mounts.\n- **`data`** is the chart's data. A new value is a data change.\n- **`marks`** lists the data's marks: a key that survives a data change, whether\n  the mark is measured or projected, and where its leading edge sits in the\n  plot.\n- **`option`** builds the chart's option from the data and the plot's context:\n  its colors as sRGB, its theme, its motion level and its reveal. Memoize it; a\n  new function redraws the chart.\n- **`fill`** is the projected marks' fill: the chart's look and the shapes to\n  paint, read off the chart as it draws them.\n- `usePlot` is the same as a hook, for a plot that needs its own element."
       },
       {
         "title": "Colors",
@@ -1296,8 +2089,30 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stillness",
+        "Stagger",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02",
+        "moderate-03",
+        "slow-01",
+        "slow-02",
+        "slow-03"
+      ],
+      "unit": {
+        "files": 24,
+        "cases": 340
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Popover": {
@@ -1314,8 +2129,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Elevation",
+        "Soft edge",
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 4,
+        "cases": 28
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Processing": {
@@ -1328,8 +2156,28 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Skeleton wave",
+        "Feedback"
+      ],
+      "durations": [
+        "fast-00",
+        "fast-01",
+        "fast-02",
+        "moderate-02",
+        "moderate-03",
+        "slow-01",
+        "slow-02",
+        "slow-03"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 3
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/ProgressBar": {
@@ -1346,8 +2194,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Skeleton wave",
+        "Feedback"
+      ],
+      "durations": [
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 7
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/ProgressIndicator": {
@@ -1364,8 +2225,22 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Feedback",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 4
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/ProgressRing": {
@@ -1382,8 +2257,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Feedback"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02",
+        "moderate-03",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 2
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Props": {
@@ -1396,8 +2288,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 14
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/RadialChart": {
@@ -1438,8 +2338,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stagger"
+      ],
+      "durations": [
+        "fast-00",
+        "fast-01",
+        "fast-02",
+        "moderate-02",
+        "slow-01",
+        "slow-02"
+      ],
+      "unit": {
+        "files": 12,
+        "cases": 165
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/RadioButton": {
@@ -1456,8 +2373,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 10
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/ReasoningTrace": {
@@ -1482,12 +2412,24 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-reasoning-trace\n```\n\n### JS (via import)\n\n```javascript\n  ReasoningTrace,\n  ReasoningStep,\n} from '@carbon-labs/react-reasoning-trace/es/index';\n\nfunction App() {\n  return (\n    </ReasoningTrace>\n  );\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-reasoning-trace/scss/reasoning-trace';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-reasoning-trace\n```\n\n### JS (via import)\n\n```javascript\nimport {\n  ReasoningTrace,\n  ReasoningStep,\n} from '@carbon-labs/react-reasoning-trace/es/index';\n\nfunction App() {\n  return (\n    <ReasoningTrace label=\"Complete\" duration=\"1m 48s\">\n      <ReasoningStep label=\"Read files\" />\n    </ReasoningTrace>\n  );\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-reasoning-trace/scss/reasoning-trace';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "moderate-01",
+        "moderate-02",
+        "slow-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 10
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/RecipeRenderer": {
@@ -1520,8 +2462,16 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 10
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/Recipes": {
@@ -1546,8 +2496,18 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Relayout"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 4
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/RollText": {
@@ -1555,8 +2515,18 @@
     "summary": "A short text that rolls to its next value, like a counter: only the characters\nthat change move. For a value that steps through a list, such as a slider's\nstep, a status word or a count's label.\n\nThe rules for when to use it are below; the mechanics (what stays, what rolls,\nthe clip, the blur) are in the header of `RollText.tsx`.",
     "sections": [],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Scroller": {
@@ -1573,8 +2543,22 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Scroller",
+        "Soft edge"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 5
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Search": {
@@ -1591,8 +2575,23 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Soft edge",
+        "Relayout",
+        "Snap"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Select": {
@@ -1609,8 +2608,20 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Soft edge"
+      ],
+      "durations": [
+        "fast-01"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/SelectList": {
@@ -1627,8 +2638,18 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 15
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/SelectionKit": {
@@ -1649,8 +2670,26 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Feedback",
+        "Content swap",
+        "Relayout",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 5,
+        "cases": 21
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/SessionSwitcher": {
@@ -1659,12 +2698,20 @@
     "sections": [
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-session-switcher\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <SessionSwitcher />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-session-switcher/scss/session-switcher';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-session-switcher\n```\n\n### JS (via import)\n\n```javascript\nimport { SessionSwitcher } from '@carbon-labs/react-session-switcher/es/index';\n\nfunction App() {\n  return <SessionSwitcher />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-session-switcher/scss/session-switcher';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 8
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/ShimmerText": {
@@ -1677,8 +2724,21 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Skeleton wave",
+        "Feedback"
+      ],
+      "durations": [
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 7
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/SideNav": {
@@ -1695,8 +2755,31 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Side nav leads",
+        "Selection",
+        "Elevation",
+        "Soft edge",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02",
+        "moderate-03",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 4,
+        "cases": 19
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/SidePanel": {
@@ -1713,8 +2796,23 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Elevation",
+        "Relayout",
+        "Snap"
+      ],
+      "durations": [
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 24
+      },
+      "scenes": 9,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Slider": {
@@ -1731,8 +2829,28 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Dot field",
+        "Stagger",
+        "Selection",
+        "Soft edge"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02",
+        "moderate-03",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 5,
+        "cases": 37
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Snap": {
@@ -1740,8 +2858,18 @@
     "summary": "The timing for floating surfaces by their size: a large surface takes the\nsurface rule's duration by travel, a small one keeps the floating rule.",
     "sections": [],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 3
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/StatusCard": {
@@ -1778,8 +2906,24 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stagger",
+        "Feedback",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 5,
+        "cases": 61
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/StatusIndicator": {
@@ -1796,8 +2940,23 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Feedback",
+        "Content swap",
+        "Relayout"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 6
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/StepFlow": {
@@ -1814,8 +2973,19 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Feedback",
+        "Content swap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 9
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/StepList": {
@@ -1832,8 +3002,30 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Loading",
+        "Skeleton wave",
+        "Elevation",
+        "Soft edge",
+        "Feedback",
+        "Content swap",
+        "Relayout",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 3,
+        "cases": 24
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/StructuredList": {
@@ -1850,8 +3042,23 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-02"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/SystemMessage": {
@@ -1872,12 +3079,20 @@
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-system-message\n```\n\n### JS (via import)\n\n```javascript\n\nfunction App() {\n  return <SystemMessage text=\"Model changed to Granite 3.1\" />;\n}\n\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-system-message/scss/system-message';\n```"
+        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-system-message\n```\n\n### JS (via import)\n\n```javascript\nimport { SystemMessage } from '@carbon-labs/react-system-message/es/index';\n\nfunction App() {\n  return <SystemMessage text=\"Model changed to Granite 3.1\" />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-system-message/scss/system-message';\n```"
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 9
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/Tabs": {
@@ -1894,8 +3109,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Soft edge",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 3,
+        "cases": 31
+      },
+      "scenes": 1,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Tag": {
@@ -1912,8 +3144,26 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stillness",
+        "Hover intent",
+        "Stagger",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 5
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/TagSet": {
@@ -1930,8 +3180,22 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Stagger",
+        "Relayout",
+        "Rollover"
+      ],
+      "durations": [
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 3
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Tearsheet": {
@@ -1948,8 +3212,20 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Depth",
+        "Elevation",
+        "Snap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 4,
+        "cases": 30
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/TextArea": {
@@ -1966,8 +3242,18 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Scroller"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/TextInput": {
@@ -1984,8 +3270,25 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Feedback",
+        "Content swap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "moderate-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 2
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/ThemeZone": {
@@ -1993,8 +3296,16 @@
     "summary": "An area of the page in a theme of its own, through Carbon's `Theme`: `light` or\n`dark`, `page` (no zone of its own) or `inverse` (the opposite of the theme\nround it). On a page in a v12 theme, `light` and `dark` are v12 light and v12\ndark (the zone classes `cds--v12-light` and `cds--v12-dark`), and `inverse`\ninside v12 light is v12 dark, and the reverse. Elsewhere they are white and g100\n(`cds--white`, `cds--g100`).",
     "sections": [],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 8
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   },
   "V12/Tile": {
@@ -2011,8 +3322,18 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 1,
+        "cases": 5
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/TimePicker": {
@@ -2029,8 +3350,19 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Toggle": {
@@ -2047,8 +3379,22 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection"
+      ],
+      "durations": [
+        "fast-00",
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 17
+      },
+      "scenes": 1,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/Toggletip": {
@@ -2065,8 +3411,20 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 12
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Toolbar": {
@@ -2083,8 +3441,24 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent",
+        "Relayout",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 12
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Tooltip": {
@@ -2101,8 +3475,24 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Hover intent",
+        "Snap",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-03"
+      ],
+      "unit": {
+        "files": 2,
+        "cases": 5
+      },
+      "scenes": 1,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/TreeView": {
@@ -2119,8 +3509,23 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Selection",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01"
+      ],
+      "unit": {
+        "files": 1,
+        "cases": 2
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/TurnStatus": {
@@ -2137,8 +3542,30 @@
       }
     ],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Loading",
+        "Skeleton wave",
+        "Elevation",
+        "Soft edge",
+        "Feedback",
+        "Content swap",
+        "Relayout",
+        "Rollover"
+      ],
+      "durations": [
+        "fast-01",
+        "fast-02",
+        "moderate-01",
+        "slow-01"
+      ],
+      "unit": {
+        "files": 3,
+        "cases": 24
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "mixed"
     }
   },
   "V12/UserAvatar": {
@@ -2155,8 +3582,18 @@
       }
     ],
     "facts": {
-      "tests": false,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Content swap"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 0,
+        "cases": 0
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": "at-once"
     }
   },
   "V12/Util": {
@@ -2164,8 +3601,18 @@
     "summary": "The helpers the v12 components share: class names, form state, the page's\nlayer stack and focus, colour parsing, the reduced-motion getter, the\nvisibility a looping motion pauses on, and the ref and `inert` helpers that\nread the same on React 18 and 19.\n\nThe keyboard and screen reader helpers:\n\n- `isRtl`, `useDirection` and `inlineKey`: direction, read one way.\n  `inlineKey(e.key, el)` hands back a horizontal arrow as it reads left to\n  right, so one handler serves both directions.\n- `rovingIndex` and `useRovingTabStop`: a group of controls that is one tab\n  stop, moved through with the arrows (by direction), Home and End.\n- `useAnnouncer`: a polite and an assertive live region to render, and the\n  `announce` that writes to them.",
     "sections": [],
     "facts": {
-      "tests": true,
-      "status": "draft"
+      "status": "draft",
+      "blocks": [
+        "Rollover"
+      ],
+      "durations": [],
+      "unit": {
+        "files": 8,
+        "cases": 38
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
     }
   }
 }

@@ -180,6 +180,35 @@ describe('the family tint is its own switch on fields-on-ground', () => {
   });
 });
 
+describe('the surface and field edge tokens follow the source', () => {
+  // The edge tokens (surface and field fill): every one a family color at a lightness.
+  const files: [string, string, number][] = [
+    ['the surface tokens', `@use '@carbon-labs/v12-styles/scss/surface';`, 18],
+    [
+      'the field fill tokens',
+      `@use '@carbon-labs/v12-styles/scss/field-fill';`,
+      6,
+    ],
+  ];
+  for (const [name, use, count] of files) {
+    it(`${name}: ${count} family colors, all at the family's hue and chroma, none left at 262`, () => {
+      const was = compile(`${configured('262deg', '0.004')} ${use}`);
+      const now = compile(`${configured('40deg', '0.012')} ${use}`);
+      const edges = (css: string) =>
+        [
+          ...css.matchAll(/--cds-[\w-]*field-edge[\w-]*: (oklch\([^)]*\));/g),
+        ].map((m) => m[1]);
+      expect(edges(was).length).toBe(count);
+      expect(edges(now).length).toBe(count);
+      // The same lightnesses, the new hue and chroma.
+      expect(edges(now)).toEqual(
+        edges(was).map((e) => e.replace('0.004 262deg', '0.012 40deg'))
+      );
+      expect(now).not.toContain('262deg');
+    });
+  }
+});
+
 /* ── the guard ────────────────────────────────────────────────────────── */
 
 const repo = path.resolve(packages, '..');

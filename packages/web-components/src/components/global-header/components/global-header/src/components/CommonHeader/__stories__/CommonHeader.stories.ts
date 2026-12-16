@@ -599,7 +599,8 @@ const setDefaultTheme = () => {
 export const Theme: Story = {
   render: () => html`
     <div role="main">
-      <clabs-global-header-apaas .headerProps="${headerProps}">
+      <clabs-global-header-apaas
+        .headerProps="${{ ...headerProps, searchConfigs }}">
       </clabs-global-header-apaas>
       <br />
       <br />

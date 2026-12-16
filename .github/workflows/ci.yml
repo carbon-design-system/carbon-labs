@@ -192,10 +192,8 @@ jobs:
         run: yarn v12:contract --check
       - name: Check the component catalog is current
         run: yarn v12:catalog --check
-      - name: Check the design sync's snapshots are current
-        run: yarn v12:figma snapshot --check
-      - name: Check the review app's content is current
-        run: yarn workspace @carbon-labs/v12-review content --check
+      - name: Check the generated files are current (explorations, review content, design sync snapshots)
+        run: yarn v12:regen --check
       - name: Run the v12 packages' tests
         run: yarn v12:test
       - name: Test the size check

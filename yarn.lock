@@ -5744,6 +5744,7 @@ __metadata:
     "@carbon-labs/react-toggle": "workspace:*"
     "@carbon-labs/react-tooltip": "workspace:*"
     "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
     "@carbon-labs/v12-workbench": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@storybook/react": "npm:^9.1.2"

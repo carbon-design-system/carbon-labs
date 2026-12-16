@@ -334,8 +334,8 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   /* Or its own action, a control laid over it (`data-rollover-own`: a
      card's), has the keyboard's focus: the surface hovers as if focused.
      Or it is leaving with its content under the pointer
-     (`data-rollover-keep`, react-util's `keepRollover`): its hover stays
-     and goes with the content, on the content's clock. */
+     (`data-rollover-keep`): its hover stays and goes with the content, on
+     the content's clock. */
   &:hover#{$rollover-moved}#{$pseudo},
   &[data-rollover-keep]#{$pseudo},
   &:focus-visible#{$pseudo},

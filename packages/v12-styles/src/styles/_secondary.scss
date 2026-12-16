@@ -13,9 +13,10 @@
 // (styles/_surface.scss, which forwards it).
 //
 // The quiet fill (`--cds-surface-secondary`, styles/_surface.scss) as the
-// rollover's rest, its hover, and the ink on it. The text Button's secondary
-// (button.scss) and, in the v12 themes, the icon-only one's (tooltip.scss)
-// take it, so the two match.
+// rollover's rest, its hover, and the ink on it. A component that takes the
+// secondary fill includes it, so the text and icon-only secondary controls
+// match; none on main does yet (button.scss and tooltip.scss read the token
+// themselves).
 @mixin secondary-quiet {
   --rollover-rest: var(--cds-surface-secondary, #{theme.$layer-accent-01});
   --rollover-hover: var(

@@ -31,7 +31,7 @@ component that is carried over.
 
 One value is the lane's own, not carbon-motion's: `MULTI_BODY_CAP`
 (`src/caps.ts`), the slowest step a motion of more than one body takes, on
-carbon-motion's tokens. Disclosure and the charts both time by it.
+carbon-motion's tokens. The charts time by it.
 
 `@carbon-labs/v12-motion/selection` is carbon-motion's selection layer whole
 (`src/selection.ts`), for a component that re-exports it with `export *`; from
@@ -68,10 +68,6 @@ const stop = watchMotion(document, (moving, settled) => {});
   watcher's copy settles within a fixed cap whatever it was sent with.
 - carbon-motion's `layouttransactionstart` isn't composed: a transaction inside
   a shadow root isn't seen from outside it.
-- The floating surfaces (Popover, Menu, the Dropdown list, DatePickerV2's
-  calendar) watch only while open, and read their anchor once a frame until the
-  motion settles when the moving element holds the anchor or comes before it in
-  the document.
 
 ## Chart motion
 

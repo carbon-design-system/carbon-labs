@@ -16,6 +16,7 @@ import { TimeDisplayValue } from '../components/TimeDisplayValue';
 import { TimeDisplayHelperText } from '../components/TimeDisplayHelperText';
 import { TimeDisplayComplete } from '../components/TimeDisplayComplete';
 import '../components/time-display.scss';
+import './storybook.scss';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 
 const meta: Meta<typeof TimeDisplay> = {
@@ -44,9 +45,10 @@ type Story = StoryObj<typeof TimeDisplay>;
 // Stable reference — defined once outside stories so it doesn't reset on re-render
 const ELAPSED_START = new Date(Date.now() - 3665000); // ~1 hr 1 min 5 sec ago
 
-// ─── Count-up ────────────────────────────────────────────────────────────────
+// ─── Modes ───────────────────────────────────────────────────────────────────
+// Export order sets the sidebar order: the three modes come first.
 
-export const CountUp: Story = {
+export const CountUpMode: Story = {
   render: () => (
     <TimeDisplay>
       <TimeDisplay.Label>Job elapsed time</TimeDisplay.Label>
@@ -59,9 +61,7 @@ export const CountUp: Story = {
   ),
 };
 
-// ─── Count-down ──────────────────────────────────────────────────────────────
-
-export const CountDown: Story = {
+export const CountDownMode: Story = {
   render: () => {
     const [isComplete, setIsComplete] = useState(false);
     const [endTime] = useState(() => new Date(Date.now() + 30000));
@@ -80,38 +80,40 @@ export const CountDown: Story = {
           onComplete={() => setIsComplete(true)}
         />
         {isComplete && (
-          <TimeDisplay.CompleteMessage>Session expired</TimeDisplay.CompleteMessage>
+          <TimeDisplay.CompleteMessage>
+            Session expired
+          </TimeDisplay.CompleteMessage>
         )}
       </TimeDisplay>
     );
   },
 };
 
-// ─── Duration ────────────────────────────────────────────────────────────────
-
-export const Duration: Story = {
+export const DurationMode: Story = {
   render: () => (
     <TimeDisplay>
       <TimeDisplay.Label>Total runtime</TimeDisplay.Label>
-      <TimeDisplay.Value
-        mode="duration"
-        duration={45296}
-        format="stacked"
-      />
-      <TimeDisplay.HelperText>Task completed successfully</TimeDisplay.HelperText>
+      <TimeDisplay.Value mode="duration" duration={45296} format="stacked" />
+      <TimeDisplay.HelperText>
+        Task completed successfully
+      </TimeDisplay.HelperText>
     </TimeDisplay>
   ),
 };
 
-// ─── All formats side-by-side ─────────────────────────────────────────────────
-// Used by the MDX overview page. Shows stacked / boxed / flat / inline together.
-
+// Side-by-side comparison of all four formats. Lives here (not in the Formats
+// folder) because the Overview docs page can only embed stories from this file.
 export const AllFormats: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem' }}>
       {(['stacked', 'boxed', 'flat', 'inline'] as const).map((fmt) => (
         <div key={fmt}>
-          <p style={{ fontSize: '0.75rem', marginBlockEnd: '0.5rem', textTransform: 'capitalize' }}>
+          <p
+            style={{
+              fontSize: '0.75rem',
+              marginBlockEnd: '0.5rem',
+              textTransform: 'capitalize',
+            }}>
             {fmt}
           </p>
           <TimeDisplay>
@@ -121,36 +123,6 @@ export const AllFormats: Story = {
         </div>
       ))}
     </div>
-  ),
-  parameters: { controls: { disable: true } },
-};
-
-// ─── Individual formats ───────────────────────────────────────────────────────
-
-export const Flat: Story = {
-  render: () => (
-    <TimeDisplay>
-      <TimeDisplay.Label>Elapsed time</TimeDisplay.Label>
-      <TimeDisplay.Value mode="count-up" startTime={ELAPSED_START} format="flat" />
-    </TimeDisplay>
-  ),
-};
-
-export const Inline: Story = {
-  render: () => (
-    <TimeDisplay>
-      <TimeDisplay.Label inline>Elapsed time</TimeDisplay.Label>
-      <TimeDisplay.Value mode="count-up" startTime={ELAPSED_START} format="inline" />
-    </TimeDisplay>
-  ),
-};
-
-export const Boxed: Story = {
-  render: () => (
-    <TimeDisplay>
-      <TimeDisplay.Label>Elapsed time</TimeDisplay.Label>
-      <TimeDisplay.Value mode="count-up" startTime={ELAPSED_START} format="boxed" />
-    </TimeDisplay>
   ),
 };
 
@@ -210,7 +182,11 @@ export const HiddenLabel: Story = {
 export const LabelInline: Story = {
   render: () => (
     <TimeDisplay>
-      <TimeDisplay.Value mode="count-up" startTime={ELAPSED_START} format="inline" />
+      <TimeDisplay.Value
+        mode="count-up"
+        startTime={ELAPSED_START}
+        format="inline"
+      />
       <TimeDisplay.Label inline>elapsed</TimeDisplay.Label>
     </TimeDisplay>
   ),
@@ -225,7 +201,11 @@ export const CustomUnitLabels: Story = {
         startTime={ELAPSED_START}
         format="stacked"
         unitLabels={{ hours: 'h', minutes: 'm', seconds: 's' }}
-        accessibleUnitLabels={{ hours: 'hours', minutes: 'minutes', seconds: 'seconds' }}
+        accessibleUnitLabels={{
+          hours: 'hours',
+          minutes: 'minutes',
+          seconds: 'seconds',
+        }}
       />
     </TimeDisplay>
   ),
@@ -244,11 +224,31 @@ export const ThresholdCallbacks: Story = {
           format="stacked"
           announcementMode="threshold"
           thresholds={[
-            { value: 25, label: '25 seconds remaining', onReach: (v) => console.log(`threshold: ${v}s`) },
-            { value: 20, label: '20 seconds remaining', onReach: (v) => console.log(`threshold: ${v}s`) },
-            { value: 15, label: '15 seconds remaining', onReach: (v) => console.log(`threshold: ${v}s`) },
-            { value: 10, label: '10 seconds remaining', onReach: (v) => console.log(`threshold: ${v}s`) },
-            { value: 5,  label: '5 seconds remaining',  onReach: (v) => console.log(`threshold: ${v}s`) },
+            {
+              value: 25,
+              label: '25 seconds remaining',
+              onReach: (v) => console.log(`threshold: ${v}s`),
+            },
+            {
+              value: 20,
+              label: '20 seconds remaining',
+              onReach: (v) => console.log(`threshold: ${v}s`),
+            },
+            {
+              value: 15,
+              label: '15 seconds remaining',
+              onReach: (v) => console.log(`threshold: ${v}s`),
+            },
+            {
+              value: 10,
+              label: '10 seconds remaining',
+              onReach: (v) => console.log(`threshold: ${v}s`),
+            },
+            {
+              value: 5,
+              label: '5 seconds remaining',
+              onReach: (v) => console.log(`threshold: ${v}s`),
+            },
           ]}
           onComplete={() => console.log('[TimeDisplay] onComplete')}
         />
@@ -274,7 +274,9 @@ export const WithCompleteMessage: Story = {
           onComplete={() => setIsComplete(true)}
         />
         {isComplete && (
-          <TimeDisplay.CompleteMessage>Job complete ✓</TimeDisplay.CompleteMessage>
+          <TimeDisplay.CompleteMessage>
+            Job complete ✓
+          </TimeDisplay.CompleteMessage>
         )}
       </TimeDisplay>
     );

@@ -11,6 +11,7 @@
 import React, { useState } from 'react';
 import { TimeDisplay } from '../components/TimeDisplay';
 import '../components/time-display.scss';
+import './storybook.scss';
 import type { StoryObj, Meta } from '@storybook/react-webpack5';
 
 const meta: Meta = {
@@ -74,8 +75,7 @@ export const UrgencyCard: Story = {
           borderRadius: '4px',
           maxWidth: '320px',
           transition: 'border-color 0.3s',
-        }}
-      >
+        }}>
         <TimeDisplay>
           <TimeDisplay.Label>Session expires in</TimeDisplay.Label>
           <TimeDisplay.Value
@@ -84,11 +84,17 @@ export const UrgencyCard: Story = {
             format="stacked"
             announcementMode="threshold"
             thresholds={[
-              { value: 60, label: 'Less than 1 minute remaining', onReach: () => setUrgent(true) },
+              {
+                value: 60,
+                label: 'Less than 1 minute remaining',
+                onReach: () => setUrgent(true),
+              },
             ]}
           />
           <TimeDisplay.HelperText>
-            {urgent ? 'Save your work immediately!' : 'Please save your work soon'}
+            {urgent
+              ? 'Save your work immediately!'
+              : 'Please save your work soon'}
           </TimeDisplay.HelperText>
         </TimeDisplay>
       </div>
@@ -125,7 +131,9 @@ export const CountdownWithComplete: Story = {
           onComplete={() => setIsComplete(true)}
         />
         {isComplete && (
-          <TimeDisplay.CompleteMessage>All done — job complete</TimeDisplay.CompleteMessage>
+          <TimeDisplay.CompleteMessage>
+            All done — job complete
+          </TimeDisplay.CompleteMessage>
         )}
       </TimeDisplay>
     );
@@ -171,8 +179,22 @@ export const CustomContentSlot: Story = {
             { value: 10, label: '10s', onReach: () => setProgress(33) },
           ]}
         />
-        <div style={{ marginBlockStart: '0.75rem', height: '4px', background: '#e0e0e0', borderRadius: '2px' }}>
-          <div style={{ height: '100%', width: `${progress}%`, background: '#0f62fe', borderRadius: '2px', transition: 'width 0.5s' }} />
+        <div
+          style={{
+            marginBlockStart: '0.75rem',
+            height: '4px',
+            background: '#e0e0e0',
+            borderRadius: '2px',
+          }}>
+          <div
+            style={{
+              height: '100%',
+              width: `${progress}%`,
+              background: '#0f62fe',
+              borderRadius: '2px',
+              transition: 'width 0.5s',
+            }}
+          />
         </div>
         <TimeDisplay.HelperText>Draining job queue…</TimeDisplay.HelperText>
       </TimeDisplay>
@@ -189,9 +211,16 @@ export const DayRolloverCountUp: Story = {
     );
     return (
       <div>
-        <p style={{ fontFamily: 'sans-serif', fontSize: '0.875rem', marginBlockEnd: '0.75rem', color: '#525252' }}>
-          Count-up rollover — watch <strong>00d 23h 59m 53s → 01d 00h 00m 00s</strong> in ~7 seconds.
-          All units wrap upward simultaneously.
+        <p
+          style={{
+            fontFamily: 'sans-serif',
+            fontSize: '0.875rem',
+            marginBlockEnd: '0.75rem',
+            color: '#525252',
+          }}>
+          Count-up rollover — watch{' '}
+          <strong>00d 23h 59m 53s → 01d 00h 00m 00s</strong> in ~7 seconds. All
+          units wrap upward simultaneously.
         </p>
         <TimeDisplay>
           <TimeDisplay.Label>Elapsed time</TimeDisplay.Label>
@@ -201,7 +230,9 @@ export const DayRolloverCountUp: Story = {
             format="stacked"
             units={['days', 'hours', 'minutes', 'seconds']}
           />
-          <TimeDisplay.HelperText>Digits roll up — including 59 → 00 wraps</TimeDisplay.HelperText>
+          <TimeDisplay.HelperText>
+            Digits roll up — including 59 → 00 wraps
+          </TimeDisplay.HelperText>
         </TimeDisplay>
       </div>
     );
@@ -210,14 +241,19 @@ export const DayRolloverCountUp: Story = {
 
 export const DayRolloverCountDown: Story = {
   render: () => {
-    const [endTime] = useState(
-      () => new Date(Date.now() + (86400 + 7) * 1000)
-    );
+    const [endTime] = useState(() => new Date(Date.now() + (86400 + 7) * 1000));
     return (
       <div>
-        <p style={{ fontFamily: 'sans-serif', fontSize: '0.875rem', marginBlockEnd: '0.75rem', color: '#525252' }}>
-          Count-down rollover — watch <strong>01d 00h 00m 07s → 00d 23h 59m 59s</strong> in ~7 seconds.
-          All units wrap downward simultaneously.
+        <p
+          style={{
+            fontFamily: 'sans-serif',
+            fontSize: '0.875rem',
+            marginBlockEnd: '0.75rem',
+            color: '#525252',
+          }}>
+          Count-down rollover — watch{' '}
+          <strong>01d 00h 00m 07s → 00d 23h 59m 59s</strong> in ~7 seconds. All
+          units wrap downward simultaneously.
         </p>
         <TimeDisplay>
           <TimeDisplay.Label>Time remaining</TimeDisplay.Label>
@@ -227,7 +263,9 @@ export const DayRolloverCountDown: Story = {
             format="stacked"
             units={['days', 'hours', 'minutes', 'seconds']}
           />
-          <TimeDisplay.HelperText>Digits roll down — including 00 → 59 wraps</TimeDisplay.HelperText>
+          <TimeDisplay.HelperText>
+            Digits roll down — including 00 → 59 wraps
+          </TimeDisplay.HelperText>
         </TimeDisplay>
       </div>
     );

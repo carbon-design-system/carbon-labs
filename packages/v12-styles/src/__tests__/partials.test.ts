@@ -288,6 +288,33 @@ describe('the shared mixins', () => {
     expect(bare).not.toContain(':where(:has(');
   });
 
+  it('a surface held by its content presses: its ring rule keeps the press color and inset', () => {
+    const css = compile(
+      `@use '@carbon-labs/v12-styles/scss/rollover' as *;\n.x { @include rollover; }`
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+      ([, selector, body]) => ({ selector: selector.trim(), body })
+    );
+    // The by-content rule: the ring on a surface that holds controls or is marked `ring`.
+    const ring = rules.filter(
+      ({ selector, body }) =>
+        selector.includes('[data-rollover-surface=ring]') &&
+        body.includes('--_rhc: transparent')
+    );
+    expect(ring.length).toBeGreaterThan(0);
+    for (const { body } of ring) {
+      // It drops the hover fill and the growth, and nothing about the press: the
+      // press color (`--_rc`) and the press inset are the rollover's own.
+      expect(body).toContain('--rollover-expand: 0px');
+      expect(body).not.toMatch(/--_rc:/);
+      expect(body).not.toMatch(/--rollover-press-inset:/);
+    }
+    // And the press itself is there for a surface with no hover growth.
+    expect(css).toMatch(
+      /\.x:active:not\(:hover\):not\(:disabled\)[^{]*::before \{\s*--_re: calc\(-1 \* var\(--rollover-press-inset, 1px\)\);/
+    );
+  });
+
   it('a neutral control takes the page state colors, which a surface unsets', () => {
     const css = compile(
       `@use '@carbon-labs/v12-styles/scss/surface' as s;\n@use '@carbon-labs/v12-styles/scss/rollover' as *;\n.x { @include rollover; @include rollover-state-neutral; }\n.p { @include s.fields-on-surface; }`

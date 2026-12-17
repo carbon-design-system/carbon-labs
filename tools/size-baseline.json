@@ -15,6 +15,14 @@
     "raw": 21103,
     "gzip": 7730
   },
+  "AreaChart": {
+    "raw": 35272,
+    "gzip": 13953
+  },
+  "BarChart": {
+    "raw": 31533,
+    "gzip": 12112
+  },
   "Breadcrumb": {
     "raw": 3030,
     "gzip": 1310
@@ -24,12 +32,16 @@
     "gzip": 4837
   },
   "Card": {
-    "raw": 5295,
-    "gzip": 2029
+    "raw": 5410,
+    "gzip": 2067
   },
   "Charts": {
-    "raw": 28195,
-    "gzip": 10532
+    "raw": 40178,
+    "gzip": 15359
+  },
+  "Charts:runtime": {
+    "raw": 470336,
+    "gzip": 160579
   },
   "Chat": {
     "raw": 62514,
@@ -62,6 +74,10 @@
   "CodeSnippetAlt": {
     "raw": 4560,
     "gzip": 2168
+  },
+  "ConeChart": {
+    "raw": 23071,
+    "gzip": 9567
   },
   "ContainedList": {
     "raw": 7457,
@@ -98,6 +114,10 @@
   "Disclosure": {
     "raw": 7042,
     "gzip": 2983
+  },
+  "DotMatrix": {
+    "raw": 14471,
+    "gzip": 5905
   },
   "Dropdown": {
     "raw": 47128,
@@ -170,6 +190,10 @@
   "KitDefaults": {
     "raw": 3122,
     "gzip": 1327
+  },
+  "LineChart": {
+    "raw": 338,
+    "gzip": 225
   },
   "Link": {
     "raw": 1542,
@@ -255,6 +279,10 @@
     "raw": 846,
     "gzip": 457
   },
+  "RadialChart": {
+    "raw": 32704,
+    "gzip": 13104
+  },
   "RadioButton": {
     "raw": 4369,
     "gzip": 1754
@@ -318,6 +346,10 @@
   "Snap": {
     "raw": 696,
     "gzip": 439
+  },
+  "StatusCard": {
+    "raw": 21980,
+    "gzip": 7770
   },
   "StatusIndicator": {
     "raw": 2618,

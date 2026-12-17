@@ -51,9 +51,9 @@ import type { NodeRef } from '@carbon-labs/react-util';
  * Out, the floating-surface standard (as the Menu's exit): the far edge
  * folds back into the top center the toast grew from, the content still
  * under the clip, its last 30% fading, on exit-productive, not a mirror of
- * the entrance; the fold ends where the toast came from. Kept on the
- * stack's own clock, `fast-02` (the card's is `fast-01`), so an inline
- * notification's place closes with it.
+ * the entrance; the fold ends where the toast came from. It enters on
+ * `fast-02` (the notification's floor) and leaves one step faster, on
+ * `fast-01`, so an inline notification's place closes with it.
  */
 export const FEEDBACK_SNAP: SnapProfile = {
   ...SNAP.floating,

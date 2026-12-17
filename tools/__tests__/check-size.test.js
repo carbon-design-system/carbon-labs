@@ -16,7 +16,7 @@ import { after, describe, it } from 'node:test';
 import { compare, measureAll } from '../check-size.js';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'size-check-'));
-const lane = 'packages/react/src/v12/components';
+const COMPONENTS = 'packages/react/src/v12/components';
 
 /**
  * Writes a fixture file.
@@ -73,7 +73,7 @@ put('node_modules/zrender/lib/core/util.js', weight('util', 300));
  */
 function family(folder, runtime, module) {
   put(
-    `${lane}/${folder}/package.json`,
+    `${COMPONENTS}/${folder}/package.json`,
     JSON.stringify({
       name: folder.toLowerCase(),
       private: true,
@@ -81,7 +81,7 @@ function family(folder, runtime, module) {
     })
   );
   put(
-    `${lane}/${folder}/index.ts`,
+    `${COMPONENTS}/${folder}/index.ts`,
     [
       "import { use } from 'echarts/core';",
       "import { BarChart } from 'echarts/charts';",
@@ -91,7 +91,7 @@ function family(folder, runtime, module) {
     ].join('\n')
   );
   if (module) {
-    put(`${lane}/${folder}/src/runtime.ts`, module);
+    put(`${COMPONENTS}/${folder}/src/runtime.ts`, module);
   }
 }
 
@@ -125,6 +125,122 @@ describe('the size check', () => {
     );
     assert.equal(limits['BarChart:runtime'], 64 * 1024);
     assert.equal(limits.BarChart, undefined);
+  });
+
+  it('measures a declared extra entry as its own row, with its limit', async () => {
+    family('Extra', undefined);
+    put(
+      `${COMPONENTS}/Extra/package.json`,
+      JSON.stringify({
+        name: 'extra',
+        private: true,
+        labs: {
+          status: 'draft',
+          size: { entries: { plot: { entry: 'plot.ts', limitKb: 8 } } },
+        },
+      })
+    );
+    put(`${COMPONENTS}/Extra/plot.ts`, weight('plot', 300));
+    try {
+      const { sizes, limits, errors } = await measureAll(root);
+      assert.deepEqual(errors, []);
+      // Its row sits beside the family's own, and carries ECharts out.
+      assert.ok(sizes['Extra:plot'].gzip > sizes.Extra.gzip);
+      assert.equal(limits['Extra:plot'], 8 * 1024);
+      assert.equal(limits.Extra, undefined);
+    } finally {
+      fs.rmSync(path.join(root, COMPONENTS, 'Extra'), { recursive: true });
+    }
+  });
+
+  it('fails an extra entry with no file or no limit', async () => {
+    for (const [folder, entry] of [
+      ['NoPlot', { entry: 'plot.ts', limitKb: 8 }],
+      ['NoPlotLimit', { entry: 'plot.ts' }],
+    ]) {
+      family(folder, undefined);
+      put(
+        `${COMPONENTS}/${folder}/package.json`,
+        JSON.stringify({
+          name: folder.toLowerCase(),
+          private: true,
+          labs: { status: 'draft', size: { entries: { plot: entry } } },
+        })
+      );
+    }
+    put(`${COMPONENTS}/NoPlotLimit/plot.ts`, weight('plot', 10));
+    try {
+      const { errors } = await measureAll(root);
+      assert.equal(errors.length, 2);
+      assert.match(errors.join('\n'), /NoPlot:plot: .*names no file/);
+      assert.match(errors.join('\n'), /NoPlotLimit:plot: .*limitKb/);
+    } finally {
+      for (const folder of ['NoPlot', 'NoPlotLimit']) {
+        fs.rmSync(path.join(root, COMPONENTS, folder), { recursive: true });
+      }
+    }
+  });
+
+  it('rejects an extra entry named runtime, which is the runtime row', async () => {
+    family('Clash', { entry: 'src/runtime.ts', limitKb: 64 }, registersBars);
+    put(
+      `${COMPONENTS}/Clash/package.json`,
+      JSON.stringify({
+        name: 'clash',
+        private: true,
+        labs: {
+          status: 'draft',
+          size: {
+            runtime: { entry: 'src/runtime.ts', limitKb: 64 },
+            entries: { runtime: { entry: 'plot.ts', limitKb: 8 } },
+          },
+        },
+      })
+    );
+    put(`${COMPONENTS}/Clash/plot.ts`, weight('plot', 10));
+    try {
+      const { sizes, errors } = await measureAll(root);
+      assert.equal(errors.length, 1);
+      assert.match(
+        errors[0],
+        /Clash:runtime: labs\.size\.entries\.runtime collides with the runtime row/
+      );
+      // The real runtime row is the one measured, not the entry.
+      assert.ok(sizes['Clash:runtime'].gzip > 1000);
+    } finally {
+      fs.rmSync(path.join(root, COMPONENTS, 'Clash'), { recursive: true });
+    }
+  });
+
+  it('holds an extra entry to its limit, and warns on growth under it', () => {
+    const before = { 'Charts:plot': { raw: 40000, gzip: 16000 } };
+    const over = compare(
+      { 'Charts:plot': { raw: 50000, gzip: 19000 } },
+      before,
+      { 'Charts:plot': 18 * 1024 }
+    );
+    assert.equal(over.failures.length, 1);
+    assert.match(
+      over.failures[0],
+      /Charts:plot: .*over its limit of 18\.00 KB/
+    );
+    const under = compare(
+      { 'Charts:plot': { raw: 46000, gzip: 17500 } },
+      before,
+      { 'Charts:plot': 18 * 1024 }
+    );
+    assert.deepEqual(under.failures, []);
+    assert.equal(under.warnings.length, 1);
+  });
+
+  it('notes an extra entry the package no longer declares', () => {
+    const { notes } = compare(
+      { Charts: { raw: 1, gzip: 1 } },
+      { Charts: { raw: 1, gzip: 1 }, 'Charts:plot': { raw: 1, gzip: 1 } }
+    );
+    assert.deepEqual(notes, [
+      'Charts:plot: in the baseline but the package declares no such entry.',
+    ]);
   });
 
   it('fails a runtime row over its limit, whatever the baseline says', () => {
@@ -196,7 +312,7 @@ describe('the size check', () => {
       assert.ok(sizes.NoEntry && sizes.NoLimit && sizes.NoCharts);
     } finally {
       for (const folder of ['NoEntry', 'NoLimit', 'NoCharts']) {
-        fs.rmSync(path.join(root, lane, folder), { recursive: true });
+        fs.rmSync(path.join(root, COMPONENTS, folder), { recursive: true });
       }
     }
   });

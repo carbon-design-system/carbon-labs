@@ -2,7 +2,7 @@
   "schema": "v12-figma/tokens@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.1.1",
+    "carbonMotion": "0.3.0",
     "carbonThemes": "11.83.0"
   },
   "modes": {
@@ -4930,6 +4930,22 @@
       "origin": "@carbon-labs/motion-core"
     },
     {
+      "css": "--cds-motion-depth-recede-blur",
+      "name": "depth/recede-blur",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 2.25,
+          "unit": "px"
+        }
+      },
+      "scopes": [],
+      "description": "How much a receding surface blurs, when it blurs: a modal backdrop's blur over the page it covers.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
       "css": "--cds-motion-depth-recede-dim",
       "name": "depth/recede-dim",
       "collection": "v12 / Motion",
@@ -5012,7 +5028,7 @@
       "name": "distance/sm",
       "collection": "v12 / Motion",
       "type": "number",
-      "status": "exploring",
+      "status": "proposed",
       "values": {
         "full": {
           "number": 8,
@@ -5180,7 +5196,7 @@
         }
       },
       "scopes": [],
-      "description": "300ms, between moderate-02 and slow-01: travel of 480–900px (large surfaces, most of a page).",
+      "description": "300ms, between moderate-02 and slow-01.",
       "origin": "@carbon-labs/motion-core"
     },
     {
@@ -5322,6 +5338,21 @@
       "origin": "@carbon-labs/motion-core"
     },
     {
+      "css": "--cds-motion-pattern-jump-out-share",
+      "name": "pattern/jump-out-share",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 0.3333333333333333
+        }
+      },
+      "scopes": [],
+      "description": "A jump runs on one clock in two phases: out where it was, then in where it lands.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
       "css": "--cds-motion-pattern-selection-lead-curve",
       "name": "pattern/selection/lead-curve",
       "collection": "v12 / Motion",
@@ -5366,6 +5397,37 @@
       },
       "scopes": [],
       "description": "How far the selector's leading edge runs ahead mid-glide (0 = rigid).",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
+      "css": "--cds-motion-pattern-view-sweep-soft-min",
+      "name": "pattern/view-sweep/soft-min",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 24,
+          "unit": "px"
+        }
+      },
+      "scopes": [],
+      "description": "The edge's least width, so a short reach keeps a soft edge.",
+      "origin": "@carbon-labs/motion-core"
+    },
+    {
+      "css": "--cds-motion-pattern-view-sweep-soft-share",
+      "name": "pattern/view-sweep/soft-share",
+      "collection": "v12 / Motion",
+      "type": "number",
+      "status": "exploring",
+      "values": {
+        "full": {
+          "number": 0.2
+        }
+      },
+      "scopes": [],
+      "description": "The edge is soft over this share of the reach (the distance from the origin to the farthest corner).",
       "origin": "@carbon-labs/motion-core"
     },
     {
@@ -5457,7 +5519,7 @@
         }
       },
       "scopes": [],
-      "description": "The width of the gradient a moving clip edge fades content over, instead of a hard line: the snap's container edges (every floating surface, in and out) and the side nav's group reveal.",
+      "description": "The width of the gradient content fades over where it leaves through an edge, instead of a hard line.",
       "origin": "@carbon-labs/motion-core"
     },
     {

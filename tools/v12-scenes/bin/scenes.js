@@ -12,12 +12,13 @@
 //                   [--behaviors [--load]] [--components <a,b>]
 //                   [--rotate <n>] [--rotation <file>] [--out <dir>]
 //                   [--workers <n>] [--themes <a,b>] [--known-evidence]
+//                   [--budgets [--budgets-file <file>]]
 //                   [-- <playwright test arguments>]
 //
 // --base       the change is the commits since this ref (default: where the
 //              branch left origin/main); every story when git cannot say.
 //              Uncommitted edits are not read: commit first
-// --all        every story, whatever changed (the nightly run)
+// --all        every story, whatever changed (a full run)
 // --list       print the plan and stop
 // --storybook  the built Storybook (default packages/react/storybook-static/v12)
 //
@@ -34,6 +35,14 @@
 // --known-evidence  write evidence for known runs too
 // Without --components or --rotate, every scenario runs. It exits 1 when
 // a run fails; a run of a known behavior reports `known` and does not.
+//
+// The budget tier (src/budgets, budgets in budgets.json):
+// --budgets    run it instead of the load tier; with --behaviors or --load,
+//              as well. Every v12 story at rest and each interaction probe,
+//              or with --components only theirs. Writes budgets.json to
+//              --out (default results/budgets); --workers defaults to 4
+// --budgets-file  the budgets (default tools/v12-scenes/budgets.json)
+// It exits 1 when a count is over its limit or a time over its fail limit.
 //
 // Build the Storybook first (yarn workspace @carbon-labs/react
 // storybook:build:v12) and install the browser once (yarn workspace
@@ -94,8 +103,15 @@ if (!fs.existsSync(indexFile)) {
 const index = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
 
 const behaviors = flag('behaviors');
-if (behaviors) {
-  const status = await runBehaviorTier();
+const budgets = flag('budgets');
+if (behaviors || budgets) {
+  let status = 0;
+  if (behaviors) {
+    status = await runBehaviorTier();
+  }
+  if (budgets) {
+    status = Math.max(status, await runBudgetTier());
+  }
   if (!flag('load') || flag('list')) {
     process.exit(status);
   }
@@ -255,4 +271,115 @@ async function runBehaviorTier() {
     )}s; ${path.relative(process.cwd(), path.join(out, 'behaviors.json'))}`
   );
   return count('fail') ? 1 : 0;
+}
+
+/**
+ * The budget tier: measures the picked stories at rest and the interaction
+ * probes, compares them with the budgets file and writes `budgets.json`.
+ *
+ * @returns {Promise<number>} The exit status: 1 when a check failed.
+ */
+async function runBudgetTier() {
+  const { PROBES } = await import('../src/budgets/probes.js');
+  const { pickProbes, runBudgets, storiesOf } =
+    await import('../src/budgets/run.js');
+  const asked = value('components');
+  const components = asked
+    ?.split(',')
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const stories = storiesOf(index, components?.length ? components : null);
+  if (asked != null && !stories.length) {
+    console.error(
+      `budgets: --components ${asked} matched no story (lane folder names, as in V12/<Name>)`
+    );
+    return 1;
+  }
+  // A probe whose story is gone must not drop out of a full run unseen.
+  const { probes, missing } = pickProbes(PROBES, stories, !components?.length);
+  if (missing.length) {
+    console.error(
+      `budgets: no story for ${missing.length} probe(s): ${missing
+        .map((p) => `${p.id} (${p.story})`)
+        .join(', ')}; rename the probe's story or remove the probe`
+    );
+    return 1;
+  }
+  const file = path.resolve(
+    value('budgets-file', path.join(tool, 'budgets.json'))
+  );
+  const budgetsFile = JSON.parse(fs.readFileSync(file, 'utf8'));
+  console.log(
+    `budgets: ${stories.length} stories at rest, ${probes.length} probes (${path.relative(process.cwd(), file)})`
+  );
+  if (flag('list')) {
+    for (const p of probes) {
+      console.log(`  ${p.id} ${p.story}`);
+    }
+    return 0;
+  }
+  // Without the maps, the preview's calls would count as the component's:
+  // stop before measuring anything.
+  const { mapProblem, readBuild } = await import('../src/budgets/owners.js');
+  const problem = mapProblem(readBuild(storybook));
+  if (problem) {
+    console.error(`budgets: cannot run: ${problem}`);
+    return 1;
+  }
+  let ref = null;
+  try {
+    ref = git('rev-parse', 'HEAD');
+  } catch {
+    // Not a checkout: no ref.
+  }
+  const out = path.resolve(value('out', path.join(tool, 'results/budgets')));
+  const { chromium } = await import('@playwright/test');
+  const { launchChromium } = await import('../src/behaviors.js');
+  const server = await serve(storybook);
+  let report;
+  try {
+    report = await runBudgets({
+      launch: () => launchChromium(chromium),
+      storybook,
+      base: server.url,
+      budgets: budgetsFile,
+      stories,
+      probes,
+      workers: Number(value('workers', 4)),
+      out,
+      ref,
+      log: (line) => console.log(line),
+    });
+  } finally {
+    await server.close();
+  }
+  for (const r of report.results.filter((r) => r.status !== 'pass')) {
+    const limit =
+      r.limit ?? (r.status === 'fail' && r.fail != null ? r.fail : r.warn);
+    console.log(
+      `  ${r.status.padEnd(4)} ${r.target} ${r.metric}: ${
+        r.error ??
+        (r.min != null
+          ? `${r.value} under ${r.min}${r.detail ? ` (${r.detail})` : ''}`
+          : `${r.value} over ${limit}`)
+      }${r.attempts?.length > 1 ? ` (attempts ${r.attempts.join(', ')})` : ''}`
+    );
+  }
+  for (const r of report.results.filter((r) => r.stale)) {
+    console.log(
+      `  stale allowance ${r.target} ${r.metric}: ${r.value}, within the budget`
+    );
+  }
+  for (const a of report.unusedAllowances) {
+    if (!components?.length) {
+      console.log(`  unused allowance ${a.target} ${a.metric}`);
+    }
+  }
+  const { pass, warn, fail } = report.tally;
+  console.log(
+    `budgets: ${pass} pass, ${warn} warn, ${fail} fail in ${Math.round(
+      report.ms / 1000
+    )}s; ${path.relative(process.cwd(), path.join(out, 'budgets.json'))}`
+  );
+  return fail ? 1 : 0;
 }

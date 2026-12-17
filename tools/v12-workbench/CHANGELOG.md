@@ -3,6 +3,74 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.40.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.39.0...%40carbon-labs%2Fv12-workbench%400.40.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
+# [0.39.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.38.0...%40carbon-labs%2Fv12-workbench%400.39.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
+# [0.38.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.37.0...%40carbon-labs%2Fv12-workbench%400.38.0) (2026-12-15)
+
+### Features
+
+* **v12-appshell:** step the shell's chrome off the page ground and center its header band ([#1580](https://github.com/carbon-design-system/carbon-labs/issues/1580)) ([5908cdc](https://github.com/carbon-design-system/carbon-labs/commit/5908cdce7881bdcb836a43a94c4a6da54c3bf3ee)), closes [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd) [#0a0b0d](https://github.com/carbon-design-system/carbon-labs/issues/0a0b0d) [#eaebee](https://github.com/carbon-design-system/carbon-labs/issues/eaebee) [#1a1b1d](https://github.com/carbon-design-system/carbon-labs/issues/1a1b1d) [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd)
+
+
+# [0.37.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.36.0...%40carbon-labs%2Fv12-workbench%400.37.0) (2026-12-11)
+
+### Features
+
+* **v12-charts:** add LineChart, a soft draw-in for area charts, and chart hover and entrance motion ([#1579](https://github.com/carbon-design-system/carbon-labs/issues/1579)) ([d45e188](https://github.com/carbon-design-system/carbon-labs/commit/d45e18888dbaf3e5d19cc47f0c166b5e8da65e74))
+
+
+# [0.36.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.35.0...%40carbon-labs%2Fv12-workbench%400.36.0) (2026-12-09)
+
+### Features
+
+* **v12-status-card:** add the StatusCard ([#1572](https://github.com/carbon-design-system/carbon-labs/issues/1572)) ([bbf50d6](https://github.com/carbon-design-system/carbon-labs/commit/bbf50d65e018f1f7dfe0495cb37a85f2433198ef))
+
+
+# [0.35.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.34.0...%40carbon-labs%2Fv12-workbench%400.35.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
+# [0.34.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.33.0...%40carbon-labs%2Fv12-workbench%400.34.0) (2026-12-09)
+
+### Features
+
+* **v12-dot-matrix:** add the DotMatrix chart ([#1569](https://github.com/carbon-design-system/carbon-labs/issues/1569)) ([5b34938](https://github.com/carbon-design-system/carbon-labs/commit/5b34938b4c3bf07b90979064eee4d99add07092b))
+
+
+# [0.33.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.32.0...%40carbon-labs%2Fv12-workbench%400.33.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
+# [0.32.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.31.0...%40carbon-labs%2Fv12-workbench%400.32.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
 # [0.31.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.30.0...%40carbon-labs%2Fv12-workbench%400.31.0) (2026-12-01)
 
 ### Bug Fixes

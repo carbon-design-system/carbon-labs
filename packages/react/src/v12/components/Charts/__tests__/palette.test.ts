@@ -34,6 +34,8 @@ import {
   oklchToSrgb,
   paletteColor,
   paletteOklch,
+  paletteOther,
+  paletteOtherName,
   paletteRatios,
   paletteSeries,
   paletteSeriesByMark,
@@ -316,6 +318,69 @@ function holds(
   }
 }
 
+/** Distance between two colors in OKLab, times 100: a perceptual gap. */
+const gap = (a: string, b: string): number => {
+  const rgb = (hex: string) => {
+    const { l, c, h } = hexToOklch(hex) as { l: number; c: number; h: number };
+    const r = (h * Math.PI) / 180;
+    return [l, c * Math.cos(r), c * Math.sin(r)];
+  };
+  const [p, q] = [rgb(a), rgb(b)];
+  return 100 * Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+};
+
+describe('the series on the dark card', () => {
+  // Ten series and the neutral "Other", as a twelve-series chart draws them.
+  const dark = [...paletteSeries('dark', 10), paletteOther('dark')];
+
+  it('keeps the first pass and a second pass that leaves purple-20 out', () => {
+    expect(paletteSlots('dark', 10).map((s) => s.token)).toEqual([
+      'blue-50',
+      'teal-30',
+      'purple-40',
+      'magenta-50',
+      'cyan-60',
+      'blue-30',
+      'teal-50',
+      'purple-60',
+      'magenta-30',
+      'cyan-40',
+    ]);
+  });
+
+  it('keeps every series off near white: none is lighter than 0.85', () => {
+    for (const color of dark) {
+      expect(hexToOklch(color)?.l, color).toBeLessThan(0.85);
+    }
+  });
+
+  it('keeps every pair at least 10.2 apart', () => {
+    // Distinguishability floor: no two series sit closer than this in OKLab.
+    let closest = Infinity;
+    for (let i = 0; i < dark.length; i++) {
+      for (let j = i + 1; j < dark.length; j++) {
+        closest = Math.min(closest, gap(dark[i], dark[j]));
+      }
+    }
+    expect(closest).toBeGreaterThanOrEqual(10.2);
+  });
+
+  it('leaves the light palette as it was', () => {
+    expect(paletteSeries('light', 10)).toEqual([
+      '#0f62fe',
+      '#009d9a',
+      '#6929c4',
+      '#d02670',
+      '#1192e8',
+      '#002d9c',
+      '#005d5d',
+      '#a56eff',
+      '#740937',
+      '#00539a',
+    ]);
+  });
+});
+
 describe('contrast on the v12 page and card', () => {
   it('holds 3:1 for every series step as a large mark', () => {
     for (const theme of CHART_THEMES) {
@@ -351,6 +416,24 @@ describe('contrast on the v12 page and card', () => {
         ).toBeLessThan(LARGE_MARK_MIN);
       }
     }
+  });
+
+  it('gives the Other series the lightest neutral that holds 4.5:1, on both themes', () => {
+    for (const theme of CHART_THEMES) {
+      const name = paletteOtherName(theme);
+      expect(PALETTE_NEUTRALS[theme].small).toContain(name);
+      holds(name, paletteOther(theme), theme, SMALL_MARK_MIN);
+      // The next step toward the card is under 4.5:1, so none lighter holds.
+      const step = Number(name.split('-')[1]);
+      const out = (step + (theme === 'light' ? -10 : 10)) as PaletteNeutralStep;
+      expect(
+        paletteRatios(paletteOklch(`neutral-${out}`), theme).min
+      ).toBeLessThan(SMALL_MARK_MIN);
+      // It is not one of the nine hues' slots.
+      expect(paletteSlots(theme, 9).map((s) => s.token)).not.toContain(name);
+    }
+    expect(paletteOtherName('light')).toBe('neutral-60');
+    expect(paletteOtherName('dark')).toBe('neutral-50');
   });
 
   it('moves the measured ramp’s lightest step in to the first that holds 3:1', () => {

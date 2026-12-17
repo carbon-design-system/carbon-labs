@@ -1,0 +1,40 @@
+# Change Log
+
+All notable changes to this project will be documented in this file.
+See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+
+# [0.6.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-radial-chart%400.5.0...%40carbon-labs%2Freact-radial-chart%400.6.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-radial-chart
+
+
+
+
+
+# [0.5.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-radial-chart%400.4.0...%40carbon-labs%2Freact-radial-chart%400.5.0) (2026-12-16)
+
+### Features
+
+* **v12-motion:** move to carbon-motion 0.3.0 and add the motion signal ([#1585](https://github.com/carbon-design-system/carbon-labs/issues/1585)) ([82ba357](https://github.com/carbon-design-system/carbon-labs/commit/82ba357aae452f51dba661f1febc4b627215336e))
+
+
+# [0.4.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-radial-chart%400.3.0...%40carbon-labs%2Freact-radial-chart%400.4.0) (2026-12-11)
+
+### Features
+
+* **v12-charts:** add LineChart, a soft draw-in for area charts, and chart hover and entrance motion ([#1579](https://github.com/carbon-design-system/carbon-labs/issues/1579)) ([d45e188](https://github.com/carbon-design-system/carbon-labs/commit/d45e18888dbaf3e5d19cc47f0c166b5e8da65e74))
+
+
+# [0.3.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-radial-chart%400.2.0...%40carbon-labs%2Freact-radial-chart%400.3.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-radial-chart
+
+
+
+
+
+# 0.2.0 (2026-12-09)
+
+### Features
+
+* **v12-radial-chart:** add the RadialChart chart ([#1571](https://github.com/carbon-design-system/carbon-labs/issues/1571)) ([85bab59](https://github.com/carbon-design-system/carbon-labs/commit/85bab596b350f41d7556be99b01890b030cdc48f))

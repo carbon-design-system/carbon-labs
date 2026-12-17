@@ -66,7 +66,10 @@ import { cx } from '@carbon-labs/react-util';
  *             (`isDelete`: a danger row). ProductiveCard has them at the top
  *             (`actionsPlacement`), ExpressiveCard at the bottom. Primary
  *             and secondary buttons in the footer (ProductiveCard's primary
- *             can sit at the top: `primaryButtonPlacement`)
+ *             can sit at the top: `primaryButtonPlacement`). `headerActions`:
+ *             controls of the card's own (a switch, a status) in the header's
+ *             end, after the action icons and the overflow menu, in either
+ *             placement
  *   reduced   the rollover at once; the shadow's strength at once
  *
  * IBM Products' props: `actionIcons` ({ id, icon, onClick, iconDescription,
@@ -78,7 +81,8 @@ import { cx } from '@carbon-labs/react-util';
  * `primaryButton*` (`Disabled`, `Href`, `Icon`, `Placement`,
  * `Text`), `secondaryButton*` (`Disabled`, `Href`, `Icon`, `Text`); their `Kind`s are `primaryButtonFrame` and `secondaryButtonFrame` (`inset` · `ghost`),
  * `title`, `titleSize`. Accepted with no effect: `decorator` / `slug` (no
- * AI label). The kit adds `hoverSteps` (the tiles').
+ * AI label). The kit adds `hoverSteps` (the tiles') and `headerActions`
+ * (Tearsheet's name for the same slot).
  * ========================================================================== */
 
 export interface CardActionIcon {
@@ -138,6 +142,8 @@ export interface CardProps extends Omit<
   overflowActions?: readonly CardOverflowAction[];
   /** The overflow menu's name. Default "Options". */
   overflowAriaLabel?: string;
+  /** In the header's end, after the action icons and the overflow menu: controls of the card's own. */
+  headerActions?: ReactNode;
   /** ExpressiveCard: a pictogram above the title (a motion icon here). */
   pictogram?: ElementType;
   primaryButtonDisabled?: boolean;
@@ -194,6 +200,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     onSecondaryButtonClick,
     overflowActions = [],
     overflowAriaLabel = 'Options',
+    headerActions,
     pictogram: Pictogram,
     primaryButtonDisabled,
     primaryButtonHref,
@@ -333,6 +340,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     </Button>
   ) : null;
   const primaryTop = productive && primaryButtonPlacement === 'top';
+  // `cond && <X />` gives false or '': treat both as no slot.
+  const hasHeaderActions =
+    headerActions != null && headerActions !== false && headerActions !== '';
   const footerButtons = secondary || (primary && !primaryTop);
   const hasFooter = footerButtons || (placement === 'bottom' && hasActions);
 
@@ -407,11 +417,14 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
               </p>
             ) : null}
           </div>
-          {placement === 'top' || primaryTop ? (
+          {placement === 'top' || primaryTop || hasHeaderActions ? (
             <div
               className="cds-kit-card__header-actions"
               data-rollover-nested={clickable ? '' : undefined}>
               {placement === 'top' ? actions : null}
+              {hasHeaderActions ? (
+                <div className="cds-kit-card__header-end">{headerActions}</div>
+              ) : null}
               {primaryTop ? primary : null}
             </div>
           ) : null}

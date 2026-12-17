@@ -3,6 +3,53 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.24.0...%40carbon-labs%2Freact-step-flow%400.25.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-step-flow
+
+
+
+
+
+# [0.24.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.23.0...%40carbon-labs%2Freact-step-flow%400.24.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-step-flow
+
+
+
+
+
+# [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.22.0...%40carbon-labs%2Freact-step-flow%400.23.0) (2026-12-09)
+
+### Features
+
+* **v12-review:** check that a page's title is its component's name ([#1563](https://github.com/carbon-design-system/carbon-labs/issues/1563)) ([4711a60](https://github.com/carbon-design-system/carbon-labs/commit/4711a608beb0367e15a9e32e96feb2ff2f81e6dc))
+
+
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.21.0...%40carbon-labs%2Freact-step-flow%400.22.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-step-flow
+
+
+
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.20.0...%40carbon-labs%2Freact-step-flow%400.21.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-step-flow
+
+
+
+
+
+# [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.19.0...%40carbon-labs%2Freact-step-flow%400.20.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-step-flow
+
+
+
+
+
 # [0.19.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.18.0...%40carbon-labs%2Freact-step-flow%400.19.0) (2026-12-01)
 
 **Note:** Version bump only for package @carbon-labs/react-step-flow

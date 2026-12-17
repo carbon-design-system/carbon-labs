@@ -402,7 +402,11 @@ export function StatusMark({
     if (was !== 'pending') {
       const severity = severityOf(shown);
       if (severity)
-        playCue(mark, severity, { reduced, timeScale, landed: false });
+        playCue(mark, severity, {
+          level: reduced ? 'reduced' : 'full',
+          timeScale,
+          landed: false,
+        });
       return;
     }
     if (reduced || !mark) return;

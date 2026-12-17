@@ -40,11 +40,11 @@ describe('timing by size', () => {
     expect(p.contentOut).toBeUndefined();
   });
 
-  it('a 480px-wide floating panel: 220ms in, 160ms out (the floating rule: 120ms)', () => {
+  it('a 480px-wide floating panel: 300ms in, 220ms out (the floating rule: 120ms)', () => {
     const s = { w: 480, h: 430, fromX: 0.25, fromY: 0.75 };
     expect(axialPlan(s).total).toEqual({
-      in: 'moderate-02',
-      out: 'moderate-01',
+      in: 'moderate-03',
+      out: 'moderate-02',
     });
   });
 });

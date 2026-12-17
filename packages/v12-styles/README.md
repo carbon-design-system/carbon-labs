@@ -29,25 +29,42 @@ its own module:
 ```
 
 `anchor-inset`, `brand`, `corners`, `field-fill`, `ghost` (uses `rollover`),
-`rollover`, `skeleton`, `surface`, `tertiary`, `text-pairs`, `tile-art`. They
-read motion from the `--cds-motion-*` custom properties, so a page that uses
-them loads `@carbon-labs/v12-motion/tokens.css`. The index does not forward
-them.
+`rollover`, `shimmer`, `skeleton`, `surface`, `tertiary`, `text-pairs`,
+`tile-art`. They read motion from the `--cds-motion-*` custom properties, so a
+page that uses them loads `@carbon-labs/v12-motion/tokens.css`. The index does
+not forward them.
 
 ### Shared mixins
 
 - `focus`: the focus ring. `focus-ring($inside)` is the declarations: 2px of
   `$text-primary` 2px outside the box, or, inside a filled control, 2px of
-  `currentColor` 4px in; `Highlight` in forced colours. `focus-visible` puts it
+  `currentColor` 4px in; `Highlight` in forced colors. `focus-visible` puts it
   on `:focus-visible`, and `focus-within` on a wrapper whose control has it.
 - `state`: `hover`, `active`, `disabled`, `invalid` and `warn`, each wrapping
   its rules. Disabled is `:is(:disabled, [aria-disabled='true'])`, and hover and
   active skip it; invalid reads `[aria-invalid='true']` and warn `[data-warn]`.
   `invalid(true)` and `warn(true)` style a wrapper whose control carries the
   state.
+- `rollover`: `rollover-state-neutral` gives a neutral control (a row, a list
+  item, a ghost control on the page) the color system's state colors for its
+  rollover: hover `$state-hover`, press `$state-active`, selected
+  `$state-selected`. `surface` sets them on the page (`--rollover-page-*`); a
+  kit surface, a Carbon layer zone and a component that paints the quiet surface
+  itself unset them (`state`'s `states-on-surface`, forwarded by `surface` and
+  part of `fields-on-surface`), so a control there, or in a theme without the
+  tokens, keeps the rollover's derived colors. Filled controls have no state
+  tokens yet.
 - `surface`: `hairline($line, $edge)`, the standard hairline. Round the box
   (`all`, the default) it is an inset box shadow; on one logical edge, a border.
   `$line` is `rule`, `divider` or `raised-rule`.
+- `ground`: grounds and steps. A surface publishes the fill it paints as the
+  ground (`--cds-ground`), and a static fill inside it is a named step off that
+  ground: a contrast ratio, the same on every ground, in v12 light and v12 dark.
+  `ground.step(quiet)`, `inset-step`, `lift-step`, `step-floor`, `fill`, and the
+  mixins `paint`, `line-shadow` and `ground`. The mixins write a fixed fallback
+  before each stepped value, and steps apply in the v12 themes only. `grounds`
+  is the page's sheet, which switches the steps on and publishes the page's
+  base. See [docs/v12/grounds.md](../../docs/v12/grounds.md).
 
 ```scss
 @use '@carbon-labs/v12-styles/scss/focus';
@@ -74,8 +91,9 @@ them.
 - `yarn build`: copies the Sass modules to `scss/` and writes the CSS. Build
   `@carbon-labs/v12-motion` first.
 - `yarn test`: checks the forwarded names, that the custom properties match
-  carbon-motion's generated tokens CSS, and that each kit partial compiles,
-  writes no duration or easing, and reads only tokens the token layer has.
+  carbon-motion's generated tokens CSS, that each kit partial compiles, writes
+  no duration or easing, and reads only tokens the token layer has, and that the
+  ground steps solve to their contrast ratios on each v12 ground.
 
 ## To do
 

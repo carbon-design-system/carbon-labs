@@ -285,3 +285,43 @@ describe('AppShell panel mode', () => {
     expect(onRequestClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('AppShell chrome theme', () => {
+  // The chrome in the page's theme (styles/_ground.scss, app-shell.scss) is the quiet step off the page's ground,
+  // and it keys on the shell carrying no theme zone of its own: `chromeTheme="page"` adds no `data-cds-theme`, the
+  // stories' dark default (and light, and inverse) does.
+  it('carries no theme attribute in the page’s theme, so the chrome steps off the ground', () => {
+    render(<Shell sizeClass="large" chromeTheme="page" />);
+    expect(shell().hasAttribute('data-cds-theme')).toBe(false);
+    expect(shell().dataset.themeZone).toBe('page');
+  });
+
+  it.each(['dark', 'light'] as const)(
+    'a chrome in its own %s theme carries the zone, so it keeps its fixed fills',
+    (theme) => {
+      render(<Shell sizeClass="large" chromeTheme={theme} />);
+      expect(shell().dataset.cdsTheme).toBe(theme);
+    }
+  );
+
+  it('a flush header bar in a theme of its own carries the zone the chrome compares with the page’s', () => {
+    render(
+      <Shell
+        sizeClass="large"
+        chromeTheme="page"
+        header={
+          <Header
+            aria-label="Product"
+            name="Carbon"
+            frame="flush"
+            theme="light"
+          />
+        }
+      />
+    );
+    const bar = document.querySelector<HTMLElement>(
+      '.cds-app-shell__header > .cds-app-header:not(.cds-app-header--ghost)'
+    );
+    expect(bar?.dataset.cdsTheme).toBe('light');
+  });
+});

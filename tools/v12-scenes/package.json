@@ -1,9 +1,9 @@
 {
   "name": "@carbon-labs/v12-scenes",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
-  "description": "Carbon Labs - the v12 scene tiers: the built v12 Storybook's stories in a browser, for the components a change touches, and components driven in realistic hosts against the house motion rules",
+  "description": "Carbon Labs - the v12 scene tiers: the built v12 Storybook's stories in a browser, for the components a change touches, components driven in realistic hosts against the house motion rules, and runtime budgets for every story",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.39.0",
+    "axe-core": "^4.10.0",
     "vitest": "^4.0.0"
   }
 }

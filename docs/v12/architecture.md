@@ -38,12 +38,27 @@ Every v12 component takes its motion from `@carbon-labs/v12-motion`.
   come from carbon-motion, so each switch is reviewed for changed timings.
 - Every component declares a reduced-motion behavior for each motion it uses: a
   shorter clock, or at once. A story declares it and a test checks it.
-- `@carbon-labs/v12-motion` depends on carbon-motion's published packages,
-  `@carbon-labs/motion-core` and `@carbon-labs/motion-react`, and on nothing
-  else of carbon-motion's.
+- `@carbon-labs/v12-motion` depends on carbon-motion's four published packages,
+  and on nothing else of carbon-motion's. Its root entry re-exports
+  `@carbon-labs/motion-core` and `@carbon-labs/motion-react`. Chart motion is
+  two entries of its own: `@carbon-labs/v12-motion/charts`
+  (`@carbon-labs/motion-charts`) and `@carbon-labs/v12-motion/gpu`
+  (`@carbon-labs/motion-gpu`). The chart entry loads ECharts, a peer; the root
+  entry imports neither, so only a chart's plot loads it.
 
 [The motion contract](./motion-contract.md) lists every export, where it comes
 from and which components use it.
+
+## Reference
+
+- [Grounds and steps](./grounds.md): how a fill is a step off the ground it sits
+  on.
+- [Borders and shares](./borders-and-opacity.md): the steps, border widths and
+  mix shares in one place.
+- [Shared style partials](./style-partials.md): what each shared partial in
+  `@carbon-labs/v12-styles` exports.
+- [Responsive thresholds](./responsive-thresholds.md): the size classes and the
+  breakpoints v12's styles use.
 
 ## Packages stay private until usable
 
@@ -74,9 +89,9 @@ recorded commit and:
 One pull request per component: `feat(v12-<name>): import <Name>`. There is no
 long-lived integration branch. `--dry-run` previews the result.
 
-A component comes in once. After that it is changed in the lane: the tool
-refuses to import a component the manifest records, and `--out` writes one
-elsewhere to compare.
+A component comes in once. After that it is changed in v12: the tool refuses to
+import a component the manifest records, and `--out` writes one elsewhere to
+compare.
 
 ## Checks
 
@@ -91,7 +106,7 @@ commitlint):
   outside it; every v12 package private until its publishable pull request. A
   finding the tool's config records as known (each file named, with why) is a
   warning; any other finding fails the check. The same command reports, as
-  warnings only until the lane moves onto what they ask for:
+  warnings only until v12 moves onto what they ask for:
   - the motion rules: reduced motion read with `matchMedia` past the seam, a
     curve built by hand, a timer with a literal or padded delay, arithmetic on a
     duration token, a local helper named like a seam export, and a stylesheet
@@ -103,8 +118,8 @@ commitlint):
     a folder exports with the TypeScript checker. Carbon v11's own names and
     values stay where its namesake component has them;
   - the departures: every entry in `packages/react/src/v12/departures.json` (the
-    lane's departures from Carbon, one sentence each, with the Carbon behaviour
-    it replaces and where it applies) has its `@carbon-explore` or
+    v12's departures from Carbon, one sentence each, with the Carbon behavior it
+    replaces and where it applies) has its `@carbon-explore` or
     `@carbon-proposal` marks, an API departure's on each declaration of its
     props; every mark has an entry there; and every exploration in
     `explorations.json` is marked somewhere. `yarn v12:departures --write`
@@ -120,8 +135,23 @@ commitlint):
 - `yarn v12:catalog --check`: the component catalog (`docs/v12/catalog.json`) is
   current. It lists every v12 component package with its manifest status and
   motion, each component it exports and each prop as a JSON schema, read from
-  the lane's sources with the TypeScript checker; a recipe or a generator names
+  v12's sources with the TypeScript checker; a recipe or a generator names
   components and props from it. `yarn v12:catalog` writes it;
+- `yarn v12:regen --check`: the files generated from v12's sources are current:
+  the Explorations panel's map (`tools/v12-workbench/src/explorations.json`),
+  the review app's pages (`tools/v12-review/src/content.json`), the motion
+  contract and the catalog (`docs/v12/motion-contract.md`,
+  `docs/v12/catalog.json`) and the design sync's snapshots (`figma-sync/`, all
+  four, as `yarn v12:figma snapshot --check` checks them). It runs every check
+  and lists each stale file. `yarn v12:regen` writes the files a change to v12's
+  own sources touches, in that order (the design sync reads the map): the map,
+  the review pages, the contract, the catalog, and the design sync's components
+  and docs snapshots. Run it before committing a change to a component's source,
+  stories, tests, docs pages or `@carbon-explore` and `@carbon-proposal` marks
+  (a new test that imports a motion export changes the contract's consumer list;
+  a changed docs page changes the docs snapshot). The tokens and motion
+  snapshots come from other sources, and `yarn v12:figma snapshot` writes them.
+  The map holds no line numbers, so a mark that moves does not make it stale;
 - `yarn v12:test`: every v12 package's tests;
 - `yarn size:check`: each v12 component's own code, bundled, minified and
   gzipped with React, Carbon, ECharts, zrender and the workspace packages left

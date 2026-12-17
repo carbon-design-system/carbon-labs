@@ -11,8 +11,16 @@
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type';
 @use '@carbon/styles/scss/utilities/visually-hidden' as *;
+@use '@carbon-labs/v12-styles/scss/ground';
 
 .v12r-shell {
+  // The ground what's on the page steps off (v12-styles' `ground`): what it
+  // paints. The stories stand in the shell's workspace, which publishes its
+  // own fill.
+  --cds-ground: var(--cds-background);
+  --cds-ground-base: var(--cds-background);
+  --cds-ground-step-from: var(--cds-background);
+
   background: var(--cds-background);
   color: var(--cds-text-primary);
   min-block-size: 100vh;
@@ -23,6 +31,21 @@
 .v12r-mark {
   display: inline-flex;
   color: var(--cds-icon-secondary);
+}
+
+// The header's motion pills (ReviewApp.tsx MotionPills): in the gear too, so
+// they step aside where the header is narrow.
+.v12r-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: 8px;
+}
+
+@media (width < 672px) {
+  .v12r-pills {
+    display: none;
+  }
 }
 
 .v12r-pick {
@@ -36,15 +59,16 @@
   color: var(--cds-text-secondary);
 }
 
-// A page change (PageSwap.tsx): the page going out and the one coming in
-// share one place, so the out happens where it was read.
-.v12r-swap {
-  display: grid;
+// A page change (PageSwap.tsx): the page going out is drawn where it was on
+// screen (its place is set inline, from where it was read), over the room the
+// new page takes in the flow; the new page is later in the document, so it
+// draws over it. The old page takes no pointer.
+.v12r-swap__page {
+  min-inline-size: 0;
 }
 
-.v12r-swap__page {
-  grid-area: 1 / 1;
-  min-inline-size: 0;
+.v12r-swap__page--leaving {
+  pointer-events: none;
 }
 
 // A page: its header (the kit's PageHeader, its title in line with the
@@ -66,6 +90,18 @@
 
 // The summary past its first paragraph, under the header's subtitle, in
 // its type.
+.v12r-motion-line {
+  @include type.type-style('label-01');
+
+  margin: 0 0 8px;
+  color: var(--cds-text-secondary);
+}
+
+.v12r-motion-line__label {
+  color: var(--cds-text-primary);
+  font-weight: 600;
+}
+
 .v12r-header-text {
   color: var(--cds-text-secondary);
 
@@ -166,14 +202,62 @@
   gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   list-style: none;
+
+  // The cards' fill and hover are steps off the page's ground (docs/v12/
+  // grounds.md), solved here, on the list, where `--cds-ground` is still the
+  // page's: a card publishes its own fill as the ground for what is in it, so
+  // a step solved on the card would step off itself.
+  //   rest   the standard step toward the ink (1.22:1 off the page), taking
+  //          the place of `--cds-surface-up`, the fixed step an inset
+  //          workspace gives every tile and card: 1.04:1 off the page on
+  //          light, and below the page on dark, away from the ink
+  //   hover  a step off the rest: the quiet one on light (1.14:1), the
+  //          standard one on dark (1.22:1), where a smaller step reads faint
+  //          against a dark card
+  @include ground.paint(--cds-surface-up, ground.step(standard), null);
+  @include ground.paint(
+    --v12r-card-hover-quiet,
+    ground.step(quiet, var(--cds-surface-up)),
+    null
+  );
+  @include ground.paint(
+    --v12r-card-hover-standard,
+    ground.step(standard, var(--cds-surface-up)),
+    null
+  );
+  --v12r-card-hover: var(--v12r-card-hover-quiet);
+
+  // The secondary text on a card (the summary, an outline tag) is the theme's,
+  // moved toward the primary: the hover's and the press's fills are further
+  // off the page's than the rest, and the theme's secondary text reads 4.48:1
+  // on the light hover glow and 3.89:1 on its press (4.55:1 and 3.70:1 on
+  // dark's). A fifth of the way on light reads 5.5:1 and 4.8:1; a third on
+  // dark reads 5.9:1 and 4.8:1. Text only: the fills are the steps above.
+  --v12r-card-secondary-lift: 20%;
+  --v12r-card-secondary: color-mix(
+    in srgb,
+    var(--cds-text-secondary),
+    var(--cds-text-primary) var(--v12r-card-secondary-lift)
+  );
+
+  // Toward the ink is lighter (`--cds-step-dir: 1`): v12 dark.
+  @container style(--cds-step-dir: 1) {
+    --v12r-card-hover: var(--v12r-card-hover-standard);
+    --v12r-card-secondary-lift: 32%;
+  }
 }
 
-// Each card is the lane's clickable Tile (Home.tsx): its surface, hover,
-// press, focus ring and reduced motion are the Tile's. Here, only its size
-// and the content's layout.
+// Each card is v12's clickable Tile (Home.tsx): its press, focus ring
+// and reduced motion are the Tile's, and its fill is the list's step above (the
+// Tile publishes it as the ground for its tags). Here, its size, its
+// content's layout and its hover, the state color the rollover takes as it is.
 .v12r-card {
+  --cds-text-secondary: var(--v12r-card-secondary);
+
   block-size: 100%;
   min-block-size: 168px;
+
+  @include ground.paint(--rollover-state-hover, var(--v12r-card-hover), null);
 
   > .cds-kit-tile__content {
     display: flex;
@@ -192,6 +276,14 @@
   flex: 1;
   color: var(--cds-text-secondary);
 
+  // Toward the ink is lighter (`--cds-step-dir: 1`): v12 dark, where the hover's
+  // glow lifts the fill under the text and the primary text keeps it above 4.5:1.
+  @container style(--cds-step-dir: 1) {
+    .v12r-card:hover & {
+      color: var(--cds-text-primary);
+    }
+  }
+
   code {
     @include type.font-family('mono');
 
@@ -203,6 +295,34 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+// A block or reduced-path tag filters the page when it is clicked (a pointer
+// only; the filters above the cards are the controls for everyone).
+.v12r-card__tag--filter {
+  cursor: pointer;
+
+  &:hover {
+    outline: 1px solid var(--cds-text-primary);
+    outline-offset: 1px;
+  }
+}
+
+.v12r-card__tag--on {
+  outline: 2px solid var(--cds-text-primary);
+  outline-offset: 1px;
+}
+
+.v12r-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 16px 8px;
+}
+
+// A duration band is a token name: set as code.
+.v12r-card__tag--speed {
+  @include type.font-family('mono');
 }
 
 // ── a component's page ──
@@ -239,6 +359,23 @@
   @include type.type-style('body-01');
 
   color: var(--cds-text-secondary);
+
+  > p {
+    margin: 0;
+  }
+}
+
+// The rest of a long caption, opened on request.
+.v12r-section__more {
+  margin-block-start: 4px;
+
+  > summary {
+    @include type.type-style('label-01');
+
+    color: var(--cds-text-primary);
+    cursor: pointer;
+    text-decoration: underline;
+  }
 }
 
 // A story's stage: what it fixes to the screen stays inside (layout
@@ -255,6 +392,12 @@
 
 .v12r-stage--full {
   padding: 0;
+}
+
+// A story not yet mounted (Lazy): room for it, so the page's length is near
+// what it will be.
+.v12r-story--waiting .v12r-stage {
+  min-block-size: 240px;
 }
 
 // The settings (Settings.tsx), the header's and a story's: a panel in the
@@ -317,11 +460,11 @@
 }
 
 // A story's settings button: floating at the window's end corner, inside
-// the workspace's, on the floating surface the panel opens on (its fill and
-// hairline on a frame under the button), with the floating surfaces' cast
-// shadow under the frame (Settings.tsx: the kit's `attachFloatingCastShadow`,
-// in place). The app's, beside the page swap, so a page change doesn't
-// carry it; it snaps in and out as a whole, shadow and all.
+// the workspace's: the kit's round secondary IconButton, with the floating
+// surfaces' cast shadow under it (Settings.tsx: the kit's
+// `attachFloatingCastShadow`, in place), round as the button is. The app's,
+// beside the page swap, so a page change doesn't carry it; it snaps in and
+// out as a whole, shadow and all.
 .v12r-fab {
   position: fixed;
   z-index: 8000;
@@ -329,21 +472,12 @@
   border-radius: 50%;
   inset-block-end: 32px;
   inset-inline-end: 32px;
-  // The shadow and the frame stack under the button, inside it.
+  // The shadow stacks under the button, inside it.
   isolation: isolate;
 
   > .cast-floating > .cast-floating__frame {
-    border-radius: inherit;
+    border-radius: 50%;
   }
-}
-
-.v12r-fab__frame {
-  position: absolute;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--cds-surface);
-  box-shadow: inset 0 0 0 1px var(--cds-surface-divider);
-  inset: 0;
 }
 
 // A framed story: the window's height, less the shell's bar and gutter and
@@ -363,6 +497,10 @@
 }
 
 .v12r-frame--idle {
+  --cds-ground: var(--cds-surface);
+  --cds-ground-base: var(--cds-surface);
+  --cds-ground-step-from: var(--cds-surface);
+
   display: grid;
   padding: 16px;
   @include type.type-style('label-01');

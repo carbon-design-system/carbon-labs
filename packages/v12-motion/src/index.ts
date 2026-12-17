@@ -12,9 +12,9 @@
 // The list grows with each import: the full set is the union of the motion
 // the carried components reach.
 //
-// Chart motion comes as subpaths, `./charts` and `./gpu`, with the
-// carbon-motion release that publishes those packages, so this entry never
-// loads ECharts.
+// Chart motion is two entries of its own, `./charts` and `./gpu`
+// (`charts.ts`, `gpu.ts`), so this entry never loads ECharts or the fill
+// surfaces.
 
 // Tokens
 export { motionTokens, DURATION_FLOOR_MS } from '@carbon-labs/motion-core';
@@ -33,7 +33,6 @@ export {
 // Primitives
 export {
   attachRollover,
-  playContentSwap,
   staggerSteps,
   staggerMsForSize,
   durationStepForDistance,
@@ -48,6 +47,20 @@ export {
   stepDown,
   toEasing,
 } from '@carbon-labs/motion-core';
+
+// The motion signal (this package's own, `./motion-signal`): an element starting to
+// move or resize under a script animation tells what is placed from it. The
+// three helpers here are carbon-motion's, sending the signal for what they
+// move.
+export {
+  MOTION_SIGNAL,
+  signalMotion,
+  watchMotion,
+  attachStack,
+  playContentSwap,
+  playPaneContent,
+} from './motion-signal';
+export type { MotionSignal } from './motion-signal';
 
 // The motion layer
 export { FeedbackMotion } from '@carbon-labs/motion-react/motion';
@@ -70,8 +83,13 @@ export type { Draft } from '@carbon-labs/motion-core';
 // core primitives/axial
 export { axialPlan, withAxial } from '@carbon-labs/motion-core';
 
+// core primitives/backdrop: the dim behind an overlay, on the enter and exit
+// roles; its `surfaceExitMs` option keeps the dim until the surface has left.
+export { attachBackdrop } from '@carbon-labs/motion-core';
+export type { Backdrop, BackdropOptions } from '@carbon-labs/motion-core';
+
 // core primitives/stack
-export { attachStack, STACK_MOTION } from '@carbon-labs/motion-core';
+export { STACK_MOTION } from '@carbon-labs/motion-core';
 export type {
   Stack,
   StackOptions,
@@ -123,7 +141,7 @@ export type {
 } from '@carbon-labs/motion-core';
 
 // core primitives/pane-move
-export { paneMove, playPaneContent } from '@carbon-labs/motion-core';
+export { paneMove } from '@carbon-labs/motion-core';
 
 // core primitives/pointer-geometry
 export { clamp01 } from '@carbon-labs/motion-core';
@@ -225,6 +243,9 @@ export {
 // core primitives/stagger
 export { STAGGER, easedStaggerAt } from '@carbon-labs/motion-core';
 
+// The lane's own clock rules (src/caps.ts)
+export { MULTI_BODY_CAP } from './caps';
+
 // core primitives/stillness
 export { createStillness } from '@carbon-labs/motion-core';
 export type { StillnessMember } from '@carbon-labs/motion-core';
@@ -242,6 +263,42 @@ export {
   onLayout,
 } from '@carbon-labs/motion-core';
 export type { LayoutTransaction } from '@carbon-labs/motion-core';
+
+// core primitives/view-sweep
+export {
+  VIEW_SWEEP,
+  attachViewSweepWarmup,
+  planViewSweep,
+  playViewSweep,
+  warmViewSweep,
+} from '@carbon-labs/motion-core';
+export type {
+  ViewSweepCause,
+  ViewSweepOptions,
+  ViewSweepPlan,
+} from '@carbon-labs/motion-core';
+
+// core primitives/morph
+export {
+  MORPH_FRAME,
+  morphIn,
+  morphOut,
+  morphStop,
+} from '@carbon-labs/motion-core';
+export type { Morph, MorphOptions } from '@carbon-labs/motion-core';
+
+// core primitives/page-change
+export {
+  PAGE_CHANGE,
+  pageChangeWay,
+  playPageChange,
+} from '@carbon-labs/motion-core';
+export type {
+  PageChangePlay,
+  PageChangePlayOptions,
+  PageChangeTravel,
+  PageChangeWay,
+} from '@carbon-labs/motion-core';
 
 // core registry
 export {
@@ -275,6 +332,17 @@ export { useLayoutTransaction } from '@carbon-labs/motion-react';
 
 // react primitives/useStagger
 export { useStagger } from '@carbon-labs/motion-react';
+
+// react primitives/usePageChange
+export { usePageChange } from '@carbon-labs/motion-react';
+export type {
+  PageChangeSlot,
+  UsePageChangeOptions,
+} from '@carbon-labs/motion-react';
+
+// react primitives/useViewSweep
+export { useViewSweep } from '@carbon-labs/motion-react';
+export type { UseViewSweepOptions } from '@carbon-labs/motion-react';
 
 // react motion/FeedbackMotion
 export { useFeedbackMotion } from '@carbon-labs/motion-react/motion/FeedbackMotion';

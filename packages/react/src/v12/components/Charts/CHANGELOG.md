@@ -3,6 +3,67 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.12.0...%40carbon-labs%2Freact-charts%400.13.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-charts
+
+
+
+
+
+# [0.12.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.11.0...%40carbon-labs%2Freact-charts%400.12.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-charts
+
+
+
+
+
+# [0.11.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.10.0...%40carbon-labs%2Freact-charts%400.11.0) (2026-12-11)
+
+### Features
+
+* **v12-charts:** add LineChart, a soft draw-in for area charts, and chart hover and entrance motion ([#1579](https://github.com/carbon-design-system/carbon-labs/issues/1579)) ([d45e188](https://github.com/carbon-design-system/carbon-labs/commit/d45e18888dbaf3e5d19cc47f0c166b5e8da65e74))
+
+
+# [0.10.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.9.0...%40carbon-labs%2Freact-charts%400.10.0) (2026-12-09)
+
+### Features
+
+* **v12-area-chart:** add the AreaChart chart ([#1574](https://github.com/carbon-design-system/carbon-labs/issues/1574)) ([1e8f654](https://github.com/carbon-design-system/carbon-labs/commit/1e8f654767a644e38d004c2510a9543474c447a0))
+
+
+# [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.8.0...%40carbon-labs%2Freact-charts%400.9.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-charts
+
+
+
+
+
+# [0.8.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.7.0...%40carbon-labs%2Freact-charts%400.8.0) (2026-12-09)
+
+### Features
+
+* **v12-dot-matrix:** add the DotMatrix chart ([#1569](https://github.com/carbon-design-system/carbon-labs/issues/1569)) ([5b34938](https://github.com/carbon-design-system/carbon-labs/commit/5b34938b4c3bf07b90979064eee4d99add07092b))
+
+
+# [0.7.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.6.0...%40carbon-labs%2Freact-charts%400.7.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-charts
+
+
+
+
+
+# [0.6.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.5.0...%40carbon-labs%2Freact-charts%400.6.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-charts
+
+
+
+
+
 # [0.5.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.4.0...%40carbon-labs%2Freact-charts%400.5.0) (2026-12-01)
 
 **Note:** Version bump only for package @carbon-labs/react-charts

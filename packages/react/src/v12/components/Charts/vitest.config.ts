@@ -14,10 +14,8 @@ export default defineConfig({
   resolve: { preserveSymlinks: true },
   test: {
     environment: 'node',
-    // The root-entry test imports the whole entry (motion packages run
-    // inline), which can take well past vitest's 5s default on a busy CI
-    // runner.
-    testTimeout: 30_000,
+    // A cold import of the chart runtime can take a while on a busy machine.
+    testTimeout: 30000,
     include: ['__tests__/**/*.test.{ts,tsx}'],
     server: {
       deps: {

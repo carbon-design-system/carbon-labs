@@ -2,7 +2,7 @@
   "schema": "v12-figma/motion@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.1.1",
+    "carbonMotion": "0.3.0",
     "contract": "docs/v12/motion-contract.md"
   },
   "levels": [
@@ -18,7 +18,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 400,
+          "value": 220,
           "unit": "ms"
         },
         "easing": {
@@ -34,7 +34,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 520,
+          "value": 660,
           "unit": "ms"
         },
         "easing": {
@@ -82,7 +82,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 400,
+          "value": 660,
           "unit": "ms"
         },
         "easing": {
@@ -98,7 +98,7 @@
       "status": "exploring",
       "value": {
         "duration": {
-          "value": 220,
+          "value": 160,
           "unit": "ms"
         },
         "easing": {
@@ -113,6 +113,13 @@
       "type": "dimension",
       "status": "exploring",
       "value": "16px"
+    },
+    {
+      "name": "depth-recede-blur",
+      "css": "--cds-motion-depth-recede-blur",
+      "type": "dimension",
+      "status": "exploring",
+      "value": "2.25px"
     },
     {
       "name": "depth-recede-dim",
@@ -153,7 +160,7 @@
       "name": "distance-sm",
       "css": "--cds-motion-distance-sm",
       "type": "dimension",
-      "status": "exploring",
+      "status": "proposed",
       "value": "8px"
     },
     {
@@ -363,17 +370,39 @@
       "name": "pattern-axial-default",
       "css": null,
       "type": "carbon-motion.axial",
-      "status": "exploring",
+      "status": "proposed",
       "value": {
         "lead": "auto",
-        "leadShare": 0.55,
+        "leadShare": 0.5,
+        "totalSteps": [
+          {
+            "under": 24,
+            "token": "moderate-01"
+          },
+          {
+            "under": 120,
+            "token": "moderate-02"
+          },
+          {
+            "under": 480,
+            "token": "moderate-03"
+          },
+          {
+            "under": 900,
+            "token": "slow-01"
+          },
+          {
+            "under": null,
+            "token": "slow-02"
+          }
+        ],
         "in": {
-          "lead": "entrance-productive",
-          "follow": "entrance-expressive"
+          "lead": "standard-productive",
+          "follow": "standard-productive"
         },
         "out": {
           "lead": "exit-productive",
-          "follow": "exit-expressive"
+          "follow": "exit-productive"
         }
       }
     },
@@ -439,6 +468,53 @@
       }
     },
     {
+      "name": "pattern-hover-intent-close",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 80,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-hover-intent-grace",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 400,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-hover-intent-open",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 80,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-hover-intent-side-nav-open",
+      "css": null,
+      "type": "carbon-motion.hover-intent",
+      "status": "exploring",
+      "value": {
+        "value": 220,
+        "unit": "ms"
+      }
+    },
+    {
+      "name": "pattern-jump-out-share",
+      "css": "--cds-motion-pattern-jump-out-share",
+      "type": "number",
+      "status": "exploring",
+      "value": 0.3333333333333333
+    },
+    {
       "name": "pattern-loading",
       "css": null,
       "type": "carbon-motion.loading",
@@ -450,6 +526,20 @@
         "rowStep": "03",
         "staggerCap": "moderate-02",
         "easing": "linear"
+      }
+    },
+    {
+      "name": "pattern-page-change",
+      "css": null,
+      "type": "carbon-motion.page-change",
+      "status": "exploring",
+      "value": {
+        "out": "fast-02",
+        "in": "moderate-01",
+        "inStartsAt": "fast-02",
+        "outEase": "exit-expressive",
+        "inEase": "entrance-expressive",
+        "backSinkPx": 16
       }
     },
     {
@@ -474,7 +564,7 @@
       "name": "pattern-relayout-distance-steps",
       "css": null,
       "type": "carbon-motion.timing-table",
-      "status": "exploring",
+      "status": "proposed",
       "value": [
         {
           "under": 24,
@@ -499,6 +589,13 @@
       ]
     },
     {
+      "name": "pattern-relayout-page-cap",
+      "css": "--cds-motion-pattern-relayout-page-cap",
+      "type": "carbon-motion.travel-cap",
+      "status": "proposed",
+      "value": "300ms"
+    },
+    {
       "name": "pattern-relayout-reflow",
       "css": null,
       "type": "carbon-motion.reflow",
@@ -510,6 +607,16 @@
         "enter": "moderate-01",
         "exit": "fast-02",
         "inPlace": "moderate-01"
+      }
+    },
+    {
+      "name": "pattern-rollover-expressive",
+      "css": null,
+      "type": "carbon-motion.rollover-expressive",
+      "status": "exploring",
+      "value": {
+        "slower": 2,
+        "edge": 1
       }
     },
     {
@@ -694,7 +801,7 @@
           1
         ],
         "exitEase": [
-          0.6,
+          0.4,
           0,
           1,
           1
@@ -726,16 +833,17 @@
       "type": "carbon-motion.snap-profile",
       "status": "exploring",
       "value": {
-        "out": "fast-02"
+        "minIn": "fast-02"
       }
     },
     {
       "name": "pattern-snap-surface",
       "css": null,
       "type": "carbon-motion.snap-profile",
-      "status": "exploring",
+      "status": "proposed",
       "value": {
         "from": 0.75,
+        "fromCross": 0.3,
         "in": "moderate-01",
         "out": "fast-02",
         "ease": "entrance-productive",
@@ -743,7 +851,9 @@
         "blinkOff": false,
         "exitMode": "collapse",
         "collapseAxis": "auto",
-        "timing": "axial"
+        "timing": "axial",
+        "contentLead": "larger",
+        "contentDistance": 16
       }
     },
     {
@@ -755,6 +865,7 @@
         "timing": "own",
         "in": "fast-01",
         "out": "fast-00",
+        "exitDeparture": true,
         "contentIn": "fast-01",
         "contentOut": "fast-00",
         "contentOffset": 1,
@@ -797,11 +908,32 @@
       "value": "660ms"
     },
     {
+      "name": "pattern-stillness-burst-window",
+      "css": "--cds-motion-pattern-stillness-burst-window",
+      "type": "carbon-motion.stillness-window",
+      "status": "exploring",
+      "value": "200ms"
+    },
+    {
       "name": "pattern-stillness-window",
       "css": "--cds-motion-pattern-stillness-window",
       "type": "carbon-motion.stillness-window",
       "status": "exploring",
       "value": "400ms"
+    },
+    {
+      "name": "pattern-view-sweep-soft-min",
+      "css": "--cds-motion-pattern-view-sweep-soft-min",
+      "type": "dimension",
+      "status": "exploring",
+      "value": "24px"
+    },
+    {
+      "name": "pattern-view-sweep-soft-share",
+      "css": "--cds-motion-pattern-view-sweep-soft-share",
+      "type": "number",
+      "status": "exploring",
+      "value": 0.2
     },
     {
       "name": "reduce-duration-floor",
@@ -822,7 +954,7 @@
         },
         "easing": {
           "name": "exit",
-          "mode": "expressive"
+          "mode": "productive"
         },
         "distance": "4px"
       }
@@ -1164,12 +1296,6 @@
       "entry": null
     },
     {
-      "name": "playContentSwap",
-      "kind": "function",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
       "name": "staggerSteps",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -1221,6 +1347,48 @@
       "name": "toEasing",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "MOTION_SIGNAL",
+      "kind": "constant",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "signalMotion",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "watchMotion",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "attachStack",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "playContentSwap",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "playPaneContent",
+      "kind": "function",
+      "from": "./motion-signal",
+      "entry": null
+    },
+    {
+      "name": "MotionSignal",
+      "kind": "type",
+      "from": "./motion-signal",
       "entry": null
     },
     {
@@ -1296,8 +1464,20 @@
       "entry": null
     },
     {
-      "name": "attachStack",
+      "name": "attachBackdrop",
       "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "Backdrop",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "BackdropOptions",
+      "kind": "type",
       "from": "@carbon-labs/motion-core",
       "entry": null
     },
@@ -1495,12 +1675,6 @@
     },
     {
       "name": "paneMove",
-      "kind": "function",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
-      "name": "playPaneContent",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
       "entry": null
@@ -1878,6 +2052,12 @@
       "entry": null
     },
     {
+      "name": "MULTI_BODY_CAP",
+      "kind": "constant",
+      "from": "./caps",
+      "entry": null
+    },
+    {
       "name": "createStillness",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -1933,6 +2113,132 @@
     },
     {
       "name": "LayoutTransaction",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "VIEW_SWEEP",
+      "kind": "constant",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "attachViewSweepWarmup",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "planViewSweep",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "playViewSweep",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "warmViewSweep",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "ViewSweepCause",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "ViewSweepOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "ViewSweepPlan",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "MORPH_FRAME",
+      "kind": "constant",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "morphIn",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "morphOut",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "morphStop",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "Morph",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "MorphOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PAGE_CHANGE",
+      "kind": "constant",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "pageChangeWay",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "playPageChange",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangePlay",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangePlayOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangeTravel",
+      "kind": "type",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "PageChangeWay",
       "kind": "type",
       "from": "@carbon-labs/motion-core",
       "entry": null
@@ -2036,6 +2342,36 @@
     {
       "name": "useStagger",
       "kind": "hook",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "usePageChange",
+      "kind": "hook",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "PageChangeSlot",
+      "kind": "type",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "UsePageChangeOptions",
+      "kind": "type",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "useViewSweep",
+      "kind": "hook",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "UseViewSweepOptions",
+      "kind": "type",
       "from": "@carbon-labs/motion-react",
       "entry": null
     },
@@ -2466,6 +2802,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -2533,6 +2870,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -2601,6 +2939,196 @@
       ]
     },
     {
+      "key": "v12/area-chart",
+      "id": "area-chart",
+      "title": "V12/AreaChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "chartReveal-front",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-front"
+          ]
+        },
+        {
+          "item": "chartReveal-move",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-move"
+          ]
+        },
+        {
+          "item": "chartReveal-phaseGap",
+          "reduced": "at-once",
+          "tokens": [
+            "chartReveal-phaseGap"
+          ]
+        },
+        {
+          "item": "chartReveal-rule",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-rule"
+          ]
+        },
+        {
+          "item": "pattern-relayout-distance-steps",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "pattern-relayout-distance-steps"
+          ]
+        },
+        {
+          "item": "duration-fast-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-fast-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-02"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "duration-slow-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-slow-03",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-03"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ]
+    },
+    {
+      "key": "v12/bar-chart",
+      "id": "bar-chart",
+      "title": "V12/BarChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "chartReveal-front",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-front"
+          ]
+        },
+        {
+          "item": "chartReveal-move",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-move"
+          ]
+        },
+        {
+          "item": "chartReveal-phaseGap",
+          "reduced": "at-once",
+          "tokens": [
+            "chartReveal-phaseGap"
+          ]
+        },
+        {
+          "item": "chartReveal-rule",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-rule"
+          ]
+        },
+        {
+          "item": "chartReveal-projectedFront",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-projectedFront"
+          ]
+        },
+        {
+          "item": "chartReveal-dissolve",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-dissolve"
+          ]
+        },
+        {
+          "item": "pattern-relayout-distance-steps",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "pattern-relayout-distance-steps"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ]
+    },
+    {
       "key": "v12/breadcrumb",
       "id": "breadcrumb",
       "title": "V12/Breadcrumb",
@@ -2660,7 +3188,43 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "duration-fast-01",
+            "duration-fast-02",
+            "easing-standard-productive",
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ],
+          "timing": {
+            "in": {
+              "token": "duration-fast-02",
+              "ms": 120,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            },
+            "out": {
+              "token": "duration-fast-01",
+              "ms": 80,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            }
+          }
         },
         {
           "item": "size",
@@ -2787,6 +3351,26 @@
           "tokens": [
             "easing-entrance-productive"
           ]
+        },
+        {
+          "item": "series-focus-dim",
+          "reduced": "shorter-clock",
+          "tokens": []
+        },
+        {
+          "item": "series-focus-weight",
+          "reduced": "shorter-clock",
+          "tokens": []
+        },
+        {
+          "item": "chip-hover",
+          "reduced": "at-once",
+          "tokens": []
+        },
+        {
+          "item": "cursor-move",
+          "reduced": "at-once",
+          "tokens": []
         }
       ],
       "states": [
@@ -2794,7 +3378,10 @@
         "live-update",
         "loading",
         "empty",
-        "error"
+        "error",
+        "series-focus",
+        "series-off",
+        "cursor"
       ],
       "seam": [
         "DURATION_FLOOR_MS",
@@ -2951,12 +3538,53 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "duration-fast-01",
+            "duration-fast-02",
+            "easing-standard-productive",
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ],
+          "timing": {
+            "in": {
+              "token": "duration-fast-02",
+              "ms": 120,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            },
+            "out": {
+              "token": "duration-fast-01",
+              "ms": 80,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            }
+          }
         },
         {
           "item": "press",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ]
         },
         {
           "item": "status-ring",
@@ -3012,6 +3640,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3051,6 +3680,67 @@
       ]
     },
     {
+      "key": "v12/cone-chart",
+      "id": "cone-chart",
+      "title": "V12/ConeChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "duration-slow-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-fast-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "easing-standard-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-standard-productive"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ]
+    },
+    {
       "key": "v12/contained-list",
       "id": "contained-list",
       "title": "V12/ContainedList",
@@ -3060,6 +3750,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3118,7 +3809,58 @@
         {
           "item": "glide",
           "reduced": "shorter-clock",
-          "tokens": []
+          "tokens": [
+            "duration-fast-00",
+            "duration-fast-01",
+            "duration-fast-02",
+            "duration-moderate-01",
+            "easing-standard-productive",
+            "pattern-selection-lead-curve",
+            "pattern-selection-timing"
+          ],
+          "timing": {
+            "by": "travel",
+            "steps": [
+              {
+                "under": 16,
+                "token": "duration-fast-00",
+                "ms": 40
+              },
+              {
+                "under": 64,
+                "token": "duration-fast-01",
+                "ms": 80
+              },
+              {
+                "under": 128,
+                "token": "duration-fast-02",
+                "ms": 120
+              },
+              {
+                "under": null,
+                "token": "duration-moderate-01",
+                "ms": 160
+              }
+            ],
+            "easing": {
+              "token": "easing-standard-productive",
+              "bezier": [
+                0.4,
+                0,
+                0.2,
+                1
+              ]
+            },
+            "leadCurve": {
+              "token": "pattern-selection-lead-curve",
+              "bezier": [
+                0.05,
+                0.7,
+                0.1,
+                1
+              ]
+            }
+          }
         },
         {
           "item": "press-and-reach",
@@ -3232,6 +3974,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -3275,6 +4018,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3407,6 +4151,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3430,11 +4175,7 @@
         {
           "item": "roll",
           "reduced": "at-once",
-          "tokens": [
-            "pattern-rollover-lightness",
-            "pattern-rollover-rehover",
-            "pattern-rollover-shape"
-          ]
+          "tokens": []
         }
       ],
       "states": [
@@ -3558,6 +4299,67 @@
         "inLayout",
         "motionTokens",
         "stepDown"
+      ]
+    },
+    {
+      "key": "v12/dot-matrix",
+      "id": "dot-matrix",
+      "title": "V12/DotMatrix",
+      "declared": true,
+      "items": [
+        {
+          "item": "duration-slow-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "easing-standard-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-standard-productive"
+          ]
+        },
+        {
+          "item": "easing-entrance-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-entrance-productive"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
       ]
     },
     {
@@ -3775,6 +4577,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -3922,6 +4725,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4297,6 +5101,101 @@
       ]
     },
     {
+      "key": "v12/labs/line-chart",
+      "id": "labs/line-chart",
+      "title": "V12/LineChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "chartReveal-front",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-front"
+          ]
+        },
+        {
+          "item": "chartReveal-move",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-move"
+          ]
+        },
+        {
+          "item": "chartReveal-phaseGap",
+          "reduced": "at-once",
+          "tokens": [
+            "chartReveal-phaseGap"
+          ]
+        },
+        {
+          "item": "chartReveal-rule",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-rule"
+          ]
+        },
+        {
+          "item": "pattern-relayout-distance-steps",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "pattern-relayout-distance-steps"
+          ]
+        },
+        {
+          "item": "duration-fast-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-fast-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-02"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "duration-slow-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-slow-03",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-03"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": []
+    },
+    {
       "key": "v12/link",
       "id": "link",
       "title": "V12/Link",
@@ -4357,6 +5256,7 @@
           "reduced": "shorter-clock",
           "tokens": [
             "pattern-relayout-distance-steps",
+            "pattern-relayout-page-cap",
             "pattern-relayout-reflow"
           ]
         }
@@ -4668,6 +5568,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         },
@@ -4675,6 +5576,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4776,6 +5678,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4816,11 +5719,7 @@
         {
           "item": "roll",
           "reduced": "at-once",
-          "tokens": [
-            "pattern-rollover-lightness",
-            "pattern-rollover-rehover",
-            "pattern-rollover-shape"
-          ]
+          "tokens": []
         },
         {
           "item": "outline-ladder",
@@ -4851,6 +5750,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -4919,6 +5819,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5042,6 +5943,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5051,6 +5953,7 @@
           "item": "stillness",
           "reduced": "at-once",
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -5112,6 +6015,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5121,6 +6025,7 @@
           "item": "stillness",
           "reduced": "at-once",
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -5381,6 +6286,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5465,6 +6371,126 @@
       ]
     },
     {
+      "key": "v12/radial-chart",
+      "id": "radial-chart",
+      "title": "V12/RadialChart",
+      "declared": true,
+      "items": [
+        {
+          "item": "chartReveal-front",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-front"
+          ]
+        },
+        {
+          "item": "chartReveal-move",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-move"
+          ]
+        },
+        {
+          "item": "chartReveal-phaseGap",
+          "reduced": "at-once",
+          "tokens": [
+            "chartReveal-phaseGap"
+          ]
+        },
+        {
+          "item": "chartReveal-rule",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-rule"
+          ]
+        },
+        {
+          "item": "chartReveal-dissolve",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "chartReveal-dissolve"
+          ]
+        },
+        {
+          "item": "pattern-relayout-distance-steps",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "pattern-relayout-distance-steps"
+          ]
+        },
+        {
+          "item": "series-focus-dim",
+          "reduced": "shorter-clock",
+          "tokens": []
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "duration-slow-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-01"
+          ]
+        },
+        {
+          "item": "duration-slow-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-slow-02"
+          ]
+        },
+        {
+          "item": "duration-fast-00",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-00"
+          ]
+        },
+        {
+          "item": "duration-fast-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-fast-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-fast-02"
+          ]
+        }
+      ],
+      "states": [
+        "entrance",
+        "rest",
+        "live-update",
+        "expand",
+        "collapse",
+        "ring-focus",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CHART_ZLEVEL",
+        "DurationToken",
+        "FrameDriver",
+        "MotionLevel",
+        "chartRevealTokens",
+        "clamp01",
+        "createFrameDriver",
+        "motionTokens",
+        "staggerSteps",
+        "usePrefersReducedMotion"
+      ]
+    },
+    {
       "key": "v12/radio-button",
       "id": "radio-button",
       "title": "V12/RadioButton",
@@ -5483,12 +6509,53 @@
         {
           "item": "hover",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "duration-fast-01",
+            "duration-fast-02",
+            "easing-standard-productive",
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ],
+          "timing": {
+            "in": {
+              "token": "duration-fast-02",
+              "ms": 120,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            },
+            "out": {
+              "token": "duration-fast-01",
+              "ms": 80,
+              "easing": {
+                "token": "easing-standard-productive",
+                "bezier": [
+                  0.4,
+                  0,
+                  0.2,
+                  1
+                ]
+              }
+            }
+          }
         },
         {
           "item": "press",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ]
         },
         {
           "item": "status-ring",
@@ -5683,6 +6750,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -5955,7 +7023,9 @@
         {
           "item": "jump",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-jump-out-share"
+          ]
         },
         {
           "item": "landing",
@@ -6142,13 +7212,7 @@
         {
           "item": "snap",
           "reduced": "shorter-clock",
-          "tokens": [
-            "pattern-snap-floating",
-            "pattern-snap-mark",
-            "pattern-snap-notification",
-            "pattern-snap-surface",
-            "pattern-snap-tooltip"
-          ]
+          "tokens": []
         },
         {
           "item": "hover-and-press",
@@ -6244,6 +7308,82 @@
       ]
     },
     {
+      "key": "v12/status-card",
+      "id": "status-card",
+      "title": "V12/StatusCard",
+      "declared": true,
+      "items": [
+        {
+          "item": "duration-fast-01",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-01"
+          ]
+        },
+        {
+          "item": "duration-fast-02",
+          "reduced": "at-once",
+          "tokens": [
+            "duration-fast-02"
+          ]
+        },
+        {
+          "item": "duration-moderate-01",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-01"
+          ]
+        },
+        {
+          "item": "duration-moderate-02",
+          "reduced": "shorter-clock",
+          "tokens": [
+            "duration-moderate-02"
+          ]
+        },
+        {
+          "item": "easing-standard-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-standard-productive"
+          ]
+        },
+        {
+          "item": "easing-entrance-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-entrance-productive"
+          ]
+        },
+        {
+          "item": "easing-exit-productive",
+          "reduced": "at-once",
+          "tokens": [
+            "easing-exit-productive"
+          ]
+        }
+      ],
+      "states": [
+        "rest",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "seam": [
+        "CueSeverity",
+        "MotionLevel",
+        "STAGGER",
+        "attachRollover",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "playCue",
+        "stepDown",
+        "useFeedbackMotion"
+      ]
+    },
+    {
       "key": "v12/status-indicator",
       "id": "status-indicator",
       "title": "V12/StatusIndicator",
@@ -6328,6 +7468,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -6386,7 +7527,12 @@
         {
           "item": "press",
           "reduced": null,
-          "tokens": []
+          "tokens": [
+            "pattern-rollover-expressive",
+            "pattern-rollover-lightness",
+            "pattern-rollover-rehover",
+            "pattern-rollover-shape"
+          ]
         },
         {
           "item": "drag",
@@ -6464,6 +7610,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         },
@@ -6476,6 +7623,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -6762,6 +7910,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -6817,15 +7966,7 @@
         {
           "item": "selection",
           "reduced": "at-once",
-          "tokens": [
-            "pattern-selection-arrival",
-            "pattern-selection-lead-curve",
-            "pattern-selection-list-timing",
-            "pattern-selection-reach",
-            "pattern-selection-reach-duration",
-            "pattern-selection-stretch",
-            "pattern-selection-timing"
-          ]
+          "tokens": []
         },
         {
           "item": "fold",
@@ -6924,7 +8065,58 @@
         {
           "item": "glide",
           "reduced": "shorter-clock",
-          "tokens": []
+          "tokens": [
+            "duration-fast-00",
+            "duration-fast-01",
+            "duration-fast-02",
+            "duration-moderate-01",
+            "easing-standard-productive",
+            "pattern-selection-lead-curve",
+            "pattern-selection-timing"
+          ],
+          "timing": {
+            "by": "travel",
+            "steps": [
+              {
+                "under": 16,
+                "token": "duration-fast-00",
+                "ms": 40
+              },
+              {
+                "under": 64,
+                "token": "duration-fast-01",
+                "ms": 80
+              },
+              {
+                "under": 128,
+                "token": "duration-fast-02",
+                "ms": 120
+              },
+              {
+                "under": null,
+                "token": "duration-moderate-01",
+                "ms": 160
+              }
+            ],
+            "easing": {
+              "token": "easing-standard-productive",
+              "bezier": [
+                0.4,
+                0,
+                0.2,
+                1
+              ]
+            },
+            "leadCurve": {
+              "token": "pattern-selection-lead-curve",
+              "bezier": [
+                0.05,
+                0.7,
+                0.1,
+                1
+              ]
+            }
+          }
         },
         {
           "item": "color",
@@ -7008,6 +8200,7 @@
           "item": "rollover",
           "reduced": "at-once",
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -7037,6 +8230,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -7148,6 +8342,7 @@
           "item": "stillness",
           "reduced": "full",
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }
@@ -7190,7 +8385,9 @@
         {
           "item": "jump",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-jump-out-share"
+          ]
         },
         {
           "item": "landing-hover",
@@ -7221,6 +8418,7 @@
           "item": "rollover",
           "reduced": null,
           "tokens": [
+            "pattern-rollover-expressive",
             "pattern-rollover-lightness",
             "pattern-rollover-rehover",
             "pattern-rollover-shape"
@@ -7263,6 +8461,7 @@
           "item": "stillness",
           "reduced": null,
           "tokens": [
+            "pattern-stillness-burst-window",
             "pattern-stillness-window"
           ]
         }

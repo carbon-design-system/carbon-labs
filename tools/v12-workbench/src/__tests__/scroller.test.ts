@@ -5,16 +5,79 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// The story page scrolls on the kit's WindowScroller, mounted by the
-// decorator (`PageScroller`): one pill for the page, however many stories
-// it renders.
+// Every scroll in the review app is the kit's Scroller. The page's own scroll
+// is the decorator's (`PageScroller`). A box written with `overflow: auto` or
+// `scroll` shows the native scrollbar, so it fails here, by file and line.
 
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { createElement, useLayoutEffect } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAGE_SCROLLER_CLASS, PageScroller } from '../decorator';
+
+const ROOT = resolve(__dirname, '../../../..');
+const REVIEW = join(ROOT, 'tools/v12-review/src');
+
+/** Every file under `dir` with one of `exts`, skipping builds, installs and tests. */
+function filesIn(dir: string, exts: string[]): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    if (['node_modules', 'es', 'lib', '__tests__'].includes(name)) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) out.push(...filesIn(path, exts));
+    else if (exts.some((e) => name.endsWith(e))) out.push(path);
+  }
+  return out;
+}
+
+/** The review app's own sources: what its pages are made of. */
+function pageSources(): string[] {
+  return filesIn(REVIEW, ['.tsx', '.ts', '.scss']);
+}
+
+/** `overflowY: 'auto'`, `overflow: 'hidden scroll'` (a style object). */
+const STYLE =
+  /\boverflow(?:X|Y|Block|Inline)?\s*:\s*['"`][^'"`]*\b(?:auto|scroll)\b/;
+/** `overflow-y: auto;` (a stylesheet), not in a comment. */
+const SHEET =
+  /^\s*overflow(?:-x|-y|-block|-inline)?\s*:\s*[^;]*\b(?:auto|scroll)\b/;
+
+/** Each native scroll box in the review app's sources, as `file:line`. */
+function nativeScrollBoxes(files = pageSources()): string[] {
+  const found: string[] = [];
+  for (const file of files) {
+    const sheet = /\.(s?css)$/.test(file);
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .forEach((line, i) => {
+        const code = line.replace(/\/\/.*$|\/\*.*?\*\//g, '');
+        if ((sheet ? SHEET : STYLE).test(code))
+          found.push(`${relative(ROOT, file)}:${i + 1}`);
+      });
+  }
+  return found;
+}
+
+describe('scrolling in the review app', () => {
+  it('finds a native scroll box written either way', () => {
+    expect(STYLE.test(`const box = { overflowY: 'auto' as const };`)).toBe(
+      true
+    );
+    expect(STYLE.test(`<div style={{ overflow: 'hidden scroll' }}>`)).toBe(
+      true
+    );
+    expect(STYLE.test(`<div style={{ overflow: 'hidden' }}>`)).toBe(false);
+    expect(SHEET.test('  overflow-y: auto;')).toBe(true);
+    expect(SHEET.test('  overflow: clip;')).toBe(false);
+  });
+
+  it('has no box that scrolls without the kit’s Scroller', () => {
+    expect(nativeScrollBoxes()).toEqual([]);
+  });
+});
 
 const PAGE = `.cds-scroller-window.${PAGE_SCROLLER_CLASS}`;
 

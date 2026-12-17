@@ -3,6 +3,60 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.27.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.26.0...%40carbon-labs%2Freact-app-shell%400.27.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-app-shell
+
+
+
+
+
+# [0.26.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.25.0...%40carbon-labs%2Freact-app-shell%400.26.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-app-shell
+
+
+
+
+
+# [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.24.0...%40carbon-labs%2Freact-app-shell%400.25.0) (2026-12-15)
+
+### Features
+
+* **v12-appshell:** step the shell's chrome off the page ground and center its header band ([#1580](https://github.com/carbon-design-system/carbon-labs/issues/1580)) ([5908cdc](https://github.com/carbon-design-system/carbon-labs/commit/5908cdce7881bdcb836a43a94c4a6da54c3bf3ee)), closes [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd) [#0a0b0d](https://github.com/carbon-design-system/carbon-labs/issues/0a0b0d) [#eaebee](https://github.com/carbon-design-system/carbon-labs/issues/eaebee) [#1a1b1d](https://github.com/carbon-design-system/carbon-labs/issues/1a1b1d) [#f9fafd](https://github.com/carbon-design-system/carbon-labs/issues/f9fafd)
+
+
+# [0.24.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.23.0...%40carbon-labs%2Freact-app-shell%400.24.0) (2026-12-09)
+
+### Features
+
+* **v12-review:** check that a page's title is its component's name ([#1563](https://github.com/carbon-design-system/carbon-labs/issues/1563)) ([4711a60](https://github.com/carbon-design-system/carbon-labs/commit/4711a608beb0367e15a9e32e96feb2ff2f81e6dc))
+
+
+# [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.22.0...%40carbon-labs%2Freact-app-shell%400.23.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-app-shell
+
+
+
+
+
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.21.0...%40carbon-labs%2Freact-app-shell%400.22.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-app-shell
+
+
+
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.20.0...%40carbon-labs%2Freact-app-shell%400.21.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-app-shell
+
+
+
+
+
 # [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-app-shell%400.19.0...%40carbon-labs%2Freact-app-shell%400.20.0) (2026-12-01)
 
 **Note:** Version bump only for package @carbon-labs/react-app-shell

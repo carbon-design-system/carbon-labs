@@ -3,6 +3,46 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.19.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-kit-defaults%400.18.0...%40carbon-labs%2Freact-kit-defaults%400.19.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-kit-defaults
+
+
+
+
+
+# [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-kit-defaults%400.17.0...%40carbon-labs%2Freact-kit-defaults%400.18.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-kit-defaults
+
+
+
+
+
+# [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-kit-defaults%400.16.0...%40carbon-labs%2Freact-kit-defaults%400.17.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-kit-defaults
+
+
+
+
+
+# [0.16.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-kit-defaults%400.15.0...%40carbon-labs%2Freact-kit-defaults%400.16.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-kit-defaults
+
+
+
+
+
+# [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-kit-defaults%400.14.0...%40carbon-labs%2Freact-kit-defaults%400.15.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-kit-defaults
+
+
+
+
+
 # [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-kit-defaults%400.13.0...%40carbon-labs%2Freact-kit-defaults%400.14.0) (2026-11-12)
 
 **Note:** Version bump only for package @carbon-labs/react-kit-defaults

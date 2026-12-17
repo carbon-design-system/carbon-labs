@@ -27,7 +27,12 @@ const PARTIALS = [
   'field-fill',
   'focus',
   'ghost',
+  'ground',
+  'grounds',
+  'ink',
   'rollover',
+  'secondary',
+  'shimmer',
   'skeleton',
   'state',
   'surface',
@@ -126,10 +131,56 @@ describe('@carbon-labs/v12-styles/scss partials', () => {
     expect([...read].filter((p) => !defined.has(p))).toEqual([]);
   });
 
+  it('gives the shimmer a highlight band in every theme, lighter than its rest', () => {
+    const css = compile(`@use '@carbon-labs/v12-styles/scss/shimmer';`);
+    const block = (zone: string) =>
+      css.slice(
+        css.indexOf(`.cds--${zone} {`),
+        css.indexOf('}', css.indexOf(`.cds--${zone} {`))
+      );
+    const light = block('v12-light');
+    expect(light).toMatch(/--cds-shimmer-band-ink: var\(--cds-text-secondary/);
+    expect(light).toMatch(/--cds-shimmer-band-mix: 75%/);
+    expect(light).toMatch(/--cds-shimmer-rest-ink: var\(--cds-text-secondary/);
+    const dark = block('v12-dark');
+    expect(dark).toMatch(/--cds-shimmer-band-ink: var\(--cds-text-primary/);
+    expect(dark).toMatch(/--cds-shimmer-band-mix: 0%/);
+    expect(dark).toMatch(/--cds-shimmer-rest-ink: var\(--cds-text-helper-01/);
+  });
+
   it('keeps the kit values: the surfaces, by theme', () => {
     const css = compile(`@use '@carbon-labs/v12-styles/scss/surface';`);
     expect(css).toContain('--cds-surface: #f4f4f4;');
     expect(css).toContain('--cds-surface-rule: #dddddd;');
+  });
+
+  it('gives each theme its page base, the v12 themes in their own neutral', () => {
+    const css = compile(`@use '@carbon-labs/v12-styles/scss/surface';`);
+    // The page base a rule's selector list draws, by selector.
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const base = (selector: string) => {
+      for (const [, selectors, body] of rules.matchAll(
+        /([^{}]+)\{([^}]*)\}/g
+      )) {
+        const list = selectors.split(',').map((x) => x.trim());
+        const value = /--cds-background: (#[0-9a-f]{6});/.exec(body)?.[1];
+        if (value && list.includes(selector)) {
+          return value;
+        }
+      }
+      return undefined;
+    };
+    expect(base('html[data-carbon-theme=white]')).toBe('#fafafa');
+    expect(base('html[data-carbon-theme=g100]')).toBe('#0b0b0b');
+    for (const theme of ['v12-light', 'v12-dark']) {
+      // On the page's attribute, and on the zone class.
+      expect(base(`html:root[data-carbon-theme=${theme}]`)).toBe(
+        theme === 'v12-light' ? '#f9fafd' : '#0a0b0d'
+      );
+      expect(base(`.cds--${theme}[class]`)).toBe(
+        theme === 'v12-light' ? '#f9fafd' : '#0a0b0d'
+      );
+    }
   });
 
   it('ghost brings the rollover with it', () => {
@@ -158,7 +209,7 @@ describe('the shared mixins', () => {
     );
   });
 
-  it('focus-ring inside a filled control takes the label colour, 4px in', () => {
+  it('focus-ring inside a filled control takes the label color, 4px in', () => {
     const css = rule('focus', '@include m.focus-ring(true);');
     expect(css).toContain('outline: 2px solid currentColor;');
     expect(css).toContain('outline-offset: -4px;');
@@ -212,6 +263,112 @@ describe('the shared mixins', () => {
     );
   });
 
+  it('rollover with a control is off while its control is, at no extra weight', () => {
+    const off =
+      ':where(:has(> .i:is(:disabled, [aria-disabled=true], [aria-readonly=true])))';
+    const css = compile(
+      `@use '@carbon-labs/v12-styles/scss/rollover' as *;\n.x { @include rollover($control: '> .i'); }`
+    );
+    // At rest, as a disabled surface, with no ARIA on the surface itself.
+    expect(css).toContain(
+      `.x:is(:disabled, [aria-disabled=true], ${off})::before {\n  --cds-motion-rollover-hover: 0;`
+    );
+    // The control's hover and every press skip it.
+    expect(css).toContain(
+      `.x:has(> .i:hover:not(:where([data-rollover-still]))):not(:where([data-rollover-still])):not(:disabled):not([aria-disabled=true], ${off})::before`
+    );
+    expect(css).toContain(
+      `.x:active:not(:disabled):not([aria-disabled=true], ${off}):not([data-rollover-slid])::before`
+    );
+    // Without a control, the rules are as they were.
+    const bare = compile(
+      `@use '@carbon-labs/v12-styles/scss/rollover' as *;\n.x { @include rollover; }`
+    );
+    expect(bare).toContain('.x:is(:disabled, [aria-disabled=true])::before {');
+    expect(bare).not.toContain(':where(:has(');
+  });
+
+  it('a surface held by its content presses: its ring rule keeps the press color and inset', () => {
+    const css = compile(
+      `@use '@carbon-labs/v12-styles/scss/rollover' as *;\n.x { @include rollover; }`
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+      ([, selector, body]) => ({ selector: selector.trim(), body })
+    );
+    // The by-content rule: the ring on a surface that holds controls or is marked `ring`.
+    const ring = rules.filter(
+      ({ selector, body }) =>
+        selector.includes('[data-rollover-surface=ring]') &&
+        body.includes('--_rhc: transparent')
+    );
+    expect(ring.length).toBeGreaterThan(0);
+    for (const { body } of ring) {
+      // It drops the hover fill and the growth, and nothing about the press: the
+      // press color (`--_rc`) and the press inset are the rollover's own.
+      expect(body).toContain('--rollover-expand: 0px');
+      expect(body).not.toMatch(/--_rc:/);
+      expect(body).not.toMatch(/--rollover-press-inset:/);
+    }
+    // And the press itself is there for a surface with no hover growth.
+    expect(css).toMatch(
+      /\.x:active:not\(:hover\):not\(:disabled\)[^{]*::before \{\s*--_re: calc\(-1 \* var\(--rollover-press-inset, 1px\)\);/
+    );
+  });
+
+  it('a neutral control takes the page state colors, which a surface unsets', () => {
+    const css = compile(
+      `@use '@carbon-labs/v12-styles/scss/surface' as s;\n@use '@carbon-labs/v12-styles/scss/rollover' as *;\n.x { @include rollover; @include rollover-state-neutral; }\n.p { @include s.fields-on-surface; }`
+    );
+    // Every declaration a selector's blocks hold (Sass splits a rule round its nested ones).
+    const block = (selector: string) =>
+      [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)]
+        .filter(([, sel]) => sel.trim() === selector)
+        .map(([, , body]) => body)
+        .join('');
+    // The page: the color system's tokens, on every theme scope and zone, at
+    // zero specificity so a surface or a layer always wins.
+    expect(css).toMatch(
+      /:where\(:root,\s*\[data-carbon-theme\],\s*\.cds--white,\s*\.cds--g100,\s*\.cds--v12-light,\s*\.cds--v12-dark\) \{\s*--rollover-page-hover: var\(--cds-state-hover\);\s*--rollover-page-press: var\(--cds-state-active\);\s*--rollover-page-selected: var\(--cds-state-selected\);/
+    );
+    // A Carbon layer zone is its own ground: it unsets them.
+    for (const layer of ['one', 'two', 'three']) {
+      expect(block(`.cds--layer-${layer}`)).toContain(
+        '--rollover-page-hover: initial;'
+      );
+    }
+    // The control: motion-core's three inputs, from the page's.
+    expect(block('.x')).toContain(
+      '--rollover-state-hover: var(--rollover-page-hover);'
+    );
+    expect(block('.x')).toContain(
+      '--rollover-state-press: var(--rollover-page-press);'
+    );
+    expect(block('.x')).toContain(
+      '--rollover-state-selected: var(--rollover-page-selected);'
+    );
+    // A kit surface unsets them, so its controls derive off its fill.
+    expect(block('.p')).toContain('--rollover-page-hover: initial;');
+    expect(block('.p')).toContain('--rollover-page-press: initial;');
+    expect(block('.p')).toContain('--rollover-page-selected: initial;');
+    // The surface module forwards the mixin, as `state` defines it.
+    expect(
+      compile(
+        `@use '@carbon-labs/v12-styles/scss/state';\n.q { @include state.states-on-surface; }`
+      )
+    ).toContain('--rollover-page-selected: initial;');
+    // Contained: a control inside it doesn't inherit them.
+    expect(css).toMatch(
+      /:where\(\.x\) > \* \{[^}]*--rollover-state-hover: initial;[^}]*--rollover-state-selected: initial;/
+    );
+  });
+
+  it('a rollover with no state mixin sets no state colors', () => {
+    const css = compile(
+      `@use '@carbon-labs/v12-styles/scss/rollover' as *;\n.x { @include rollover; }`
+    );
+    expect(css).not.toMatch(/--rollover-state-\w+: var/);
+  });
+
   it('hairline refuses a line or an edge it does not have', () => {
     expect(() => rule('surface', '@include m.hairline(border);')).toThrow(
       /rule, divider or raised-rule/
@@ -223,7 +380,7 @@ describe('the shared mixins', () => {
 });
 
 describe('the token layer', () => {
-  /** Every lane stylesheet and script under a folder. */
+  /** Every v12 stylesheet and script under a folder. */
   const sourcesIn = (dir: string): string[] =>
     fs
       .readdirSync(dir, { recursive: true, withFileTypes: true })

@@ -39,6 +39,7 @@ import {
   useSelectedWeight,
   useSelectionEngine,
   useSelectionGesture,
+  useSelectionJump,
   useSelectionList,
   sameNode,
   type SelectionItemProps,
@@ -64,6 +65,8 @@ import './select-list.scss';
  *   look      the selection kit's track and rows; inverse, tonal, outlined;
  *             `frame` inset or ghost; xs to lg, the switcher's heights
  *   glide     the selector travels by distance, its leading edge ahead
+ *   jump      to a row in another group (past a heading or a divider): out,
+ *             then in, the kit's jump, rather than a glide across the gap
  *   press     the reach toward the pressed row; slide to retarget or cancel
  *   drag      the selector follows the pointer and lands on the nearest row
  *   none      no value marks nothing; the first pick grows the selector in
@@ -158,7 +161,7 @@ export interface SelectListProps
   wrap?: boolean;
   /** `hug` (default): as wide as the widest row. `fill`: the container's width. */
   fit?: 'hug' | 'fill';
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `inset`: its own track (default; `ghost` in a framed Region). `ghost`: no track, inside a card or panel. */
   frame?: 'inset' | 'ghost';
   /** Motion dials; omitted keys take `SELECT_LIST_MOTION`. */
@@ -281,6 +284,26 @@ function edgeRows(entries: Entry[]): { first: number; last: number } {
   const at = (x: Row | 'other' | undefined) =>
     x && x !== 'other' ? x.index : -1;
   return { first: at(flat[0]), last: at(flat[flat.length - 1]) };
+}
+
+// Each row's run: the rows between two headings or dividers. A move to a row
+// of another run crosses a gap, and jumps rather than glides.
+function rowRuns(entries: Entry[]): number[] {
+  const runs: number[] = [];
+  let run = 0;
+  const walk = (es: Entry[]) => {
+    for (const e of es) {
+      if (e.kind === 'row') runs[e.index] = run;
+      else if (e.kind === 'divider') run++;
+      else {
+        run++;
+        walk(e.entries);
+        run++;
+      }
+    }
+  };
+  walk(entries);
+  return runs;
 }
 
 interface SelectRowProps {
@@ -419,6 +442,7 @@ export function SelectList({
   // A Region's default (inset on the page, ghost in a framed region) when none is given.
   const frame = useDefaultFrame(frameProp, SELECT_LIST_FRAMES, 'inset');
   const { entries, rows } = useMemo(() => readEntries(children), [children]);
+  const runs = useMemo(() => rowRuns(entries), [entries]);
   const m: SelectListMotion = { ...SELECT_LIST_MOTION, ...motion };
   const style = resolveSelectionStyle(
     {
@@ -469,6 +493,7 @@ export function SelectList({
   const mRef = useLatest(m);
   const selectedRef = useLatest(selected);
   const rowsRef = useLatest(rows);
+  const runsRef = useLatest(runs);
   const onChangeRef = useLatest(onChange);
 
   /* ── the selection ──────────────────────────────────────────────────── */
@@ -501,36 +526,101 @@ export function SelectList({
   });
   useIconPixelSnap(rootRef, '.sel__face svg', layoutKey);
 
-  // The selector shows while there's a selection: placed at once on mount, gliding between rows, in
-  // and out with the value. A remount places at once again rather than snapping in.
+  // Between groups the selector jumps (out, then in), as the side nav's and
+  // the tree's do; within one it glides.
+  const jump = useSelectionJump({
+    root: () => rootRef.current,
+    sel: () => selRef.current,
+    motion: () => mRef.current,
+    reduced: () => reducedRef.current,
+    current: () => itemRefs.current[selectedRef.current] ?? null,
+  });
+  /**
+   * A move to `el` crosses a gap: the row the selector is on now (nearest its
+   * live center, so a drag dropped there glides) is in another run. Reduced,
+   * never: the selector's own reduced move is the fade in place.
+   */
+  const crosses = useCallback(
+    (el: HTMLElement) => {
+      const sel = selRef.current;
+      if (!sel || !sel.shown() || reducedRef.current) return false;
+      const items = itemRefs.current;
+      const live = sel.live();
+      const mid = (live.t + live.b) / 2;
+      let from = -1;
+      let best = Infinity;
+      items.forEach((it, i) => {
+        if (!it) return;
+        const r = sel.rectOf(it);
+        const d = Math.abs((r.t + r.b) / 2 - mid);
+        if (d < best) {
+          best = d;
+          from = i;
+        }
+      });
+      const to = items.indexOf(el as HTMLButtonElement);
+      const r = runsRef.current;
+      return from >= 0 && to >= 0 && r[from] !== r[to];
+    },
+    [selRef, reducedRef, runsRef]
+  );
+
+  // The selector shows while there's a selection: placed at once on mount, gliding between rows
+  // (jumping between groups), in and out with the value. A remount places at once again rather
+  // than snapping in.
   const placedFor = useRef<Selection | null>(null);
-  useLayoutEffect(() => {
+  /** `sync`, for the jump's out to call when it's done (it ends after the commit that started it). */
+  const syncRef = useRef<() => void>(() => {});
+  const sync = useCallback(() => {
     const sel = selRef.current;
     if (!sel) return;
-    const el = selected >= 0 ? itemRefs.current[selected] : null;
+    const i = selectedRef.current;
+    const el = i >= 0 ? itemRefs.current[i] : null;
     const first = placedFor.current !== sel;
     placedFor.current = sel;
     if (!el) {
+      jump.clear();
       if (sel.shown()) sel.hide();
       return;
     }
+    // A jump's out under way: the in waits for it, and plays at whatever is selected then.
+    if (jump.leaving()) return;
     if (!sel.shown()) {
-      sel.show(el);
-      // On mount the selection is already there: no entrance (principle 3).
-      if (first) sel.moveTo(el, { instant: true });
+      // The jump's in: the kit's arrival, from JUMP_IN_SHRINK small, on its share of the jump's clock.
+      if (jump.arriving() && !first) jump.arrive(el);
+      else {
+        sel.show(el);
+        // On mount the selection is already there: no entrance (principle 3).
+        if (first) sel.moveTo(el, { instant: true });
+      }
+      jump.clear();
       return;
     }
-    if (sel.target() !== el) sel.moveTo(el);
+    jump.clear();
+    if (sel.target() === el) return;
+    if (crosses(el)) {
+      jump.leave(el, () => syncRef.current());
+      return;
+    }
+    sel.moveTo(el);
+  }, [selRef, selectedRef, jump, crosses]);
+  useLayoutEffect(() => {
+    syncRef.current = sync;
+  }, [sync]);
+  useLayoutEffect(() => {
+    sync();
     // `load.busy`: a value known before its row exists marks it when the row lands.
-  }, [selected, selRef, load.busy]);
+  }, [selected, sync, load.busy]);
 
   const commit = useCallback(
     (index: number, key?: string) => {
       const row = rowsRef.current[index];
       const el = itemRefs.current[index];
       if (!row || row.disabled || !el) return;
+      // Within a group the glide starts from the reach now; to another group
+      // the sync jumps, out from where the reach left the selector.
       const sel = selRef.current;
-      if (sel?.shown()) sel.moveTo(el);
+      if (sel?.shown() && !jump.leaving() && !crosses(el)) sel.moveTo(el);
       if (index === selectedRef.current) return;
       selectedRef.current = index;
       setValue(row.value);
@@ -541,7 +631,7 @@ export function SelectList({
         ...(key ? { key } : null),
       });
     },
-    [rowsRef, selRef, selectedRef, onChangeRef]
+    [rowsRef, selRef, selectedRef, onChangeRef, jump, crosses]
   );
 
   /* ── hover, press, drag ─────────────────────────────────────────────── */

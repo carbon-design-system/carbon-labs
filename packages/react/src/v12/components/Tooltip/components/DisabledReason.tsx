@@ -24,7 +24,10 @@ import {
   useTooltipTrigger,
   type TooltipTriggerProps,
 } from '@carbon-labs/v12-motion';
-import type { TooltipAlign } from '@carbon-labs/react-selection-kit';
+import {
+  useTipTheme,
+  type TooltipAlign,
+} from '@carbon-labs/react-selection-kit';
 import { useStillTrigger } from './still';
 import { TOOLTIP_LEAVE_TEXT_MS } from './delays';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
@@ -192,7 +195,11 @@ function ReasonTip({
   align?: TooltipAlign;
   autoAlign: boolean;
 }) {
-  const { props: trigger, tooltip } = useTooltipTrigger({
+  const {
+    props: trigger,
+    tooltip,
+    id: tipId,
+  } = useTooltipTrigger({
     id,
     description: reason,
     align,
@@ -202,6 +209,8 @@ function ReasonTip({
     // Its own surface: in a group, the group's tooltip is the controls' names.
     group: false,
   });
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(tipId);
   // A hover that arrives under a pointer that hasn't moved waits for it to move (still.ts).
   const gated = useStillTrigger(trigger);
   useLayoutEffect(() => {

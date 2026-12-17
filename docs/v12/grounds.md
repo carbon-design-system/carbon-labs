@@ -142,10 +142,12 @@ control, not a fill inside a surface.
 - **A track** that paints a fill (a selection track) is a ground of its own, so
   what sits on it, a selector or a divider, steps off the track. A frame that
   paints no track publishes none.
+- **The code snippet's well**, for the code and the buttons in it.
 
 ## What takes it today
 
-The AppShell's chrome and canvas, and the charts' hover marks, use grounds and
+The AppShell's chrome and canvas, a code snippet's well, the jobs tray's frame
+rule, a progress step's line, and the charts' hover marks, use grounds and
 steps. `fields-on-surface` emits the field fill, stepped off the ground, and the
 field edges for the surfaces that include it (Card, Tile, Popover, OptionsTile,
 the AppShell lift surface). Button and Tooltip read the quiet secondary fill as
@@ -153,6 +155,13 @@ a fixed token, and no stylesheet on main takes the secondary step. Selection
 tracks, sliders, data tables, tearsheets, modals, side panels, fields and the
 other components keep their fixed fills and hairlines; each takes the steps in
 the change that adopts the API.
+
+The code well (a code snippet's, single, multi and inline) is the quiet step off
+its ground, away from the ink as a field is, and toward it where the ground
+leaves no room, as the v12 dark page: darker on the light page, card and modal,
+lighter on the dark page, darker again on a dark card or modal. The fixed fill
+is 1.04 to 1.33:1 off its ground. The copy button's hover and press, and the
+inline snippet's hover, step off the well as before.
 
 ## The gray family
 

@@ -10,6 +10,7 @@ import { Button } from '@carbon-labs/react-button';
 import { IconButton } from '@carbon-labs/react-tooltip';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import { Search } from '@carbon-labs/react-search';
+import { Scroller } from '@carbon-labs/react-scroller';
 import {
   ContainedList,
   ContainedListItem,
@@ -134,7 +135,7 @@ const FRUITS = [
   'Plum',
 ];
 
-/** A labelled list of items, static. */
+/** A labeled list of items, static. */
 export const Default = {
   args: {
     label: 'Documents',
@@ -311,7 +312,7 @@ export const LongList = {
     const all = Array.from({ length: 40 }, (_, i) => `Item ${i + 1}`);
     const shown = all.filter((x) => x.includes(query.trim()));
     return (
-      <div style={{ maxInlineSize: 480, maxBlockSize: 360, overflow: 'auto' }}>
+      <Scroller style={{ maxInlineSize: 480, maxBlockSize: 360 }}>
         <ContainedList label="Items" size="md">
           <Search
             labelText="Filter items"
@@ -326,7 +327,7 @@ export const LongList = {
             </ContainedListItem>
           ))}
         </ContainedList>
-      </div>
+      </Scroller>
     );
   },
 };

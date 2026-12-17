@@ -1036,6 +1036,10 @@ const theme = (name: string) =>
     `@use '@carbon/react/scss/theme'; a { b: #{theme.${name}}; }`
   ).match(/b: (.*);/)?.[1] ?? '';
 
+/** What a stepped ground steps off: the ground it sits on (`--cds-ground-step-from`), else the fixed one. */
+const STEP_FROM =
+  'var(--cds-ground-step-from, var(--cds-ground-base, var(--cds-background, #ffffff)))';
+
 describe('without relative color, the fills are today’s', () => {
   it("vertical tabs' scroll edges are the track", () => {
     const css = split(
@@ -1049,6 +1053,40 @@ describe('without relative color, the fills are today’s', () => {
     expect(declared(css.relative, list, '--vtabs-fade')).toEqual(
       declared(css.relative, `${list} .sel.vtabs__track`, '--cds-ground')
     );
+  });
+
+  it("a code snippet's well is the fixed code fill, the inset quiet step off its ground with relative color", () => {
+    const css = split(
+      compile(path.join(components, 'CodeSnippet/components/code-snippet.scss'))
+    );
+    // Today's fill, wherever the grounds don't apply: the kit's code fill.
+    expect(
+      declared(css.fixed, '.cds-snippet-inline', '--cds-snippet-fill')
+    ).toEqual(['var(--cds-surface-code)']);
+    expect(declared(css.fixed, '.cds-snippet', '--cds-snippet-fill')).toEqual([
+      'var(--cds-surface-code)',
+      'var(--_snippet-well, var(--cds-surface-code))',
+    ]);
+    expect(declared(css.fixed, '.cds-snippet', 'background-color')).toEqual([
+      'var(--cds-snippet-fill)',
+    ]);
+    // In the v12 themes it reads the ground it publishes: the inset quiet step off the fixed ground.
+    expect(declared(css.fixed, '.cds-snippet', '--_snippet-well')).toEqual([
+      'var(--cds-ground)',
+    ]);
+    expect(declared(css.fixed, '.cds-snippet', '--cds-ground')).toEqual([
+      'var(--cds-surface-code)',
+    ]);
+    const [well, ...more] = declared(
+      css.relative,
+      '.cds-snippet',
+      '--cds-ground'
+    );
+    expect(more).toEqual([]);
+    expect(lightness(well)).toBe(INSET);
+    expect(well).toContain(`oklab(from ${STEP_FROM}`);
+    // Not a field's own rule: it paints nothing but the well.
+    expect(css.relative).not.toContain('--cds-surface-code');
   });
 
   /** The fields' edges a surface names in the v12 themes: the ground's own ladder steps. */
@@ -1684,6 +1722,10 @@ const sheet = (file: string) => {
   }
   return sheetCache.get(file) as ReturnType<typeof split>;
 };
+/** The default ground a step reads when the mixin names none. */
+const GROUND_DEFAULT = 'var(--cds-ground, var(--cds-background, #ffffff))';
+/** The number of line-step solves in a value (one per shadow). */
+const solves = (value: string, expr: string) => value.split(expr).length - 1;
 
 describe("the slider's track and its disabled fill are steps off their ground", () => {
   // The track shapes' base (`--_track`) and the read-only bar are the strong step off the ground the
@@ -2258,6 +2300,36 @@ const USES: Use[] = [
 ];
 
 describe('the rule round a surface, and the hairlines that read $border-subtle, are the line step where each is used', () => {
+  // The rows whose component's stylesheet is on main with its line step.
+  const landed = new Set(['JobsTray', 'ProgressIndicator']);
+  for (const use of USES.filter((u) => landed.has(u.file.split('/')[0]))) {
+    const name = `${use.file.split('/')[0]}: ${use.selector} ${use.prop}`;
+
+    it(`${name}: the fixed rule stays, and the line step off ${use.from ?? 'the ground'} follows it`, () => {
+      const css = sheet(use.file);
+      const [fixedProp, has] = use.fixed;
+      // Today's value, for a browser without relative color and for white, g10, g90 and g100.
+      const fixed = declared(
+        css.fixed,
+        use.fixedOn ?? use.selector,
+        fixedProp
+      ).filter((v) => !v.includes('CanvasText'));
+      expect(fixed.length, `${use.selector} keeps its fixed ${fixedProp}`).toBe(
+        1
+      );
+      expect(fixed[0]).toContain(has);
+      expect(fixed[0]).not.toContain('oklab(');
+      // With relative color, in the v12 themes: the line step, off the ground the element sits on.
+      const relative = declared(css.relative, use.selector, use.prop);
+      expect(relative.length, `${use.selector} steps ${use.prop}`).toBe(1);
+      expect(lightness(relative[0])).toBe(EXPR.line);
+      expect(solves(relative[0], EXPR.line)).toBe(use.shadows ?? 1);
+      expect(relative[0]).toContain(
+        `oklab(from ${use.from ?? GROUND_DEFAULT} `
+      );
+    });
+  }
+
   it('each is solved on the element that draws it: no custom property carries a ground down', () => {
     // Where the line step is a custom property (a stroke, a list's rule, a step's line), the element that sets
     // it is the one that draws it or the one list that holds every row.

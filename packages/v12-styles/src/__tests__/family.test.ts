@@ -178,9 +178,17 @@ describe('the family tint is its own switch on fields-on-ground', () => {
       ).toBe(true);
     }
   });
+
+  it("is on in the contained list's band, in the header and the search band", () => {
+    const list = fs.readFileSync(
+      path.join(components, 'ContainedList/components/contained-list.scss'),
+      'utf8'
+    );
+    expect(list.match(/\$toward-ink: true,\s*\$family: true/g)?.length).toBe(2);
+  });
 });
 
-describe('the surface and field edge tokens follow the source', () => {
+describe('the surface and field edge tokens, and the band field, follow the source', () => {
   // The edge tokens (surface and field fill): every one a family color at a lightness.
   const files: [string, string, number][] = [
     ['the surface tokens', `@use '@carbon-labs/v12-styles/scss/surface';`, 18],
@@ -207,6 +215,30 @@ describe('the surface and field edge tokens follow the source', () => {
       expect(now).not.toContain('262deg');
     });
   }
+
+  it("the contained list's band field takes the family's `a` and `b`, in the header and the search band", () => {
+    const run = (hue: string, chroma: string) =>
+      compile(
+        `${configured(hue, chroma)} @use 'family-test/contained-list/contained-list';`
+      );
+    for (const [hue, chroma, deg, c] of [
+      ['262deg', '0.004', 262, 0.004],
+      ['40deg', '0.012', 40, 0.012],
+      ['150deg', '0.008', 150, 0.008],
+    ] as const) {
+      const css = run(hue, chroma);
+      const fills = [
+        ...css.matchAll(
+          /(?:^|\s)([^{}]+)\{[^{}]*?--cds-field-fill: (color\(from[^;]*\));/g
+        ),
+      ].filter((m) => m[1].includes('contained-list'));
+      // The header and the search band, each in the two v12 scopes the rule is written for.
+      expect(fills.length, hue).toBe(4);
+      for (const [, , value] of fills) {
+        expect(familyAbs(value), hue).toEqual([ab(c, deg)]);
+      }
+    }
+  });
 });
 
 /* ── the guard ────────────────────────────────────────────────────────── */

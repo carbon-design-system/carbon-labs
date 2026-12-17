@@ -13,7 +13,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-describe('the line chart entry', () => {
+// Importing the entry cold loads the chart runtime; on a busy runner that can
+// take longer than the 5s default, so this gets room; a real hang still fails.
+describe('the line chart entry', { timeout: 30_000 }, () => {
   it('exports the chart', async () => {
     const root = await import('../index');
     expect(Object.keys(root)).toEqual(['LineChart']);

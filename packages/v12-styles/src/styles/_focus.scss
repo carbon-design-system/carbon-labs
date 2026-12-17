@@ -9,12 +9,12 @@
 
 /* The kit's focus ring: one ring, drawn one way.
 
-     outside   2px of the text colour, 2px outside the box: the neutral
+     outside   2px of the text color, 2px outside the box: the neutral
                ring, on every surface
-     inside    2px of the label's own colour, 4px in: a filled control
+     inside    2px of the label's own color, 4px in: a filled control
                (a filled button), where a ring outside would sit on the
                fill's own edge (`$inside: true`)
-     forced    `Highlight` in forced colours
+     forced    `Highlight` in forced colors
 
    `focus-ring` is the declarations, for a selector a component already has;
    `focus-visible` puts them on the keyboard's focus (`:focus-visible`) and

@@ -183,3 +183,72 @@ export const TrackJump = {
     </Scroller>
   ),
 };
+
+/** Chips for the pill strip: enough to overflow it across. */
+function Chips({ count }: { count: number }) {
+  return (
+    <div style={{ display: 'flex', gap: 8, padding: '8px 24px' }}>
+      {Array.from({ length: count }, (_, i) => (
+        <span
+          key={i}
+          style={{
+            padding: '4px 12px',
+            borderRadius: 999,
+            background: 'var(--cds-layer-02)',
+            whiteSpace: 'nowrap',
+          }}>
+          Filter {i + 1}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const CORNERS = [
+  { name: 'square', radius: 0, axis: 'y' },
+  { name: 'rounded, 8px', radius: 8, axis: 'y' },
+  { name: 'rounded, 8px, both axes', radius: 8, axis: 'both' },
+  { name: 'over, 16px', radius: 16, axis: 'y' },
+  { name: 'full, a 40px list: 20px', radius: 20, axis: 'y' },
+] as const;
+
+/**
+ * In rounded containers: the root carries the corner, the viewport and the
+ * focus ring follow it, and each track's ends come in by as much as the
+ * corner needs, so the pill keeps its 4px gap from the curve as from the
+ * edge. Scroll each one to either end to see the pill at the corner.
+ */
+export const Corners = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <div style={row}>
+        {CORNERS.map(({ name, radius, axis }) => (
+          <div key={name} style={{ display: 'grid', gap: 8 }}>
+            <span>{name}</span>
+            <Scroller
+              axis={axis}
+              visibility="always"
+              aria-label={`Corners ${name}`}
+              style={{
+                ...box,
+                inlineSize: 200,
+                borderRadius: radius,
+              }}>
+              <Lines count={30} width={axis === 'both' ? 480 : undefined} />
+            </Scroller>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gap: 8, justifyItems: 'start' }}>
+        <span>full, a pill strip</span>
+        <Scroller
+          axis="x"
+          visibility="always"
+          aria-label="Corners full, a pill strip"
+          style={{ ...box, blockSize: 48, inlineSize: 480, borderRadius: 999 }}>
+          <Chips count={16} />
+        </Scroller>
+      </div>
+    </div>
+  ),
+};

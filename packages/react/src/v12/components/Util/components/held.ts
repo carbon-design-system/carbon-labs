@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/** Marks `el` held (`data-held`) until the press is released or cancelled (a touch turned scroll). */
+/** Marks `el` held (`data-held`) until the press is released or canceled (a touch turned scroll). */
 export function holdUntilRelease(el: HTMLElement): void {
   el.dataset.held = '';
   const end = () => {

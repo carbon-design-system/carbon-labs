@@ -8,6 +8,7 @@
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* TagSet — `TagSet.tsx` (its header lists the choices). The kit's tags in a
    row, 8px apart; the "+N" is the selectable tag's outline pill (tag.scss)
@@ -108,6 +109,9 @@
   padding: $spacing-03 $spacing-05 $spacing-02;
   border-block-start: 1px solid theme.$border-subtle-01;
   margin-block-start: $spacing-03;
+
+  /* In the v12 themes the line step off the ground it sits on (the modal's list). */
+  @include ground.paint(border-block-start-color, ground.step(line), null);
 }
 
 /* ── the modal's list ─────────────────────────────────────────────────── */

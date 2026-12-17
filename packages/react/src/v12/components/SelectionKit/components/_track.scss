@@ -6,12 +6,81 @@
 //
 
 @use '@carbon/react/scss/theme';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* The selection family's track, shared by the content switcher and the tonal toggle: the quiet
-   surface on the page, one step off a raised surface's fill there (styles/_surface.scss). */
+   surface on the page (the raised step on the dark themes' pages, where the quiet surface alone is
+   hard to see), one step off a raised surface's fill there (styles/_surface.scss). */
 // @carbon-explore track-step — A track one quiet step off the surface it sits on. TBD
 $surface: var(--cds-surface-track, var(--cds-surface, #{theme.$layer}));
 $in-layer: var(--cds-surface-track, #{theme.$layer});
 
 /* The layers that step the contextual `$layer` (a Carbon <Layer>, the toolbar's surface). */
 $layer-scopes: ':is(.cds--layer-two, .cds--layer-three)';
+
+/* The track as a ground of its own (styles/_ground.scss), in the v12 themes: the quiet step off
+   the ground it sits on, toward the ink, after `$fallback`, today's fixed track, for a browser
+   without relative color. It publishes that step, so what sits on it steps off the track. The v11
+   themes keep the fixed track. */
+@mixin on-ground($fallback) {
+  --sel-surface: #{$fallback};
+
+  @include ground.ground(quiet, $fallback, $paint: false);
+  @include ground.v12 {
+    --sel-surface: var(--cds-ground);
+  }
+}
+
+// The track's color in the v12 themes (the step `on-ground` paints), for what paints it outside the
+// track (a scroll fade).
+$stepped: ground.step(quiet, ground.$step-from);
+
+// The selectors on a track that is a ground (`on-ground`), with relative color: the tonal selector,
+// the selected tint, the standard step off the track, re-hued as the track is; the outlined one a
+// lift off it, lighter on both themes, quiet for the outline-led fill (the default) and standard
+// for the full one. Each stays 1.1:1 or more off the track; the fixed fills are the fallback. The
+// outlined selector's hairline is the line step off its own fill (either fill), toward the ink, so
+// outlined stays distinct from tonal on every ground; the fixed `$border-subtle-01` is its fallback.
+@mixin tonal-on-ground {
+  @include ground.paint(
+    --sel-selector,
+    oklch(from #{ground.step(standard)} l var(--tonal-c, c) var(--tonal-h, h)),
+    null
+  );
+}
+
+@mixin outlined-on-ground {
+  @include ground.paint(--sel-raised, ground.lift-step(standard), null);
+  @include ground.paint(
+    --sel-outline,
+    ground.step(line, var(--sel-selector)),
+    null
+  );
+}
+
+@mixin outline-led-on-ground {
+  @include ground.paint(--sel-selector, ground.lift-step(quiet), null);
+}
+
+// A track that is a ground, and its selectors: `$fallback` is today's fixed track.
+@mixin on-ground-with-selectors($fallback) {
+  @include on-ground($fallback);
+
+  &.sel--tonal {
+    @include tonal-on-ground;
+  }
+
+  &.sel--outlined {
+    @include outlined-on-ground;
+  }
+
+  &.sel--outlined.sel--outline-led {
+    @include outline-led-on-ground;
+  }
+}
+
+// A divider on a track that is a ground: the line step off the track, so it stays above every fill
+// on it (the selected tint, a lift).
+@mixin divider-on-ground($property: background-color) {
+  @include ground.paint($property, ground.step(line), null);
+}

@@ -7,6 +7,10 @@
 
 @use '@carbon/react/scss/theme';
 
+$fast-01: var(--cds-motion-duration-fast-01);
+$fast-02: var(--cds-motion-duration-fast-02);
+$standard: var(--cds-motion-easing-standard-productive);
+
 /* TextArea — what the text input's field (text-input.scss) doesn't already
  * draw for a multi-line field. The container
  * is the text input's own, by class: the fill per theme, the outline's
@@ -20,10 +24,20 @@
  *   inline   the text starts at the size's edge inset (`--tf-pad`) and keeps
  *            the mark's room at its end at all times (the gap and the 16px
  *            mark), so a status arriving never re-wraps what's typed
- *   mark     at the top of the trailing edge, centred on the first line (v11)
+ *   mark     at the top of the trailing edge, centered on the first line (v11)
  *   resize   vertical only (v11); none with `cols` (v11) or when disabled
  *   scroll   the kit's pill instead of the native bar (scroller.scss), and
  *            the soft edge the text leaves into (`.cds-scroll-edge`) */
+
+/* Where a grip stroke ends: its centerline's far end, in px from the field's
+   outer edge along one axis (the near end is always `--ta-grip-edge`).
+   Registered so the stroke eases from its rest end to its hover end on the
+   shared clock: its length and its place move together. */
+@property --ta-grip-end {
+  inherits: false;
+  initial-value: 12.79px;
+  syntax: '<length>';
+}
 
 .cds-text-area {
   /* The block inset: one line of 18px is the size's field height. */
@@ -31,7 +45,28 @@
   --ta-pad-block: calc((var(--tf-h) - var(--ta-line)) / 2);
   /* The mark's room at the text's end: the gap and the mark. */
   --ta-mark-room: calc(var(--tf-gap) + var(--tf-mark));
-  /* The resize marker: inset from the outline so there is visible space around it. */
+  /* The resize grip: two diagonal strokes with round ends, in the field's
+     bottom corner (at the start corner in right to left). Each is a straight
+     centerline from `--ta-grip-edge` in from one outer edge to its end in from
+     the other (`--ta-grip-end`, below), `--ta-grip-stroke` wide. Rest: the
+     long stroke ends 12.79px in, the short one 8.415px. Hovered or dragged:
+     16.25px and 10.5px, so both strokes lengthen to the same 3px edge. On a
+     corner rounder than the 8px it was drawn for, both move in along the
+     diagonal by as much as the curve does, so the strokes keep their spacing
+     to it (full corners). */
+  --ta-grip-stroke: 1px;
+  --ta-grip-edge: 3px;
+  --ta-grip-curve: 8px;
+  --ta-grip-shift: max(
+    0px,
+    (var(--tf-radius, var(--ta-grip-curve)) - var(--ta-grip-curve)) * 0.2929
+  );
+  --ta-dir: 1;
+
+  /* The textarea's own resize corner, which still drags, is this zone:
+     `--ta-resize-inset` in from the outline and `--ta-resize-size` more. The
+     grip's hover and press (TextArea.tsx) follow it, and the strokes stay
+     within a pixel of it. */
   --ta-resize-inset: 4px;
   --ta-resize-size: 12px;
 }
@@ -102,48 +137,125 @@
   );
 }
 
-/* The resize marker, 4px in from the outline (`::after`); it takes no pointer, so the
-   textarea's own grip under it still drags. */
-.cds-text-area .cds-text-area__field::before {
+/* The resize grip (`--ta-grip-*`, above): a small inline SVG at the field's
+   corner (TextArea.tsx) holding the two strokes as round-capped dashes of
+   one straight diagonal line each. SVG geometry is exact to a fraction of a
+   pixel and antialiased; a rotated box is not (browsers snap its size to
+   whole device pixels). The dash is the centerline's length and the stroke
+   starts at the centerline's end nearer the start of the line, so the
+   length and the place both follow `--ta-grip-end`. The SVG takes no pointer,
+   so the textarea's own resize corner under it still drags; TextArea sets
+   `data-grip` to `hover` over that corner and `press` while dragging it. Its
+   colors are the field outline's ladder (text-input.scss), each one step
+   higher in contrast:
+
+     rest   `$border-strong-01` at 45% (its quiet look)
+     hover  `$border-strong`: a step above the outline's hover (halfway from
+            `$border-subtle` to `$border-strong`)
+     press  halfway from `$border-strong` to `$icon-primary`: a step above the
+            outline's press (`$border-strong`)
+
+   Hover in on fast-02, out on fast-01; the press at once, and back to the
+   hover on fast-02. Reduced motion: at once. */
+.cds-text-area .cds-text-area__grip {
   position: absolute;
   z-index: 1;
-  background-image:
-    linear-gradient(
-      -45deg,
-      transparent calc(25% - 0.5px),
-      theme.$border-strong-01 calc(25% - 0.5px),
-      theme.$border-strong-01 calc(25% + 0.5px),
-      transparent calc(25% + 0.5px)
-    ),
-    linear-gradient(
-      -45deg,
-      transparent calc(55% - 0.5px),
-      theme.$border-strong-01 calc(55% - 0.5px),
-      theme.$border-strong-01 calc(55% + 0.5px),
-      transparent calc(55% + 0.5px)
-    );
-  block-size: var(--ta-resize-size);
-  content: '';
-  inline-size: var(--ta-resize-size);
-  inset-block-end: var(--ta-resize-inset);
-  inset-inline-end: var(--ta-resize-inset);
+  overflow: visible;
+  block-size: 24px;
+  fill: none;
+  inline-size: 24px;
+  inset-block-end: 0;
+  inset-inline-end: 0;
   opacity: 0.45;
   pointer-events: none;
+  /* Facing the start corner in right to left. */
+  scale: var(--ta-dir) 1;
+  stroke: theme.$border-strong-01;
+  stroke-linecap: round;
+  stroke-width: var(--ta-grip-stroke);
+  transition:
+    stroke $fast-01 $standard,
+    opacity $fast-01 $standard;
+}
+
+.cds-text-area .cds-text-area__grip-stroke {
+  /* The centerline's length (the diagonal of its two ends), and where it
+     starts: `--ta-grip-end` in from the side and `--ta-grip-edge` up from the
+     bottom, both moved out along the diagonal by `--ta-grip-shift`. The path
+     runs up and to the side from there. */
+  --ta-grip-len: calc((var(--ta-grip-end) - var(--ta-grip-edge)) * 1.4142);
+
+  stroke-dasharray: var(--ta-grip-len) 99px;
+  transform: translate(
+    calc(-1 * (var(--ta-grip-end) + var(--ta-grip-shift))),
+    calc(-1 * (var(--ta-grip-edge) + var(--ta-grip-shift)))
+  );
+  transition: --ta-grip-end $fast-01 $standard;
+}
+
+/* Rest: the long stroke, then the short one. */
+.cds-text-area .cds-text-area__grip-stroke--long {
+  --ta-grip-end: 12.79px;
+}
+
+.cds-text-area .cds-text-area__grip-stroke--short {
+  --ta-grip-end: 8.415px;
+}
+
+.cds-text-area .cds-text-area__field[data-grip] .cds-text-area__grip {
+  opacity: 1;
+  stroke: theme.$border-strong;
+  transition:
+    stroke $fast-02 $standard,
+    opacity $fast-02 $standard;
+}
+
+.cds-text-area .cds-text-area__field[data-grip] .cds-text-area__grip-stroke {
+  transition: --ta-grip-end $fast-02 $standard;
+}
+
+/* Hovered or dragged: longer, and out to the same 3px edge. */
+.cds-text-area
+  .cds-text-area__field[data-grip]
+  .cds-text-area__grip-stroke--long {
+  --ta-grip-end: 16.25px;
+}
+
+.cds-text-area
+  .cds-text-area__field[data-grip]
+  .cds-text-area__grip-stroke--short {
+  --ta-grip-end: 10.5px;
+}
+
+.cds-text-area .cds-text-area__field[data-grip='press'] .cds-text-area__grip {
+  stroke: color-mix(in srgb, #{theme.$border-strong}, #{theme.$icon-primary});
+  transition: none;
+}
+
+.cds-text-area
+  .cds-text-area__field[data-grip='press']
+  .cds-text-area__grip-stroke {
+  transition: none;
 }
 
 /* In right to left the grip is at the start corner; its strokes face it. */
-.cds-text-area .cds-text-area__field:dir(rtl)::before {
-  transform: scaleX(-1);
+.cds-text-area .cds-text-area__field:dir(rtl) {
+  --ta-dir: -1;
+}
+
+.cds-text-area .cds-text-area__field[data-reduced] .cds-text-area__grip,
+.cds-text-area .cds-text-area__field[data-reduced] .cds-text-area__grip-stroke {
+  transition: none;
 }
 
 /* No marker when resize is disabled. */
-.cds-text-area--cols .cds-text-area__field::before,
-.cds-text-area.cds-text-input--disabled .cds-text-area__field::before,
-.cds-text-area.cds-text-input--readonly .cds-text-area__field::before {
+.cds-text-area--cols .cds-text-area__grip,
+.cds-text-area.cds-text-input--disabled .cds-text-area__grip,
+.cds-text-area.cds-text-input--readonly .cds-text-area__grip {
   display: none;
 }
 
-/* The trailing edge: at the top, on the first line's centre (v11's mark
+/* The trailing edge: at the top, on the first line's center (v11's mark
    is at the top of a text area). */
 .cds-text-area .cds-text-area__trail {
   position: absolute;
@@ -162,6 +274,19 @@
 @media (forced-colors: active) {
   .cds-text-area .cds-text-area__input {
     scrollbar-width: auto;
+  }
+
+  /* At rest the browser already forces the stroke to the text color. Opt out
+     so hover and press can draw in the highlight color, matching the field's
+     border, at full opacity. */
+  .cds-text-area .cds-text-area__grip {
+    forced-color-adjust: none;
+    opacity: 1;
+    stroke: CanvasText;
+  }
+
+  .cds-text-area .cds-text-area__field[data-grip] .cds-text-area__grip {
+    stroke: Highlight;
   }
 }
 

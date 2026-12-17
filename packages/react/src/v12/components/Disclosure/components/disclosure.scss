@@ -6,7 +6,7 @@
 //
 
 /* Disclosure — a body that opens and shuts under what discloses it
-   (disclosure.ts has the behaviour; the Accordion's items, the data table's
+   (disclosure.ts has the behavior; the Accordion's items, the data table's
    expandable rows and the ExpandableTile use it). Three elements:
 
      .cds-disclosure__body      the grid row that moves (data-open, …)
@@ -146,6 +146,6 @@ $_arrive-distance: var(
 [data-still] .cds-disclosure__content,
 .cds-disclosure__body[data-still],
 .cds-disclosure__body[data-still] .cds-disclosure__content {
-  /* stylelint-disable-next-line declaration-no-important */
+  /* stylelint-disable-next-line declaration-no-important -- important-ok: a first paint beats every state's transition, at whatever specificity it is written */
   transition: none !important;
 }

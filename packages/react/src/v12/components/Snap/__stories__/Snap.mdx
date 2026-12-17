@@ -5,8 +5,26 @@ import * as SnapStories from './Snap.stories.tsx';
 
 # Snap
 
-The timing for floating surfaces by their size: a large surface takes the
-surface rule's duration by travel, a small one keeps the floating rule.
+Timing for floating surfaces, chosen by their size. A large surface takes its
+duration from how far it travels; a small one keeps the floating timing.
+
+## Parts
+
+- `timesAsSurface` is true when a box's longer side is over
+  `SURFACE_RULE_OVER_PX`, 320px.
+- `floatingOrSurface` returns a floating snap profile as it is for a small
+  surface, and with the surface timing for a large one. The shape stays the
+  floating one's.
+- `surfaceBox` reads the size a surface lays out at, even while it is `hidden`.
+- `exitPullbackStyle` sets `--cds-exit-pullback` to the snap's pull-back exit
+  curve for the kit's styles.
+
+<Canvas of={SnapStories.Default} />
+
+## Reduced motion
+
+The helpers set no reduced behavior. The surface that uses them declares its
+own.
 
 ## Props
 

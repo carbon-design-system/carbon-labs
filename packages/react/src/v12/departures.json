@@ -165,7 +165,7 @@
       "id": "track-step",
       "axis": "color",
       "status": "explore",
-      "what": "A track is one quiet step off the surface it sits on, the text colour mixed in at 5% light and 3.75% dark, so it reads on any surface.",
+      "what": "A track is one quiet step off the surface it sits on, the text color mixed in at 5% light and 3.75% dark, so it reads on any surface.",
       "replaces": "`$layer-accent-01`",
       "appliesTo": [
         {
@@ -245,7 +245,7 @@
       "id": "brand-hue",
       "axis": "color",
       "status": "explore",
-      "what": "A brand zone turns every hero colour into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand.",
+      "what": "A brand zone turns every hero color into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand.",
       "replaces": "Blue only (`$interactive`, `$button-primary`)",
       "appliesTo": [
         {
@@ -329,13 +329,9 @@
       "id": "radius-over",
       "axis": "shape",
       "status": "explore",
-      "what": "A surface over the page (a popover, a toggletip, the notifications panel, the chat shell) takes a 16px corner, the radius of everything above the page.",
+      "what": "A large surface over the page (the notifications panel, the chat shell) takes a 16px corner, the radius of everything large above the page. A surface anchored to its trigger (a menu, a popover, a toggletip) keeps 8px.",
       "replaces": "`$border-radius-08` for popovers and panels",
       "appliesTo": [
-        {
-          "in": "Popover",
-          "uses": ["border-radius"]
-        },
         {
           "in": "Chat",
           "uses": ["border-radius"]
@@ -552,7 +548,7 @@
       "id": "frame-prop",
       "axis": "api",
       "status": "proposal",
-      "what": "What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour.",
+      "what": "What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color.",
       "replaces": "The booleans and kinds `isFlush`, `contained`, `kind=\"floating\"` and `ghost`",
       "appliesTo": [
         {
@@ -637,7 +633,7 @@
       "id": "variant-prop",
       "axis": "api",
       "status": "proposal",
-      "what": "The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure.",
+      "what": "The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure.",
       "replaces": "`kind=\"tertiary\"`, `lowContrast`, `contrast` and `emphasis`",
       "appliesTo": [
         {

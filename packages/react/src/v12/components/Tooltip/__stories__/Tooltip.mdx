@@ -7,9 +7,10 @@ import * as TooltipStories from './Tooltip.stories.tsx';
 
 Short labels and descriptions on hover and keyboard focus. `Tooltip`,
 `IconButton`, `DefinitionTooltip` and `TooltipGroup` take Carbon's props and
-share one look: the inverse fill, 4px corners and no caret. Escape dismisses a
-tooltip, and the pointer can move onto it without it leaving. Only one tooltip
-shows on the page at a time.
+share one look: the toggletip's fill (the opposite theme's surface, with that
+theme's text, following the page's or a zone's theme while it shows), 4px
+corners and no caret. Escape dismisses a tooltip, and the pointer can move onto
+it without it leaving. Only one tooltip shows on the page at a time.
 
 A label pads 2px by 8px, on every side and placement. A description or a
 definition, text worth reading, wraps and pads 8px by 12px.
@@ -50,6 +51,10 @@ definition, text worth reading, wraps and pads 8px by 12px.
   where it is.
 - **Stillness:** a trigger that arrives under a resting pointer opens its
   tooltip only once the pointer moves more than 0.5px.
+- **IconButton:** a glow under the pointer on hover, and a press that pushes the
+  surface 1px in. It doesn't grow on hover by default. To make it grow, set
+  `--rollover-expand` on the button itself, not on a container and not in a
+  cascade layer.
 
 ## Reduced motion
 

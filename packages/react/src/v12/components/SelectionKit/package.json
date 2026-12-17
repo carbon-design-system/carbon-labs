@@ -54,6 +54,7 @@
     "@carbon-labs/react-kit-defaults": "workspace:*",
     "@carbon-labs/react-motion-icons": "workspace:*",
     "@carbon-labs/react-props": "workspace:*",
+    "@carbon-labs/react-theme-zone": "workspace:*",
     "@carbon-labs/react-util": "workspace:*",
     "@carbon-labs/v12-motion": "workspace:*",
     "@carbon-labs/v12-styles": "workspace:*",

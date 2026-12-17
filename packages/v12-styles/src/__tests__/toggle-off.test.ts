@@ -386,4 +386,15 @@ describe('the off toggle track, a step per ground', () => {
     expect(decl('.cds-side-panel')).toBe('var(--cds-toggle-off-01)');
     expect(decl('.cds-modal__container')).toBe('var(--cds-toggle-off-01)');
   });
+
+  it('is the quiet surface’s in the components that paint it', () => {
+    const components = path.join(packages, 'react/src/v12/components');
+    for (const file of ['FormLayout/components/unsaved-changes-bar.scss']) {
+      const scss = fs.readFileSync(path.join(components, file), 'utf8');
+      expect(
+        scss.includes('--cds-toggle-off: var(--cds-toggle-off-01);'),
+        file
+      ).toBe(true);
+    }
+  });
 });

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/** ShimmerText — a label that shows live work: a band in the primary text passes through words that rest a step quieter, on the skeleton wave's angle and clock. */
+/** ShimmerText — a label that shows live work: a lighter band, a highlight, passes through the words, on the skeleton wave's angle and clock. */
 export {
   SHIMMER_TEXT,
   ShimmerText,

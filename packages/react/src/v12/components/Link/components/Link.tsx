@@ -49,7 +49,7 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *   visited   `visited` + `:visited`: the rest is `link-visited`; on hover
  *             the link takes the link blue's rollover (v11 hovers a visited
  *             link in the hover blue too)
- *   focus     the family's keyboard ring: 2px in the link's own colour,
+ *   focus     the family's keyboard ring: 2px in the link's own color,
  *             2px outside the text
  *   icon      a motion icon plays on the link's hover or focus
  *             (`data-motion-icon-frame`); it dims with the text, flatly
@@ -75,7 +75,7 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /** v11's sizes: sm (helper-text-01), md (body-compact-01, default), lg (body-compact-02). */
   size?: LinkSize;
   target?: string;
-  /** Show the visited colour once the browser has the link as visited (v11). */
+  /** Show the visited color once the browser has the link as visited (v11). */
   visited?: boolean;
   /** Multiplies the release circle's clock (slow motion). Default 1. */
   timeScale?: number;

@@ -122,10 +122,11 @@ control, not a fill inside a surface.
   second layer zone publishes layer-01, and the third publishes layer-02.
 - **A surface that paints a fill** publishes it as the ground for what is inside
   (`ground.ground(...)`; the fixed fill stays as the fallback). The AppShell
-  does so for its chrome and its canvas (see "The AppShell chrome"). A surface
-  that sits in a layer zone but paints a fill the zone doesn't should publish
-  the fill it paints, not the zone's ground, so a rule or a divider on it is the
-  line step off its own fill.
+  does so for its chrome and its canvas (see "The AppShell chrome"), and the
+  Popover for its content (a toggletip's too). A surface that sits in a layer
+  zone but paints a fill the zone doesn't should publish the fill it paints, not
+  the zone's ground, so a rule or a divider on it is the line step off its own
+  fill.
 - **A surface that steps its own ground** (a quiet band inside a card, say)
   publishes the stepped fill for what is inside, a stepped ground included. A
   custom property can't read its own inherited value, so a stepped ground (a
@@ -148,11 +149,36 @@ control, not a fill inside a surface.
 The AppShell's chrome and canvas, and the charts' hover marks, use grounds and
 steps. `fields-on-surface` emits the field fill, stepped off the ground, and the
 field edges for the surfaces that include it (Card, Tile, Popover, OptionsTile,
-the AppShell lift surface). Button and Tooltip read the quiet secondary fill as
-a fixed token, and no stylesheet on main takes the secondary step. Selection
-tracks, sliders, data tables, tearsheets, modals, side panels, fields and the
-other components keep their fixed fills and hairlines; each takes the steps in
-the change that adopts the API.
+the AppShell lift surface). Beyond them:
+
+- the content switcher's track (`SelectionKit`) is the quiet step off the ground
+  it sits on, a ground of its own, so its tonal selector (the standard step, off
+  the track) and its outlined selector (a lift off the track: quiet for the
+  default fill, standard for the full one; its hairline the line step off that
+  fill) step off it; a ghost switcher paints no track and publishes none, and
+  without relative color the fixed track and selectors stay;
+- the Popover publishes the fill its frame paints as the ground, so a divider
+  inside it is the line step off that fill; the frame's own edge keeps its fixed
+  token;
+- the toggle's off track is the strong step, its tonal look the strong step
+  re-hued, and its read-only hairline the line step;
+- the slider's track and read-only bar are the strong step, its disabled fill
+  the secondary step off that track, and its line is floored at the line step
+  (see "The slider's line");
+- the gray tag's fill is the secondary step, the selectable tag's outline the
+  line step, and a tag set's "View all tags" rule the line step;
+- the icon-only secondary button (IconButton) takes the text secondary's quiet
+  fill and the secondary step;
+- the contained list's header and search band are grounds that their field steps
+  off toward the ink, and its band hairline and item rules are the line step; a
+  structured list's row rule is the line step;
+- a divider in a card, a tile and an options tile is the line step off the fill
+  each publishes.
+
+Button reads the quiet secondary fill as a fixed token. The other selection
+tracks, data tables, tearsheets, modals, side panels and the other components
+keep their fixed fills and hairlines; each takes the steps in the change that
+adopts the API.
 
 ## The gray family
 
@@ -298,6 +324,46 @@ Without relative color, and in white, g10, g90 and g100, the read-only edge is
 the ladder's rest step. A v11 zone inside a v12 card inherits the card's field
 edges.
 
+### The slider's line
+
+The `line` shape's 2px line is Carbon's `$border-subtle`, one color on every
+ground: 1.38 · 1.70 off the page, 1.32 · 1.46 on a card and 1.44 · 1.57 on the
+contained list's band (v12 light · v12 dark, in the Storybook); on a modal, a
+side panel or an influencer it is lower, down to 1.06. It is floored at the line
+step (`ground.step-floor(line, $border-subtle)`, in the v12 themes with relative
+color): the line is at least 1.27:1 off the ground it sits on, and a line that
+is already above that is the token, unchanged. It is never lowered (the line
+step used as a replacement would have taken the page from 1.38 and 1.70 down to
+1.27). The fixed `$border-subtle` stays as the fallback, and white, g10, g90,
+g100 and a browser without relative color keep it. Off the ground, before →
+after, v12 light · v12 dark:
+
+| Ground                | Line off the ground     |
+| --------------------- | ----------------------- |
+| Page                  | 1.38 · 1.70 (unchanged) |
+| Card                  | 1.32 · 1.46 (unchanged) |
+| Contained list's band | 1.44 · 1.57 (unchanged) |
+
+The 1.26 is the 1.27 step at 8 bits a channel, off a neutral line. The line
+keeps the token's own chroma and hue. The filled range, its hover and press mix
+the knob toward the line (`--_track`), and the ticks are mixed from it, so they
+follow it. Measured on the influencer, where the line moves most, the filled
+range is 3.50:1 off the line on light (3.70 before) and 4.17 on dark (4.41), and
+4.44 and 5.29 off the ground (3.93 and 5.14 before); the hover and the press are
+6.73 and 11.47 on light, 6.60 and 9.63 on dark. The ticks keep their step off
+the line (1.52 on light and 1.80 on dark, 1.54 and 1.84 before; mixed from the
+token they would have fallen to 1.29 and 1.68). The hero and success fills are
+1.95 and 2.45 off the line on light and 1.89 and 4.41 on dark. The disabled line
+is not floored: disabled controls are exempt from contrast, and the floor put
+the light influencer's disabled line level with the disabled fill (1.08 apart,
+1.23 on a side panel or modal), so a disabled slider read as one gray bar. It
+keeps `$border-subtle`, one rule after the floor (`.cds-slider--disabled`), and
+is 1.29:1 off the disabled fill on a light influencer, side panel or modal, 1.19
+on the light page, a card and the band, and 3.48 on v12 dark. Off the ground it
+is the token's own 1.21 on a light side panel or modal, 1.06 on a light
+influencer and 1.16 on a dark one. The track and knob shapes keep their own
+step, and the thumb, the focus ring and reduced motion are unchanged.
+
 ## The rule round a surface, and `$border-subtle`
 
 The rule (`--cds-surface-rule`, `--cds-surface-raised-rule`, `--cds-modal-rule`)
@@ -433,5 +499,5 @@ to 1.46:1 off the hover.
 - The components that keep their fixed fills and hairlines, until each takes
   grounds and steps in the change that adopts them: selection tracks, the
   slider, data tables, the tearsheet, the modal family, the side panel, the
-  popover's own fills, the field components, the contained list, the toolbar,
-  the chat family and the buttons.
+  field components, the contained list, the toolbar, the chat family and the
+  buttons.

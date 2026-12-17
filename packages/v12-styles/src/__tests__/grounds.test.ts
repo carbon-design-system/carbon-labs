@@ -884,6 +884,9 @@ describe("a read-only field's edge at rest is the line step off its ground", () 
     });
   }
 
+  const textInput = split(
+    compile(path.join(components, 'TextInput/components/text-input.scss'))
+  );
   const readonlyField =
     '.cds-text-input--readonly:not(.cds-text-input--ghost, .cds-text-input--disabled, .cds-select--inline, .cds-dropdown--inline) .cds-text-input__field';
 
@@ -912,6 +915,62 @@ describe("a read-only field's edge at rest is the line step off its ground", () 
         '--tf-edge'
       )
     ).toEqual(['transparent']);
+  });
+
+  it('the shared field class draws it in the v12 themes, and keeps the ladder step without relative color', () => {
+    const [edge, ...more] = declared(
+      textInput.relative,
+      readonlyField,
+      '--tf-edge'
+    );
+    expect(more).toEqual([]);
+    expect(lightness(edge)).toBe(EXPR.line);
+    expect(edge).toContain('oklab(from var(--cds-ground,');
+    // Without relative color the read-only edge is the field's own (the ladder step, then `$border-subtle`).
+    expect(declared(textInput.fixed, readonlyField, '--tf-edge')).toEqual([]);
+    expect(
+      declared(textInput.fixed, '.cds-text-input__field', '--tf-edge')[0]
+    ).toBe(`var(--cds-field-edge, ${theme('$border-subtle')})`);
+    // A ghost frame and a disabled field keep their none, and the rule names neither.
+    expect(readonlyField).toContain(
+      ':not(.cds-text-input--ghost, .cds-text-input--disabled'
+    );
+  });
+
+  it('reads the ground the field sits on, so every ground takes it (the band and the influencer publish theirs)', () => {
+    // The step is solved off the nearest `--cds-ground`, on the field's own element.
+    const [edge] = declared(textInput.relative, readonlyField, '--tf-edge');
+    expect(
+      edge.startsWith('color(from color(from oklab(from var(--cds-ground,')
+    ).toBe(true);
+  });
+
+  it('hover and press draw on the ::after, as before, so the read-only edge changes only at rest', () => {
+    for (const k of ['hover', 'press']) {
+      expect(textInput.fixed).toMatch(
+        new RegExp(`--tf-edge:\\s*var\\(\\s*--cds-field-edge-${k},`)
+      );
+    }
+    // The rule that sets the read-only edge sits on the field, which the ::after inherits and its own steps override.
+    expect(readonlyField.endsWith('.cds-text-input__field')).toBe(true);
+  });
+
+  it('a multi-field input takes it on its own edge', () => {
+    const multi = split(
+      compile(
+        path.join(components, 'TextInput/components/multi-field-input.scss')
+      )
+    );
+    const segment =
+      '.cds-multi-field.cds-text-input--readonly:not(.cds-text-input--disabled) .cds-multi-field__segment';
+    expect(lightness(declared(multi.relative, segment, '--mf-rest')[0])).toBe(
+      EXPR.line
+    );
+    expect(declared(multi.fixed, segment, '--mf-rest')).toEqual([]);
+    // The segment's rest hairline reads it, and falls back to the ladder step and then Carbon's hairline.
+    expect(multi.fixed).toContain(
+      `var(--mf-rest, var(--cds-field-edge, ${theme('$border-subtle')}))`
+    );
   });
 });
 
@@ -1036,6 +1095,9 @@ const theme = (name: string) =>
     `@use '@carbon/react/scss/theme'; a { b: #{theme.${name}}; }`
   ).match(/b: (.*);/)?.[1] ?? '';
 
+/** The step inside a relative value that wraps it (`oklch(from <step> l …)`). */
+const inner = (value: string) => lightness(value.replace(/^oklch\(from /, ''));
+
 describe('without relative color, the fills are today’s', () => {
   it("vertical tabs' scroll edges are the track", () => {
     const css = split(
@@ -1049,6 +1111,23 @@ describe('without relative color, the fills are today’s', () => {
     expect(declared(css.relative, list, '--vtabs-fade')).toEqual(
       declared(css.relative, `${list} .sel.vtabs__track`, '--cds-ground')
     );
+  });
+
+  it("the toggle's off track is the fixed step per ground", () => {
+    const css = split(
+      compile(path.join(components, 'Toggle/components/toggle.scss'))
+    );
+    expect(declared(css.fixed, '.cds-toggle__track', '--_off-track')).toContain(
+      theme('$toggle-off')
+    );
+    const [off] = declared(css.relative, '.cds-toggle__track', '--_off-track');
+    expect(lightness(off)).toBe(EXPR.strong);
+    const [tonal] = declared(
+      css.relative,
+      '.cds-toggle--tonal .cds-toggle__track',
+      '--_off-track'
+    );
+    expect(inner(tonal)).toBe(EXPR.strong);
   });
 
   /** The fields' edges a surface names in the v12 themes: the ground's own ladder steps. */
@@ -1086,6 +1165,130 @@ describe('without relative color, the fills are today’s', () => {
           (k) => declared(css.relative, selector, `--cds-field-edge${k}`)[0]
         )
       ).toEqual(EDGES('surface'));
+    });
+  }
+
+  it("a popover's divider is the line step off its fill; its edge keeps its own", () => {
+    const css = split(
+      compile(path.join(components, 'Popover/components/popover.scss'))
+    );
+    const content = '.cds-popover__content';
+    expect(declared(css.fixed, content, '--cds-surface-divider')).toEqual([]);
+    const [line] = declared(css.relative, content, '--cds-surface-divider');
+    expect(lightness(line)).toBe(EXPR.line);
+    expect(line).toContain('oklab(from var(--cds-ground,');
+    expect(
+      declared(css.relative, '.cds-popover', '--cds-surface-divider')
+    ).toEqual([]);
+  });
+
+  it("a select list's divider is the fixed hairline, the line step off its track", () => {
+    const css = split(
+      compile(path.join(components, 'SelectList/components/select-list.scss'))
+    );
+    const divider = '.sel.sl:not(.sel--ghost) .sl__divider';
+    expect(declared(css.fixed, '.sl__divider', 'background')).toEqual([
+      theme('$border-subtle'),
+    ]);
+    expect(declared(css.fixed, divider, 'background-color')).toEqual([]);
+    const [line] = declared(css.relative, divider, 'background-color');
+    expect(lightness(line)).toBe(EXPR.line);
+    expect(line).toContain('oklab(from var(--cds-ground,');
+  });
+
+  it("every field is the text input's: the Select reads the same edge ladder, rest through press", () => {
+    const input = split(
+      compile(path.join(components, 'TextInput/components/text-input.scss'))
+    );
+    // The field's edge: the ladder's rest step, then hover and press, each with Carbon's
+    // hairline as the fallback where a theme names no ladder.
+    expect(
+      declared(input.fixed, '.cds-text-input__field', '--tf-edge')[0]
+    ).toBe(`var(--cds-field-edge, ${theme('$border-subtle')})`);
+    for (const k of ['hover', 'press']) {
+      expect(input.fixed).toMatch(
+        new RegExp(`--tf-edge:\\s*var\\(\\s*--cds-field-edge-${k},`)
+      );
+    }
+    // The Select paints no edge of its own but the inline Select's transparent one at rest: its field
+    // is the text input's, by class, so the ladder is the one every field reads.
+    const select = fs
+      .readFileSync(
+        path.join(components, 'Select/components/select.scss'),
+        'utf8'
+      )
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(select).not.toContain('field-edge');
+    expect(select.match(/--tf-edge:\s*([^;]+);/g)).toEqual([
+      '--tf-edge: transparent;',
+    ]);
+    const tsx = fs.readFileSync(
+      path.join(components, 'Select/components/Select.tsx'),
+      'utf8'
+    );
+    expect(tsx).toContain(
+      'className="cds-text-input__field cds-select__field"'
+    );
+  });
+
+  it("the contained list's band is a ground, and its field steps off it toward the ink", () => {
+    const css = split(
+      compile(
+        path.join(components, 'ContainedList/components/contained-list.scss')
+      )
+    );
+    for (const selector of [
+      '.cds-contained-list--on-page .cds-contained-list__header',
+      '.cds-contained-list__search',
+    ]) {
+      // The band keeps its fixed `$layer-background`, and publishes it as the ground.
+      expect(declared(css.fixed, selector, 'background')).toEqual([
+        theme('$layer-background'),
+      ]);
+      expect(declared(css.fixed, selector, '--cds-ground')).toEqual([
+        theme('$layer-background'),
+      ]);
+      // The band's field steps toward the ink, not away from it (the inset step it was).
+      expect(
+        lightness(declared(css.relative, selector, '--cds-field-fill')[0]),
+        selector
+      ).toBe(EXPR.quiet);
+      expect(
+        declared(css.relative, selector, '--cds-field-fill')[0],
+        selector
+      ).toContain('oklab(from var(--cds-ground,');
+      // It reads the family's `a` and `b` (chroma × cos hue, chroma × sin hue), not the band's own (0).
+      const [, a, b] = declared(
+        css.relative,
+        selector,
+        '--cds-field-fill'
+      )[0].match(/ (-?[\d.]+) (-?[\d.]+)\) display-p3/) ?? [NaN, NaN, NaN];
+      expect(+a, `${selector} a`).toBeCloseTo(FAMILY.c * Math.cos(FAMILY.h), 5);
+      expect(+b, `${selector} b`).toBeCloseTo(FAMILY.c * Math.sin(FAMILY.h), 5);
+      expect(
+        ['', '-hover', '-press'].map(
+          (k) => declared(css.relative, selector, `--cds-field-edge${k}`)[0]
+        ),
+        selector
+      ).toEqual(EDGES('surface-band'));
+    }
+  });
+
+  const dividers: [file: string, selector: string][] = [
+    ['Card/components/card.scss', '.cds-kit-card'],
+    ['Tile/components/tile.scss', '.cds-kit-tile'],
+    ['OptionsTile/components/options-tile.scss', '.cds-options-tile'],
+  ];
+  for (const [file, selector] of dividers) {
+    it(`a divider in ${selector} keeps the divider it inherits`, () => {
+      const css = split(compile(path.join(components, file)));
+      expect(declared(css.fixed, selector, '--cds-surface-divider')).toEqual(
+        []
+      );
+      const [line] = declared(css.relative, selector, '--cds-surface-divider');
+      expect(lightness(line)).toBe(EXPR.line);
+      expect(line).toContain('oklab(from var(--cds-ground,');
+      expect(declared(css.fixed, selector, '--cds-ground').length).toBe(1);
     });
   }
 });
@@ -1685,6 +1888,11 @@ const sheet = (file: string) => {
   return sheetCache.get(file) as ReturnType<typeof split>;
 };
 
+/** The default ground a step reads when the mixin names none. */
+const GROUND_DEFAULT = 'var(--cds-ground, var(--cds-background, #ffffff))';
+/** The number of line-step solves in a value (one per shadow). */
+const solves = (value: string, expr: string) => value.split(expr).length - 1;
+
 describe("the slider's track and its disabled fill are steps off their ground", () => {
   // The track shapes' base (`--_track`) and the read-only bar are the strong step off the ground the
   // slider sits on, the off toggle's (1.22:1 on every ground; the fixed `$layer-accent` swung from
@@ -1692,6 +1900,49 @@ describe("the slider's track and its disabled fill are steps off their ground", 
   // secondary step off that track, and the disabled knob takes the track's own color.
   const slider = 'Slider/components/slider.scss';
   const css = sheet(slider);
+  it('the track shapes keep the fixed $layer-accent, and take the strong step off the ground after it', () => {
+    expect(declared(css.fixed, '.cds-slider--track', '--_track')).toContain(
+      theme('$layer-accent')
+    );
+    const [track] = declared(css.relative, '.cds-slider--track', '--_track');
+    expect(lightness(track)).toBe(EXPR.strong);
+    expect(track).toContain(`oklab(from ${GROUND_DEFAULT} calc(`);
+    expect(track.endsWith(PIPELINE_TAIL)).toBe(true);
+  });
+
+  it("the read-only bar is the same step, off the ground it sits on, on the meter (a pseudo-element can't carry the v12 gate)", () => {
+    expect(
+      declared(css.fixed, '.cds-slider__meter', '--_meter-track')
+    ).toContain(theme('$layer-accent'));
+    const [bar] = declared(
+      css.relative,
+      '.cds-slider__meter',
+      '--_meter-track'
+    );
+    expect(lightness(bar)).toBe(EXPR.strong);
+    expect(bar).toContain(`oklab(from ${GROUND_DEFAULT} calc(`);
+    expect(
+      declared(css.fixed, '.cds-slider__meter::before', 'background')
+    ).toEqual(['var(--_meter-track)']);
+  });
+
+  it('the disabled fill is the secondary step off the track, and its knob is the track', () => {
+    const selector = '.cds-slider--track.cds-slider--disabled';
+    const [fixed] = declared(css.fixed, selector, '--_fill');
+    expect(fixed.replace(/\s+/g, ' ')).toContain('color-mix( in srgb');
+    expect(fixed).toContain(theme('$layer-accent'));
+    const [fill] = declared(css.relative, selector, '--_fill');
+    // The track solved again off the ground, then the secondary step off it (not `var(--_track)`: the
+    // guard below names every property a step reads, and the toggle's `--_track` is transparent read-only).
+    const track = emitted('step(strong)');
+    const outer = fill.replace(track, 'TRACK');
+    expect(outer, 'steps off the strong step').not.toBe(fill);
+    expect(lightness(outer)).toBe(EXPR.secondary);
+    expect(outer).toContain('oklab(from TRACK calc(');
+    // The knob is the track's own color in every theme: the stepped one, or $layer-accent without it.
+    expect(declared(css.fixed, selector, '--_knob')).toEqual(['var(--_track)']);
+    expect(declared(css.relative, selector, '--_knob')).toEqual([]);
+  });
 
   it('every value is a step in OKLab, never c and h off a plain origin', () => {
     for (const [selector, prop] of [
@@ -1755,6 +2006,15 @@ describe("the slider's track and its disabled fill are steps off their ground", 
 });
 
 describe("the slider's line shape: its 2px line is at least the line step off the ground, and no weaker than $border-subtle", () => {
+  // The `line` shape's line is Carbon's `$border-subtle`, one color on every ground: 1.38 (light) and
+  // 1.70 (dark) off the page, but 1.06 and 1.16 off a tearsheet's influencer. It is floored at the
+  // line step (`ground.step-floor(line, ...)`): where the token is already at least that far off the
+  // ground it comes through unchanged, and where it is not the line is the step. The track shapes
+  // are not floored; they are a step (above). The line, the filled range's ladder and the ticks read
+  // one `--_track`, so a floored line carries them with it.
+  const slider = 'Slider/components/slider.scss';
+  const css = sheet(slider);
+  const token = theme('$border-subtle');
   const FLOOR = emitted('step-floor(line, var(--t))');
 
   /** The lightness a floor keeps: the `calc()` between the carried lightnesses and the two zeros. */
@@ -1786,7 +2046,7 @@ describe("the slider's line shape: its 2px line is at least the line step off th
     return toSrgb([evaluate(expr, groundL / 2, dir), c, h]);
   }
 
-  /** What `$border-subtle` is on each theme: the three layers' tokens the v12 Storybook names, and Carbon's own. */
+  /** What `$border-subtle` is on each theme: the three layers' tokens the Storybook names, and Carbon's own. */
   const themes = fs.readFileSync(
     path.join(packages, 'react/.storybook/v12-themes/_index.scss'),
     'utf8'
@@ -1820,6 +2080,43 @@ describe("the slider's line shape: its 2px line is at least the line step off th
             },
           ]
     );
+
+  it('keeps $border-subtle as the fixed line, and floors it only in the v12 themes, after it', () => {
+    // Today's value, for a browser without relative color and for white, g10, g90 and g100.
+    expect(declared(css.fixed, '.cds-slider', '--_track')).toEqual([token]);
+    expect(token).toContain('var(--cds-border-subtle');
+    const [value, ...more] = declared(css.relative, '.cds-slider', '--_track');
+    expect(more).toEqual([]);
+    expect(value).toBe(emitted(`step-floor(line, ${token})`));
+    // The range's ladder and the ticks read the same custom property, unchanged.
+    expect(declared(css.fixed, '.cds-slider', '--_fill-rest')).toEqual([
+      'color-mix(in srgb, var(--_knob) 55%, var(--_track))',
+    ]);
+    expect(declared(css.fixed, '.cds-slider', '--_fill-hover')).toEqual([
+      'color-mix(in srgb, var(--_knob) 78%, var(--_track))',
+    ]);
+  });
+
+  it('is one solve: the ground, the token and the line step, in OKLab, with no c or h read off a plain origin', () => {
+    const [value] = declared(css.relative, '.cds-slider', '--_track');
+    expect(value).toContain(
+      `oklab(from color-mix(in oklab, oklab(from ${GROUND_DEFAULT} l 0 0), oklab(from ${token} 0 l 0)) calc(`
+    );
+    expect(value).toContain(`oklab(from ${token} 0 a b)) calc(l * 2)`);
+    expect(value.endsWith(PIPELINE_TAIL)).toBe(true);
+    expect(value).not.toMatch(/\b(?:ok)?lch\(|\bh(?:sl|wb)\(|\bc h\)/);
+    expect(value).not.toContain('color-mix(in oklch');
+    // The line step is the one the ladder names: the same ratio, the same clamps, solved off the ground's lightness.
+    expect(KEPT).toContain('var(--cds-step-line, 1.27)');
+    expect(KEPT).not.toContain('var(--cds-step-strong');
+    expect(KEPT).toContain('var(--cds-step-dir, -1)');
+  });
+
+  it('the track shapes keep their own step, not the floor', () => {
+    const [track] = declared(css.relative, '.cds-slider--track', '--_track');
+    expect(lightness(track)).toBe(EXPR.strong);
+    expect(track).not.toContain('color-mix(');
+  });
 
   it('is the line step where the token is weaker, the token where it is as strong, and never weaker than the token', () => {
     // A worked case by hand: the light influencer (#e5e6e9) against #e0e0e0 is 1.06:1; the floor lifts it to the line.
@@ -1887,6 +2184,126 @@ describe("the slider's line shape: its 2px line is at least the line step off th
       }
     });
   }
+
+  // The disabled line is the one place the floor is undone: floored, the light influencer's disabled
+  // line (#cecece) sat level with the disabled fill (#c6c6c6), 1.08:1 apart where the token leaves
+  // them 1.29:1, and a disabled slider read as one gray bar. Disabled controls are exempt from contrast.
+  const DISABLED = '.cds-slider--disabled:not(.cds-slider--track)';
+  const disabledFill = rgb(
+    theme('$border-disabled').match(/#[0-9a-f]{6}/i)?.[0] as string
+  );
+
+  /** The disabled line the cascade gives on a ground: the token where the disabled rule sets it, else the floored line. */
+  function disabledLine(ground: Rgb, color: Rgb, dir: number): Rgb {
+    const own = declared(css.relative, DISABLED, '--_track');
+    return own.length === 1 && own[0] === token
+      ? color
+      : floored(ground, color, dir);
+  }
+
+  it('the disabled line keeps $border-subtle, unfloored, through the same gate and after the floor', () => {
+    expect(declared(css.relative, DISABLED, '--_track')).toEqual([token]);
+    // The fixed value is the base's own: the disabled rule adds nothing for a browser without relative color.
+    expect(declared(css.fixed, DISABLED, '--_track')).toEqual([]);
+    const own = walk(compile(path.join(components, slider))).filter((r) =>
+      /--_track:/.test(r.body)
+    );
+    const floor = own.filter((r) => /pow\(2 \* l, 3\)/.test(r.body));
+    const disabled = own.filter(
+      (r) =>
+        !/pow\(2 \* l, 3\)/.test(r.body) && /--disabled/.test(r.selectors[0])
+    );
+    expect(floor.length).toBeGreaterThan(0);
+    expect(disabled.length).toBe(floor.length);
+    // The same gates as the floor, and after it. The selector is the floor's own shape (`.cds-slider`
+    // there, `.cds-slider--disabled:not(.cds-slider--track)` here, one more class), so it wins in every
+    // context the floor applies to; the track shapes keep their own stepped track.
+    expect(disabled.map((r) => r.at.join(' '))).toEqual(
+      floor.map((r) => r.at.join(' '))
+    );
+    expect(own.indexOf(floor[0])).toBeLessThan(own.indexOf(disabled[0]));
+    for (const r of disabled) {
+      expect(r.selectors.every((sel) => sel.startsWith(DISABLED))).toBe(true);
+      expect(r.at.join(' ')).toContain(SUPPORTS);
+    }
+  });
+
+  it("on the light influencer the disabled line is 1.25:1 or more off the disabled fill (1.29 off the token; the floor's 1.08 is level)", () => {
+    const g = SIX('v12-light').find((x) => x.name === 'influencer');
+    const influencer = rgb((g as { color: string }).color);
+    expect(hex(influencer)).toBe('#e5e6e9');
+    // By hand: $border-subtle (#e0e0e0, luminance 0.7454) against $border-disabled (#c6c6c6, 0.5647):
+    // (0.7454 + 0.05) / (0.5647 + 0.05) = 1.29.
+    const line = disabledLine(influencer, rgb('#e0e0e0'), -1);
+    expect(hex(line)).toBe('#e0e0e0');
+    expect(hex(disabledFill)).toBe('#c6c6c6');
+    expect(contrast(line, disabledFill)).toBeGreaterThanOrEqual(1.25);
+    expect(contrast(line, disabledFill)).toBeCloseTo(1.29, 1);
+    // The floored line is what the rule undoes.
+    expect(
+      contrast(floored(influencer, rgb('#e0e0e0'), -1), disabledFill)
+    ).toBeLessThan(1.1);
+  });
+
+  for (const t of ['v12-light', 'v12-dark']) {
+    const { dir } = INK[t];
+    it(`on every ground the disabled line is the token itself, to the pixel, ${t}`, () => {
+      for (const g of SIX(t)) {
+        const ground = rgb(g.color);
+        for (const border of BORDERS[t]) {
+          expect(
+            hex(disabledLine(ground, rgb(border), dir)),
+            `${g.name} ${border}`
+          ).toBe(border);
+        }
+      }
+    });
+  }
+
+  it('the enabled line is still floored: the bare token is set only on a disabled slider', () => {
+    const bare = new RegExp(
+      `--_track:\\s*${token.replace(/[()]/g, '\\$&')}\\s*;?\\s*$`
+    );
+    const rules = walk(compile(path.join(components, slider))).filter(
+      (r) => r.at.join(' ').includes(SUPPORTS) && bare.test(r.body.trim())
+    );
+    expect(rules.length).toBeGreaterThan(0);
+    for (const r of rules) {
+      expect(
+        r.selectors.every((sel) => /--disabled/.test(sel)),
+        r.selectors.join(', ')
+      ).toBe(true);
+    }
+    expect(declared(css.relative, '.cds-slider', '--_track')).toEqual([
+      emitted(`step-floor(line, ${token})`),
+    ]);
+    // On the influencer, where the floor moves it most: 1.06 as the token, 1.26 as the enabled line.
+    const influencer = rgb('#e5e6e9');
+    expect(
+      contrast(floored(influencer, rgb('#e0e0e0'), -1), influencer)
+    ).toBeGreaterThanOrEqual(RATIO.line - 0.01);
+    expect(contrast(rgb('#e0e0e0'), influencer)).toBeLessThan(1.1);
+  });
+
+  it('is gated to the v12 themes and to a browser with relative color, as every step is', () => {
+    const [value] = declared(css.relative, '.cds-slider', '--_track');
+    expect(value).toContain('pow(2 * l, 3)');
+    // The v12 gate: the rule is in the container query for the grounds, not on a v11 scope.
+    const rules = walk(compile(path.join(components, slider))).filter((r) =>
+      /--_track:[^;]*pow\(2 \* l, 3\)/.test(r.body)
+    );
+    expect(rules.length).toBeGreaterThan(0);
+    for (const r of rules) {
+      expect(
+        r.selectors.every(
+          (sel) =>
+            (r.at.includes(GATE) && sel.endsWith(V11)) || sel.endsWith(V12)
+        ),
+        r.selectors.join(', ')
+      ).toBe(true);
+      expect(r.at.join(' ')).toContain(SUPPORTS);
+    }
+  });
 });
 
 describe('a floor is one more step, solved in OKLab and read as a and b: step-floor', () => {
@@ -2257,7 +2674,48 @@ const USES: Use[] = [
   },
 ];
 
+/** The components whose uses are checked here; a use's folder is the first part of its file. */
+const CHECKED_USES = new Set([
+  'FormLayout',
+  'ContainedList',
+  'StructuredList',
+  'Tag',
+  'TagSet',
+  'Tile',
+  'Toggle',
+]);
+
 describe('the rule round a surface, and the hairlines that read $border-subtle, are the line step where each is used', () => {
+  for (const use of USES.filter((u) =>
+    CHECKED_USES.has(u.file.split('/')[0])
+  )) {
+    const name = `${use.file.split('/')[0]}: ${use.selector} ${use.prop}`;
+
+    it(`${name}: the fixed rule stays, and the line step off ${use.from ?? 'the ground'} follows it`, () => {
+      const css = sheet(use.file);
+      const [fixedProp, has] = use.fixed;
+      // Today's value, for a browser without relative color and for white, g10, g90 and g100.
+      const fixed = declared(
+        css.fixed,
+        use.fixedOn ?? use.selector,
+        fixedProp
+      ).filter((v) => !v.includes('CanvasText'));
+      expect(fixed.length, `${use.selector} keeps its fixed ${fixedProp}`).toBe(
+        1
+      );
+      expect(fixed[0]).toContain(has);
+      expect(fixed[0]).not.toContain('oklab(');
+      // With relative color, in the v12 themes: the line step, off the ground the element sits on.
+      const relative = declared(css.relative, use.selector, use.prop);
+      expect(relative.length, `${use.selector} steps ${use.prop}`).toBe(1);
+      expect(lightness(relative[0])).toBe(EXPR.line);
+      expect(solves(relative[0], EXPR.line)).toBe(use.shadows ?? 1);
+      expect(relative[0]).toContain(
+        `oklab(from ${use.from ?? GROUND_DEFAULT} `
+      );
+    });
+  }
+
   it('each is solved on the element that draws it: no custom property carries a ground down', () => {
     // Where the line step is a custom property (a stroke, a list's rule, a step's line), the element that sets
     // it is the one that draws it or the one list that holds every row.
@@ -2488,6 +2946,23 @@ describe('the global tokens are not overridden', () => {
 });
 
 describe('the secondary fill is the secondary step off the ground, where each secondary paints', () => {
+  it('the gray tag, and only the gray tag', () => {
+    const css = sheet('Tag/components/tag.scss');
+    const [fill, ...more] = declared(
+      css.relative,
+      '.cds-tag--gray',
+      'background-color'
+    );
+    expect(more).toEqual([]);
+    expect(lightness(fill)).toBe(EXPR.secondary);
+    expect(fill).toContain(`oklab(from ${GROUND_DEFAULT} `);
+    expect(declared(css.fixed, '.cds-tag', 'background')).toEqual([
+      `var(--cds-surface-secondary, ${theme('$layer-02')})`,
+    ]);
+    // No colored, outlined or selectable tag reads the step: each paints its own fill.
+    expect(css.relative.match(/background-color/g)?.length).toBe(2);
+  });
+
   it('the fixed fills are untouched: the tokens and their shares are still named', () => {
     for (const t of ['v12-light', 'v12-dark']) {
       expect(v12Value(t, '--cds-surface-secondary')).toMatch(/^#[0-9a-f]{6}$/i);

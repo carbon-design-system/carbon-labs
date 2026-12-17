@@ -11,6 +11,7 @@
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* StructuredList — `StructuredList.tsx` (its header lists the choices).
  *
@@ -24,7 +25,8 @@
  * from the engine's edges (`--cds-motion-selection-l / -t / -r / -b`, the
  * ghost's `-gl …`). */
 
-$_rule: var(--cds-surface-rule, #{theme.$border-subtle-01});
+/* The rows' hairline, one property for the list (`--_sl-rule`, set on the list below). */
+$_rule: var(--_sl-rule);
 $_step: var(--cds-text-primary, #161616);
 $sel: --cds-motion-selection;
 /* The `line` frame's selected treatment: line tabs' bar (tabs.scss,
@@ -32,12 +34,20 @@ $sel: --cds-motion-selection;
 $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
 
 .cds-structured-list {
+  /* The rows' hairline: the surface's rule, and in the v12 themes the line step off the ground the
+     list sits on, solved here, on the list (no row paints a ground of its own). */
+  --_sl-rule: var(--cds-surface-rule, #{theme.$border-subtle-01});
+  @include ground.paint(--_sl-rule, ground.step(line), null);
+
   position: relative;
   display: table;
   box-sizing: border-box;
   padding: 0;
   margin: 0;
-  border-collapse: collapse;
+  /* Separate, with no borders: every cell's box is its row's, to the pixel,
+     so a line drawn on a cell and one drawn on the row land on the same
+     pixel. */
+  border-collapse: separate;
   border-spacing: 0;
   inline-size: 100%;
   isolation: isolate;
@@ -58,41 +68,49 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
 }
 
 /* ── the hairlines ────────────────────────────────────────────────────────
-   Each body row's line is at its top edge, in the 1px band its (transparent)
-   border keeps; the last row's closing line sits just below it, in the 1px
-   the list's end margin keeps. Both are the cells' own pseudo-elements, above
-   the row's hover and press (as ContainedList's). With `frame="line"` they
-   always stay: the marker's own two lines lie over the ones it lands on.
-   With `frame="ghost"` a line steps aside for the wash: while the marker
-   reaches toward a pressed row, or stretches across rows mid-glide, every
-   line inside its span hides and the marker carries a line on each of its
-   edges (below, "the ghost's lines"), so the lines never cut through the
-   selected area. */
+   One line per row boundary, 1px: each body row's line is its first pixel,
+   and the last row's closing line the pixel just below it, in the 1px the
+   list's end margin keeps. Without selection, each cell draws its stretch
+   of them (its own pseudo-elements, above the row, as ContainedList's).
+   With selection, the leading cell is static, so its pseudo-elements are
+   laid out on the row: its `::before` is the row's whole line, and the
+   other cells draw none (below, "selection: the lines"). With
+   `frame="line"` they always stay: the marker's own two lines lie over the
+   ones it lands on. With `frame="ghost"` a line steps aside for the wash:
+   while the marker reaches toward a pressed row, or stretches across rows
+   mid-glide, every line inside its span hides and the marker carries a line
+   on each of its edges (below, "the ghost's lines"), so the lines never cut
+   through the selected area. */
 .cds-structured-list:has(> .cds-structured-list__body) {
   margin-block-end: 1px;
 }
 
 .cds-structured-list__body > .cds-structured-list__row {
-  border-block-start: 1px solid transparent;
-
   > .cds-structured-list__td::before,
   &:last-child > .cds-structured-list__td::after {
     position: absolute;
     z-index: 1;
-    background: $_rule;
+    background-color: $_rule;
     block-size: 1px;
     content: '';
     inset-inline: 0;
     pointer-events: none;
   }
 
-  /* Over the cell's top border (the row's, collapsed). */
   > .cds-structured-list__td::before {
-    inset-block-start: -1px;
+    inset-block-start: 0;
   }
 
   &:last-child > .cds-structured-list__td::after {
     inset-block-end: -1px;
+  }
+
+  /* With selection, the row's line is the leading cell's. */
+  > .cds-structured-list__select ~ .cds-structured-list__td::before,
+  &:last-child
+    > .cds-structured-list__select
+    ~ .cds-structured-list__td::after {
+    content: none;
   }
 }
 
@@ -138,7 +156,11 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
   @include type-style('body-01');
 
   position: relative;
-  padding: $spacing-05 $spacing-03 $spacing-06;
+  /* v11's row height (its line, 16px above, 24px below), evened out so the
+     content sits in the middle of the band between the row's line and the
+     next: the line takes the row's first pixel, hence the 1px. */
+  padding: calc((#{$spacing-05} + #{$spacing-06}) / 2 + 1px) $spacing-03
+    calc((#{$spacing-05} + #{$spacing-06}) / 2);
   color: theme.$text-secondary;
   max-inline-size: 36rem;
   /* A hovered row's text steps up on the hover's clock: out fast-01. */
@@ -156,9 +178,12 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
 }
 
 .cds-structured-list--condensed {
-  .cds-structured-list__th,
-  .cds-structured-list__td {
+  .cds-structured-list__th {
     padding: $spacing-03;
+  }
+
+  .cds-structured-list__td {
+    padding: calc(#{$spacing-03} + 1px) $spacing-03 $spacing-03;
   }
 
   .cds-structured-list__row
@@ -189,13 +214,26 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
 
   .cds-structured-list__select {
     inline-size: 1rem;
-    line-height: 0;
     padding-inline-end: 0;
   }
 
-  .cds-structured-list__select .cds-radio__circle {
-    /* On the first line of the row's text (body-01's 20px line). */
-    margin-block-start: 2px;
+  /* The radio, centered on the first line of the row's text by its ink: the
+     middle of its capitals, half a cap height above the baseline the cells
+     share. Its box holds nothing in the flow, so its baseline is its bottom
+     edge (a grid's would be its dot's). */
+  .cds-structured-list__mark {
+    position: relative;
+    display: inline-block;
+    block-size: 1rem;
+    inline-size: 1rem;
+    vertical-align: calc(0.5cap - 0.5rem);
+
+    /* The circle's own 2px drop (to a radio label's first line) is the box's job here. */
+    > .cds-radio__circle {
+      position: absolute;
+      margin: 0;
+      inset: 0;
+    }
   }
 }
 
@@ -207,9 +245,12 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
      wraps a table row's leading pseudo-element in a cell of its own, even
      out of the flow, which shifted every row a column over. */
   @include rollover($pseudo: '::after', $press-inset: 0);
+  /* On the page, the color system's state colors (`rollover-state-neutral`). */
+  @include rollover-state-neutral;
   --rollover-rest: transparent;
   --rollover-flat: 1;
-  /* Fallbacks; attachRollover solves matched-lightness steps at half the
+  /* Fallbacks, where the state colors are unset (on a surface or a layer, in
+     v11's themes); attachRollover solves matched-lightness steps at half the
      house steps (`quietSteps`). */
   --rollover-hover: color-mix(in srgb, #{$_step} 5%, transparent);
   --rollover-press: color-mix(in srgb, #{$_step} 10%, transparent);
@@ -231,7 +272,8 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
   .cds-structured-list__row--body:has(
     .cds-structured-list__input:focus-visible
   ) {
-  /* Over the line marker (z-index 1, below), so the ring stays whole. */
+  /* Over the line marker (z-index 2, below, and before the rows), so the
+     ring stays whole. */
   z-index: 2;
   outline: 2px solid theme.$text-primary;
   outline-offset: -2px;
@@ -264,6 +306,164 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
   cursor: default;
 }
 
+/* ── selection: the lines ─────────────────────────────────────────────
+   The leading cell is static, so its pseudo-elements are laid out on the
+   row: its `::before` is the row's line (the other cells draw none), its
+   `::after` the press on the row's two lines, and on the last row its
+   closing line too. Each line steps up with its rows on the fill's own
+   steps (`--cds-sl-rule-hover` and `-press`, solved as the fill's,
+   StructuredList.tsx) and the rollover's timing:
+   - hover: a hovered row's two lines, the line it shares with the row above
+     and with the row below (that row's own line) alike, in on fast-02 and
+     out on fast-01, as the fill's hover; held back while the row's press
+     shows and coming back with it (`--cds-motion-rollover-rehover`);
+   - press: at once, and back behind the release circle as it opens from
+     the pointer (the press layer's gradient, `_rollover.scss`). The pressed
+     row lies over the next while its press shows, so the line it shares
+     with it steps up whole; the line marker stays above it (z-index 2).
+   The marked row has no hover and no press, so no stepped lines: the
+   marker's arrival is the release. Under reduced motion the hover lands at
+   once; the press shows at once, and its release circle runs on the
+   rollover's reduced clock. */
+@property --cds-sl-line-hover {
+  inherits: false;
+  initial-value: 0;
+  syntax: '<number>';
+}
+
+$_hovered: '.cds-structured-list__row--body:hover#{$rollover-moved}:not(.cds-structured-list__row--selected)';
+$_press-circle: radial-gradient(
+  circle farthest-corner at var(--cds-motion-rollover-px, 50%)
+    var(--cds-motion-rollover-py, 50%),
+  transparent calc(var(--_rr) - var(--_rs)),
+  color-mix(in srgb, var(--_rl) calc(var(--_rp) * 15.6%), transparent)
+    calc(var(--_rr) - var(--_rs) * 0.75),
+  color-mix(in srgb, var(--_rl) calc(var(--_rp) * 50%), transparent)
+    calc(var(--_rr) - var(--_rs) * 0.5),
+  color-mix(in srgb, var(--_rl) calc(var(--_rp) * 84.4%), transparent)
+    calc(var(--_rr) - var(--_rs) * 0.25),
+  color-mix(in srgb, var(--_rl) calc(var(--_rp) * 100%), transparent) var(--_rr)
+);
+$_line-hover: color-mix(
+  in srgb,
+  var(--cds-sl-rule-hover, #{$_rule})
+    calc(
+      var(--cds-sl-line-hover) * var(--cds-motion-rollover-rehover, 1) * 100%
+    ),
+  transparent
+);
+
+.cds-structured-list--selection .cds-structured-list__row--body {
+  z-index: calc(var(--cds-motion-rollover-press));
+
+  > .cds-structured-list__select {
+    position: static;
+  }
+
+  > .cds-structured-list__select::before,
+  &:last-child > .cds-structured-list__select::after {
+    --cds-sl-line-hover: 0;
+
+    transition: --cds-sl-line-hover var(--cds-motion-duration-fast-01)
+      var(--cds-motion-easing-standard-productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: var(--cds-motion-duration-floor);
+    }
+  }
+
+  > .cds-structured-list__select::before {
+    background-image: linear-gradient(#{$_line-hover}, #{$_line-hover});
+  }
+
+  > .cds-structured-list__select::after {
+    --_rp: var(--cds-motion-rollover-press);
+    --_rr: var(--cds-motion-rollover-r);
+    --_rs: var(--cds-motion-rollover-soft, 16px);
+    --_rl: var(--cds-sl-rule-press, #{$_rule});
+
+    position: absolute;
+    z-index: 2;
+    background-image: $_press-circle;
+    block-size: auto;
+    content: '';
+    /* The row's line (its first pixel) and the next row's (the pixel below
+       it). */
+    inset-block: 0 -1px;
+    inset-inline: 0;
+    mask-image:
+      linear-gradient(#000000 0 var(--_mt, 1px), transparent var(--_mt, 1px)),
+      linear-gradient(
+        to top,
+        #000000 0 var(--_mb, 1px),
+        transparent var(--_mb, 1px)
+      );
+    pointer-events: none;
+  }
+
+  /* The last row's closing line, under its press. */
+  &:last-child > .cds-structured-list__select::after {
+    /* Over the cells' closing line's box (above). */
+    z-index: 2;
+    background-color: transparent;
+    background-image:
+      $_press-circle,
+      linear-gradient(to top, #{$_line-hover} 1px, transparent 1px),
+      linear-gradient(to top, #{$_rule} 1px, transparent 1px);
+    block-size: auto;
+    inset-block: 0 -1px;
+  }
+
+  &.cds-structured-list__row--selected > .cds-structured-list__select::after {
+    --_rp: 0;
+  }
+}
+
+/* Hovered: the row's own line, the next row's, and the last row's closing
+   line. */
+.cds-structured-list--selection {
+  #{$_hovered} > .cds-structured-list__select::before,
+  #{$_hovered}
+    + .cds-structured-list__row--body
+    > .cds-structured-list__select::before,
+  #{$_hovered}:last-child > .cds-structured-list__select::after {
+    --cds-sl-line-hover: 1;
+
+    transition-duration: var(--cds-motion-duration-fast-02);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: var(--cds-motion-duration-floor);
+    }
+  }
+}
+
+/* Ghost: the press steps aside for the wash as the rows' lines do (above):
+   a line of the covered row inside the marker, more than half a pixel from
+   either edge, hides; its own line at the top, the next row's at the
+   bottom (the box's last pixel, `100% - 1px` down). */
+.cds-structured-list--ghost[data-selection-shown]
+  .cds-structured-list__row--body[data-selection-covered]
+  > .cds-structured-list__select::after {
+  --_mt: clamp(
+    0px,
+    max(
+        var(#{$sel}-t, 0px) + 0.5px - var(#{$sel}-iy, 0px),
+        var(#{$sel}-iy, 0px) - var(#{$sel}-b, 0px) + 0.5px
+      ) *
+      1000,
+    1px
+  );
+  --_mb: clamp(
+    0px,
+    max(
+        var(#{$sel}-t, 0px) + 0.5px - (var(#{$sel}-iy, 0px) + 100% - 1px),
+        var(#{$sel}-iy, 0px) + 100% - 1px - var(#{$sel}-b, 0px) + 0.5px
+      ) *
+      1000,
+    1px
+  );
+}
+
 /* The radio: visually hidden; the row is what you see (v11's). */
 .cds-structured-list__input {
   position: absolute;
@@ -290,7 +490,7 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
    of the text color), over whatever the list sits on. */
 .cds-structured-list--ghost
   :is(.cds-structured-list__marker, .cds-structured-list__ghost) {
-  // @carbon-explore selected-wash — A row that is one of many chosen: a wash of the text colour. TBD
+  // @carbon-explore selected-wash — A row that is one of many chosen: a wash of the text color. TBD
   background: color-mix(
     in srgb,
     #{$_step} var(--cds-selected-wash, 10%),
@@ -332,7 +532,8 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
    same two lines, fading at the old row. Straight whatever the corners. */
 .cds-structured-list--line
   :is(.cds-structured-list__marker, .cds-structured-list__ghost) {
-  /* Above the rows, so a press on a nearby row never hides the lines. Each
+  /* Above the rows, a pressed one (z-index 1) too, so a press on a nearby
+     row never hides the lines. Each
      row is a stacking context of its own (the rollover isolates it) and
      comes after the marker, so at z-index 0 a row paints over it: a pressed
      or hovered row's wash is opaque (`quietSteps`), and a press reaches the
@@ -341,7 +542,7 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
      The lines are 2px on the row edges, clear of the cells' padding, so
      nothing they cover is content; they lie over the rows' own hairlines,
      as they're meant to. */
-  z-index: 1;
+  z-index: 2;
 
   &::before,
   &::after {
@@ -352,27 +553,17 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
     inset-inline: 0;
   }
 
-  /* A row's line is the 1px just above its box (the cell's `::before`), so
-     the top line is that pixel and the row's first; the bottom line the
-     next row's line (the selected row's last pixel) and the one above it. */
+  /* A row's line is its first pixel (the leading cell's `::before`), so the
+     top line is that pixel and the one below it; the bottom line the next
+     row's line, the pixel below the selected row, or on the last row its
+     closing line (the list's end margin), and the row's last pixel. */
   &::before {
-    inset-block-start: -1px;
+    inset-block-start: 0;
   }
 
   &::after {
-    inset-block-end: 0;
+    inset-block-end: -1px;
   }
-}
-
-/* The last row's closing line is the 1px just below it (the list's end
-   margin): the bottom line on the last row is that pixel and the row's
-   last. */
-.cds-structured-list--line:has(
-    > .cds-structured-list__body
-      > .cds-structured-list__row--selected:last-child
-  )
-  .cds-structured-list__marker::after {
-  inset-block-end: -1px;
 }
 
 /* Ghost: the marker's lines, one at its top edge, one just below its bottom
@@ -440,49 +631,14 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
 }
 
 /* ── corners (`corners`, StructuredList.tsx): square by default (v11).
-   Rounded: 8px on the list, and the rows at its corners on the same radius
-   (they sit at inset 0): the last row, and the first when there's no head.
-   A row's hover (its `::after`) and its focus ring (an outline) follow its
-   radius; the marker takes it while it's on such a row. The hairlines stay
-   straight under them ─────────────────────────────────────────────────── */
+   Rounded: 8px on the list. Its rows stay square, their hover, focus ring
+   and marker too: every row's top and bottom edges are hairlines, which
+   meet a square corner, never a round one ───────────────────────────── */
 
 .cds-structured-list--rounded {
   --cds-sl-radius: #{corners.$in};
 
   border-radius: var(--cds-sl-radius);
-
-  &:not(:has(> .cds-structured-list__head))
-    > .cds-structured-list__body
-    > .cds-structured-list__row:first-child {
-    border-start-end-radius: var(--cds-sl-radius);
-    border-start-start-radius: var(--cds-sl-radius);
-  }
-
-  > .cds-structured-list__body > .cds-structured-list__row:last-child {
-    border-end-end-radius: var(--cds-sl-radius);
-    border-end-start-radius: var(--cds-sl-radius);
-  }
-
-  /* The marker on the first row (it starts at the list's top: no head). */
-  .cds-structured-list__marker {
-    border-start-end-radius: max(
-      0px,
-      calc(var(--cds-sl-radius) - var(#{$sel}-t, 0px) * 100)
-    );
-    border-start-start-radius: max(
-      0px,
-      calc(var(--cds-sl-radius) - var(#{$sel}-t, 0px) * 100)
-    );
-  }
-
-  &:has(
-      > .cds-structured-list__body
-        > .cds-structured-list__row--selected:last-child
-    )
-    .cds-structured-list__marker {
-    border-end-end-radius: var(--cds-sl-radius);
-    border-end-start-radius: var(--cds-sl-radius);
-  }
 }
 
 /* ── skeleton ─────────────────────────────────────────────────────────── */
@@ -522,5 +678,12 @@ $_selected-line: var(--cds-sl-selected-line, #{theme.$layer-selected-inverse});
   .cds-structured-list--ghost .cds-structured-list__marker::after {
     background: CanvasText;
     forced-color-adjust: none;
+  }
+
+  /* No stepped lines: the press layer draws nothing but the closing line. */
+  .cds-structured-list__body
+    > .cds-structured-list__row:not(:last-child)
+    > .cds-structured-list__select::after {
+    background: none;
   }
 }

@@ -6,8 +6,10 @@
 //
 
 @use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
+@use '@carbon-labs/v12-styles/scss/ink';
 
 /* Dropdown and ComboBox — what the text input's field (text-input.scss) and
  * the Menu's surface (menu.scss) don't already draw. */
@@ -43,7 +45,7 @@
 }
 
 /* Nothing chosen: the prompt (`label`) in secondary text, so it doesn't read
-   as a value (v11's is primary; the placeholder's colour is too faint for
+   as a value (v11's is primary; the placeholder's color is too faint for
    the only text in a control). */
 .cds-dropdown__value--empty {
   color: theme.$text-secondary;
@@ -63,8 +65,12 @@
   }
 }
 
+/* The value to the chevron: the field's gap (spacing-03) ink to ink, its
+   box the chevron's ink inset nearer (v12-styles' _ink.scss). */
 .cds-dropdown__chevron {
-  margin-inline-start: var(--tf-gap);
+  margin-inline-start: calc(
+    var(--tf-gap) - var(--tf-icon) * var(--cds-ink-chevron)
+  );
 }
 
 .cds-dropdown.cds-text-input--readonly .cds-dropdown__field {
@@ -118,7 +124,7 @@
     margin-inline-start: 0;
   }
 
-  /* A flex box, so the circle sits on the centre line (1px high at xs inline). */
+  /* A flex box, so the circle sits on the center line (1px high at xs inline). */
   .cds-icon-tooltip {
     display: flex;
   }
@@ -132,10 +138,9 @@
   --tf-ph: 25%;
 
   &::after {
-    --tf-edge: color-mix(
-      in srgb,
-      #{theme.$border-subtle},
-      #{theme.$border-strong}
+    --tf-edge: var(
+      --cds-field-edge-hover,
+      color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong})
     );
   }
 }
@@ -183,7 +188,8 @@
    field's edge, the chevron on the field's padding; no hover fill. */
 .cds-combo-box__toggle {
   align-self: stretch;
-  padding: 0 var(--tf-pad) 0 var(--tf-gap);
+  padding: 0 var(--tf-pad) 0
+    calc(var(--tf-gap) - var(--tf-icon) * var(--cds-ink-chevron));
   border: 0;
   margin: 0 calc(-1 * var(--tf-pad)) 0 0;
   appearance: none;
@@ -314,11 +320,65 @@
    list goes on; it scrolls inside the frame, on the kit's Scroller (its
    viewport takes the bound). */
 .cds-listbox__scroller {
+  /* The track starts and ends where the rows do (the list's inset and the
+     frame's hairline), clear of the 8px corner: the pill never runs into
+     the curve. */
+  --scroller-track-top: var(--cds-listbox-edge);
+  --scroller-track-bottom: var(--cds-listbox-edge);
+
   max-block-size: calc(5.5 * var(--cds-menu-h));
 }
 
+/* The rows' inset from the frame: the selection kit's track inset at the
+   list's size (2 · 3 · 4 · 4px) and the frame's hairline (menu.scss). */
+.cds-menu.cds-listbox {
+  --cds-listbox-edge: calc(4px + var(--cds-menu-hairline));
+}
+
+.cds-menu.cds-listbox.cds-menu--xs {
+  --cds-listbox-edge: calc(2px + var(--cds-menu-hairline));
+}
+
+.cds-menu.cds-listbox.cds-menu--sm {
+  --cds-listbox-edge: calc(3px + var(--cds-menu-hairline));
+}
+
 .cds-listbox__viewport {
+  /* The soft edge reaches only the scroller's inset: a row cut by the frame
+     fades as it leaves, and a row in full view (a selected one at the
+     bottom) is never tinted. */
+  --cds-motion-soft-edge: var(--scroller-inset, 4px);
+
   overscroll-behavior: contain;
+}
+
+/* While the list overflows, the rows (and the marker on them) end clear of
+   the pill: its inset from the edge, its hover thickness, and that inset
+   again between them. */
+.cds-menu.cds-listbox:has(.cds-scroller__rail--y[data-scroller-active])
+  .cds-menu__list.sel {
+  padding-inline-end: calc(
+    2 * var(--scroller-inset, 4px) + var(--scroller-hover-thickness, 6px)
+  );
+}
+
+/* An option's check sits as far from its text as the field's chevron from
+   its value: spacing-03 ink to ink (v12-styles' _ink.scss), the row's gap
+   and the check's own ink inset taken off, instead of the menu shortcut's
+   1rem. The text fills the row, so the check needs no auto margin. */
+.cds-menu.cds-listbox .sel__accessory.cds-menu__check {
+  margin-inline-start: calc(
+    #{$spacing-03} - var(--sel-icon-gap) - var(--cds-menu-icon) *
+      var(--cds-ink-check)
+  );
+  padding-inline-start: 0;
+}
+
+/* A pill field's list: its options' first ink under the pill's value, half
+   the field's height from the edge (--sel-h = --tf-h, the two share a size),
+   less the rows' own inset from the frame. */
+.cds-menu.cds-listbox--pill-field .cds-menu__list.sel {
+  --cds-menu-pad: calc(var(--sel-h) / 2 - var(--cds-menu-edge));
 }
 
 .cds-listbox .cds-menu__list .sel__text {

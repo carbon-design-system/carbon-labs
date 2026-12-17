@@ -5,42 +5,39 @@ import * as SelectionKitStories from './SelectionKit.stories.tsx';
 
 # SelectionKit
 
-What the v12 selection components (content switcher, tabs, select list, menu)
-share: the selection engine's hooks, the selector's faces and styles, the list
-model (`useSelectionList`), and `SelectionPanels`, the content a selection
-switches. Each component imports `selection-kit.scss`; the motion comes from the
-motion package.
+What the v12 selection components share: the content switcher, tabs, select list
+and menu. It holds the selection hooks, the selector's styles, the list model
+and the panels a selection switches.
 
 <Canvas of={SelectionKitStories.Panels} />
 
+The options side by side, all driven by one switcher:
+
+<Canvas of={SelectionKitStories.Options} />
+
 ## useSelectionList
 
-- **Roles:** one ARIA contract per role. A `tablist` of `tab`s, each joined to
-  its panel by `aria-controls`; a `radiogroup` of `radio`s; a `listbox` of
-  `option`s.
-- **Tab stop:** one, on the selected item, or the first enabled item when there
-  is none.
-- **Keys:** the arrows along the list, Home and End, and typeahead when the list
-  gives labels. With `automatic` activation a key selects; with `manual` it
-  moves focus, and Enter or Space selects.
-- **Right to left:** on a horizontal list, ← goes to the next item and → to the
-  previous. A vertical list's keys do not change.
+- **Roles:** a `tablist` of `tab`s, each joined to its panel by `aria-controls`;
+  a `radiogroup` of `radio`s; or a `listbox` of `option`s.
+- **Tab stop:** one, on the selected item, else the first enabled one.
+- **Keys:** the arrows, Home, End and typeahead. With `automatic` activation a
+  key selects; with `manual` it moves focus, and Enter or Space selects.
+- **Right to left:** on a horizontal list, ← goes to the next item.
+- **Entry:** `@carbon-labs/react-selection-kit/list` gives the model alone and
+  sets nothing on import.
 
 ## SelectionPanels
 
-- **Out:** the old content moves 8px the way the selector goes, and fades.
-- **In:** once it has gone, the new content follows from 8px behind. Out then
-  in, never overlapping.
-- **Box:** `fit="content"` (the default) resizes the container to the new panel,
-  starting with the in. `fit="largest"` holds the largest panel's size and never
-  resizes.
-- **Direction:** `travel="with"` follows the selector on screen, right to left
-  included; `against` goes the other way.
+- **Swap:** the old content moves a short way with the selector and fades, then
+  the new content follows. They never overlap.
+- **Box:** by default the container resizes to the new panel. `fit="largest"`
+  holds the largest panel's size.
+- **Direction:** `travel="with"` follows the selector on screen; `against` goes
+  the other way.
 
 ## Reduced motion
 
-A snap: the new panel replaces the old on one frame, with no travel or fade, and
-the container resizes at once.
+The new panel replaces the old at once, and the container resizes at once.
 
 ## Props
 

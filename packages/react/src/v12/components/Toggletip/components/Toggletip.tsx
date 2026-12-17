@@ -69,8 +69,9 @@ import { isComposing } from '@carbon-labs/react-util';
  *                  motion: there and gone at once
  *   button         the sm ghost IconButton's hit area and fill round the
  *                  16px icon in its 16px box: a 32px hit area, the
- *                  rollover in a 26px full-round fill (a neutral glow,
- *                  grown 1px on hover, a press back to rest, the release);
+ *                  rollover in a 26px full-round fill (a neutral glow, no
+ *                  growth on hover unless `--rollover-expand` is set on it,
+ *                  a press pushing in 1px from rest, the release);
  *                  keyboard focus a ring in the icon's color on the fill's
  *                  edge; while open, the selected fill
  * ========================================================================== */
@@ -192,7 +193,7 @@ export const ToggletipButton = forwardRef<
     .join(' ');
   const icon = children ?? <Information size={16} />;
 
-  // The rollover: hover glow (the fill 1px out), a press back to rest, release.
+  // The rollover: hover glow (no growth by default), a press 1px in from rest, release.
   useEffect(() => {
     const el = own.current;
     if (!el || as) return;

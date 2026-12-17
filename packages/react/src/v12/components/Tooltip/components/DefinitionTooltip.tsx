@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  useTipTheme,
   type TooltipAlign,
   type TooltipAlignDeprecated,
 } from '@carbon-labs/react-selection-kit';
@@ -60,7 +61,7 @@ export interface DefinitionTooltipProps extends Omit<
   tooltipText?: ReactNode;
   /** Classes on the term. */
   triggerClassName?: string;
-  /** The outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s). */
+  /** The outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s). */
   outline?: boolean;
 }
 
@@ -105,6 +106,8 @@ export function DefinitionTooltip({
     tooltipClassName: 'cds-definition__tip',
     outline,
   });
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(tipId);
   type H = (e: never) => void;
   // A hover that arrives under a pointer that has not moved waits for it to move (tooltip/still.ts).
   const gated = useStillTrigger(t);

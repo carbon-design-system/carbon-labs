@@ -7,7 +7,10 @@
 
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/type' as *;
-@use '@carbon-labs/react-selection-kit/scss/track';
+/* The off track's step for each ground (`--cds-toggle-off`, contextual per layer). */
+@use '@carbon-labs/v12-styles/scss/surface';
+/* The off track's step off the ground it sits on, where relative color is supported. */
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* Toggle — one track, one knob, its two stops (Toggle.tsx). The step slider
  * is the Slider's `track` variant (../slider/slider.scss).
@@ -16,7 +19,11 @@
  * writes its live edges on the track (`--cds-motion-selection-l/t/r/b`), and
  * the knob and the fill read them, so they never lag each other.
  *
- *   track   `$layer-accent` (contextual), fully rounded by default
+ *   track   off, `$toggle-off`, the step for its ground (the page, a layer, a
+ *           surface, styles/_surface.scss): a quiet fill, about 1.5:1 off it,
+ *           the knob carrying the 3:1 (`--cds-toggle-off-knob`: dark on a
+ *           light theme, as the tonal's, white on a dark one); fully rounded
+ *           by default
  *   knob    inset `--tg-inset` from the track; its corner concentric
  *   press   the knob insets 1px while held (`data-grabbed`), its corner kept
  *   color   the track is always the off color and the on color is a fill that
@@ -49,8 +56,8 @@ $color: var(--cds-motion-duration-fast-00);
 /* ── the track, its stops and the knob ───────────────────────────────── */
 
 .cds-toggle__track {
-  --_track: #{theme.$layer-accent};
-  --_knob: #{theme.$icon-on-color};
+  --_track: #{theme.$toggle-off};
+  --_knob: var(--cds-toggle-off-knob, #{theme.$icon-on-color});
   --cds-knob-press: 0px;
 
   position: relative;
@@ -188,15 +195,22 @@ $color: var(--cds-motion-duration-fast-00);
 }
 
 .cds-toggle__track {
-  /* The variant's colors for each side (inverse: the default). */
-  --_off-track: #{theme.$layer-accent};
-  --_off-knob: #{theme.$icon-on-color};
+  /* The variant's colors for each side (inverse: the default). The off knob is the one that
+     contrasts with the quiet off track: dark on a light theme, white on a dark one
+     (styles/_surface.scss). */
+  --_off-track: #{theme.$toggle-off};
+  --_off-knob: var(--cds-toggle-off-knob, #{theme.$icon-on-color});
   --_off-edge: transparent;
   --_on-track: #{theme.$background-inverse};
   --_on-knob: #{theme.$background};
   --_on-edge: transparent;
   --_track: var(--_off-track);
   --_edge: var(--_off-edge);
+
+  /* With relative color the off track is the strong step off the ground it sits on
+     (styles/_ground.scss), 1.22:1 off it on every ground; the fixed step per ground above is the
+     fallback. The knob still carries the 3:1. */
+  @include ground.paint(--_off-track, ground.step(strong), null);
 
   box-shadow: inset 0 0 0 1px var(--_edge);
 
@@ -215,7 +229,7 @@ $color: var(--cds-motion-duration-fast-00);
 /* The on color: a fill whose soft edge is driven by the knob's live place (the
    engine's variables), so the color arrives with the knob on every frame of a
    glide, a drag or a quick flip, with no timing of its own. `--_p` is how far
-   the knob has travelled (px), read from the edge a press's reach does NOT move
+   the knob has traveled (px), read from the edge a press's reach does NOT move
    (a reach leans the knob's leading edge 2px, and reading that one made the
    color shrink on a press): its left edge going on, its right edge coming off.
    The fill's edge sits at 2.6 × that (the travel is half the track, and 30% of
@@ -318,24 +332,32 @@ $color: var(--cds-motion-duration-fast-00);
   display: none;
 }
 
-/* variant — the content switcher's looks. Tonal: the content switcher's track (`_track.scss`,
-   re-hued to its context as every tonal look), then the selected layer; the knob dark. Outlined:
-   no fill, a hairline that firms up when on. */
+/* variant — the content switcher's looks. Tonal: off, the off track's step for its ground
+   (`$toggle-off`, as the inverse's), re-hued to its context as every tonal look, the knob in
+   `$icon-primary`; on, the selected layer, a step of the text off it
+   (`--cds-toggle-tonal-on-share`, styles/_surface.scss), since the off track is as quiet as the
+   selected layer. Outlined: no fill, a hairline that firms up when on. */
 .cds-toggle--tonal .cds-toggle__track {
   --_off-track: oklch(
-    from #{track.$surface} l var(--tonal-c, c) var(--tonal-h, h)
+    from #{theme.$toggle-off} l var(--tonal-c, c) var(--tonal-h, h)
   );
-  --_off-knob: #{theme.$icon-secondary};
+  --_off-knob: #{theme.$icon-primary};
+
+  @include ground.paint(
+    --_off-track,
+    oklch(from #{ground.step(strong)} l var(--tonal-c, c) var(--tonal-h, h)),
+    null
+  );
   --_on-track: oklch(
-    from #{theme.$layer-selected} l var(--tonal-c, c) var(--tonal-h, h)
+    from
+      color-mix(
+        in srgb,
+        #{theme.$layer-selected},
+        #{theme.$text-primary} var(--cds-toggle-tonal-on-share, 0%)
+      )
+      l var(--tonal-c, c) var(--tonal-h, h)
   );
   --_on-knob: #{theme.$icon-primary};
-}
-
-#{track.$layer-scopes} .cds-toggle--tonal .cds-toggle__track {
-  --_off-track: oklch(
-    from #{track.$in-layer} l var(--tonal-c, c) var(--tonal-h, h)
-  );
 }
 
 .cds-toggle--outlined .cds-toggle__track {
@@ -498,6 +520,10 @@ $color: var(--cds-motion-duration-fast-00);
 
   box-shadow: inset 0 0 0 1px theme.$border-subtle;
   cursor: default;
+
+  /* In the v12 themes the hairline is the line step off the ground the toggle sits on (the read-only
+     field's edge); the fixed `$border-subtle` is the fallback. */
+  @include ground.line-shadow(inset 0 0 0 1px, theme.$border-subtle);
 }
 
 /* Corners come after every base --tg-radius (same specificity: source order decides). */

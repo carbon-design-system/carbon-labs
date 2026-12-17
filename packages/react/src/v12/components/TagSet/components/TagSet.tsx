@@ -98,7 +98,7 @@ import { inertProps } from '@carbon-labs/react-util';
  *              the popover shows that many and a "View all tags" text button,
  *              which opens the kit's Modal with every tag and a search; the
  *              search filters them with the kit's list presence (out, one
- *              reflow, staggered in: `useFilterPresence`)
+ *              reflow, in, on one clock: `useFilterPresence`)
  *   reduced    no slide, roll or snap: the tags and the "+N" change at once
  *
  * Carbon for IBM Products' props: `tags` (`label` and the Tag's props),
@@ -377,7 +377,7 @@ export function TagSet({
   /** The count the last fit settled on: a dismissal plays once the row shows it. */
   const fitCount = useRef(-1);
 
-  /** Stops every reflow where it is: its animations cancelled, a dismissal's copies gone. */
+  /** Stops every reflow where it is: its animations canceled, a dismissal's copies gone. */
   const cut = useCallback(() => {
     window.clearTimeout(outTimer.current);
     outTimer.current = 0;
@@ -814,11 +814,9 @@ function AllTags({
       'data-cds-key': key,
     });
   });
-  const stagger = useStagger({ count: Math.max(1, elements.length), size: 32 });
   const shown = useFilterPresence(rootRef, boxRef, elements, {
     timeScale,
     reduced,
-    staggerDelay: stagger.delay,
   });
   return (
     <div ref={rootRef} className="cds-tag-set__all">

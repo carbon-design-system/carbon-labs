@@ -39,7 +39,8 @@ import { useLatest } from '@carbon-labs/react-selection-kit';
  *           height, and the items that stay sliding to their new places
  *           (on both axes, so a wrapping list of tags reflows too),
  *           on one clock from the farthest travel (`reflowTiming`, the
- *           structure tier's `structureTiming`: duration by travel). Begun
+ *           structure tier's `structureTiming`: duration by travel), capped
+ *           at moderate-02 (`MOVE_CAP`: many items move at once). Begun
  *           inside another layout change (a side panel pushing), it joins
  *           that clock: the items move over the time it has left, on its
  *           curve, and land on its frame
@@ -49,8 +50,8 @@ import { useLatest } from '@carbon-labs/react-selection-kit';
  *           (carbon-motion's choreography contract), and plays as one move
  *           from where things are then
  *   in      then the new items fade in where they land (CONTENT_SWAP.in:
- *           fast-02, entrance-productive), staggered (`useStagger`'s
- *           delays, passed in), first to last
+ *           fast-02, entrance-productive), together, on one clock: one
+ *           event, no stagger
  *   turn    an item wanted again while it leaves fades back from where it
  *           is; a change while the out runs waits for it, then commits the
  *           latest
@@ -69,9 +70,12 @@ import { useLatest } from '@carbon-labs/react-selection-kit';
  * change at once (a table still revealing out of its skeleton).
  *
  * A candidate carbon-motion pattern: a keyed list's presence (out, one
- * reflow, staggered in), which the listbox, the contained list and the tag
+ * reflow, in), which the listbox, the contained list and the tag
  * set's modal share.
  * ========================================================================== */
+
+/** The move's longest clock: many items moving at once never take longer. */
+export const MOVE_CAP = 'moderate-02' as const;
 
 /** Changes closer together than this are a burst (typing): at once. The listbox's `TYPING_BURST_MS`. */
 export const BURST_MS = 200;
@@ -81,15 +85,15 @@ const bezier = (name: keyof typeof motionTokens.easing) => easingCss(name);
 /* ── the passes, read then write ──────────────────────────────────────────
  *
  * Each pass over the items reads everything first, then writes: a read
- * after a write (an animation started or cancelled, `data-out` dropped)
+ * after a write (an animation started or canceled, `data-out` dropped)
  * flushes style or layout again, so a per-item read-write loop costs one
  * flush per item on every key. Shared with the listbox's presence
  * (dropdown/ListboxSurface.tsx), which has the same out, move, in.
  * ------------------------------------------------------------------------- */
 
 /**
- * Every animation on `els`, cancelled, and `data-out` dropped: all read,
- * then all cancelled, so one style flush for the lot. `spare` keeps an
+ * Every animation on `els`, canceled, and `data-out` dropped: all read,
+ * then all canceled, so one style flush for the lot. `spare` keeps an
  * animation running (a surface's snap).
  */
 export function settleItems(
@@ -200,7 +204,10 @@ export interface FilterPresenceOptions {
   /** Slow motion. Default 1. */
   timeScale?: number;
   reduced: boolean;
-  /** The stagger's delay for the `i`th entering item, ms (`useStagger().delay`). */
+  /**
+   * @deprecated Not used: the entering items fade in together, on one clock.
+   * Still accepted, and ignored, so a caller that passes it keeps compiling.
+   */
   staggerDelay?: (index: number) => number;
   /** The items' parent, when it isn't the box (a tbody inside the box). Default the box. */
   listRef?: RefObject<HTMLElement | null>;
@@ -212,13 +219,7 @@ export function useFilterPresence(
   rootRef: RefObject<HTMLElement | null>,
   boxRef: RefObject<HTMLElement | null>,
   target: ReactElement[],
-  {
-    timeScale = 1,
-    reduced,
-    staggerDelay = () => 0,
-    listRef,
-    enabled = true,
-  }: FilterPresenceOptions
+  { timeScale = 1, reduced, listRef, enabled = true }: FilterPresenceOptions
 ): ReactElement[] {
   const keyOf = (e: ReactElement) => String(e.key);
   const [rendered, setRendered] = useState<ReactElement[]>(target);
@@ -228,7 +229,7 @@ export function useFilterPresence(
   const targetSig = target.map(keyOf).join('|');
   const renderedSig = rendered.map(keyOf).join('|');
 
-  const latest = useLatest({ target, timeScale, reduced, staggerDelay });
+  const latest = useLatest({ target, timeScale, reduced });
   const flip = useRef<{
     at: Map<string, { x: number; y: number }>;
     h: number;
@@ -351,7 +352,7 @@ export function useFilterPresence(
   }, [targetSig]);
 
   // Committed: the height and the items that stay move as one layout
-  // transaction; the new items fade in after it, staggered.
+  // transaction; the new items fade in after it.
   useLayoutEffect(() => {
     const f = flip.current;
     flip.current = null;
@@ -362,11 +363,7 @@ export function useFilterPresence(
     if (once || !f || !box || !root) {
       return;
     }
-    const {
-      timeScale: ts,
-      reduced: red,
-      staggerDelay: delayOf,
-    } = latest.current;
+    const { timeScale: ts, reduced: red } = latest.current;
     const k = (red ? CONTENT_SWAP.reducedScale : 1) * ts;
     // Writes, then reads: everything settled, then every box in one layout.
     const list = items();
@@ -393,13 +390,13 @@ export function useFilterPresence(
     });
     travel = Math.max(travel, Math.abs(h1 - f.h));
     const fadeIn = (after: number) =>
-      entering.forEach((el, i) =>
+      entering.forEach((el) =>
         el.animate([{ opacity: 0 }, { opacity: 1 }], {
           duration: Math.max(
             DURATION_FLOOR_MS,
             motionTokens.duration[CONTENT_SWAP.in.duration] * k
           ),
-          delay: after + delayOf(i) * ts,
+          delay: after,
           easing: bezier(CONTENT_SWAP.in.easing),
           fill: 'backwards',
         })
@@ -409,6 +406,7 @@ export function useFilterPresence(
       return;
     }
     const t = reflowTiming(travel, ts);
+    t.ms = Math.min(t.ms, motionTokens.duration[MOVE_CAP] * ts);
     box.style.overflow = 'hidden';
     const { animation, transaction } = animateLayout(
       root,

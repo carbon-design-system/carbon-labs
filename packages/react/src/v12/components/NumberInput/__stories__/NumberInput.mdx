@@ -5,13 +5,16 @@ import * as NumberInputStories from './NumberInput.stories.tsx';
 
 # NumberInput
 
-A field for a number, with − and + steppers inset at its trailing edge. It is
-the text input's field: its label, outline, status mark and one message line. On
-a step the number rolls to its next value. `NumberInput` takes Carbon's props,
-plus `corners`, `frame`, `variant`, `lateErrors`, `typingPauseMs`,
-`messagePlacement`, `statusBeat`, `timeScale` and the AI fill state.
-`type="text"` parses and formats the number for a locale. `NumberInputSkeleton`
-is the field while its value loads.
+A field for a number, with minus and plus steppers at its trailing edge. On each
+step the number rolls to its next value.
+
+## Parts
+
+- It is the text input's field. It takes Carbon's props, plus `corners`,
+  `frame`, `variant`, `lateErrors`, `typingPauseMs`, `messagePlacement`,
+  `statusBeat`, `timeScale`, `repeatOnHold` and the AI fill state.
+- `type="text"` parses and formats the number for a locale.
+- `NumberInputSkeleton` stands in while the value loads.
 
 <Canvas of={NumberInputStories.Default} />
 
@@ -33,34 +36,25 @@ is the field while its value loads.
 
 ## Motion
 
-- **Roll:** a step rolls the number to its next value: up as it rises, down as
-  it falls, only the digits that change. It runs on moderate-01 with
-  standard-productive; a roll that interrupts one already moving carries on at
-  speed. A step is a stepper, ↑ or ↓ in the field, or a `value` set from outside
-  that isn't the one the field reported. The roll sits over the input's own
-  text, which stays a real input. Typing never rolls, and neither does a step
-  held at a bound.
-- **Outline ladder:** the text input's. Hover, press and focus step the outline.
-- **Error border:** an error settles in once, with the text input's border.
-- **Message line:** helper, warning and error share one line and swap in place,
-  out then in.
-- **Status mark:** the warning or error mark sits before the steppers and swaps
-  as the status changes. `statusBeat` plays its icon once as it arrives.
-- **Late status:** an error that rises while typing, a number out of range say,
-  waits for a pause (`typingPauseMs`, default 1000ms) or blur. One that falls
-  shows on the keystroke. `lateErrors={false}` shows every status at once.
-- **Rollover:** the steppers are ghost icon buttons, with the rollover's press
-  shrink and no hover expand. Each icon plays on its button's hover.
-- **Tooltip:** the two steppers share one tooltip. Moving from − to + puts it
-  there at once, with its text changing in place.
-- **AI fill:** a fill and a revert swap the value; they never roll.
+- **Roll:** a stepper, an arrow key or a new `value` rolls the last digit up or
+  down. Other digits cut to their new value. Typing never rolls.
+- **Field:** the outline, error border and message line move as the text input's
+  do.
+- **Status mark:** it sits before the steppers and snaps out and in as the
+  status changes. `statusBeat` plays its icon once on arrival.
+- **Late status:** a rising error waits for a typing pause or blur; a falling
+  one clears on the keystroke. `lateErrors={false}` shows every status at once.
+- **Steppers:** they shrink on press, and their icons play on hover. They share
+  one tooltip, whose text swaps in place.
+- **AI fill:** a fill or revert swaps the value without a roll.
+- **Repeat on hold:** with `repeatOnHold`, holding a stepper or arrow key steps
+  once, then repeats faster and faster up to min or max. The last digit blurs
+  with speed and settles on release.
 
 ## Reduced motion
 
-The number changes at once, with no roll. The outline and the error border
-change on half of fast-01. The message line, the status mark, the steppers'
-release, the tooltip and an AI fill change at once. A rising status still waits
-for the pause or blur.
+The number changes at once, with no roll, also while held. Everything else
+changes at once or quickly. A rising status still waits for a pause or blur.
 
 ## Props
 

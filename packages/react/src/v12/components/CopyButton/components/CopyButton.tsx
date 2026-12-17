@@ -36,8 +36,8 @@ import './copy-button.scss';
  *   button    the kit's IconButton, its `frame` ghost by default (the chat's
  *             copy, the toolbars'; `frame="inset"` gives the button its own
  *             surface, and `kind` and `variant` keep the kit's defaults).
- *             The rollover, the 1px hover growth and press, the
- *             keyboard ring in the icon's colour
+ *             The rollover (no hover growth, a 1px press), the
+ *             keyboard ring in the icon's color
  *   copied    the Copy ⇄ Checkmark toggle: a copy closes the pages into a
  *             checkmark, back to Copy as the feedback ends; its hover plays
  *             on the button's hover or focus
@@ -45,7 +45,7 @@ import './copy-button.scss';
  *             side and "Copied" comes in from the other (RollText, whole and
  *             horizontal: a change of meaning, read along the line), the
  *             tooltip resizing round it on the roll's clock and staying
- *             centred on the button; back after `feedbackTimeout`
+ *             centered on the button; back after `feedbackTimeout`
  *   announce  the feedback in a polite live region, once per copy
  *   reduced   the icon and the text swap at once (the icon's own rule)
  * ========================================================================== */

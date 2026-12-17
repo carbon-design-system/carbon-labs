@@ -119,12 +119,12 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Card/components/card.scss",
-      "text": "cast-shadow — An opt-in shadow drawn in layers whose colour is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD"
+      "text": "cast-shadow — An opt-in shadow drawn in layers whose color is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Card/components/card.scss",
-      "text": "hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD"
+      "text": "hover-tint — Hover and press as a share of the text color mixed into the fill. TBD"
     }
   ],
   "V12/Charts": [
@@ -323,7 +323,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Checkbox/components/checkbox.scss",
-      "text": "hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD"
+      "text": "hover-tint — Hover and press as a share of the text color mixed into the fill. TBD"
     }
   ],
   "V12/CodeSnippetAlt": [
@@ -351,6 +351,43 @@
       "kind": "proposal",
       "file": "packages/react/src/v12/components/CodeSnippetAlt/components/code-snippet.scss",
       "text": "token: code-snippet-syntax-number — Carbon ships no syntax colours; resolves to the purple tag text for now. TBD"
+    }
+  ],
+  "V12/ComboButton": [
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Menu/components/ComboButton.tsx",
+      "text": "api: button-axes — Button splits the old kinds into `kind` (the role), `variant` (outlined, tonal) and `frame` (ghost, none), so each prop says one thing. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Menu/components/ComboButton.tsx",
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Menu/components/Menu.tsx",
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Menu/components/MenuButton.tsx",
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Menu/components/MenuButton.tsx",
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/Menu/components/OverflowMenu.tsx",
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
+    },
+    {
+      "kind": "explore",
+      "file": "packages/react/src/v12/components/Menu/components/menu.scss",
+      "text": "floating-hairline — A floating surface (a menu, a popover, a modal, a panel) stands on its fill and a 1px hairline, with no cast shadow unless one is asked for. TBD"
     }
   ],
   "V12/ContainedList": [
@@ -402,7 +439,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Dropdown/components/ComboBox.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -412,7 +449,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Dropdown/components/Dropdown.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -422,7 +459,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Dropdown/components/FieldFrame.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -432,7 +469,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Dropdown/components/FilterableMultiSelect.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -447,7 +484,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Dropdown/components/MultiSelect.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     }
   ],
   "V12/EmptyState": [
@@ -556,17 +593,17 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/KitDefaults/components/KitDefaults.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/KitDefaults/components/KitDefaults.tsx",
-      "text": "brand-hue — A brand zone turns every hero colour into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD"
+      "text": "brand-hue — A brand zone turns every hero color into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/KitDefaults/components/KitDefaults.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -576,7 +613,7 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/KitDefaults/components/KitDefaults.tsx",
-      "text": "brand-hue — A brand zone turns every hero colour into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD"
+      "text": "brand-hue — A brand zone turns every hero color into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD"
     }
   ],
   "V12/Loading": [
@@ -792,27 +829,27 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Menu/components/ComboButton.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Menu/components/Menu.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Menu/components/MenuButton.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Menu/components/MenuButton.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Menu/components/OverflowMenu.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
@@ -863,12 +900,17 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/NumberInput/components/NumberInput.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/NumberInput/components/NumberInput.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
+    },
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/NumberInput/components/NumberInput.tsx",
+      "text": "api: number-input-repeat-on-hold — Holding a stepper (or ↑ / ↓) keeps the number stepping: after a pause it repeats, faster the longer it is held. TBD"
     }
   ],
   "V12/PageHeader": [
@@ -911,22 +953,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Popover/components/Popover.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Popover/components/popover.scss",
       "text": "popover-caret-off — No caret on a popover or toggletip; the surface sits 4px off its trigger. TBD"
-    },
-    {
-      "kind": "explore",
-      "file": "packages/react/src/v12/components/Popover/components/popover.scss",
-      "text": "radius-over — A surface over the page: popover, toggletip, notifications panel, chat shell. TBD"
-    },
-    {
-      "kind": "explore",
-      "file": "packages/react/src/v12/components/Popover/components/popover.scss",
-      "text": "radius-over — A surface over the page: popover, toggletip, notifications panel, chat shell. TBD"
     },
     {
       "kind": "explore",
@@ -986,14 +1018,14 @@
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/RadioButton/components/radio-button.scss",
-      "text": "hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD"
+      "text": "hover-tint — Hover and press as a share of the text color mixed into the fill. TBD"
     }
   ],
   "V12/Recipes": [
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Recipes/components/ResourceIndex.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     }
   ],
   "V12/Search": [
@@ -1005,12 +1037,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Search/components/Search.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Search/components/Search.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/Select": [
@@ -1022,12 +1054,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Select/components/Select.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Select/components/Select.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/SelectList": [
@@ -1039,7 +1071,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/SelectList/components/SelectList.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     }
   ],
   "V12/SelectionKit": [
@@ -1061,7 +1093,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/SelectionKit/components/style.ts",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/SessionSwitcher": [
@@ -1139,7 +1171,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Slider/components/Slider.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
@@ -1247,12 +1279,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/StructuredList/components/StructuredList.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/StructuredList/components/structured-list.scss",
-      "text": "selected-wash — A row that is one of many chosen: a wash of the text colour. TBD"
+      "text": "selected-wash — A row that is one of many chosen: a wash of the text color. TBD"
     }
   ],
   "V12/SystemMessage": [
@@ -1337,7 +1369,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/TextArea/components/TextArea.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
@@ -1347,7 +1379,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/TextArea/components/TextArea.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     }
   ],
   "V12/TextInput": [
@@ -1359,12 +1391,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/TextInput/components/MultiFieldInput.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/TextInput/components/TextInput.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
@@ -1374,7 +1406,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/TextInput/components/TextInput.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -1417,7 +1449,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Toggle/components/Toggle.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/Tooltip": [
@@ -1429,12 +1461,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Tooltip/components/IconButton.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Tooltip/components/IconButton.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -1476,7 +1508,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/TreeView/components/TreeView.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",

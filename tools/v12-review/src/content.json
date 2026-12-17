@@ -2866,8 +2866,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 1,
-        "cases": 15
+        "files": 2,
+        "cases": 19
       },
       "scenes": 0,
       "a11y": 0,
@@ -3563,7 +3563,7 @@
     "sections": [
       {
         "title": "Themes",
-        "text": "The zone draws through Carbon's `Theme` and takes a Carbon zone class.\n\n- `light`: `cds--v12-light` on a v12 page, else `cds--white`.\n- `dark`: `cds--v12-dark` on a v12 page, else `cds--g100`.\n- `inverse`: the opposite of the theme around it, in the same pair.\n- `page`: no zone of its own.\n\nA zone starts at the first layer. It reads the theme around it again whenever\nthat changes."
+        "text": "The zone draws through Carbon's `Layer` and theme context and takes a Carbon\nzone class.\n\n- `light`: `cds--v12-light` on a v12 page, else `cds--white`.\n- `dark`: `cds--v12-dark` on a v12 page, else `cds--g100`.\n- `inverse`: the opposite of the theme around it, in the same pair.\n- `page`: no zone of its own.\n\nA zone starts at the first layer. It reads the theme around it again whenever\nthat changes."
       },
       {
         "title": "Motion",

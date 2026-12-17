@@ -2,7 +2,7 @@
   "schema": "v12-figma/tokens@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.3.0",
+    "carbonMotion": "0.3.2",
     "carbonThemes": "11.83.0"
   },
   "modes": {
@@ -5255,7 +5255,7 @@
       "status": "approved",
       "values": {
         "full": {
-          "string": "cubic-bezier(0, 0, 0, 1)"
+          "string": "cubic-bezier(0, 0, 0.25, 1)"
         }
       },
       "scopes": [],
@@ -5270,7 +5270,7 @@
       "status": "approved",
       "values": {
         "full": {
-          "string": "cubic-bezier(0, 0, 0.2, 1)"
+          "string": "cubic-bezier(0, 0, 0.4, 1)"
         }
       },
       "scopes": [],
@@ -5285,7 +5285,7 @@
       "status": "approved",
       "values": {
         "full": {
-          "string": "cubic-bezier(0.8, 0, 1, 1)"
+          "string": "cubic-bezier(0.65, 0, 1, 1)"
         }
       },
       "scopes": [],
@@ -5315,7 +5315,7 @@
       "status": "approved",
       "values": {
         "full": {
-          "string": "cubic-bezier(0.8, 0, 0, 1)"
+          "string": "cubic-bezier(0.55, 0, 0.2, 1)"
         }
       },
       "scopes": [],
@@ -5330,7 +5330,7 @@
       "status": "approved",
       "values": {
         "full": {
-          "string": "cubic-bezier(0.4, 0, 0.2, 1)"
+          "string": "cubic-bezier(0.3, 0, 0.45, 1)"
         }
       },
       "scopes": [],
@@ -5360,7 +5360,7 @@
       "status": "exploring",
       "values": {
         "full": {
-          "string": "cubic-bezier(0.05, 0.7, 0.1, 1)"
+          "string": "cubic-bezier(0, 0, 0, 1)"
         }
       },
       "scopes": [],

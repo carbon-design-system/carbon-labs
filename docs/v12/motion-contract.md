@@ -4,7 +4,7 @@
 
 v12 components take their motion from `@carbon-labs/v12-motion` only. It
 re-exports carbon-motion's published packages, `@carbon-labs/motion-core` and
-`@carbon-labs/motion-react` (0.3.0), item by item, so the seam's exports are the
+`@carbon-labs/motion-react` (0.3.2), item by item, so the seam's exports are the
 whole of the motion a v12 component may use.
 
 ## What a motion item allows
@@ -27,7 +27,7 @@ component stays at `labs.status: draft`. Each token carries its own status:
   `easing-entrance-productive`, `easing-exit-expressive`,
   `easing-exit-productive`, `easing-standard-expressive`,
   `easing-standard-productive`
-- `exploring` (83): `chartReveal-dissolve`, `chartReveal-front`,
+- `exploring` (84): `chartReveal-dissolve`, `chartReveal-front`,
   `chartReveal-move`, `chartReveal-phaseGap`, `chartReveal-projectedFront`,
   `chartReveal-rule`, `depth-arrive`, `depth-recede-blur`, `depth-recede-dim`,
   `depth-recede-scale`, `distance-lg`, `distance-md`, `distance-nudge`,
@@ -46,16 +46,17 @@ component stays at `labs.status: draft`. Each token carries its own status:
   `pattern-selection-reach-duration`, `pattern-selection-stretch`,
   `pattern-selection-timing`, `pattern-skeleton-contrast`,
   `pattern-skeleton-wave`, `pattern-snap-floating`, `pattern-snap-mark`,
-  `pattern-snap-notification`, `pattern-snap-tooltip`,
-  `pattern-stagger-size-steps`, `pattern-stagger-window`,
-  `pattern-stillness-burst-window`, `pattern-stillness-window`,
-  `pattern-view-sweep-soft-min`, `pattern-view-sweep-soft-share`,
-  `reduce-duration-floor`, `role-dismiss`, `role-emphasis`, `role-enter`,
-  `role-exit`, `role-move`, `scale-emphasis`, `scale-enter`, `scale-press`,
-  `scale-subtle`, `soft-edge`, `spring-bouncy`, `spring-gentle`,
-  `spring-settle`, `spring-snap`, `stagger-step-01`, `stagger-step-02`,
-  `stagger-step-03`, `stagger-step-04`, `stagger-step-05`, `stagger-step-06`,
-  `stagger-step-07`, `stagger-step-08`, `stagger-step-09`, `stagger-step-10`
+  `pattern-snap-notification`, `pattern-snap-side-panel`,
+  `pattern-snap-tooltip`, `pattern-stagger-size-steps`,
+  `pattern-stagger-window`, `pattern-stillness-burst-window`,
+  `pattern-stillness-window`, `pattern-view-sweep-soft-min`,
+  `pattern-view-sweep-soft-share`, `reduce-duration-floor`, `role-dismiss`,
+  `role-emphasis`, `role-enter`, `role-exit`, `role-move`, `scale-emphasis`,
+  `scale-enter`, `scale-press`, `scale-subtle`, `soft-edge`, `spring-bouncy`,
+  `spring-gentle`, `spring-settle`, `spring-snap`, `stagger-step-01`,
+  `stagger-step-02`, `stagger-step-03`, `stagger-step-04`, `stagger-step-05`,
+  `stagger-step-06`, `stagger-step-07`, `stagger-step-08`, `stagger-step-09`,
+  `stagger-step-10`
 - `proposed` (5): `distance-sm`, `pattern-axial-default`,
   `pattern-relayout-distance-steps`, `pattern-relayout-page-cap`,
   `pattern-snap-surface`

@@ -73,3 +73,62 @@ export const Panels = {
     );
   },
 };
+
+const VARIANTS: {
+  label: string;
+  fit: 'content' | 'largest';
+  axis: 'x' | 'y';
+  travel: 'with' | 'against';
+}[] = [
+  { label: 'Default', fit: 'content', axis: 'x', travel: 'with' },
+  { label: 'fit="largest"', fit: 'largest', axis: 'x', travel: 'with' },
+  { label: 'axis="y"', fit: 'content', axis: 'y', travel: 'with' },
+  { label: 'travel="against"', fit: 'content', axis: 'x', travel: 'against' },
+];
+
+/** One switcher drives four panels, each with one option changed from the default. */
+export const Options = {
+  render: function OptionsStory() {
+    const [selected, setSelected] = useState(0);
+    return (
+      <div style={{ display: 'grid', gap: 16 }}>
+        <ContentSwitcher
+          aria-label="Project"
+          selectedIndex={selected}
+          onChange={({ index }) => setSelected(index ?? 0)}>
+          {PANELS.map((p) => (
+            <Switch key={p.name} name={p.name} text={p.name} />
+          ))}
+        </ContentSwitcher>
+        <div
+          style={{
+            display: 'grid',
+            gap: 16,
+            alignItems: 'start',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          }}>
+          {VARIANTS.map(({ label, ...options }) => (
+            <div key={label} style={{ display: 'grid', gap: 4 }}>
+              <code style={{ fontSize: 12 }}>{label}</code>
+              <SelectionPanels
+                selectedIndex={selected}
+                {...options}
+                className="story-panels">
+                {PANELS.map((p) => (
+                  <p key={p.name} style={{ margin: 0, padding: 12 }}>
+                    {p.body}
+                  </p>
+                ))}
+              </SelectionPanels>
+            </div>
+          ))}
+        </div>
+        <style>
+          {
+            '.story-panels { border: 1px solid var(--cds-border-subtle); background: var(--cds-layer-01); }'
+          }
+        </style>
+      </div>
+    );
+  },
+};

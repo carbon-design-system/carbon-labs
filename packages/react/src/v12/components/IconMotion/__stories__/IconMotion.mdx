@@ -5,23 +5,23 @@ import * as IconMotionStories from './IconMotion.stories.tsx';
 
 # IconMotion
 
-Makes the motion icons follow the kit's reduced motion. Without it, a motion
-icon looks only at its own `animated` prop, the nearest `MotionIconProvider`
-and the OS, so a `MotionProvider level="reduced"` would leave icons moving.
-
-- `FollowKitMotion` wraps its children in a `MotionIconProvider` set from the
-  nearest `MotionProvider`'s level, else the OS. Put it inside each
-  `MotionProvider` that sets a level. An icon's own `animated` still wins.
-- `useIconAnimated()` returns the same boolean, for a component that passes
-  `animated` to an icon it draws.
+Makes the motion icons follow the kit's reduced motion. Without it, icons follow
+only their own setting and the OS, so a reduced kit level leaves them moving.
 
 <Canvas of={IconMotionStories.Default} />
 
+## Usage
+
+- `FollowKitMotion` sets the icons inside from the nearest `MotionProvider`'s
+  level, else the OS. Put it inside each `MotionProvider` that sets a level. An
+  icon's own `animated` still wins.
+- `useIconAnimated()` returns the same boolean, for a component that passes
+  `animated` to an icon it draws.
+
 ## Reduced motion
 
-Under the OS setting, icons use the motion icons' reduced mode: the rest
-shape, with changes at once. Under a reduced level while the OS does not
-reduce, icons draw still.
+Under the OS setting, icons show their rest shape and change at once. Under a
+reduced kit level alone, icons draw still.
 
 ## Props
 

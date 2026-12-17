@@ -1102,8 +1102,8 @@ $sel: --cds-motion-selection;
 /* The snap's container model (motion-core snap: the
    container scales from a point by the cursor):
    the surface draws nothing itself. Its first child, the frame
-   (`.sel__tip-frame`, `SNAP_FRAME`), is the container — the inverse fill and
-   the radius — and grows from the cursor as true geometry while the surface
+   (`.sel__tip-frame`, `SNAP_FRAME`), is the container — the fill and the
+   radius — and grows from the cursor as true geometry while the surface
    clips to it; the text (`.sel__tip-text`, the surface's other child) never
    scales, it only translates on one axis (or holds still, `content:
    'mask'`). `isolation` keeps the frame's `z-index: -1` inside the surface. */
@@ -1131,7 +1131,9 @@ $sel: --cds-motion-selection;
      checkbox's box stays a 2px mark. Every tooltip: the label, a description, a
      definition, the content switcher's and the toolbar's. */
   border-radius: corners.$small;
-  color: theme.$text-inverse;
+  /* The toggletip's colors: the tooltip is a zone in the opposite theme
+     (tipTheme.ts), so this is that theme's text. */
+  color: theme.$text-primary;
   inline-size: max-content;
   /* createTooltip places the box's top-left (the side, the alignment and the
      4px gap, `$spacing-02`, are all in its arithmetic), so nothing here offsets it. Its width
@@ -1166,14 +1168,21 @@ $sel: --cds-motion-selection;
   }
 }
 
+/* The zone's class paints the page's background on its element: the tooltip
+   paints only its frame. */
+.sel__tip[class*='cds--'] {
+  background: transparent;
+}
+
 /* The container: behind the text, the surface's whole box at rest; the snap
-   moves its insets (never a scale, so the radius stays 4px on every frame). */
+   moves its insets (never a scale, so the radius stays 4px on every frame).
+   Its fill is the toggletip's: the floating surface in the opposite theme. */
 .sel__tip-frame {
   position: absolute;
   z-index: -1;
   box-sizing: border-box;
   border-radius: inherit;
-  background: theme.$background-inverse;
+  background: var(--cds-surface, #{theme.$layer});
   inset: 0;
 }
 
@@ -1181,13 +1190,14 @@ $sel: --cds-motion-selection;
    color on the container, inside its box — it grows with the frame as
    geometry, so it stays 1px on every frame. Off by default. */
 .sel__tip--outline > .sel__tip-frame {
-  /* The hairline is the INVERSE surface's own: one gray step from its fill
-     toward its text (white theme #393939 → ~#525252; g100 #f4f4f4 →
-     ~#e0e0e0), as the opposite theme's `$border-subtle` sits on its layer.
-     The page's `$border-subtle` here would draw a near-white ring round a
-     dark tooltip. */
+  /* The hairline is the tooltip's own theme's: one gray step from its fill
+     toward its text, as that theme's `$border-subtle` sits on its layer. */
   border: 1px solid
-    color-mix(in srgb, #{theme.$background-inverse} 88%, #{theme.$text-inverse});
+    color-mix(
+      in srgb,
+      var(--cds-surface, #{theme.$layer}) 88%,
+      #{theme.$text-primary}
+    );
 }
 
 /* The content: a block, so it can translate (an inline box can't). */
@@ -1211,7 +1221,7 @@ $sel: --cds-motion-selection;
   border: 0;
   margin: 0;
   background: transparent;
-  color: theme.$text-inverse;
+  color: theme.$text-primary;
   inset: 0 auto auto 0;
 }
 

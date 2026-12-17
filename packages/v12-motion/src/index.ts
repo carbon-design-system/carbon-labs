@@ -215,6 +215,7 @@ export {
   snapAxisClock,
   snapClocks,
   snapCollapseAxis,
+  snapContentMove,
   snapDurationMs,
   snapEaseAt,
   snapEaseBezier,
@@ -238,6 +239,7 @@ export {
   SNAP_COMPONENTS,
   snapFloating,
   snapProfileFor,
+  snapSidePanel,
 } from '@carbon-labs/motion-core';
 
 // core primitives/stagger

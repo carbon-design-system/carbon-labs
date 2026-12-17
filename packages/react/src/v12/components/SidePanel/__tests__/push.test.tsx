@@ -38,6 +38,7 @@ import {
   durationStepForDistance,
   motionTokens,
   snapAxisClock,
+  snapEaseCss,
   stepDown,
 } from '@carbon-labs/v12-motion';
 import {
@@ -1120,13 +1121,36 @@ describe('the push', () => {
           expect(close, 'the close button takes it back').toBeTruthy();
           const along = frame === 'floating' ? 'top' : 'left';
           const from = parseFloat(String(arrive!.keyframes[0]![along]));
-          expect(Math.abs(from)).toBe(8);
+          // The inset panel's own profile moves its content 16px; flush and floating keep 8px.
+          expect(Math.abs(from)).toBe(frame === 'inset' ? 16 : 8);
+          // Flush and floating panels keep the entrance's curve; the inset panel plays its own.
+          const entrance = snapEaseCss('entrance-productive');
+          if (frame === 'inset')
+            expect(arrive!.options.easing).not.toBe(entrance);
+          else expect(arrive!.options.easing).toBe(entrance);
           expect(close!.keyframes[0]![along]).toBe(`${-from}px`);
           expect(close!.keyframes[1]![along]).toBe('0px');
           expect(close!.options).toEqual(arrive!.options);
         });
       }
     }
+
+    it('moves a flush panel over an overlay 16px, and a plain flush one 8px', () => {
+      setReducedMotion(false);
+      const distance = (props: { includeOverlay?: boolean }) => {
+        played.length = 0;
+        const view = render(
+          <SidePanel open frame="flush" title="Filters" {...props} />
+        );
+        const arrive = played.find((p) =>
+          p.el.classList.contains('cds-side-panel__arrive')
+        );
+        view.unmount();
+        return Math.abs(parseFloat(String(arrive!.keyframes[0]!.left)));
+      };
+      expect(distance({ includeOverlay: true })).toBe(16);
+      expect(distance({})).toBe(8);
+    });
 
     /** The content's move and the close button's, as played. */
     const arriveAndClose = () => ({
@@ -1271,7 +1295,7 @@ describe('a contained panel: from its edge, toward the press', () => {
     return view;
   };
 
-  it('opens on both axes, at the floating profile’s start', () => {
+  it('opens on both axes, at its own profile’s start', () => {
     openFrom(null);
     const [move] = frames();
     const start = insets(move!.keyframes[0]!);

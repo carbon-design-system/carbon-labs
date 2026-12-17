@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-code-snippet-alt%400.8.0...%40carbon-labs%2Freact-code-snippet-alt%400.9.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-code-snippet-alt
+
+
+
+
+
 # [0.8.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-code-snippet-alt%400.7.0...%40carbon-labs%2Freact-code-snippet-alt%400.8.0) (2026-11-21)
 
 **Note:** Version bump only for package @carbon-labs/react-code-snippet-alt

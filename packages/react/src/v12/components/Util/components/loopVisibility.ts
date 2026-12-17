@@ -20,7 +20,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
  * entrances and exits finish as they would. Each loop is put back on the
  * start time it had (the loaders lock their loops to the document timeline),
  * so it comes back on the phase it would have had if it had never stopped:
- * neighbours stay in step, and nothing restarts visibly. A loop the
+ * neighbors stay in step, and nothing restarts visibly. A loop the
  * component changes while it is held (a new start time, a seek, a cancel)
  * is the component's again and is left alone.
  */
@@ -129,7 +129,7 @@ const isLoop = (a: Animation) => {
 };
 
 function hold(el: Element, e: Entry) {
-  // Loops the component has since dropped (cancelled) are gone; those it re-timed (a start time set
+  // Loops the component has since dropped (canceled) are gone; those it re-timed (a start time set
   // un-pauses a loop) run again, and are held anew below on their new start time.
   e.held = e.held.filter((h) => h.anim.playState === 'paused');
   const held = new Set(e.held.map((h) => h.anim));

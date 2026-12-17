@@ -126,6 +126,12 @@ control, not a fill inside a surface.
   that sits in a layer zone but paints a fill the zone doesn't should publish
   the fill it paints, not the zone's ground, so a rule or a divider on it is the
   line step off its own fill.
+- **In its own stylesheet**, the modal, the tearsheet (and its influencer) and
+  the side panel each publish the fill they paint, so a field, a divider or a
+  track inside steps off it. A tearsheet's influencer paints the quiet step off
+  the tearsheet and publishes that, so a track in it steps off the influencer,
+  not off the tearsheet's fixed ground (where it was level with the influencer's
+  fill, 1.00:1 in both themes).
 - **A surface that steps its own ground** (a quiet band inside a card, say)
   publishes the stepped fill for what is inside, a stepped ground included. A
   custom property can't read its own inherited value, so a stepped ground (a
@@ -150,11 +156,13 @@ The AppShell's chrome and canvas, a code snippet's well, the jobs tray's frame
 rule, a progress step's line, and the charts' hover marks, use grounds and
 steps. `fields-on-surface` emits the field fill, stepped off the ground, and the
 field edges for the surfaces that include it (Card, Tile, Popover, OptionsTile,
-the AppShell lift surface). Button and Tooltip read the quiet secondary fill as
-a fixed token, and no stylesheet on main takes the secondary step. Selection
-tracks, sliders, data tables, tearsheets, modals, side panels, fields and the
-other components keep their fixed fills and hairlines; each takes the steps in
-the change that adopts the API.
+the AppShell lift surface). The modal, the tearsheet and the side panel take
+them too: their fields and dividers step off the fill each paints, and their
+frames' hairlines, like the notifications panel's, are the line step off that
+fill. Button and Tooltip read the quiet secondary fill as a fixed token, and no
+stylesheet on main takes the secondary step. Selection tracks, sliders, data
+tables, fields and the other components keep their fixed fills and hairlines;
+each takes the steps in the change that adopts the API.
 
 The code well (a code snippet's, single, multi and inline) is the quiet step off
 its ground, away from the ink as a field is, and toward it where the ground

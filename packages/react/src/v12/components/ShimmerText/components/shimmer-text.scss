@@ -165,7 +165,7 @@ $width: var(--cds-shimmer-band, 160px);
   display: inline-block;
   direction: ltr;
   font-weight: calc(
-    var(--cds-shimmer-w0, 400) + var(--cds-shimmer-wd, 200) * var(--s) *
+    var(--cds-shimmer-w0, 400) + var(--cds-shimmer-wd, 100) * var(--s) *
       var(--s) * (3 - 2 * var(--s))
   );
   inline-size: var(--w);

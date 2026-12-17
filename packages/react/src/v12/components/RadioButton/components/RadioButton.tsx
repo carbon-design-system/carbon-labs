@@ -37,9 +37,10 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *              — the Checkbox's on, round. RadioTile wears the same mark
  *   hover      the rollover on the circle: off, a wash of the text color (8%);
  *              on, a toned step of the fill (86%); no press color, as the
- *              Checkbox. 1px out on hover, 1px in on press. Hovering and
- *              pressing the label plays it too (the label passes both on to
- *              its input), however the label wraps
+ *              Checkbox. 1px in on press; 1px out on hover only where
+ *              growth is opted in. Hovering and pressing the label plays
+ *              it too (the label passes both on to its input), however the
+ *              label wraps
  *   hit area   4px round the circle (24px)
  *   dot        grows from its center when chosen (half size to full, fast-02,
  *              entrance-productive, the snap's mark; 40ms after the fill, so

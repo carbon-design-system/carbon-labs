@@ -15,6 +15,7 @@ const OWN = new Set([
   'ref',
   'children',
   'size',
+  'weight',
   'animated',
   'className',
   'style',

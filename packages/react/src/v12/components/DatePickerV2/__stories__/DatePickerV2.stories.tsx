@@ -145,7 +145,7 @@ export const Range = {
   ),
 };
 
-/** The calendar in the page. The first pick grows in; each later one glides to the day picked. A neighboring month's day turns to that month, its name rolling. */
+/** The calendar in the page. The first pick grows in; each later one jumps to the day picked. A neighboring month's day turns to that month, its name rolling. */
 export const Inline = {
   render: () => (
     <div style={{ ...row, paddingBlockEnd: 32 }}>

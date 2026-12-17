@@ -11,7 +11,7 @@
 @use '@carbon/react/scss/type' as *;
 
 /* StatusIndicator — `StatusIndicator.tsx`. A status mark and its label: the
- * mark's colour and shape both carry the status. */
+ * mark's color and shape both carry the status. */
 
 .cds-status-indicator {
   @include type-style('body-compact-01');

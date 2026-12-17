@@ -515,3 +515,12 @@ $ease: var(--cds-motion-easing-standard-productive);
     --cds-trigger-inset: 3px;
   }
 }
+
+/* Forced colors drops box-shadow, so the frame's hairline is drawn as an outline
+   (inside the box, so nothing moves). An unoutlined menu keeps none. */
+@media (forced-colors: active) {
+  .cds-menu:not(.cds-menu--no-outline) .cds-menu__frame {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

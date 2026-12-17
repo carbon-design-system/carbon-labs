@@ -23,7 +23,7 @@ interface Anim {
   frames: Keyframe[];
   timing: KeyframeAnimationOptions;
   startTime: number | null;
-  cancelled: boolean;
+  canceled: boolean;
 }
 
 class FakeSvg {
@@ -52,7 +52,7 @@ class FakeSvg {
     return child;
   }
   animate(frames: Keyframe[], timing: KeyframeAnimationOptions) {
-    const record: Anim = { frames, timing, startTime: null, cancelled: false };
+    const record: Anim = { frames, timing, startTime: null, canceled: false };
     this.anims.push(record);
     return {
       get startTime() {
@@ -64,13 +64,13 @@ class FakeSvg {
       effect: { updateTiming: () => {} },
       onfinish: null,
       cancel: () => {
-        record.cancelled = true;
+        record.canceled = true;
       },
     };
   }
   /** The animations still running. */
   get live() {
-    return this.anims.filter((a) => !a.cancelled);
+    return this.anims.filter((a) => !a.canceled);
   }
 }
 

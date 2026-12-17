@@ -136,7 +136,7 @@ describe('tearsheetContentClock', () => {
   it('sets contentIn just after the sheet’s entrance clock', () => {
     const base = tearsheetSnapProfile();
     const withClock = tearsheetContentClock(base, null, { x: 400, y: 600 });
-    // Just after the sheet's entrance clock (the library's page cap, 300ms): 280ms.
+    // Just after the sheet's entrance clock: 280ms.
     expect(withClock.contentIn).toBe(280);
   });
 });

@@ -104,7 +104,7 @@ import './tearsheet.scss';
  *            over the whole total, and the width leading, done at Axial's
  *            share of it (the longer clock in the direction
  *            of entrance); the total on the snap's page cap (`page: true`:
- *            moderate-02 in, however tall the page; `tearsheetProfileOn`). Its
+ *            moderate-03 in, however tall the page; `tearsheetProfileOn`). Its
  *            content rides up with it along the height, Axial's long axis
  *            (the profile names no `contentAxis`), from the entrance's first
  *            frame, landing just after its longest axis clock
@@ -112,7 +112,7 @@ import './tearsheet.scss';
  *            `tearsheetContentClock`). The sliver guard both ways (`sliver: true`)
  *   leave    the snap's collapse, its top edge back down to the bottom at
  *            full width, on the snap's exit rule: one step faster than the
- *            entrance (moderate-01 on the page cap); its content held still,
+ *            entrance (moderate-02 on the page cap); its content held still,
  *            the clip passing over it (`tearsheetExitProfile`). Square at the
  *            bottom on every frame
  *   recede   the page behind draws back to depth (`DEPTH.recedeScale`, 98%)
@@ -242,7 +242,7 @@ export function tearsheetSnapProfile(): SnapProfile {
   };
 }
 
-/** Axial's clocks for `el`, on the snap's page cap (the profile's `page`): moderate-02 in and one
+/** Axial's clocks for `el`, on the snap's page cap (the profile's `page`): moderate-03 in and one
  * step faster out, however tall the page; each axis by its share. */
 export function tearsheetProfileOn(
   p: SnapProfile,

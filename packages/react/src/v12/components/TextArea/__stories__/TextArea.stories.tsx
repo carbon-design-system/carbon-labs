@@ -7,6 +7,7 @@
 
 import React, { useState } from 'react';
 import { Button } from '@carbon-labs/react-button';
+import { ThemeZone } from '@carbon-labs/react-theme-zone';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import { TextArea, TextAreaSkeleton } from '../index';
 import type { TextAreaProps, TextAreaSize } from '../index';
@@ -348,6 +349,59 @@ export const AiFill = {
           />
         </div>
       </div>
+    );
+  },
+};
+
+const aiLookCss = `
+.ta-ai-look__zone { display: grid; gap: 32px; padding: 24px; background: var(--cds-background); }
+.ta-ai-look__name { margin: 0 0 8px; color: var(--cds-text-secondary); font-size: 12px; }
+`;
+
+/** The AI fill's look, in light and dark: a filled value on the toned field; an edited one, which is the regular field again; and a typed one. Hover, press or focus a filled field: its outline steps through the same blue. Edit the filled one and it fades to the regular field; undo the edit and the tone returns. */
+export const AiFillLook = {
+  render: function AiFillLookStory() {
+    const fields = [
+      { key: 'filled', name: 'Filled', aiState: 'filled' as const },
+      {
+        key: 'edited',
+        name: 'Edited after the fill',
+        aiState: 'edited' as const,
+      },
+      { key: 'typed', name: 'Typed', aiState: undefined },
+    ];
+    return (
+      <>
+        <style>{aiLookCss}</style>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 360px))',
+          }}>
+          {(['light', 'dark'] as const).map((theme) => (
+            <ThemeZone key={theme} theme={theme} className="ta-ai-look__zone">
+              {fields.map(({ key, name, aiState }) => (
+                <div key={key}>
+                  <p className="ta-ai-look__name">{name}</p>
+                  <TextArea
+                    id={`ta-ai-look-${theme}-${key}`}
+                    labelText="Description"
+                    helperText="Shown on the project page"
+                    defaultValue={
+                      key === 'edited'
+                        ? `${SUGGESTION} Updated weekly.`
+                        : SUGGESTION
+                    }
+                    aiState={aiState}
+                    onRevert={aiState ? () => {} : undefined}
+                    rows={2}
+                  />
+                </div>
+              ))}
+            </ThemeZone>
+          ))}
+        </div>
+      </>
     );
   },
 };

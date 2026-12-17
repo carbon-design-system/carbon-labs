@@ -22,7 +22,7 @@ import { createLoadingGate, type LoadingView } from './gate';
  *              pretend work too). Reduced motion doesn't change them
  *
  * With both timings 0 (the defaults), `show` is `active` and `settled` is
- * `!active`, in the same render: v11's behaviour, with no extra frame.
+ * `!active`, in the same render: v11's behavior, with no extra frame.
  * ========================================================================== */
 
 export interface LoadingGateTimings {

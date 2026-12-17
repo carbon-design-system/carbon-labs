@@ -52,11 +52,14 @@ export default {
         'toast',
       ],
       reduced: {
+        'floating-snap': 'shorter-clock',
         retarget: 'at-once',
+        'status-hand-off': 'at-once',
         'list-arrival': 'at-once',
         'place-shut': 'at-once',
         'status-mark': 'at-once',
         'count-roll': 'shorter-clock',
+        toast: 'shorter-clock',
       },
       states: ['closed', 'open'],
     },
@@ -164,7 +167,7 @@ function useJobs(initial: () => SimJob[]) {
   const add = (...more: SimJob[]) => setJobs((js) => [...more, ...js]);
   const cancel = (j: Job) =>
     setJobs((js) =>
-      js.map((x) => (x.id === j.id ? { ...x, status: 'cancelled' } : x))
+      js.map((x) => (x.id === j.id ? { ...x, status: 'canceled' } : x))
     );
   // A retry starts a new run, and this one succeeds.
   const retry = (j: Job) =>
@@ -185,12 +188,20 @@ function useJobs(initial: () => SimJob[]) {
   return { jobs, setJobs, add, cancel, retry, clearFinished };
 }
 
-/** Room below the header, so the tray never clips. */
-const stage = {
+/** Room below the header, so the tray never clips: as tall as the story's frame. */
+const stage = (minBlockSize: number) => ({
   display: 'grid',
   gap: 16,
   alignContent: 'start',
-  minBlockSize: 560,
+  minBlockSize,
+});
+
+/** Where the stories put their toasts: top right, under the header, as the stack's own docs say. */
+const toastPlace = {
+  position: 'absolute' as const,
+  insetBlockStart: 56,
+  insetInlineEnd: 16,
+  zIndex: 1,
 };
 
 const header = {
@@ -244,6 +255,11 @@ function Trigger({
   );
 }
 
+/** How tall each story's frame is in the review app: the tray (about 410px) and the header under it, or the toasts, or the small tray. */
+const DEFAULT_HEIGHT = 470;
+const TOASTS_HEIGHT = 260;
+const EMPTY_HEIGHT = 300;
+
 type TrayArgs = Omit<JobsTrayProps, 'jobs' | 'open' | 'triggerButtonRef'>;
 
 /**
@@ -254,6 +270,7 @@ type TrayArgs = Omit<JobsTrayProps, 'jobs' | 'open' | 'triggerButtonRef'>;
  * shows a quiet toast.
  */
 export const Default = {
+  parameters: { v12: { frameHeight: DEFAULT_HEIGHT } },
   args: {
     title: 'Background jobs',
     emptyText: 'No background jobs',
@@ -288,33 +305,35 @@ export const Default = {
       add(job(title, description, { rate: 5 + (nextJob % 4) * 3 }));
     };
     return (
-      <ToastStack>
-        <div style={stage}>
-          <div style={header}>
-            <Trigger
+      <div style={{ position: 'relative' }}>
+        <ToastStack style={toastPlace}>
+          <div style={stage(DEFAULT_HEIGHT)}>
+            <div style={header}>
+              <Trigger
+                jobs={jobs}
+                open={open}
+                onToggle={() => setOpen((o) => !o)}
+                triggerRef={trigger}
+              />
+            </div>
+            <div style={row}>
+              <Button size="sm" variant="outlined" onClick={more}>
+                Add a job
+              </Button>
+            </div>
+            <JobsTray
+              {...args}
               jobs={jobs}
               open={open}
-              onToggle={() => setOpen((o) => !o)}
-              triggerRef={trigger}
+              triggerButtonRef={trigger}
+              onClickOutside={() => setOpen(false)}
+              onCancel={cancel}
+              onRetry={retry}
+              onClearFinished={clearFinished}
             />
           </div>
-          <div style={row}>
-            <Button size="sm" variant="outlined" onClick={more}>
-              Add a job
-            </Button>
-          </div>
-          <JobsTray
-            {...args}
-            jobs={jobs}
-            open={open}
-            triggerButtonRef={trigger}
-            onClickOutside={() => setOpen(false)}
-            onCancel={cancel}
-            onRetry={retry}
-            onClearFinished={clearFinished}
-          />
-        </div>
-      </ToastStack>
+        </ToastStack>
+      </div>
     );
   },
 };
@@ -325,102 +344,108 @@ export const Default = {
  * Retry it from the tray and its next end may toast again.
  */
 export const Toasts = {
+  parameters: { v12: { frameHeight: TOASTS_HEIGHT } },
   render: function ToastsStory() {
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
     const { jobs, add, cancel, retry, clearFinished } = useJobs(() => []);
     return (
-      <ToastStack>
-        <div style={stage}>
-          <div style={header}>
-            <Trigger
+      <div style={{ position: 'relative' }}>
+        <ToastStack style={toastPlace}>
+          <div style={stage(TOASTS_HEIGHT)}>
+            <div style={header}>
+              <Trigger
+                jobs={jobs}
+                open={open}
+                onToggle={() => setOpen((o) => !o)}
+                triggerRef={trigger}
+              />
+            </div>
+            <div style={row}>
+              <Button
+                size="sm"
+                variant="outlined"
+                onClick={() =>
+                  add(
+                    job('Back up workspace', 'To the archive', { rate: 14 }),
+                    job('Import contacts.csv', '2,400 rows', {
+                      rate: 10,
+                      failAt: 70,
+                      failError: 'Row 812 has no email address.',
+                    })
+                  )
+                }>
+                Start two jobs
+              </Button>
+            </div>
+            <JobsTray
               jobs={jobs}
               open={open}
-              onToggle={() => setOpen((o) => !o)}
-              triggerRef={trigger}
+              triggerButtonRef={trigger}
+              onClickOutside={() => setOpen(false)}
+              onCancel={cancel}
+              onRetry={retry}
+              onClearFinished={clearFinished}
             />
           </div>
-          <div style={row}>
-            <Button
-              size="sm"
-              variant="outlined"
-              onClick={() =>
-                add(
-                  job('Back up workspace', 'To the archive', { rate: 14 }),
-                  job('Import contacts.csv', '2,400 rows', {
-                    rate: 10,
-                    failAt: 70,
-                    failError: 'Row 812 has no email address.',
-                  })
-                )
-              }>
-              Start two jobs
-            </Button>
-          </div>
-          <JobsTray
-            jobs={jobs}
-            open={open}
-            triggerButtonRef={trigger}
-            onClickOutside={() => setOpen(false)}
-            onCancel={cancel}
-            onRetry={retry}
-            onClearFinished={clearFinished}
-          />
-        </div>
-      </ToastStack>
+        </ToastStack>
+      </div>
     );
   },
 };
 
 /** No jobs: the tray shows its empty text. Clear finished brings it back in once the places have shut. */
 export const Empty = {
+  parameters: { v12: { frameHeight: EMPTY_HEIGHT } },
   render: function EmptyStory() {
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
     const { jobs, setJobs, cancel, retry, clearFinished } = useJobs(() => []);
     return (
-      <ToastStack>
-        <div style={stage}>
-          <div style={header}>
-            <Trigger
+      <div style={{ position: 'relative' }}>
+        <ToastStack style={toastPlace}>
+          <div style={stage(EMPTY_HEIGHT)}>
+            <div style={header}>
+              <Trigger
+                jobs={jobs}
+                open={open}
+                onToggle={() => setOpen((o) => !o)}
+                triggerRef={trigger}
+              />
+            </div>
+            <div style={row}>
+              <Button
+                size="sm"
+                variant="outlined"
+                onClick={() =>
+                  setJobs([
+                    job('Resize images', '48 files', {
+                      status: 'finished',
+                      progress: 100,
+                    }),
+                    job('Publish draft', 'To the test environment', {
+                      status: 'failed',
+                      progress: 40,
+                      error: 'The server did not respond.',
+                    }),
+                  ])
+                }>
+                Add two ended jobs
+              </Button>
+            </div>
+            <JobsTray
               jobs={jobs}
               open={open}
-              onToggle={() => setOpen((o) => !o)}
-              triggerRef={trigger}
+              triggerButtonRef={trigger}
+              onClickOutside={() => setOpen(false)}
+              onCancel={cancel}
+              onRetry={retry}
+              onClearFinished={clearFinished}
+              toast={false}
             />
           </div>
-          <div style={row}>
-            <Button
-              size="sm"
-              variant="outlined"
-              onClick={() =>
-                setJobs([
-                  job('Resize images', '48 files', {
-                    status: 'finished',
-                    progress: 100,
-                  }),
-                  job('Publish draft', 'To the test environment', {
-                    status: 'failed',
-                    progress: 40,
-                    error: 'The server did not respond.',
-                  }),
-                ])
-              }>
-              Add two ended jobs
-            </Button>
-          </div>
-          <JobsTray
-            jobs={jobs}
-            open={open}
-            triggerButtonRef={trigger}
-            onClickOutside={() => setOpen(false)}
-            onCancel={cancel}
-            onRetry={retry}
-            onClearFinished={clearFinished}
-            toast={false}
-          />
-        </div>
-      </ToastStack>
+        </ToastStack>
+      </div>
     );
   },
 };
@@ -438,9 +463,10 @@ const ERROR: Job[] = [
 
 /** The trigger's face at each size: none, pending with its count, success and error. */
 export const Indicator = {
+  parameters: { v12: { frameHeight: 'content' } },
   name: 'JobsTrayIndicator',
   render: () => (
-    <div style={{ display: 'grid', gap: 24 }}>
+    <div style={{ display: 'grid', gap: 24, padding: 16 }}>
       {SIZES.map((size) => (
         <div key={size} style={{ ...row, gap: 32 }}>
           <JobsTrayIndicator size={size} jobs={[]} />
@@ -455,13 +481,14 @@ export const Indicator = {
 
 /** The trigger as jobs change: the count rolls, and the mark goes from pending to how the jobs ended. */
 export const IndicatorChanges = {
+  parameters: { v12: { frameHeight: 'content' } },
   name: 'JobsTrayIndicator changes',
   render: function IndicatorStory() {
     const [jobs, setJobs] = useState<Job[]>([]);
     const set = (...statuses: Job['status'][]) =>
       setJobs(statuses.map((status, i) => ({ id: `${i}`, title: '', status })));
     return (
-      <div style={{ display: 'grid', gap: 16 }}>
+      <div style={{ display: 'grid', gap: 16, padding: 16 }}>
         <JobsTrayIndicator size={32} jobs={jobs} />
         <div style={row}>
           <Button size="sm" variant="outlined" onClick={() => set('running')}>

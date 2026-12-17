@@ -140,9 +140,11 @@ export function useSkeletonReveal(
         setPhase('unload');
         setFromStart(phase === 'loaded');
       }
-    } else if (phase === 'unload' && !layoutTx) {
+    } else if (phase === 'unload' && !layoutTx && !group) {
       // Data back mid-return turns round — unless a layout transaction covers
       // it: then the return keeps going, and turns round at the end (below).
+      // Under a wave root it turns round with the page's window (the effect
+      // below), so arrivals within it reveal together.
       setPhase('handoff');
       setFromStart(false);
     } else if (!group && phase === 'loading' && !layoutTx) {
@@ -176,13 +178,30 @@ export function useSkeletonReveal(
       deferToken.current = null;
       return;
     }
-    if (phaseRef.current !== 'loading' || pending.current) return;
+    if (pending.current) return;
     const go = () => {
       pending.current = null;
       setPhase('handoff');
       setFromStart(true);
       setRevealKey((k) => k + 1);
     };
+    // Data back mid-return, under a wave root: the return keeps going until
+    // the page's window closes, then turns round from where it is; a return
+    // that finished meanwhile reveals from the skeleton.
+    if (phaseRef.current === 'unload') {
+      if (!group || layoutTx) return;
+      const turn = () => {
+        pending.current = null;
+        if (phaseRef.current === 'unload') {
+          setPhase('handoff');
+          setFromStart(false);
+        } else if (phaseRef.current === 'loading') go();
+      };
+      pending.current = turn;
+      group.land(turn);
+      return;
+    }
+    if (phaseRef.current !== 'loading') return;
     // Alone: as soon as no layout transaction covers it (this runs again when one ends).
     if (!group) {
       if (!layoutTx) go();

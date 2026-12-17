@@ -127,6 +127,12 @@ control, not a fill inside a surface.
   zone but paints a fill the zone doesn't should publish the fill it paints, not
   the zone's ground, so a rule or a divider on it is the line step off its own
   fill.
+- **In its own stylesheet**, the modal, the tearsheet (and its influencer) and
+  the side panel each publish the fill they paint, so a field, a divider or a
+  track inside steps off it. A tearsheet's influencer paints the quiet step off
+  the tearsheet and publishes that, so a track in it steps off the influencer,
+  not off the tearsheet's fixed ground (where it was level with the influencer's
+  fill, 1.00:1 in both themes).
 - **A surface that steps its own ground** (a quiet band inside a card, say)
   publishes the stepped fill for what is inside, a stepped ground included. A
   custom property can't read its own inherited value, so a stepped ground (a
@@ -143,10 +149,12 @@ control, not a fill inside a surface.
 - **A track** that paints a fill (a selection track) is a ground of its own, so
   what sits on it, a selector or a divider, steps off the track. A frame that
   paints no track publishes none.
+- **The code snippet's well**, for the code and the buttons in it.
 
 ## What takes it today
 
-The AppShell's chrome and canvas, and the charts' hover marks, use grounds and
+The AppShell's chrome and canvas, a code snippet's well, the jobs tray's frame
+rule, a progress step's line, and the charts' hover marks, use grounds and
 steps. `fields-on-surface` emits the field fill, stepped off the ground, and the
 field edges for the surfaces that include it (Card, Tile, Popover, OptionsTile,
 the AppShell lift surface). Beyond them:
@@ -173,12 +181,21 @@ the AppShell lift surface). Beyond them:
   off toward the ink, and its band hairline and item rules are the line step; a
   structured list's row rule is the line step;
 - a divider in a card, a tile and an options tile is the line step off the fill
-  each publishes.
+  each publishes;
+- the modal, the tearsheet and the side panel: their fields and dividers step
+  off the fill each paints, and their frames' hairlines, and the notifications
+  panel's, are the line step off that fill.
 
 Button reads the quiet secondary fill as a fixed token. The other selection
-tracks, data tables, tearsheets, modals, side panels and the other components
-keep their fixed fills and hairlines; each takes the steps in the change that
-adopts the API.
+tracks, data tables, fields and the other components keep their fixed fills and
+hairlines; each takes the steps in the change that adopts the API.
+
+The code well (a code snippet's, single, multi and inline) is the quiet step off
+its ground, away from the ink as a field is, and toward it where the ground
+leaves no room, as the v12 dark page: darker on the light page, card and modal,
+lighter on the dark page, darker again on a dark card or modal. The fixed fill
+is 1.04 to 1.33:1 off its ground. The copy button's hover and press, and the
+inline snippet's hover, step off the well as before.
 
 ## The gray family
 

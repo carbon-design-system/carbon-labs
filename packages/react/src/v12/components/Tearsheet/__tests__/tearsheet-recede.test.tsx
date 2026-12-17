@@ -51,7 +51,7 @@ function spyDimFades() {
   return { fades, restore: () => spy.mockRestore() };
 }
 
-describe('Tearsheet: the page behind it recedes on the clock the snap plays', () => {
+describe('Tearsheet: the dim fades in on the enter role and out on the clock the snap plays', () => {
   beforeEach(() => setReducedMotion(false));
   afterEach(() => {
     setReducedMotion(true);
@@ -59,11 +59,12 @@ describe('Tearsheet: the page behind it recedes on the clock the snap plays', ()
     delete (HTMLElement.prototype as Partial<HTMLElement>).offsetHeight;
   });
 
-  // The profile's own steps say 160ms out (220ms on the taller page); the snap plays 220ms
-  // (300ms): the dim, blur and page scale must end when the sheet does.
+  // The dim goes in on the shared backdrop's enter role (160ms, whatever the sheet's clock) and
+  // clears out on the clock the snap plays (220ms, however tall the page: the profile caps the
+  // page), so it never ends before the sheet does.
   for (const [h, inMs, outMs] of [
-    [852, 300, 220],
-    [952, 400, 300],
+    [852, 160, 220],
+    [952, 160, 220],
   ]) {
     it(`dims in over ${inMs}ms and out over ${outMs}ms on a ${h}px sheet`, () => {
       sized(h);

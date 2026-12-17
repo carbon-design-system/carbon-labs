@@ -17,7 +17,7 @@
   },
   "AreaChart": {
     "raw": 35272,
-    "gzip": 13953
+    "gzip": 13954
   },
   "BarChart": {
     "raw": 31533,
@@ -38,6 +38,10 @@
   "Charts": {
     "raw": 40178,
     "gzip": 15359
+  },
+  "Charts:plot": {
+    "raw": 47216,
+    "gzip": 17876
   },
   "Charts:runtime": {
     "raw": 470336,
@@ -68,8 +72,8 @@
     "gzip": 1919
   },
   "CodeSnippet": {
-    "raw": 6832,
-    "gzip": 2980
+    "raw": 6833,
+    "gzip": 2984
   },
   "CodeSnippetAlt": {
     "raw": 4560,
@@ -136,8 +140,8 @@
     "gzip": 1996
   },
   "Feedback": {
-    "raw": 45778,
-    "gzip": 16115
+    "raw": 47423,
+    "gzip": 16784
   },
   "FileChip": {
     "raw": 4759,
@@ -176,8 +180,8 @@
     "gzip": 3768
   },
   "JobsTray": {
-    "raw": 9296,
-    "gzip": 3591
+    "raw": 9703,
+    "gzip": 3770
   },
   "JumpTo": {
     "raw": 11802,
@@ -220,12 +224,12 @@
     "gzip": 10603
   },
   "Modal": {
-    "raw": 27161,
-    "gzip": 10445
+    "raw": 27227,
+    "gzip": 10468
   },
   "MotionIcons": {
-    "raw": 96128,
-    "gzip": 32071
+    "raw": 96972,
+    "gzip": 32432
   },
   "Notification": {
     "raw": 29327,
@@ -233,7 +237,7 @@
   },
   "NotificationsPanel": {
     "raw": 17653,
-    "gzip": 6592
+    "gzip": 6590
   },
   "NumberInput": {
     "raw": 15470,
@@ -260,8 +264,8 @@
     "gzip": 8057
   },
   "Processing": {
-    "raw": 14888,
-    "gzip": 6503
+    "raw": 24788,
+    "gzip": 10190
   },
   "ProgressBar": {
     "raw": 7291,
@@ -336,8 +340,8 @@
     "gzip": 14247
   },
   "SidePanel": {
-    "raw": 11516,
-    "gzip": 4574
+    "raw": 18632,
+    "gzip": 7480
   },
   "Slider": {
     "raw": 33723,
@@ -380,8 +384,8 @@
     "gzip": 5012
   },
   "Tearsheet": {
-    "raw": 12291,
-    "gzip": 4877
+    "raw": 12275,
+    "gzip": 4818
   },
   "TextArea": {
     "raw": 10087,

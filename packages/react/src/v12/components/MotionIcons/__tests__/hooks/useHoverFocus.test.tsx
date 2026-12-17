@@ -150,7 +150,9 @@ describe('useHover · a bare icon gets no focus listener on its svg', () => {
     ([n, C]) =>
       /^[A-Z]/.test(n) &&
       n !== 'MotionIconProvider' &&
-      (typeof C === 'function' || (typeof C === 'object' && C !== null))
+      (typeof C === 'function' ||
+        // An object: a forwardRef, not a context (IconStillInPlace).
+        (typeof C === 'object' && C !== null && !('Provider' in C)))
   );
 
   it('every exported icon, rendered bare', () => {

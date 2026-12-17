@@ -463,12 +463,12 @@ export function ProgressIndicator({
           '.cds-progress-step__button'
         )
       );
-      const centres = buttons.map((b) => {
+      const centers = buttons.map((b) => {
         const r = sel.rectOf(b);
         return verticalRef.current ? (r.t + r.b) / 2 : (r.l + r.r) / 2;
       });
       pressing.current = { from: at };
-      sel.reach(el, reachForLength(pitchAt(centres, index)));
+      sel.reach(el, reachForLength(pitchAt(centers, index)));
     },
     release() {
       if (!pressing.current) return;

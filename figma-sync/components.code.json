@@ -45,9 +45,7 @@
       "title": "V12/AboutModal",
       "stories": [
         "v12-aboutmodal--default",
-        "v12-aboutmodal--with-links",
-        "v12-aboutmodal--legal-text",
-        "v12-aboutmodal--with-tabs"
+        "v12-aboutmodal--variants"
       ],
       "docs": "v12-aboutmodal--overview",
       "props": {
@@ -2129,7 +2127,9 @@
         "copy": "at-once",
         "rollover": "at-once"
       },
-      "departures": [],
+      "departures": [
+        "proposal: api: code-snippet-textbox-name"
+      ],
       "stateColors": [
         {
           "file": "packages/react/src/v12/components/CodeSnippet/components/code-snippet.scss",
@@ -4191,7 +4191,6 @@
       "title": "V12/FullPageError",
       "stories": [
         "v12-fullpageerror--default",
-        "v12-fullpageerror--forbidden",
         "v12-fullpageerror--swap"
       ],
       "docs": "v12-fullpageerror--overview",
@@ -4213,9 +4212,6 @@
         },
         "description": {
           "figma": "TEXT"
-        },
-        "children": {
-          "figma": "SLOT"
         }
       },
       "notMapped": [],
@@ -4544,11 +4540,14 @@
         "toast"
       ],
       "reduced": {
+        "floating-snap": "shorter-clock",
         "retarget": "at-once",
+        "status-hand-off": "at-once",
         "list-arrival": "at-once",
         "place-shut": "at-once",
         "status-mark": "at-once",
-        "count-roll": "shorter-clock"
+        "count-roll": "shorter-clock",
+        "toast": "shorter-clock"
       },
       "departures": [
         "proposal: token: surface-divider",
@@ -6066,13 +6065,10 @@
       "title": "V12/Modal",
       "stories": [
         "v12-modal--default",
-        "v12-modal--sizes",
-        "v12-modal--passive",
-        "v12-modal--danger",
+        "v12-modal--variants",
         "v12-modal--with-form",
         "v12-modal--long-content",
-        "v12-modal--composed",
-        "v12-modal--backdrop"
+        "v12-modal--composed"
       ],
       "docs": "v12-modal--overview",
       "props": {
@@ -6544,8 +6540,6 @@
       "stories": [
         "v12-notificationspanel--default",
         "v12-notificationspanel--arrivals",
-        "v12-notificationspanel--empty",
-        "v12-notificationspanel--view-all-link",
         "v12-notificationspanel--bell"
       ],
       "docs": "v12-notificationspanel--overview",
@@ -7463,7 +7457,13 @@
       },
       "title": "V12/Processing",
       "stories": [
-        "v12-processing--default"
+        "v12-processing--default",
+        "v12-processing--square-shape",
+        "v12-processing--wave",
+        "v12-processing--converge",
+        "v12-processing--converge-exit",
+        "v12-processing--small",
+        "v12-processing--sizes"
       ],
       "docs": "v12-processing--overview",
       "props": {},
@@ -7477,12 +7477,16 @@
       "motion": [
         "load-in",
         "pulse",
+        "square-shape",
+        "wave",
         "swing",
         "swing-clock",
         "spin",
         "square-s-fourth-dot",
+        "converge",
         "wiggle",
         "out",
+        "converge-exit",
         "shared-clock",
         "interruption"
       ],
@@ -9439,16 +9443,11 @@
       "title": "V12/SidePanel",
       "stories": [
         "v12-sidepanel--default",
-        "v12-sidepanel--placement",
-        "v12-sidepanel--sizes",
-        "v12-sidepanel--frames",
-        "v12-sidepanel--overlay",
-        "v12-sidepanel--slide-in",
+        "v12-sidepanel--options",
+        "v12-sidepanel--push",
         "v12-sidepanel--with-actions",
         "v12-sidepanel--multi-step",
-        "v12-sidepanel--long-content",
-        "v12-sidepanel--exits",
-        "v12-sidepanel--in-container"
+        "v12-sidepanel--long-content"
       ],
       "docs": "v12-sidepanel--overview",
       "props": {
@@ -12089,14 +12088,10 @@
       "title": "V12/Tearsheet",
       "stories": [
         "v12-tearsheet--default",
-        "v12-tearsheet--with-influencer",
+        "v12-tearsheet--variants",
         "v12-tearsheet--header-actions",
-        "v12-tearsheet--passive",
         "v12-tearsheet--stacked",
-        "v12-tearsheet--narrow",
-        "v12-tearsheet--lower",
-        "v12-tearsheet--long-content",
-        "v12-tearsheet--backdrop"
+        "v12-tearsheet--long-content"
       ],
       "docs": "v12-tearsheet--overview",
       "props": {

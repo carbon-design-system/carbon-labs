@@ -25,6 +25,7 @@ import type {
   Tone,
 } from '../status';
 import type { CarbonArt, GeoStill, Still } from '../static/index';
+import type { Weight } from './weight';
 import type { ActionSpec } from './action';
 import type { LoopSpec } from './loop';
 import type { Playback } from './animate';
@@ -297,7 +298,10 @@ export type IconSpec =
 // ── Framework-neutral props (a binding adds its own: className, style, handlers) ──
 
 export interface AnimatedIconProps {
-  size?: 16 | 20 | 24 | 32;
+  /** Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight="pictogram"`). */
+  size?: 16 | 20 | 24 | 32 | 48 | 64 | 80;
+  /** The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about its centerline; the motion is the same. */
+  weight?: Weight;
   animated?: boolean;
   'aria-label'?: string;
 }

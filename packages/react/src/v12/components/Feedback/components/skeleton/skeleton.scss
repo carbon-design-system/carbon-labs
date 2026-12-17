@@ -75,8 +75,16 @@
   }
 }
 
-/* stylelint-disable declaration-no-important -- a skeleton hides whatever the
-   slot under it draws, so its rules win over the slot's own. */
+/* A skeleton hides whatever the slot under it draws, so these rules have to win
+ * over the slot's own. They win by specificity, never by `!important` (which
+ * no consumer could override): a rule here is the slot's tallest, plus one.
+ * Measured over every skeleton story, the tallest rule that sets one of these
+ * on a run is a slot's single class (0,1,0); on a block's part, the same, and
+ * the tag's gray fill (`.cds-tag--gray:not(…)`, 0,2,0). `SkeletonOf` is
+ * `inert`, so no hover, focus or press rule of a slot matches what is under
+ * it; a `SkeletonRun` or `SkeletonLines` used on its own is only
+ * `aria-hidden`, and takes no pointer at all (`pointer-events: none`), so no
+ * hover or press rule of a slot's class matches it either. */
 
 /* SkeletonRun: one bar over a line's run of data parts (the merge rule).
  * The parts are printed unseen and size the
@@ -84,12 +92,16 @@
  * slot and its gap) too, in the line box as a SkeletonText line's. */
 .fb-skeleton-run {
   position: relative;
+  pointer-events: none;
+}
 
+/* Two classes (0,2,0), one over a slot's single class. */
+.fb-skeleton-run.fb-skeleton-run {
   /* The run carries its slot's own class (its type and line box), and that
-   * class may clip (a label's ellipsis) or colour it (a quiet second line):
+   * class may clip (a label's ellipsis) or color it (a quiet second line):
    * here neither may win. The parts are never seen, and the bar runs out
    * over the `lead`, past the run's own box. */
-  overflow: visible !important;
+  overflow: visible;
   /* …and it still shrinks as the clipped slot would (a flex item that
    * doesn't clip won't shrink below its text), so the line's geometry is
    * the loaded line's. */
@@ -98,15 +110,13 @@
 
   &,
   * {
-    background-image: none !important;
-    color: transparent !important;
-    text-decoration: none !important;
+    background-image: none;
+    color: transparent;
+    text-decoration: none;
     /* A slot painted as clipped text (a link's rollover gradient) too. */
-    -webkit-text-fill-color: transparent !important;
+    -webkit-text-fill-color: transparent;
   }
 }
-
-/* stylelint-enable declaration-no-important */
 
 .fb-skeleton-run__bar.fb-skeleton-run__bar {
   position: absolute;
@@ -478,55 +488,58 @@ table.cds--data-table.cds--data-table.cds--data-table.cds--data-table.fb-table-r
   display: contents;
 }
 
-/* stylelint-disable declaration-no-important -- as SkeletonRun's: the block
-   wins over the part's own drawing. */
-
-/* A part that is data: a block of its own box and corners. Its own drawing
- * (fill, hairline, rings, contents) gives way to the block's fill. */
+/* A part that is data: a block of its own box and corners. */
 .fb-skeleton-of [data-skeleton-part] {
   @include skeleton-block($own-radius: true);
 
-  border-color: transparent !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: transparent !important;
-  outline: none !important;
+  /* Its own drawing (fill, hairline, rings, contents) gives way to the block's
+   * fill. The attribute twice (0,3,0): one over the tallest fill a component
+   * writes on its part (the tag's gray, 0,2,0). */
+  &[data-skeleton-part] {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: transparent;
+    outline: none;
+  }
 
   > * {
-    visibility: hidden !important;
+    visibility: hidden;
   }
 
   &::before {
-    background: var(--skeleton-fill) !important;
-    box-shadow: none !important;
-    inset: 0 !important;
-    transform: none !important;
+    background: var(--skeleton-fill);
+    box-shadow: none;
+    inset: 0;
+    transform: none;
   }
 
   &::after {
-    visibility: hidden !important;
+    visibility: hidden;
   }
 }
 
 .fb-skeleton-of [data-skeleton-unseen] {
-  visibility: hidden !important;
+  visibility: hidden;
 }
 
 /* SkeletonLines: the expected text unseen, one block over the lines it wraps to. */
 .fb-skeleton-lines {
   position: relative;
   display: block;
+  pointer-events: none;
   user-select: none;
-
-  &,
-  * {
-    background-image: none !important;
-    color: transparent !important;
-    -webkit-text-fill-color: transparent !important;
-  }
 }
 
-/* stylelint-enable declaration-no-important */
+/* Two classes (0,2,0), as SkeletonRun's. */
+.fb-skeleton-lines.fb-skeleton-lines {
+  &,
+  * {
+    background-image: none;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
 
 .fb-skeleton-lines__bars {
   position: absolute;

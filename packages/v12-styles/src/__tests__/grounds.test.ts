@@ -1095,6 +1095,10 @@ const theme = (name: string) =>
     `@use '@carbon/react/scss/theme'; a { b: #{theme.${name}}; }`
   ).match(/b: (.*);/)?.[1] ?? '';
 
+/** What a stepped ground steps off: the ground it sits on (`--cds-ground-step-from`), else the fixed one. */
+const STEP_FROM =
+  'var(--cds-ground-step-from, var(--cds-ground-base, var(--cds-background, #ffffff)))';
+
 /** The step inside a relative value that wraps it (`oklch(from <step> l …)`). */
 const inner = (value: string) => lightness(value.replace(/^oklch\(from /, ''));
 
@@ -1111,6 +1115,40 @@ describe('without relative color, the fills are today’s', () => {
     expect(declared(css.relative, list, '--vtabs-fade')).toEqual(
       declared(css.relative, `${list} .sel.vtabs__track`, '--cds-ground')
     );
+  });
+
+  it("a code snippet's well is the fixed code fill, the inset quiet step off its ground with relative color", () => {
+    const css = split(
+      compile(path.join(components, 'CodeSnippet/components/code-snippet.scss'))
+    );
+    // Today's fill, wherever the grounds don't apply: the kit's code fill.
+    expect(
+      declared(css.fixed, '.cds-snippet-inline', '--cds-snippet-fill')
+    ).toEqual(['var(--cds-surface-code)']);
+    expect(declared(css.fixed, '.cds-snippet', '--cds-snippet-fill')).toEqual([
+      'var(--cds-surface-code)',
+      'var(--_snippet-well, var(--cds-surface-code))',
+    ]);
+    expect(declared(css.fixed, '.cds-snippet', 'background-color')).toEqual([
+      'var(--cds-snippet-fill)',
+    ]);
+    // In the v12 themes it reads the ground it publishes: the inset quiet step off the fixed ground.
+    expect(declared(css.fixed, '.cds-snippet', '--_snippet-well')).toEqual([
+      'var(--cds-ground)',
+    ]);
+    expect(declared(css.fixed, '.cds-snippet', '--cds-ground')).toEqual([
+      'var(--cds-surface-code)',
+    ]);
+    const [well, ...more] = declared(
+      css.relative,
+      '.cds-snippet',
+      '--cds-ground'
+    );
+    expect(more).toEqual([]);
+    expect(lightness(well)).toBe(INSET);
+    expect(well).toContain(`oklab(from ${STEP_FROM}`);
+    // Not a field's own rule: it paints nothing but the well.
+    expect(css.relative).not.toContain('--cds-surface-code');
   });
 
   it("the toggle's off track is the fixed step per ground", () => {
@@ -1167,6 +1205,149 @@ describe('without relative color, the fills are today’s', () => {
       ).toEqual(EDGES('surface'));
     });
   }
+
+  it("a tearsheet's influencer is the fixed raised step, the quiet step off the tearsheet with relative color", () => {
+    const css = split(
+      compile(path.join(components, 'Tearsheet/components/tearsheet.scss'))
+    );
+    const influencer = '.cds-tearsheet__influencer';
+    expect(declared(css.fixed, influencer, 'background-color')).toEqual([
+      `var(--cds-surface-raised, ${theme('$layer-02')})`,
+    ]);
+    const [step] = declared(css.relative, influencer, 'background-color');
+    expect(lightness(step)).toBe(EXPR.quiet);
+    expect(step).toContain('oklab(from var(--cds-ground-base');
+  });
+
+  it("the side panel's fields take the same fill and edges, from its own stylesheet", () => {
+    const css = split(
+      compile(path.join(components, 'SidePanel/components/side-panel.scss'))
+    );
+    expect(declared(css.fixed, '.cds-side-panel', '--cds-field-fill')).toEqual([
+      'var(--cds-surface-field)',
+    ]);
+    expect(
+      lightness(
+        declared(css.relative, '.cds-side-panel', '--cds-field-fill')[0]
+      )
+    ).toBe(INSET);
+    expect(
+      ['', '-hover', '-press'].map(
+        (k) =>
+          declared(css.relative, '.cds-side-panel', `--cds-field-edge${k}`)[0]
+      )
+    ).toEqual(EDGES('surface'));
+  });
+
+  it("a modal's fields keep its fixed field and edges, and take the inset quiet step and the surface's ladder with relative color", () => {
+    const css = split(
+      compile(path.join(components, 'Modal/components/modal.scss'))
+    );
+    const container = '.cds-modal__container';
+    expect(declared(css.fixed, container, '--cds-field-fill')).toEqual([
+      'var(--cds-modal-field)',
+    ]);
+    expect(declared(css.fixed, container, '--cds-field-edge')).toEqual([
+      'var(--cds-modal-field-edge)',
+    ]);
+    expect(
+      lightness(declared(css.relative, container, '--cds-field-fill')[0])
+    ).toBe(INSET);
+    expect(
+      ['', '-hover', '-press'].map(
+        (k) => declared(css.relative, container, `--cds-field-edge${k}`)[0]
+      )
+    ).toEqual(EDGES('surface'));
+  });
+
+  it("a tearsheet's fields, and its influencer's, step off the fill they sit on", () => {
+    const css = split(
+      compile(path.join(components, 'Tearsheet/components/tearsheet.scss'))
+    );
+    for (const [selector, edges] of [
+      ['.cds-tearsheet__container', 'surface'],
+      ['.cds-tearsheet__influencer', 'surface-influencer'],
+    ]) {
+      const [fill, ...more] = declared(
+        css.relative,
+        selector,
+        '--cds-field-fill'
+      );
+      expect(more).toEqual([]);
+      expect(lightness(fill), selector).toBe(INSET);
+      expect(fill).toContain('oklab(from var(--cds-ground,');
+      expect(
+        ['', '-hover', '-press'].map(
+          (k) => declared(css.relative, selector, `--cds-field-edge${k}`)[0]
+        ),
+        selector
+      ).toEqual(EDGES(edges));
+    }
+    // The fixed field is whatever the surface set: the tearsheet adds none of its own.
+    expect(
+      declared(css.fixed, '.cds-tearsheet__influencer', '--cds-field-fill')
+    ).toEqual([]);
+    // The influencer is a ground itself, the quiet step off the tearsheet, so its fields step off it.
+    expect(
+      lightness(
+        declared(css.relative, '.cds-tearsheet__influencer', '--cds-ground')[0]
+      )
+    ).toBe(EXPR.quiet);
+  });
+
+  it("a modal's field edge follows the zone it is in", () => {
+    const css = compile(path.join(components, 'Modal/components/modal.scss'));
+    // (After its own, with relative color, the surface's ladder: `fields-on-ground`.)
+    expect(declared(css, '.cds-modal__container', '--cds-field-edge')).toEqual([
+      'var(--cds-modal-field-edge)',
+      'var(--cds-surface-field-edge)',
+    ]);
+    // Every theme scope, a zone too, names its own page edge…
+    const zones = [...css.matchAll(/:where\(([^)]*)\)\s*\{([^}]*)\}/g)].find(
+      (m) => m[2].includes('--cds-modal-field-edge')
+    );
+    expect(zones?.[2]).toContain(
+      '--cds-modal-field-edge: var(--cds-field-edge)'
+    );
+    for (const scope of [
+      '[data-carbon-theme=v12-light]',
+      '[data-carbon-theme=v12-dark]',
+      '.cds--v12-light',
+      '.cds--v12-dark',
+    ]) {
+      expect(zones?.[1].split(',').map((s) => s.trim())).toContain(scope);
+    }
+    // …and v12 dark the steps on the ladder nearest 1.40, 2.0 and 3.0:1 on
+    // its modal field: rest, hover and press each a step further off it.
+    const edges = ['', '-hover', '-press'].map(
+      (k) => declared(css, '.cds--v12-dark', `--cds-modal-field-edge${k}`)[0]
+    );
+    expect(edges).toEqual([
+      'oklch(39.42% 0.004 262deg)',
+      'oklch(43.86% 0.004 262deg)',
+      'oklch(54.17% 0.004 262deg)',
+    ]);
+    for (const k of ['-hover', '-press']) {
+      expect(zones?.[2]).toContain(
+        `--cds-modal-field-edge${k}: var(--cds-field-edge${k})`
+      );
+      expect(
+        declared(css, '.cds-modal__container', `--cds-field-edge${k}`)
+      ).toEqual([
+        `var(--cds-modal-field-edge${k})`,
+        `var(--cds-surface-field-edge${k})`,
+      ]);
+    }
+    // The modal's field: the raised fill with 4.2% of the text, in OKLab.
+    const [fl, fa, fb] = [0.2926, -0.0004, -0.004];
+    const field = toSrgb([fl, Math.hypot(fa, fb), Math.atan2(fb, fa)]);
+    const ratios = [0.3942, 0.4386, 0.5417].map((l) =>
+      contrast(toSrgb([l, 0.004, (262 * Math.PI) / 180]), field)
+    );
+    expect(ratios[0]).toBeGreaterThan(1.4);
+    expect(ratios[1]).toBeGreaterThan(ratios[0] + 0.25);
+    expect(ratios[2]).toBeGreaterThan(ratios[1] + 0.25);
+  });
 
   it("a popover's divider is the line step off its fill; its edge keeps its own", () => {
     const css = split(
@@ -1275,6 +1456,9 @@ describe('without relative color, the fills are today’s', () => {
   });
 
   const dividers: [file: string, selector: string][] = [
+    ['Modal/components/modal.scss', '.cds-modal__container'],
+    ['Tearsheet/components/tearsheet.scss', '.cds-tearsheet__container'],
+    ['SidePanel/components/side-panel.scss', '.cds-side-panel'],
     ['Card/components/card.scss', '.cds-kit-card'],
     ['Tile/components/tile.scss', '.cds-kit-tile'],
     ['OptionsTile/components/options-tile.scss', '.cds-options-tile'],
@@ -1887,7 +2071,6 @@ const sheet = (file: string) => {
   }
   return sheetCache.get(file) as ReturnType<typeof split>;
 };
-
 /** The default ground a step reads when the mixin names none. */
 const GROUND_DEFAULT = 'var(--cds-ground, var(--cds-background, #ffffff))';
 /** The number of line-step solves in a value (one per shadow). */
@@ -2683,6 +2866,12 @@ const CHECKED_USES = new Set([
   'TagSet',
   'Tile',
   'Toggle',
+  'JobsTray',
+  'ProgressIndicator',
+  'Modal',
+  'Tearsheet',
+  'SidePanel',
+  'NotificationsPanel',
 ]);
 
 describe('the rule round a surface, and the hairlines that read $border-subtle, are the line step where each is used', () => {
@@ -3555,6 +3744,96 @@ describe('no stylesheet reads h off a plain origin (Chrome 158 reads it as none)
 });
 
 describe("a surface that publishes a ground makes everything inside it step off that ground: a tearsheet's influencer", () => {
+  const influencer = '.cds-tearsheet__influencer';
+  const tearsheet = split(
+    compile(path.join(components, 'Tearsheet/components/tearsheet.scss'))
+  );
+
+  it('every fixed ground publishes the ground a stepped one steps off, as it does its base', () => {
+    // A fixed ground: a surface's fill, as the tearsheet, the modal and the layer zones publish it.
+    const one = compile(
+      null,
+      `@use '@carbon-labs/v12-styles/scss/ground'; .x { @include ground.ground(var(--x), $paint: false); }`
+    );
+    expect(declared(one, '.x', '--cds-ground-base')).toEqual(['var(--x)']);
+    expect(declared(one, '.x', '--cds-ground-step-from')).toEqual(['var(--x)']);
+    const page = compile(
+      path.join(packages, 'v12-styles/src/styles/_grounds.scss')
+    );
+    // The v12 theme scopes publish the page's base (as written, with its zero-specificity :where()).
+    const scopes = page.match(
+      /:where\(\[data-carbon-theme=v12-light\][^{]*\)(?=\s*\{)/
+    )?.[0];
+    expect(scopes, 'the v12 scopes').toBeTruthy();
+    const rule = page.slice(page.indexOf(scopes as string));
+    expect(rule.slice(0, rule.indexOf('}'))).toContain(
+      '--cds-ground-step-from: var(--cds-background)'
+    );
+    // A layer zone is a fixed ground of its own, through the module.
+    for (const sel of ['.cds--layer-two', '.cds--layer-three']) {
+      const base = declared(page, sel, '--cds-ground-base');
+      expect(base.length, sel).toBeGreaterThan(0);
+      expect(declared(page, sel, '--cds-ground-step-from'), sel).toEqual(base);
+    }
+    for (const [file, selector] of [
+      ['Tearsheet/components/tearsheet.scss', '.cds-tearsheet__container'],
+      ['Modal/components/modal.scss', '.cds-modal__container'],
+    ]) {
+      const css = split(compile(path.join(components, file))).fixed;
+      const base = declared(css, selector, '--cds-ground-base');
+      expect(base.length, file).toBeGreaterThan(0);
+      expect(declared(css, selector, '--cds-ground-step-from'), file).toEqual(
+        base
+      );
+    }
+  });
+
+  it('the influencer publishes itself as the ground a stepped one steps off, off the fixed ground (it cannot read its own)', () => {
+    const [fixed] = declared(
+      tearsheet.fixed,
+      influencer,
+      '--cds-ground-step-from'
+    );
+    expect(fixed).toBe(`var(--cds-surface-raised, ${theme('$layer-02')})`);
+    const [from] = declared(
+      tearsheet.relative,
+      influencer,
+      '--cds-ground-step-from'
+    );
+    const [ground] = declared(tearsheet.relative, influencer, '--cds-ground');
+    expect(lightness(from)).toBe(EXPR.quiet);
+    expect(from, 'the same step as the ground it paints').toBe(ground);
+    expect(from).toContain('oklab(from var(--cds-ground-base');
+    // A custom property that reads itself is invalid: it must not name the property it sets.
+    expect(from).not.toContain('--cds-ground-step-from');
+    expect(ground).not.toContain('--cds-ground-step-from');
+  });
+
+  for (const position of ['start', 'end']) {
+    it(`the influencer at the ${position} publishes the same ground: its position says none`, () => {
+      const placed = `.cds-tearsheet__main--influencer-${position} ${influencer}`;
+      for (const prop of [
+        '--cds-ground',
+        '--cds-ground-base',
+        '--cds-ground-step-from',
+      ]) {
+        expect(declared(tearsheet.fixed, placed, prop), placed + prop).toEqual(
+          []
+        );
+        expect(
+          declared(tearsheet.relative, placed, prop),
+          placed + prop
+        ).toEqual([]);
+      }
+      for (const prop of ['--cds-ground', '--cds-ground-step-from']) {
+        expect(
+          declared(tearsheet.relative, influencer, prop).length,
+          prop
+        ).toBe(1);
+      }
+    });
+  }
+
   const modal = (t: string) =>
     GROUNDS.find((g) => g.theme === t && g.name === 'modal')!;
   for (const t of ['v12-light', 'v12-dark']) {

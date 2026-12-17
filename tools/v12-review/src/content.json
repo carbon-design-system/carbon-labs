@@ -1,15 +1,19 @@
 {
   "V12/AboutModal": {
     "title": "AboutModal",
-    "summary": "A small passive modal that says what a product is and which version runs. It\nshows a logo over the title, the content, a row of links, additional information\nand a copyright line. One additional information item shows as a block; several\nshow as tabs. It follows `open` and closes itself unless `onClose` returns\n`false`. The close button, Escape or a press outside closes it, and focus goes\nback to the launcher.",
+    "summary": "A small passive modal that says what a product is and which version runs. It\nshows a logo, a title, content, links, additional information and a copyright\nline.",
     "sections": [
       {
+        "title": "Behavior",
+        "text": "- One additional information item shows as a block; several show as tabs.\n- It follows `open` and closes itself unless `onClose` returns `false`.\n- The close button, Escape or a press outside closes it, and focus returns to\n  the launcher."
+      },
+      {
         "title": "Motion",
-        "text": "- **The modal's snap:** the overlay fades in, and the surface arrives centred\n  from 92% of its box, leaning toward what opened it. Leaving, it pulls back.\n  `backdrop` and `shadow` are the modal's.\n- **Content:** the body moves in with the frame, as in the modal.\n- **Tabs:** with several additional information items, the marker glides between\n  tabs, and the panels swap out, then in. `timeScale` reaches the tabs too."
+        "text": "- **Open and close:** the modal's. The overlay fades in and the surface grows in\n  centered, leaning toward what opened it. Leaving, it pulls back.\n- **Content:** the body moves in with the frame.\n- **Tabs:** the marker glides between tabs, and the panels swap out, then in."
       },
       {
         "title": "Reduced motion",
-        "text": "The modal's: the overlay and the surface only fade, at their final geometry, on\nhalf the clock. The tabs' selector fades on the new tab on half the clock, and\nthe panels swap at once."
+        "text": "The overlay and the surface only fade. The tab marker fades onto the new tab,\nand the panels swap at once."
       }
     ],
     "facts": {
@@ -58,15 +62,19 @@
   },
   "V12/ActivityFeed": {
     "title": "ActivityFeed",
-    "summary": "Events in time order, newest first, grouped by day. Each day has a sticky header\nthat never folds. An event is an avatar with initials, who did what, a status,\nits time and an optional detail behind Show details. An event that asks for an\nanswer can have up to two actions, drawn as small ghost buttons. Today's times\nare relative; an earlier day shows the clock time. `categories` adds filter tags\nover the list. While `loading`, skeleton rows stand in for the events. With\nnone, the feed shows an empty state. Give the feed a height: it scrolls inside\nit.",
+    "summary": "Events in time order, newest first, grouped by day. New events open their place\nat the top, or, while the reader is further down, a Jump to latest button counts\nthem.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- An event can have up to two actions and a detail behind Show details.\n- Today's times are relative; earlier days show the clock time.\n- The feed scrolls inside its own height, so give it one."
+      },
+      {
         "title": "Motion",
-        "text": "- **List arrival:** with the reader at the top, a new event's place opens from\n  nothing on the step for its height, on entrance-productive. What is below\n  follows. Its content comes down 8px into the place. A new day's place opens\n  with its header.\n- **Place hold:** with the reader further down, nothing in view moves. The row\n  being read holds its place as events arrive above it, and Jump to latest shows\n  with a count of the new events.\n- **Floating snap:** Jump to latest is the kit's JumpTo, set to the top. The\n  pill arrives and leaves on its own clock. A jump glides to the top on a clock\n  set by the distance.\n- **Disclosure:** Show details opens an event's detail with the kit's\n  disclosure. The body opens on the step for its travel, and the content moves\n  with the opening.\n- **Content swap:** a filter change swaps the list out, then in. The events and\n  day titles leave 8px up on fast-01, exit-productive. The new ones come in from\n  8px below on fast-02, entrance-productive. The top day title holds still when\n  its day leads both lists. The view goes back to the top.\n- **Soft edge:** under a stuck day title, a divider and a soft edge grow over\n  the first 16px of scroll under it, so neither pops.\n- **Skeleton reveal:** when the events land, the skeleton dissolves in place as\n  they fade in.\n- **Stillness:** as a minute passes, a time's words change in place. Only the\n  times whose words change render again, never a row or the feed."
+        "text": "- **Arrival:** with the reader at the top, a new event's place opens and its\n  content drops in.\n- **Place hold:** further down, nothing in view moves, and Jump to latest shows\n  a count of new events. A jump glides to the top.\n- **Show details:** the detail opens like a disclosure.\n- **Filter change:** the list swaps out upward, then in from below, back at the\n  top.\n- **Sticky header:** a divider and a soft edge grow in under it as the list\n  scrolls.\n- **Loading:** the skeleton dissolves as the events fade in.\n- **Times:** each minute, only the words of a time change in place."
       },
       {
         "title": "Reduced motion",
-        "text": "A new event's place is there at once, and its content fades in on the reduced\nclock. A filter change swaps the list at once. A detail opens at once, its\ncontent fading in. Jump to latest lands at once, with no glide."
+        "text": "New events and details appear at once and their content fades in. A filter\nchange swaps the list and a jump lands, both at once."
       }
     ],
     "facts": {
@@ -139,7 +147,7 @@
       },
       {
         "title": "Hover and keyboard",
-        "text": "A hairline marks the time in hover, with a pip on each shown series' reading\n(hollow when projected), and the tooltip names the time and every shown series'\nvalue. The first tooltip snaps in; the next ones glide to the new reading, the\nbox resizing and the text changing on one clock, and the pips slide with it. A\ntap pins it; Escape or a tap outside lets it go. Pointing at a legend chip\nbrings its series forward and steps the others back, in the chips and the plot\ntogether. The plot is one tab stop: Left and Right, Home and End move along the\ntimes, Up and Down between the series, and the hairline, the pips and the\ntooltip follow, over the pointer's. Escape puts the cursor away."
+        "text": "A hairline marks the time in hover, with a pip on each shown series' reading\n(hollow when projected), and the tooltip names the time and every shown series'\nvalue. The first tooltip snaps in; the next ones glide to the new reading, the\nbox resizing and the text changing on one clock; the pips stay still and jump to\nthe new reading. A tap pins it; Escape or a tap outside lets it go. Pointing at\na legend chip brings its series forward and steps the others back, in the chips\nand the plot together. The plot is one tab stop: Left and Right, Home and End\nmove along the times, Up and Down between the series, and the hairline, the pips\nand the tooltip follow, over the pointer's. Escape puts the cursor away."
       }
     ],
     "facts": {
@@ -152,7 +160,7 @@
       ],
       "unit": {
         "files": 17,
-        "cases": 221
+        "cases": 222
       },
       "scenes": 0,
       "a11y": 0,
@@ -598,8 +606,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 0,
-        "cases": 0
+        "files": 1,
+        "cases": 4
       },
       "scenes": 0,
       "a11y": 0,
@@ -608,27 +616,27 @@
   },
   "V12/CodeSnippetAlt": {
     "title": "CodeSnippetAlt",
-    "summary": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), kept\nside by side for comparison: syntax colours, inline code and a MegaButton copy\naction. Its exports keep the names `CodeSnippet` and `InlineCode`.",
+    "summary": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), shown\nbeside it for comparison. It adds syntax colors, inline code and a round copy\nbutton.",
     "sections": [
       {
         "title": "Overview",
-        "text": "> **Problem statement:** an agent writes and runs code inside a conversation,\n> and a person needs to read it there: what language it is, how long it is,\n> enough of it to judge, all of it on request, and a copy that never picks up\n> the line numbers. Carbon's `CodeSnippet` (multi-line) is the nearest. It has\n> no syntax colour, its show-more is a flush bar, and its copy sits on the code.\n> This CodeSnippet is the v12 one for conversation first: a card, a round inset\n> Copy, numbered and coloured lines, and a round Show more / Show less."
+        "text": "A code block for reading code in a conversation. It is a card with numbered,\ncolored lines, an inset Copy button, and Show more for long code."
       },
       {
-        "title": "Behaviour",
-        "text": "- **Collapsed** to `collapsedLines` (9) with Show more; code no longer than that\n  shows whole and has no toggle. Show more opens on Carbon's disclosure motion\n  (`moderate-01`, entrance easing) and becomes Show less.\n- **Copy** is a round, inset ghost MegaButton. It copies `code` exactly, never\n  the line numbers, which are a separate, hidden column. Its name becomes\n  \"Copied\" for two seconds, and a status region says so.\n- **Long lines scroll** sideways rather than wrapping, so numbers stay on their\n  lines; the code region is in the tab order so the keyboard can scroll it.\n- **Highlighting** is a small built-in lexer for the C-family and Python. Pass\n  `highlight` to use a grammar (Prism, Shiki), or `false` for plain text."
+        "title": "Behavior",
+        "text": "- **Collapsed:** code longer than `collapsedLines` shows that many lines and\n  Show more.\n- **Copy:** copies `code` exactly, never the line numbers. A status region\n  announces \"Copied\".\n- **Long lines:** they scroll sideways rather than wrap. The code region is in\n  the tab order so the keyboard can scroll it.\n- **Highlighting:** a built-in lexer covers the C family and Python. `highlight`\n  takes a grammar, or `false` for plain text."
       },
       {
         "title": "Proposals",
-        "text": "Carbon ships no syntax colours. Each role is a `@carbon-proposal` token that\nresolves to a Carbon tag text colour for now:\nkeyword and variable → `$tag-color-blue`, function → `$tag-color-green`, number\n→ `$tag-color-purple`. Carbon has no orange tag, so string is proposed at orange\n70 / 20 and falls back to `$tag-color-red`. Comments and punctuation are\n`$text-secondary` and `$text-primary`."
+        "text": "Each syntax role is a proposed token that falls back to a Carbon color:\n\n| Role                 | Falls back to                              |\n| -------------------- | ------------------------------------------ |\n| Keyword and variable | `$tag-color-blue`                          |\n| Function             | `$tag-color-green`                         |\n| Number               | `$tag-color-purple`                        |\n| String               | `$tag-color-red`, proposed as orange 70/20 |\n| Comment, punctuation | `$text-secondary`, `$text-primary`         |"
       },
       {
         "title": "InlineCode",
-        "text": "A file, command or tool named in running text. It is a `<code>` element on\nCarbon's `$highlight` with `$link-primary` text, and does nothing on its own;\nCarbon's inline `CodeSnippet` is a copy button, which is a different job."
+        "text": "A file, command or tool named in running text. It is a highlighted `<code>`\nelement with link-colored text, and does nothing on its own."
       },
       {
         "title": "Getting started",
-        "text": "Here's a quick example to get you started.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-code-snippet-alt\n```\n\n### JS (via import)\n\n```javascript\nimport { CodeSnippet } from '@carbon-labs/react-code-snippet-alt/es/index';\n\nfunction App() {\n  return <CodeSnippet language=\"JavaScript\" code={source} />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file import\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-code-snippet-alt/scss/code-snippet';\n```"
+        "text": "The exports keep the names `CodeSnippet` and `InlineCode`.\n\n```bash\nyarn add @carbon/react\nyarn add @carbon-labs/react-code-snippet-alt\n```\n\n### JS (via import)\n\n```javascript\nimport { CodeSnippet } from '@carbon-labs/react-code-snippet-alt/es/index';\n\nfunction App() {\n  return <CodeSnippet language=\"JavaScript\" code={source} />;\n}\n\nexport default App;\n```\n\n### SCSS\n\nIn your styles file, import:\n\n```\n@use '@carbon/react';\n@use '@carbon-labs/react-code-snippet-alt/scss/code-snippet';\n```"
       }
     ],
     "facts": {
@@ -1008,15 +1016,19 @@
   },
   "V12/DescriptionList": {
     "title": "DescriptionList",
-    "summary": "Terms and their values for a details page. The list is one column, two, or by\nwidth: two once the list itself is 672px wide, the medium size class. Each\n`DescriptionListItem` is a term and its value, above it or beside it. A value is\ntext or any node. `copyable` adds the kit's CopyButton after the value, and\n`span` runs a pair across every column. While `loading`, the terms are drawn and\neach value is a bar of its line.",
+    "summary": "Terms and their values for a details page, in one column or two. A value can\ncarry a copy button, and it loads in from a skeleton.",
     "sections": [
       {
+        "title": "Behavior",
+        "text": "- By width, the list turns to two columns once it is 672px wide.\n- Each `DescriptionListItem` is a term and its value, above it or beside it. A\n  value is text or any node.\n- While `loading`, the terms show and each value is a bar."
+      },
+      {
         "title": "Motion",
-        "text": "- **Skeleton hand-off:** when the values load, each bar stays over its value and\n  dissolves in place on fast-01, while the value fades in on fast-02. Every fade\n  is linear. Nothing slides. Loading again plays it back: the bar fades up over\n  the value, which dissolves into it. Either one, interrupted, turns round from\n  where it is.\n- **Copy reveal:** the copy button fades in on fast-01, linear, while the pair\n  is hovered or the button has focus. On touch it always shows. A click plays\n  the CopyButton's own motion."
+        "text": "- **Skeleton hand-off:** when the values load, each bar dissolves in place as\n  its value fades in. Nothing slides. Loading again plays it back, and an\n  interruption turns round from where it is.\n- **Copy reveal:** the copy button fades in while the pair is hovered or the\n  button has focus. On touch it always shows."
       },
       {
         "title": "Reduced motion",
-        "text": "The hand-off's fades run on the reduced clock, half as long. The copy button\nfollows its own reduced rules."
+        "text": "The hand-off's fades run on the reduced clock. The copy button follows its own\nreduced rules."
       }
     ],
     "facts": {
@@ -1227,15 +1239,19 @@
   },
   "V12/EmptyState": {
     "title": "EmptyState",
-    "summary": "What a region shows when it has nothing to show: first use, no results, an\nerror, no access. It has a visual, a required `title`, a `subtitle`, an `action`\nand a `link`, and no words of its own. The visual is your own image, a still\n32px `icon`, or the drawing for a `kind`; `EmptyStateArt` is that drawing alone.\n`context` is the region it sits in, a page, a table's place, a panel or a tile,\nand sets the size and the alignment. With no context, it is a panel on a framed\nsurface and a page elsewhere. It has no surface of its own.",
+    "summary": "What a region shows when it has nothing to show, such as on first use, with no\nresults, after an error or without access. It pairs a visual with a title, a\nshort message and an action.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- `title` is required. There is no default text.\n- The visual is an image, an `icon`, or the drawing for a `kind`.\n  `EmptyStateArt` is that drawing alone.\n- `context` sizes and aligns it for a page, a table, a panel or a tile. Without\n  it, it is a panel on a framed surface and a page elsewhere.\n- It has no surface of its own."
+      },
+      {
         "title": "Motion",
-        "text": "- **No motion of its own:** it is simply there. The drawings and the icon are\n  still.\n- **Content swap:** a swap to or from the empty state is its region's content\n  swap, out then in. The old content leaves fully before the new content comes\n  in, so no frame shows both. In the `ListCleared` story, the region plays it.\n- **Rollover:** the action and the link take the kit Button's and Link's\n  rollover. `timeScale` multiplies their clock."
+        "text": "- **None of its own:** the drawings and the icon are still.\n- **Content swap:** its region swaps to or from it, the old content leaving\n  fully before the new comes in.\n- **Rollover:** the action and the link take the Button's and Link's rollover."
       },
       {
         "title": "Reduced motion",
-        "text": "The empty state has nothing of its own to change. The region's content swap is a\nsnap: the new content is there on the frame the old one goes. The action and the\nlink follow their own reduced rules."
+        "text": "The region's swap is a snap. The action and the link follow their own reduced\nmotion."
       }
     ],
     "facts": {
@@ -1253,11 +1269,15 @@
   },
   "V12/Feedback": {
     "title": "Feedback",
-    "summary": "The kit's shared feedback parts, which other v12 components build on:\n\n- `Spinner`: the loader, in six sizes, neutral or hero.\n- `StatusMark`: a status's icon, with the hand-off from pending to a result.\n- `CountPill`: a count whose changing digits roll.\n- `SkeletonText`, `SkeletonPlaceholder` and `SkeletonOf`: loading states,\n  pulsing on the skeleton wave; `SkeletonOf` draws a component as its own\n  skeleton.",
+    "summary": "The kit's shared loading and status parts, which other v12 components build on.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- `Spinner`: the loader, in six sizes, neutral or hero.\n- `StatusMark`: a status's icon, handing off from pending to a result.\n- `CountPill`: a count whose changing digits roll.\n- `SkeletonText`, `SkeletonPlaceholder` and `SkeletonOf`: pulsing loading\n  states. `SkeletonOf` draws a component as its own skeleton."
+      },
+      {
         "title": "Reduced motion",
-        "text": "Nothing turns: three still dots stand in for the spinner. A status is there at\nonce, its glyph drawn, with no hand-off. A count's new figure fades in place on\nthe reduced clock, with no roll. Skeletons do not pulse; their blocks rest at\ntheir peak."
+        "text": "- The spinner becomes three still dots.\n- A status appears at once, with no hand-off.\n- A count's new figure fades in place, with no roll.\n- Skeletons don't pulse; they rest at full strength."
       }
     ],
     "facts": {
@@ -1279,8 +1299,8 @@
         "moderate-02"
       ],
       "unit": {
-        "files": 1,
-        "cases": 14
+        "files": 2,
+        "cases": 19
       },
       "scenes": 0,
       "a11y": 0,
@@ -1426,15 +1446,23 @@
   },
   "V12/FullPageError": {
     "title": "FullPageError",
-    "summary": "A whole page that says something went wrong: a 403, a 404, or a custom error.\nIts props are the Carbon Products FullPageError's.",
+    "summary": "A whole page that says something went wrong: a 403, a 404, or a custom error. It\ntakes the Carbon Products FullPageError's props.",
     "sections": [
       {
         "title": "Motion",
-        "text": "- The label's arrow draws: its line from the top, down and right, and its head\n  grows from the tip before the line ends.\n- The error (label and title) fades in as the head draws; then the description,\n  actions and art fade in.\n- A new error on a mounted page swaps out, then in.\n- Held still while it is off screen."
+        "text": "- The label's arrow draws down and right, its head growing from the tip.\n- The label and title fade in as the head draws, then the description, actions\n  and art.\n- A new error on a mounted page swaps out, then in.\n- It holds still off screen."
       },
       {
         "title": "Reduced motion",
-        "text": "No drawing: the page fades in at once, on the reduced clock."
+        "text": "No drawing: the page fades in."
+      },
+      {
+        "title": "Layout",
+        "text": "It lays out by its own width: the text and the art stack when narrow and sit\nside by side when wider. Its two breakpoints are its own, not v12's size\nclasses."
+      },
+      {
+        "title": "Accessibility",
+        "text": "- The page is `role=\"main\"`, and the label and title are one `h1`.\n- The arrow and the art are hidden from assistive technology.\n- `FullPageErrorArt` is the illustration alone, to set beside EmptyState's art."
       }
     ],
     "facts": {
@@ -1583,15 +1611,23 @@
   },
   "V12/JobsTray": {
     "title": "JobsTray",
-    "summary": "Background jobs in a panel from the header, with no Carbon counterpart. Each job\nhas a title, a ProgressBar, a StatusIndicator, and Cancel or Retry. A job is\n`queued`, `running`, `finished`, `failed` or `cancelled`; its `progress` is 0 to\n100, and a running job with none is indeterminate. The host owns `open` and\n`jobs`. A press outside, or Escape, calls `onClickOutside`, and Escape puts\nfocus back on the trigger. `JobsTrayIndicator` is the trigger's face: put it in\nthe header's IconButton, and name the button with the count and the status\n(`jobsStatus`, `jobsStatusLabel`).",
+    "summary": "A panel from the header that lists background jobs and their progress. Each job\nshows a progress bar, a status, and Cancel or Retry.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- A job is `queued`, `running`, `finished`, `failed` or `canceled`. Its\n  `progress` is 0 to 100; a running job with none is indeterminate.\n- The host owns `open` and `jobs`. A press outside or Escape calls\n  `onClickOutside`; Escape returns focus to the trigger.\n- `JobsTrayIndicator` is the trigger's face, inside the header's IconButton.\n  Name the button with the count and status, from `jobsStatus` and\n  `jobsStatusLabel`.\n- `cancelled` is a deprecated spelling of `canceled`, as a status or in\n  `statusLabels`, and warns once in development. `JOB_STATUS.cancelled` is the\n  same entry as `JOB_STATUS.canceled`."
+      },
+      {
         "title": "Motion",
-        "text": "- **Open:** the floating snap from its trigger, timed by size. A tray over 320px\n  takes the surface rule's clocks. The presence fade runs with it. Closing, the\n  far edge folds back.\n- **Progress:** each job's bar retargets as progress comes in, and travels only\n  on an update. Done, the bar sits full; queued, empty.\n- **Status:** the StatusIndicator hands off from pending to the job's end.\n- **Arrive:** a job added while the tray is open opens its place.\n- **Clear finished:** each ended job's place shuts. Once the list is empty, the\n  empty text comes in after the places have shut.\n- **Trigger mark:** the activity icon carries a status mark in its corner:\n  pending while any job is at work, then failed if any ended failed, else done.\n  The mark stays while ended jobs are in the tray; once cleared, the plain icon\n  is back. The mark comes in, changes and goes on its own motion.\n- **Count:** the jobs still working, on the CountPill, whose digits roll.\n- **Toast:** a job that ends while the tray is closed shows one quiet toast,\n  grouped with the others, and never again for that run. A success leaves after\n  5 seconds; a failure stays. A retry starts a new run. It toasts only where a\n  `ToastStack` is above it, and not with `toast={false}`."
+        "text": "- **Open:** the tray snaps open from its trigger and fades in. Closing, it folds\n  back.\n- **Progress:** each bar moves only when progress updates.\n- **Status:** each job's status hands off from pending to its result.\n- **List:** an added job opens its place. Clear finished shuts each ended job's\n  place, then the empty text comes in.\n- **Trigger:** a status mark shows pending, failed or done, and the count of\n  working jobs rolls.\n- **Toast:** a job that ends while the tray is closed shows one quiet toast. A\n  success leaves on its own; a failure stays."
+      },
+      {
+        "title": "Toasts",
+        "text": "Toasts need a `ToastStack` above the tray; `toast={false}` turns them off. Each\nrun toasts once, and a retry starts a new run."
       },
       {
         "title": "Reduced motion",
-        "text": "The tray fades in place. Places open and shut at once. The trigger's mark is\nthere at once, with pending as still dots. The bar and the count take their own\nreduced motion."
+        "text": "The tray fades in place, and places open and shut at once. Pending shows as\nstill dots."
       }
     ],
     "facts": {
@@ -1603,8 +1639,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 2,
-        "cases": 8
+        "files": 3,
+        "cases": 10
       },
       "scenes": 0,
       "a11y": 0,
@@ -1825,15 +1861,15 @@
   },
   "V12/Loading": {
     "title": "Loading",
-    "summary": "`Loading` and `InlineLoading`, with Carbon's props, on the kit's one spinner.",
+    "summary": "A spinner for work in progress, on its own or inline with a status message. It\nhas Carbon's props.",
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Start:** the arc draws on, its tail lengthening back from its head; an\n  overlay fades up on that clock.\n- **Stop:** `active={false}`: the tail catches up with the head, and the spinner\n  shrinks to half and fades in its last frames.\n- **Gate:** `delay` and `minDuration` show nothing for the first `delay` ms,\n  then keep the spinner at least `minDuration` ms once it shows. Both default to\n  0, as in Carbon.\n- **InlineLoading:** a change of status changes the mark in place: the spinner\n  shrinks, the result's disc grows, then its check or slash draws on. The text\n  swaps out, then in, on the same clocks."
+        "text": "- **Start:** the arc draws on, its tail lengthening behind its head. An overlay\n  fades up with it.\n- **Stop:** with `active={false}`, the tail catches up with the head, and the\n  spinner shrinks and fades.\n- **Delay:** `delay` holds the spinner back, and `minDuration` keeps it showing\n  once it appears. Both default to 0.\n- **InlineLoading:** a new status swaps the spinner for a disc with a check or a\n  slash. The text swaps with it."
       },
       {
         "title": "Reduced motion",
-        "text": "Nothing turns: three still dots stand in for the arc, there or gone at once. The\noverlay fades on the reduced clock. InlineLoading's mark changes at once and its\ntext snaps; the words carry the state."
+        "text": "Three still dots replace the arc, there or gone at once, and the overlay fades.\nInlineLoading's mark and text change at once."
       }
     ],
     "facts": {
@@ -1941,15 +1977,19 @@
   },
   "V12/Modal": {
     "title": "Modal",
-    "summary": "A centred dialog over a dimmed page, with Carbon's props. `Modal` is one piece\nand controlled: every way of closing calls `onRequestClose`, and only `open`\ncloses it. `ComposedModal` is its shell, built from `ModalHeader`, `ModalBody`\nand `ModalFooter`; it closes itself unless `onClose` returns `false`. A passive\nmodal has no footer. The body scrolls when it overflows, and the footer's\nprimary button can show a loading status.",
+    "summary": "A centered dialog over a dimmed page. It grows from the control that opened it\nand pulls back toward it on close.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- `Modal` is controlled. Every way of closing calls `onRequestClose`, and only\n  `open` closes it.\n- `ComposedModal` is built from `ModalHeader`, `ModalBody` and `ModalFooter`. It\n  closes itself unless `onClose` returns `false`."
+      },
+      {
         "title": "Motion",
-        "text": "- **Overlay:** the dim fades in over moderate-01 (entrance-productive) and out\n  over fast-02 (exit-productive), from wherever it is.\n- **Snap arrival:** the frame grows to its place in the centre, from 92% of its\n  box on each axis, or 16px in on a side where that is more. It runs over\n  fast-02 on entrance-snap. The content moves in with it on y.\n- **Cursor origin:** it grows from its top or bottom edge facing the press that\n  opened it, at the press's x. Opened from a key, it grows from the focused\n  launcher's centre the same way. With no launcher, it grows from its own\n  centre.\n- **Pull-back:** leaving, the frame shrinks back to the same start, toward the\n  same origin, over fast-01 on exit-pullback, fading as it goes. Reopened while\n  it leaves, it turns round from where it is.\n- **Page recede and blur:** the page behind draws back to 99% about the\n  viewport's centre, under one even blur, on the overlay's clocks. `backdrop`\n  leaves either out.\n- **Content swap:** a new `swapKey` on `ModalBody` swaps its content. The old\n  content leaves 16px up over fast-01, fading, then the new content enters from\n  16px below over fast-02. The height holds through the out, then glides with\n  the in, and the modal re-centres. The primary button's loading label swaps the\n  same way, its width gliding.\n- **Loading:** the mark at the primary button's end changes in place, from the\n  spinner to the check or the error mark. `onLoadingSuccess` is called 1.5s\n  after `finished`.\n- **Cast shadow:** off by default; `shadow` turns it on. It grows and pulls back\n  with the frame. While the pointer is over or near the modal, the shadow falls\n  away from it, and it eases back to rest when the pointer leaves.\n- **Focus:** focus moves in on open and Tab wraps inside. Focus goes back to\n  `launcherButtonRef`, else to what had it, as the modal starts to leave."
+        "text": "- **Open:** the dim fades in, and the frame grows from the edge facing the press\n  that opened it.\n- **Close:** the frame shrinks back toward the same origin, fading.\n- **Page:** the page behind draws back slightly under a blur.\n- **Content swap:** a new `swapKey` on `ModalBody` swaps its content out, then\n  in, as the height glides.\n- **Loading:** the primary button's label swaps, and its mark turns from a\n  spinner to a check or error.\n- **Focus:** focus moves in on open, and Tab wraps inside. As the modal starts\n  to leave, focus returns to `launcherButtonRef`, else to what had it."
       },
       {
         "title": "Reduced motion",
-        "text": "The overlay and the surface only fade, at their final geometry, on half the\nclock. The blur is there at once, and the page doesn't scale. A content swap\nshows the new content at once, with no fade or glide. The shadow's light moves\nat once."
+        "text": "- The overlay and frame only fade, in place.\n- The blur and the content swap change at once."
       }
     ],
     "facts": {
@@ -1964,8 +2004,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 1,
-        "cases": 27
+        "files": 2,
+        "cases": 32
       },
       "scenes": 0,
       "a11y": 0,
@@ -1974,11 +2014,11 @@
   },
   "V12/MotionIcons": {
     "title": "Motion icons",
-    "summary": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size. It moves on hover; a toggle switches between two Carbon drawings; some icons take a status mark or play an action.",
+    "summary": "Carbon's UI icons that move, each matching its Carbon icon at rest. They move on\nhover, switch drawings as toggles, and can show a status mark or play an action.",
     "sections": [
       {
         "title": "Motion",
-        "text": "| Pattern | Where | Values |\n| --- | --- | --- |\n| Hover | The icon, or the nearest `data-motion-icon-frame` ancestor; keyboard focus on that frame | 160ms entrance in, 120ms exit out; constant 2px line weight; touch never plays it |\n| Toggle | A `…Toggle` icon on a change of state | One drawing becomes the other: a slash, a fill or a match cut, per icon |\n| Status mark | A status icon's corner | Draws in over moderate-01, leaves over fast-02; a knockout keeps the mark clear of the drawing |\n| Pending | A status icon's corner | The loading arc, one turn a second, on the page's shared loading phase |\n| Action | `actionKey`, `actionOn=\"click\"` or the ref's `trigger()` | One-shot inside the 36×36 box, or a loop; may hand off to a status; the hover waits for it |\n| Press | An icon that is the control | 1px in on every side while held; release over fast-02, exit easing |\n| Reduced motion | All | Still by default; pending shows three still dots; no press |"
+        "text": "- **Hover:** plays on hover or keyboard focus of the icon, or of its nearest\n  `data-motion-icon-frame` ancestor. Touch never plays it.\n- **Toggle:** a `…Toggle` icon turns one drawing into the other when its state\n  changes.\n- **Status mark:** draws in at a status icon's corner, cut out of the drawing.\n- **Pending:** a loading arc in the corner, in step with the page's other\n  loaders.\n- **Action:** a one-shot or a loop, from `actionKey`, `actionOn=\"click\"` or the\n  ref's `trigger()`. It may hand off to a status; hover waits for it.\n- **Press:** an icon that is the control presses in while held.\n- **Reduced motion:** icons are still by default, pending shows three still\n  dots, and there is no press."
       }
     ],
     "facts": {
@@ -1986,8 +2026,8 @@
       "blocks": [],
       "durations": [],
       "unit": {
-        "files": 90,
-        "cases": 903
+        "files": 93,
+        "cases": 912
       },
       "scenes": 0,
       "a11y": 0,
@@ -1996,15 +2036,23 @@
   },
   "V12/Notification": {
     "title": "Notification",
-    "summary": "Inline, toast and actionable notifications, and the callout, with Carbon's\nprops: the six kinds, `title`, `subtitle`, `caption`, `lowContrast`,\n`hideCloseButton`, `role`, a toast's `timeout` and `onClose`. A plain surface\nwhose outline, in the status color, says the kind. `variant` picks outlined,\ninverse or tonal; by default errors and actionable notifications are inverse,\nthe rest outlined. `ToastStack` is the one place toasts live, and `useToasts`\nshows and closes them from anywhere inside it. `StaticNotification` is the\ncallout's deprecated name.",
+    "summary": "Inline, toast and actionable notifications, and the callout, each a plain\nsurface outlined in its status color. Toasts stack in a deck that opens into a\nlist.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- `ToastStack` is the one place toasts live. `useToasts` shows and closes them\n  from anywhere inside it.\n- By default, errors and actionable notifications are inverse; the rest are\n  outlined.\n- `StaticNotification` is the callout's deprecated name."
+      },
+      {
         "title": "Motion",
-        "text": "- **Arrive:** the snap from the top center. The container grows, the content\n  slides on y, and nothing else moves. `from` grows it from a control instead.\n  With `arrive={false}` it is part of the page from the start, as a callout is.\n- **Leave:** the far edge folds back into the top center it grew from.\n- **Inline place:** an inline notification opens its place in the page as it\n  arrives and closes it as it leaves, on one clock. What is below it follows.\n- **Status mark:** the mark plays its motion icon once it has landed. With\n  `icon`, an action icon loads in with its status; with `pending`, it shows its\n  spinner until the kind changes. A change of kind is a match cut.\n- **Update in place:** new words, from an update by id or a group's next member,\n  swap out, then in. No frame shows both. The status turns on the empty card\n  between them, and so does a change of height, timed by its travel.\n- **Timer:** a toast's timeout you can see, as a ring round the close button or\n  a bar under the text (`timer`). Hover or focus pauses it.\n- **Buttons:** the close and action buttons take the rollover. The close\n  button's icon is a motion icon.\n- **Focus:** closed with focus inside, focus moves to the next toast, or back\n  where it came from.\n\n### Toast stack\n\n- **Deck:** the newest toast in front, the next two behind it, each 8px below\n  the one in front and inset 6px a side. Their content is faded out, and each\n  further back is dimmer.\n- **Front change:** with `frontChange=\"swap\"` (the default) the front stays one\n  surface. A new toast turns it to its own outline, fill and height while the\n  text crossfades in place, and the old front steps down the stack behind it.\n  The snap plays only into an empty deck and out of a last card. With `snap`,\n  every arrival and exit snaps.\n- **One move:** every change in the deck starts on the same frame and runs on\n  one clock and one curve.\n- **Open:** hover or focus deals the deck into a list, newest at the top.\n  Leaving closes it after a beat. On touch, a tap opens it and a tap elsewhere\n  closes it.\n- **Cap:** `cap` toasts at once (3). One more pushes the oldest to the back,\n  where it fades out. An error, or a toast asking for action, is never pushed\n  out.\n- **Missed:** a toast that times out or is pushed out is counted (`onMissed`) on\n  the frame it starts to go. A toast the person closes just leaves.\n- **Group:** `show` with a `group` already showing merges into that toast. Its\n  count rolls up, its text and kind become the latest, and it comes to the\n  front.\n- **Burst:** of toasts shown at once, only the newest arrives. The ones behind\n  it fade in at their places once it has landed.\n- **Swipe:** a toast can be swiped right, off the screen's edge. Let go early,\n  it settles back.\n- **Stillness:** a toast that takes the place of one with the same mark does not\n  replay its icon.\n- **Cast shadow:** off by default; `shadow` turns it on. Only the front casts in\n  a closed deck, and every card does in the open list."
+        "text": "- **Arrive and leave:** it snaps open from the top center, and folds back into\n  it. An inline one opens and closes its place in the page.\n- **Status mark:** the mark plays its motion icon once the notification lands.\n- **Update in place:** new words swap out, then in. The status and height change\n  between.\n- **Timer:** a ring or bar counts down a toast's timeout. Hover or focus pauses\n  it.\n- **Focus:** closed with focus inside, focus moves to the next toast, or back\n  where it came from."
+      },
+      {
+        "title": "Toast stack",
+        "text": "- **Deck:** the newest toast is in front, with the next two stepped behind it.\n- **Open:** hover, focus or a tap deals the deck into a list.\n- **Cap:** a toast past `cap` pushes out the oldest. An error, or a toast asking\n  for action, is never pushed out.\n- **Missed:** `onMissed` counts toasts that time out or are pushed out.\n- **Group:** `show` with a `group` already showing merges into that toast, and\n  its count rolls up.\n- **Swipe:** a toast swipes off to the right."
       },
       {
         "title": "Reduced motion",
-        "text": "A notification is there at once and gone at once, with no growth, fold or fade.\nAn inline notification's place opens and closes at once, and so does a change of\nheight. An update shows the new words on the same frame the old ones go. The\nstatus mark is simply there, with no beat. In a stack, the deck's fades and\nresizes run on the reduced clock, with no travel and no deal, and a swipe does\nnot follow the pointer."
+        "text": "- Notifications, and an inline one's place, appear and go at once.\n- Updates and the status mark change at once.\n- In a stack, cards fade and resize without travel."
       }
     ],
     "facts": {
@@ -2035,15 +2083,19 @@
   },
   "V12/NotificationsPanel": {
     "title": "NotificationsPanel",
-    "summary": "Carbon for IBM Products' notifications panel, prop for prop: a floating panel\nfrom the header's bell, its notifications grouped into Today, Yesterday and\nPrevious. Each row has a status mark, when it came, a title, a description with\nRead more past two lines, and a link. Unread rows carry a blue dot cut out of\nthe mark, and a semibold title. The header holds Dismiss all, Do not disturb and\nsettings; View all is the foot. The host owns `open` and `data`. A press\noutside, not on the trigger, or Escape calls `onClickOutside`, and Escape puts\nfocus back on the trigger. `NotificationsBell` is the trigger's icon: pass it\nthe panel's Do not disturb state, and the same state back as\n`doNotDisturbDefaultToggled`, so the panel opens as it was left.",
+    "summary": "A floating panel that opens from the header's bell, with notifications grouped\ninto Today, Yesterday and Previous. It matches Carbon for IBM Products'\nnotifications panel prop for prop.",
     "sections": [
       {
+        "title": "Behavior",
+        "text": "- Each row has a status mark, a time, a title, a description and a link. Unread\n  rows have a blue dot and a semibold title.\n- The host owns `open` and `data`. A press outside or Escape calls\n  `onClickOutside`; Escape returns focus to the trigger.\n- `NotificationsBell` is the trigger's icon. Pass it the panel's Do not disturb\n  state, and pass that back as `doNotDisturbDefaultToggled`."
+      },
+      {
         "title": "Motion",
-        "text": "- **Open:** the floating snap from its trigger, timed by size. The frame grows\n  from the trigger while the content moves down with the opening, landing just\n  after the frame.\n- **Close:** the far edge pulls back into the trigger. Reopened mid-exit, it\n  turns round.\n- **Dismiss:** a dismissed row's place shuts, one step faster as an exit, while\n  its content holds still and the soft edge closes over it, with no fade. What\n  is below closes up with it in one move. A group's title goes with its last\n  row.\n- **Dismiss all:** the titles and rows leave on a stagger faster than the\n  entrance, each rising 8px and fading out. Then the list resizes to the empty\n  state, which comes in after it.\n- **Arrive:** a notification added while the panel is open opens its place on\n  its travel's step under the soft edge. Its content comes down 8px into it from\n  half the open over `fast-02`, with no fade. Its status mark plays its beat\n  once it has landed.\n- **Read more:** the description's place opens on its travel's step and shuts\n  one step faster, under the soft edge. Its lines are already there, so the text\n  is uncovered in place. The clamp comes back once the place has closed. The\n  label rolls, and the chevron turns.\n- **Do not disturb:** the header's toggle and the bell slash on the icon's own\n  motion. Turned on, the pip goes and the slash draws in. Turned off, the slash\n  retracts and the bell rings, then the pip is back. Arrivals keep coming.\n- **View all:** the whole footer cell takes the ghost Button's rollover. Its\n  count rolls.\n- **Rollover:** a row that is a control (`onNotificationClick`), Read more and\n  the link take the kit's rollover."
+        "text": "- **Open:** the panel grows from its trigger, its content moving down with the\n  opening.\n- **Close:** it pulls back into the trigger. Reopened mid-close, it turns round.\n- **Dismiss:** a row's place shuts with no fade, and the rows below close up. A\n  group's title goes with its last row.\n- **Dismiss all:** the rows rise and fade on a quick stagger, then the empty\n  state comes in.\n- **Arrive:** a new notification opens its place and slides down into it. Its\n  status mark plays once it lands.\n- **Read more:** the description's place opens and shuts, the label rolls and\n  the chevron turns.\n- **Do not disturb:** the bell is slashed when it turns on. When it turns off,\n  the slash goes and the bell rings.\n- **Hover:** clickable rows, Read more, the link and View all take a hover\n  color. View all's count rolls."
       },
       {
         "title": "Reduced motion",
-        "text": "The panel fades in place. Places open and close at once. Dismiss all and an\narrival's content are fades on the reduced clock, with no travel. The bell's\ndrawings change at once, and Read more's label swaps in place."
+        "text": "The panel fades in place. Places open and close at once, and other changes fade\nor swap without travel."
       }
     ],
     "facts": {
@@ -2327,11 +2379,11 @@
   },
   "V12/Processing": {
     "title": "Processing",
-    "summary": "The working mark for a turn or a job: three dots that load in and pulse on the\nloading clock, turn into a triangle while the machine acts and a square while it\nwaits on a person, and shrink out.",
+    "summary": "The working mark for a turn or a job: three dots that pulse while it loads. They\nswing into a triangle while the machine acts and a square while it waits on a\nperson, then shrink or meet at the center when the work ends.",
     "sections": [
       {
         "title": "Motion",
-        "text": "| Pattern             | Where                           | Values                                                                                                                                                            |\n| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| Load-in             | On mount, or any mode after out | Each dot grows in over slow-01, fast-02 apart, entrance-expressive, joining the running pulse at once                                                             |\n| Pulse               | Every formation                 | In sets, dots 250ms apart; each swells 225ms, entrance-expressive, and settles 600ms, standard-productive; then 175ms quiet. A set is 1500ms, the square's 1750ms |\n| Swing               | A change of mode                | One clockwise swing on arcs, 150° into a shape, at least 90° into the line; dots fast-00 apart, longest arc first, standard-productive                            |\n| Swing clock         | By the longest arc              | Under 8 units moderate-03, under 12 slow-01, under 16 slow-02, else slow-03; the same time at every size                                                          |\n| Spin                | Triangle, square                | One revolution in 8 loading periods, clockwise                                                                                                                    |\n| Square's fourth dot | Into the square                 | Grows in as the others swing; into or out of the square the dots finish their set first                                                                           |\n| Wiggle              | The handle, any formation       | Each dot bobs over slow-01, moderate-02 apart, standard-expressive: 6 units up from the line, 3 out from a shape's centre                                         |\n| Out                 | `out`, or the handle            | Each dot shrinks over fast-01, fast-00 apart, exit-expressive                                                                                                     |\n| Shared clock        | Every mark on a page            | Pulse and spin read one page clock, so marks pulse and turn together; off screen they hold                                                                        |\n| Interruption        | A request mid-swing             | Swings on clockwise from where the dots are, never back; out interrupts at once                                                                                   |\n| Reduced motion      | Every change                    | Each mode's still picture; out hides the dots at once; the wiggle does nothing                                                                                    |"
+        "text": "- **Load-in:** each dot grows in, one after another, and joins the running pulse\n  at once.\n- **Pulse:** the dots swell and settle in turn, in sets with a short rest. Every\n  mark on a page reads one clock, so they pulse together; off screen they hold.\n- **Square shape:** each pulse opens into a square instead of a ring. In a shape\n  each square turns to face its neighbors. A dot takes a new shape at its next\n  rest.\n- **Wave:** in the line only, each dot travels up and down across its place, a\n  third of a loop behind the one before. A shape, the wiggle or converge holds\n  it off.\n- **Mode change:** the dots swing clockwise on arcs, longest arc first, in about\n  the same time at every size. Into the square, a fourth dot grows in.\n- **Spin:** the triangle and the square turn slowly clockwise.\n- **Converge:** the dots meet at the center and become one outlined square (a\n  circle with the square shape). It grows, holds and shrinks; then the dots move\n  back out to their formation.\n- **Wiggle:** each dot bobs in turn, up from the line or out from a shape's\n  center.\n- **Out:** each dot shrinks in place, one after another. With the converge exit,\n  the dots travel to the center and are gone as they arrive.\n- **Interruption:** a request mid-swing swings on clockwise from where the dots\n  are, never back. Out interrupts at once.\n- **Reduced motion:** each mode shows its still picture. Out hides the dots at\n  once, the wiggle does nothing, and converge shows the square, then the still\n  picture."
       }
     ],
     "facts": {
@@ -2344,6 +2396,7 @@
         "fast-00",
         "fast-01",
         "fast-02",
+        "moderate-01",
         "moderate-02",
         "moderate-03",
         "slow-01",
@@ -2351,8 +2404,8 @@
         "slow-03"
       ],
       "unit": {
-        "files": 1,
-        "cases": 3
+        "files": 2,
+        "cases": 38
       },
       "scenes": 0,
       "a11y": 0,
@@ -2361,15 +2414,15 @@
   },
   "V12/ProgressBar": {
     "title": "ProgressBar",
-    "summary": "An amount of work as a line, with Carbon's props: a label, the bar, helper text\nand a status mark at the bar's end. With no `value` it is indeterminate. It adds\n`variant` (neutral or hero), `pulse`, `mark` and `motion`.",
+    "summary": "An amount of work shown as a line, with a label, helper text and a status mark\nat its end. With no value, a segment loops across the track.",
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Fill:** travels from where it is to the new value on standard-productive,\n  its clock from the distance. The fill's line grows 1px from 15% to 85% of the\n  work, in the same tween.\n- **Burst:** at most one new tween per `fast-02`. An update inside that window\n  retargets the running tween from the fill's place and speed.\n- **Loop:** with no value, a segment up to 40% of the track crosses it, one pass\n  per loading period, on standard-productive. Every bar on a page is in one\n  phase.\n- **Loop and value:** a value picks up from the segment's live edges. A fill\n  that loses its value leaves toward the end, a step faster, and the loop joins\n  at the next pass.\n- **Finished:** the fill travels to the end; once it lands, the bar takes the\n  success colour and the check swaps in, then plays once.\n- **Error:** the error colour at once, and the fill stays where it failed. With\n  no value, the segment leaves toward the end.\n- **Status colour:** crossfades on `fast-02`, linear.\n- **Status mark:** swaps in place, out then in.\n- **Pulse:** `pulse`, while active with a value: a highlight crosses the filled\n  part to the leading edge, one pass every two loading periods. It never passes\n  the leading edge.\n- **Right to left:** the bar is mirrored, so the fill, the segment and the pulse\n  run from the right."
+        "text": "- **Fill:** the fill travels to each new value, retargeting on quick updates.\n- **Loop:** with no value, a segment crosses the track. Every bar on a page\n  loops in step.\n- **Finished:** the fill reaches the end, then the bar turns the success color\n  and the check plays.\n- **Error:** the bar turns the error color, and the fill stays where it failed.\n- **Pulse:** with `pulse`, a highlight crosses the filled part."
       },
       {
         "title": "Reduced motion",
-        "text": "The fill is at its value at once. With no value, three short still segments\nstand in for the loop. No pulse. The status mark snaps in, with no beat, and the\nstatus colour crossfades on half the clock."
+        "text": "The fill jumps to its value, and three still segments stand in for the loop.\nThere is no pulse."
       }
     ],
     "facts": {
@@ -2392,15 +2445,19 @@
   },
   "V12/ProgressIndicator": {
     "title": "ProgressIndicator",
-    "summary": "A task's steps on a line, drawn as line tabs. Its props are Carbon's\n`ProgressIndicator` and `ProgressStep`, plus `reach` from `useProgressReach`.\nEach step has an icon, a label and an optional secondary label. The current step\ncarries a bar on the line, and a fill runs over the complete steps.\n`ProgressIndicatorSkeleton` draws it loading.",
+    "summary": "A task's steps on a line, each with an icon and a label. A bar marks the current\nstep and glides to the next as the line fills.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- `ProgressIndicator` and `ProgressStep` take Carbon's props. Each step has an\n  optional secondary label.\n- `ProgressIndicatorSkeleton` stands in while it loads."
+      },
+      {
         "title": "Motion",
-        "text": "- **Bar:** the selection's bar glides to the current step by travel, its leading\n  edge ahead by a stretch that scales with the track.\n- **Reach:** a press that will move the bar, on a step or on Back and Next\n  through `useProgressReach`, leans it toward that step. A press let go\n  elsewhere reaches back.\n- **Line:** one fill to the current step, on the bar's clock, so the two land\n  together. Without a bar move, on its own travel's duration.\n- **Icons:** each step's icon changes to its new state in place.\n- **Rollover:** a step you can choose takes the press shrink.\n- **Layout:** a resize or a change of direction places the bar and the line at\n  once."
+        "text": "- **Bar:** the bar glides to the current step, and the line fills with it.\n- **Reach:** a press that will move the bar leans it toward that step.\n  `useProgressReach` lets Back and Next do this, through the `reach` prop.\n- **Icons:** each step's icon changes state in place."
       },
       {
         "title": "Reduced motion",
-        "text": "No travel and no reach: the bar fades across to the new step. The line and the\nicons are there at once."
+        "text": "The bar fades across to the new step. The line and icons change at once."
       }
     ],
     "facts": {
@@ -2424,11 +2481,15 @@
   },
   "V12/ProgressRing": {
     "title": "ProgressRing",
-    "summary": "An amount of work as a ring, for small places such as a file chip, a row or an\nuploader item. It is the Spinner's sibling, with ProgressBar's prop names: the\nloud arc over the Spinner's quiet base, a label and helper text. It comes in the\nSpinner's sizes, 16, 20, 24 and 32px, neutral or hero. With no `value` it is the\nSpinner.",
+    "summary": "An amount of work as a ring, for small places such as a file chip, a row or an\nuploader item. It is the Spinner's sibling: with no value, it is the Spinner.",
     "sections": [
       {
+        "title": "Behavior",
+        "text": "- It takes ProgressBar's prop names, with a label and helper text.\n- It comes in the Spinner's sizes, neutral or hero."
+      },
+      {
         "title": "Motion",
-        "text": "- **Draw-on:** with a value, as it mounts or takes another mark's place, the arc\n  draws on from 12 o'clock, clockwise, as the track fades up. It runs on\n  entrance-productive, its clock from the arc's travel, never under\n  `moderate-01`.\n- **Value:** the arc's end travels from where it is to the new value on\n  standard-productive, its clock from the distance. The line grows with it, from\n  its rest width at 15% to twice it at 85%, in the same tween. The outer edge\n  holds, so the line grows inward.\n- **Burst:** at most one new tween per `fast-02`. An update inside that window\n  retargets the running tween from where the arc is.\n- **Hand-off from turning:** a value that arrives while the Spinner turns is one\n  move. The turn slows so the arc's tail lands at 12 o'clock while its length\n  eases to the value. It leaves at the Spinner's own speed, so it never stops\n  and restarts.\n- **Finished:** the arc completes the ring. Then the status hand-off, out then\n  in, with no fades: the ring shrinks 4px on `fast-01`, the success disc grows\n  from 4px under its size on `fast-02`, and its check draws on, `fast-02`.\n- **Error:** with a value, the arc turns red where it failed, finishes its\n  travel there, then hands off to the error disc. With no value, the whole\n  Spinner, its base too, turns red as it shrinks.\n- **Back to active:** from a mark, the mark fades out on `fast-02`, then the\n  ring or the Spinner draws on.\n- **Value removed:** the ring closes, its tail catching its head, as the track\n  fades, on `fast-02`. Then the Spinner draws on.\n- **Right to left:** the arc runs counter-clockwise."
+        "text": "- **Draw-on:** with a value, the arc draws on clockwise from 12 o'clock.\n- **Value:** the arc's end travels to the new value, the line thickening as it\n  fills. Rapid updates retarget from where the arc is.\n- **From turning:** a value that arrives while the Spinner turns eases straight\n  into the arc, never stopping.\n- **Finished:** the ring completes, then turns into the success check.\n- **Error:** the arc turns red where it failed, then turns into the error mark.\n- **Value removed:** the ring closes, then the Spinner draws on.\n- **Right to left:** the arc runs counterclockwise."
       },
       {
         "title": "Reduced motion",
@@ -3006,20 +3067,29 @@
   },
   "V12/SidePanel": {
     "title": "SidePanel",
-    "summary": "A panel at the side of the page, for a task beside it. It has a top bar with the\nclose button, a title block, an optional toolbar, a scrolling body and up to\nthree footer actions. It is controlled: every way of closing calls\n`onRequestClose`, and only `open` closes it. `frame` sets what it stands on:\nflush against the edge, inset 8px from the edges, or floating over the page.\nWith `includeOverlay` the page dims and focus stays in the panel. With `slideIn`\nthe page makes room instead of being covered.",
+    "summary": "A panel at the side of the page, for a task beside it. It stands against the\npage's edge, inset from it or floating over the page, and can push the page\naside to make room.\n\nThe default is an overlay panel: the page dims and focus stays inside the panel.\nEvery example here sits in a stage that fits one screen, with the panel placed\ninside it (`scope=\"container\"`); on a page, leave `scope` at its default to\nplace the panel at the window's edge.",
     "sections": [
       {
+        "title": "Behavior",
+        "text": "- It is controlled: every way of closing calls `onRequestClose`, and only `open`\n  closes it.\n- It is a dialog named by its title. With `includeOverlay`, it is modal: the\n  page dims, and focus stays inside.\n- Focus moves in on open, and Escape asks to close. As it leaves, focus goes to\n  `launcherButtonRef`, else back to what had it."
+      },
+      {
+        "title": "Push",
+        "text": "- With `slideIn`, the page takes its final layout once, and what moved slides to\n  its new place.\n- The page and the panel share one ease and one clock, in, out and through a\n  turn.\n- The panel's edge stays exactly the gap beyond the page's. It shows once the\n  page has moved the gap.\n- The gap is the frame's, unless `--cds-side-panel-push-gap` sets another.\n- The panel itself never moves.\n- A new size while open moves the panel and the page together.\n- A floating panel never pushes.\n\nIn the example, the page is held: it keeps its width and its place while the\nworkspace narrows for the panel, and is clipped at the panel's edge, with no\nreflow. This is the example's own wrapper, which fixes the page's width while\nthe panel is open. The component itself lays the page out once at its narrower\nwidth and slides what moved (see `slideIn`)."
+      },
+      {
         "title": "Motion",
-        "text": "- **Snap by its edge:** a flush or inset panel grows from the middle of the edge\n  it is attached to. Its width starts at nothing and its height at 60%. Under\n  4px wide it fades with its width, so no sliver shows.\n- **Axial timing:** by its edge, the width takes the whole clock, set by the\n  larger axis's travel. An md panel takes moderate-03, 300ms. The height is done\n  at 0.5 of that, 150ms.\n- **Snap, floating:** a floating panel grows from the press that opened it, or\n  from its launcher's center when a key opened it, clamped into its box. Its\n  height starts at 75% and its width at 25%. Over 320px it takes the larger\n  surface's timing.\n- **Content arrival:** from the first frame, the content moves 8px into place\n  from where the panel grows: along x by its edge, along y floating. It runs on\n  entrance-productive, one step or 60ms longer than the longest axis clock,\n  whichever is sooner. A 300ms width gives 360ms.\n- **Collapse exit:** leaving, the far edge pulls back to the near one, the other\n  axis held and the content still. By its edge, that is the edge it is attached\n  to. Floating, it pulls back toward the edge nearest its cause, to 70%, fading\n  over its last 40ms or 80ms by its clock, and is gone on its last frame.\n  `exit=\"reversed\"` plays the entrance back instead.\n- **Push:** with `slideIn`, the page's margin on that side moves on the panel's\n  width clock and curve, in and out, so the gap holds. The room is the panel's\n  width plus an inset panel's distance from the edge. A floating panel never\n  pushes.\n- **Overlay:** with `includeOverlay`, the dim fades in over moderate-01\n  (entrance-productive) and out over fast-02 (exit-productive), from wherever it\n  is.\n- **Step swap:** a new `currentStep` swaps the body out, then in. Past the first\n  step a back button shows.\n- **Condensed title:** with `animateTitle`, the title scrolls with the body.\n  Once it is under the top bar, the bar takes its fill and divider, and the\n  small title fades in and rises 4px over fast-02.\n- **Tooltip hold:** the tooltips of its icon buttons wait until the panel and\n  its content have landed, then open against their final box.\n- **Turning round:** reopened while it leaves, the content goes on from where it\n  is."
+        "text": "- **Entrance by its edge:** a flush panel with no overlay opens from its edge at\n  full height. Only its width grows. Under 4px wide, it fades with its width, so\n  no sliver shows.\n- **Contained entrance:** an inset panel, or one with an overlay, that pushes\n  nothing scales in on both axes, on the floating rule's clocks (the longer\n  content clock too). The scale grows from the attached edge, on the vertical\n  edge's height pulled halfway toward the press (the middle, after a key).\n- **Floating entrance:** a floating panel scales up from the press, or from its\n  launcher after a key.\n- **Content:** from the first frame, the content moves 8px into place from where\n  the panel grows, landing just after it. The close button holds still.\n- **Exit by its edge:** the far edge pulls back to the attached edge, a step\n  faster, over still content. A reversed exit is the same collapse. A contained\n  panel folds the same way, to the attached edge, and fades at the end.\n- **Floating exit:** it folds toward the edge nearest its cause and fades at the\n  end. A reversed exit scales back toward its cause.\n- **Push:** the page's edge and the panel's edge travel the panel's width plus\n  the gap together, with no jump at either end.\n- **Overlay:** the dim fades in and out from wherever it is.\n- **Condensed title:** once the title scrolls under the top bar, a small title\n  fades in and rises there.\n- **Tooltips:** they wait until the panel lands.\n- **Turn:** reopened as it leaves, everything goes on from where it is."
       },
       {
         "title": "Reduced motion",
-        "text": "By its edge, the panel only fades, at its final geometry, on half the clock. A\nfloating panel is there or gone at once. The content has no lead. The page makes\nroom at once. The overlay fades on half the clock. A new step shows at once. The\ncondensed title fades without rising."
+        "text": "By its edge, the panel only fades in place, on the reduced clock, as does the\noverlay. The small title fades without rising. Everything else is there or gone\nat once, and the content doesn't move."
       }
     ],
     "facts": {
       "status": "draft",
       "blocks": [
+        "Sliver guard",
         "Elevation",
         "Relayout",
         "Snap"
@@ -3029,8 +3099,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 2,
-        "cases": 24
+        "files": 3,
+        "cases": 80
       },
       "scenes": 9,
       "a11y": 0,
@@ -3163,15 +3233,19 @@
   },
   "V12/StatusIndicator": {
     "title": "StatusIndicator",
-    "summary": "A status as a mark and a label. Its props are Carbon's IconIndicator's (`kind`,\n`label`, `size`), plus `labels`, `labelSwap` and `variant`.",
+    "summary": "A status shown as a mark and a label. When the status changes, the mark hands\noff and the label swaps.",
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Mark:** a new kind cuts to the new mark; to and from pending, the status\n  hand-off (the spinner shrinks, the result's disc grows and its glyph draws).\n- **Label:** out, then in, 8px on y; `labelSwap=\"in-place\"` swaps it with no\n  travel.\n- **Width:** the label's width moves to the new one's with the in. Given\n  `labels` (every label it can show), it keeps the widest one's width, so\n  nothing shifts.\n- **Pending:** the kit's spinner, held still while off screen."
+        "text": "- **Mark:** a new kind cuts to the new mark. To and from pending, the spinner\n  and the result's mark hand off.\n- **Label:** it swaps out, then in. Given `labels`, the width holds the widest,\n  so nothing shifts."
       },
       {
         "title": "Reduced motion",
-        "text": "The new mark and label are there at once, and the width changes with them."
+        "text": "The mark, label and width change at once."
+      },
+      {
+        "title": "Accessibility",
+        "text": "- Each kind has a mark of its own shape, so color is never the only signal.\n- The mark is hidden from assistive technology, and the label names the status.\n- There is no live region. Wrap it in one when a change should be announced."
       }
     ],
     "facts": {
@@ -3196,15 +3270,27 @@
   },
   "V12/StepFlow": {
     "title": "StepFlow",
-    "summary": "A create flow in steps: a progress indicator, one step's heading and fields at a\ntime, and Back and Next, with Submit on the last step. `StepFlow` draws it all\nin place. `useStepFlow` returns the flow, so its parts can go anywhere:\n`StepFlowProgress` for the indicator, `StepFlowBody` for the steps, and\n`StepFlowActions` for the buttons, or `stepFlowActions(flow)` for a tearsheet's\n`actions`. Back always moves. Next and Submit move only past valid steps; a\nstep's `invalid` holds Next on it, and its `disableSubmit` disables Next or\nSubmit. `onCancel` adds Cancel before Back. Each step is a region named by its\nheading. Steps stay mounted while hidden, so Back keeps what was entered. Once\nthe old step has gone, focus moves to the new heading and the step is announced,\n\"Step 2 of 3: Access\" by default.",
+    "summary": "A create flow in steps: a progress indicator, one step's fields at a time, and\nBack and Next buttons. Each step slides out and the next slides in, the way the\nflow goes.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- `StepFlow` draws the whole flow in place.\n- `useStepFlow` returns the flow for placing `StepFlowProgress`, `StepFlowBody`\n  and `StepFlowActions` anywhere. `stepFlowActions(flow)` returns a tearsheet's\n  `actions`."
+      },
+      {
+        "title": "Behavior",
+        "text": "- Next and Submit move only past valid steps; Back always moves.\n- A step's `invalid` holds Next on it; its `disableSubmit` disables Next or\n  Submit. `onCancel` adds Cancel before Back.\n- Steps stay mounted while hidden, so Back keeps what was entered."
+      },
+      {
+        "title": "Accessibility",
+        "text": "- Each step is a region named by its heading.\n- After a step change, focus moves to the new heading and the step is announced,\n  \"Step 2 of 3: Access\" by default."
+      },
+      {
         "title": "Motion",
-        "text": "- **Content movement in place:** a step change is the content swap along x, out\n  then in, the way the flow goes. The old step leaves 8px, fading, on fast-01\n  (exit-productive). Then the new one comes 8px from the end side on fast-02\n  (entrance-productive). Back runs the other way, and right to left mirrors it.\n- **Height:** the body's height holds through the out, then glides to the new\n  step's height with the in, standard-productive.\n- **The marker's glide and reach:** the progress indicator's own. Back and Next\n  reach the marker toward their step as they are pressed.\n- **An invalid step:** Next pressed on it moves nothing. The step shows its\n  errors, its indicator step turns invalid, and focus goes to its first field in\n  error.\n- `timeScale` slows the swap and the buttons down."
+        "text": "- **Step change:** the old step fades out sideways, then the new one comes in\n  from the end side. Back runs the other way.\n- **Height:** the body glides to the new step's height as it comes in.\n- **Indicator:** the marker glides; Back and Next reach it toward their step on\n  press.\n- **Invalid step:** Next moves nothing. The step shows its errors and focus goes\n  to the first field in error."
       },
       {
         "title": "Reduced motion",
-        "text": "A step change is a snap: the new step is there on the frame the old one goes,\nwith no travel or fade, and the height changes at once. The indicator takes its\nown reduced motion."
+        "text": "A step change and the height change at once."
       }
     ],
     "facts": {
@@ -3451,15 +3537,19 @@
   },
   "V12/Tearsheet": {
     "title": "Tearsheet",
-    "summary": "A large sheet that rises from the bottom of the page for a task that needs room.\nIt has a header with a label, a title, a description and optional header\nactions, a navigation row, an influencer column beside a scrolling main area,\nand up to four footer actions. It follows `open`, and closes itself unless\n`onClose` returns `false`. A sheet with no actions is passive: it has a close\nbutton, and a press outside closes it. Escape closes the topmost sheet. Focus\nmoves in on open, Tab wraps inside, and focus goes back to `launcherButtonRef`,\nelse to what had it, as the sheet starts to leave. The page doesn't scroll while\na sheet is open. `TearsheetNarrow` is centred and has no influencer, navigation\nor header actions. With `warm`, on by default, the sheet mounts hidden, with its\ncontent, while its launcher is hovered or focused.",
+    "summary": "A large sheet that rises from the bottom of the page for a task that needs room.\nIt holds a header, an optional navigation row and side column, a scrolling main\narea and footer actions; a narrow version sits centered.",
     "sections": [
       {
+        "title": "Behavior",
+        "text": "- It follows `open`, and closes itself unless `onClose` returns `false`.\n- A sheet with no actions is passive: a close button or a press outside closes\n  it.\n- Escape closes the topmost sheet.\n- Focus moves in and Tab wraps inside. As the sheet starts to leave, focus goes\n  to `launcherButtonRef`, else back to what had it.\n- The page doesn't scroll while a sheet is open.\n- `TearsheetNarrow` has no influencer, navigation or header actions."
+      },
+      {
         "title": "Motion",
-        "text": "- **Snap rise:** the sheet enters by its bottom edge, from the middle of it. Its\n  height starts at nothing and its width at 60%. Joined to the bottom, it takes\n  the sliver guard: it is opaque from 4px tall, so no sliver shows.\n- **Axial timing:** the height, the axis it enters along, takes the whole clock,\n  and the width leads, done first. The clock comes from the sheet's size on the\n  travel steps, one step shorter.\n- **Collapse exit:** leaving, the top edge comes back down to the bottom at full\n  width, one step shorter than the entrance (the snap's one exit rule). The\n  content holds still and the clip passes over it. The bottom stays square on\n  every frame.\n- **Content arrival:** the content rides up with the sheet along its height,\n  from the first frame, over a short travel. It lands just after the sheet's\n  longest axis clock.\n- **Dim and blur:** the overlay and one even blur over the page come in on the\n  sheet's clock, entrance-productive, and go out on its exit clock,\n  exit-productive.\n- **Page recede:** the page behind draws back on the sheet's clock,\n  standard-productive, and comes back on the exit clock. `backdrop` leaves the\n  scale or the blur out, or both with `false`.\n- **Stack depth:** a sheet opened over another makes the one below recede to 98%\n  per level about its top and lift 16px per level, so its top shows above the\n  new one. It dims and rounds its bottom corners, on the arriving sheet's clock,\n  standard-productive. It comes forward again on the leaving sheet's clock. A\n  stack has one dim and one page recede, owned by its bottom open sheet.\n- **Tooltip hold:** the tooltips inside wait until the sheet and its content\n  have landed.\n- `timeScale` slows the motion down."
+        "text": "- **Entrance:** the sheet rises from the middle of its bottom edge, growing\n  taller and wider, and the content rides up with it.\n- **Exit:** the top edge comes back down to the bottom, a little faster, over\n  still content.\n- **Backdrop:** the dim and blur come in with the sheet and clear with it, and\n  the page behind draws back. `backdrop` leaves out the scale, the blur or both.\n- **Stack:** a sheet opened over another makes the one below draw back, lift and\n  round its corners. A stack has one dim.\n- **Tooltips:** they wait until the sheet lands.\n- `timeScale` slows the motion down."
       },
       {
         "title": "Reduced motion",
-        "text": "The sheet only fades, at its final geometry, on the reduced clock. Its content\ndoesn't move. The dim and the blur fade on the reduced clock, and the page\ndoesn't scale. In a stack, the sheet below recedes, lifts and rounds its corners\nat once, and its dim fades on the reduced clock. Tooltips don't wait."
+        "text": "The sheet and the dim only fade, and the content doesn't move. The blur is there\nor gone at once, and the page doesn't scale. In a stack, the sheet below\nrecedes, lifts and rounds its corners at once. Tooltips don't wait."
       }
     ],
     "facts": {
@@ -3471,8 +3561,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 4,
-        "cases": 30
+        "files": 5,
+        "cases": 36
       },
       "scenes": 0,
       "a11y": 0,
@@ -3869,15 +3959,19 @@
   },
   "V12/UserAvatar": {
     "title": "UserAvatar",
-    "summary": "A person as their initials, their picture or an icon in a coloured circle, with\nthe props of Carbon for IBM Products' `UserAvatar`. The initials are the first\nand last name's first letters, or a single name's first two; with no name it\nshows the User icon, or `renderIcon`. Sizes are sm 24, md 32 (the default), lg\n40 and xl 48px. The twelve colours follow the Carbon theme it sits in; `theme`\nnames one outright. `UserAvatarSkeleton` is its loading state.",
+    "summary": "A person shown as their initials, their picture or an icon in a colored circle.\nIt takes the props of Carbon for IBM Products' UserAvatar.",
     "sections": [
       {
+        "title": "Behavior",
+        "text": "- The initials are the first letters of the first and last names, or a single\n  name's first two. With no name, it shows the User icon or `renderIcon`.\n- Its twelve colors follow the Carbon theme it sits in; `theme` picks one.\n- `UserAvatarSkeleton` stands in while it loads.\n- It is not a control: it has no hover or press."
+      },
+      {
         "title": "Motion",
-        "text": "- **At rest:** nothing moves on its own: no hover, no press. It isn't a control.\n- **Image:** the initials or the icon show until the image loads, then swap to\n  it, out then in, never overlapping. The initials leave up 8px, fading, over\n  `fast-01`; then the image comes up from 8px below over `fast-02`, clipped by\n  the circle. `timeScale` slows the swap.\n- **Already loaded:** an image loaded when the avatar first paints is simply\n  there, with no swap.\n- **New image:** the initials come back until it loads, then it swaps in. A\n  broken image keeps the initials.\n- **Tooltip:** with `tooltipText` the avatar is a button and the kit's Tooltip\n  names it. It snaps in from the pointer. Along a run of avatars only the first\n  tooltip snaps; the next ones appear in place."
+        "text": "- **Image:** the initials show until the image loads. Then they slide up and\n  fade, and the image slides up into the circle.\n- **Already loaded:** an image ready at first paint is simply there.\n- **New image:** the initials return until it loads. A broken image keeps them.\n- **Tooltip:** with `tooltipText`, the avatar is a button named by a Tooltip.\n  Along a run of avatars, only the first tooltip snaps in."
       },
       {
         "title": "Reduced motion",
-        "text": "The swap is a snap: the image is there on the frame the initials go. The tooltip\nis there at once."
+        "text": "The image replaces the initials at once, and the tooltip appears at once."
       }
     ],
     "facts": {

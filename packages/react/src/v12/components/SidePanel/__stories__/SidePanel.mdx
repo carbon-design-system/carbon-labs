@@ -5,25 +5,18 @@ import * as SidePanelStories from './SidePanel.stories.tsx';
 
 # SidePanel
 
-A panel at the side of the page, for a task beside it. It has a top bar with the
-close button, a title block, an optional toolbar, a scrolling body and up to
-three footer actions. It is controlled: every way of closing calls
-`onRequestClose`, and only `open` closes it. `frame` sets what it stands on:
-flush against the edge, inset 8px from the edges, or floating over the page.
-With `includeOverlay` the page dims and focus stays in the panel. With `slideIn`
-the page makes room instead of being covered.
+A panel at the side of the page, for a task beside it. It stands against the
+page's edge, inset from it or floating over the page, and can push the page
+aside to make room.
+
+The default is an overlay panel: the page dims and focus stays inside the panel.
+Every example here sits in a stage that fits one screen, with the panel placed
+inside it (`scope="container"`); on a page, leave `scope` at its default to
+place the panel at the window's edge.
 
 <Canvas of={SidePanelStories.Default} />
 
-<Canvas of={SidePanelStories.Placement} />
-
-<Canvas of={SidePanelStories.Sizes} />
-
-<Canvas of={SidePanelStories.Frames} />
-
-<Canvas of={SidePanelStories.Overlay} />
-
-<Canvas of={SidePanelStories.SlideIn} />
+<Canvas of={SidePanelStories.Options} />
 
 <Canvas of={SidePanelStories.WithActions} />
 
@@ -31,54 +24,67 @@ the page makes room instead of being covered.
 
 <Canvas of={SidePanelStories.LongContent} />
 
-<Canvas of={SidePanelStories.Exits} />
+## Behavior
 
-<Canvas of={SidePanelStories.InContainer} />
+- It is controlled: every way of closing calls `onRequestClose`, and only `open`
+  closes it.
+- It is a dialog named by its title. With `includeOverlay`, it is modal: the
+  page dims, and focus stays inside.
+- Focus moves in on open, and Escape asks to close. As it leaves, focus goes to
+  `launcherButtonRef`, else back to what had it.
+
+## Push
+
+- With `slideIn`, the page takes its final layout once, and what moved slides to
+  its new place.
+- The page and the panel share one ease and one clock, in, out and through a
+  turn.
+- The panel's edge stays exactly the gap beyond the page's. It shows once the
+  page has moved the gap.
+- The gap is the frame's, unless `--cds-side-panel-push-gap` sets another.
+- The panel itself never moves.
+- A new size while open moves the panel and the page together.
+- A floating panel never pushes.
+
+In the example, the page is held: it keeps its width and its place while the
+workspace narrows for the panel, and is clipped at the panel's edge, with no
+reflow. This is the example's own wrapper, which fixes the page's width while
+the panel is open. The component itself lays the page out once at its narrower
+width and slides what moved (see `slideIn`).
+
+<Canvas of={SidePanelStories.Push} />
 
 ## Motion
 
-- **Snap by its edge:** a flush or inset panel grows from the middle of the edge
-  it is attached to. Its width starts at nothing and its height at 60%. Under
-  4px wide it fades with its width, so no sliver shows.
-- **Axial timing:** by its edge, the width takes the whole clock, set by the
-  larger axis's travel. An md panel takes moderate-03, 300ms. The height is done
-  at 0.5 of that, 150ms.
-- **Snap, floating:** a floating panel grows from the press that opened it, or
-  from its launcher's center when a key opened it, clamped into its box. Its
-  height starts at 75% and its width at 25%. Over 320px it takes the larger
-  surface's timing.
-- **Content arrival:** from the first frame, the content moves 8px into place
-  from where the panel grows: along x by its edge, along y floating. It runs on
-  entrance-productive, one step or 60ms longer than the longest axis clock,
-  whichever is sooner. A 300ms width gives 360ms.
-- **Collapse exit:** leaving, the far edge pulls back to the near one, the other
-  axis held and the content still. By its edge, that is the edge it is attached
-  to. Floating, it pulls back toward the edge nearest its cause, to 70%, fading
-  over its last 40ms or 80ms by its clock, and is gone on its last frame.
-  `exit="reversed"` plays the entrance back instead.
-- **Push:** with `slideIn`, the page's margin on that side moves on the panel's
-  width clock and curve, in and out, so the gap holds. The room is the panel's
-  width plus an inset panel's distance from the edge. A floating panel never
-  pushes.
-- **Overlay:** with `includeOverlay`, the dim fades in over moderate-01
-  (entrance-productive) and out over fast-02 (exit-productive), from wherever it
-  is.
-- **Step swap:** a new `currentStep` swaps the body out, then in. Past the first
-  step a back button shows.
-- **Condensed title:** with `animateTitle`, the title scrolls with the body.
-  Once it is under the top bar, the bar takes its fill and divider, and the
-  small title fades in and rises 4px over fast-02.
-- **Tooltip hold:** the tooltips of its icon buttons wait until the panel and
-  its content have landed, then open against their final box.
-- **Turning round:** reopened while it leaves, the content goes on from where it
-  is.
+- **Entrance by its edge:** a flush panel with no overlay opens from its edge at
+  full height. Only its width grows. Under 4px wide, it fades with its width, so
+  no sliver shows.
+- **Contained entrance:** an inset panel, or one with an overlay, that pushes
+  nothing scales in on both axes, on the floating rule's clocks (the longer
+  content clock too). The scale grows from the attached edge, on the vertical
+  edge's height pulled halfway toward the press (the middle, after a key).
+- **Floating entrance:** a floating panel scales up from the press, or from its
+  launcher after a key.
+- **Content:** from the first frame, the content moves 8px into place from where
+  the panel grows, landing just after it. The close button holds still.
+- **Exit by its edge:** the far edge pulls back to the attached edge, a step
+  faster, over still content. A reversed exit is the same collapse. A contained
+  panel folds the same way, to the attached edge, and fades at the end.
+- **Floating exit:** it folds toward the edge nearest its cause and fades at the
+  end. A reversed exit scales back toward its cause.
+- **Push:** the page's edge and the panel's edge travel the panel's width plus
+  the gap together, with no jump at either end.
+- **Overlay:** the dim fades in and out from wherever it is.
+- **Condensed title:** once the title scrolls under the top bar, a small title
+  fades in and rises there.
+- **Tooltips:** they wait until the panel lands.
+- **Turn:** reopened as it leaves, everything goes on from where it is.
 
 ## Reduced motion
 
-By its edge, the panel only fades, at its final geometry, on half the clock. A
-floating panel is there or gone at once. The content has no lead. The page makes
-room at once. The overlay fades on half the clock. A new step shows at once. The
-condensed title fades without rising.
+By its edge, the panel only fades in place, on the reduced clock, as does the
+overlay. The small title fades without rising. Everything else is there or gone
+at once, and the content doesn't move.
 
 ## Props
 

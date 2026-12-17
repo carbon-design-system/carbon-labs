@@ -13,9 +13,9 @@
  *             of the action), while it is the latest input and within
  *             `MODAL_CAUSE_MS` of it
  *   keyboard  a key after the press (Enter, Space on the launcher) clears it;
- *             the modal then grows from the focused launcher's centre
+ *             the modal then grows from the focused launcher's center
  *             (`modalCause`), or from
- *             its own centre when no launcher is known
+ *             its own center when no launcher is known
  *
  * Watched from load, on the window's capture phase (passive), so a modal
  * mounted by the click that opens it still sees the press. The floating side
@@ -58,9 +58,9 @@ export function modalPressCause(): { x: number; y: number } | null {
 /**
  * Where a modal grows from, client px (the snap's `cause`, clamped into the
  * modal's box by the surface): the press that opened it; else, from a key,
- * the centre of the launcher that had
+ * the center of the launcher that had
  * focus when it opened (`launcher`: the element focused then, or the
- * caller's launcher ref); else null, its own centre (a programmatic open,
+ * caller's launcher ref); else null, its own center (a programmatic open,
  * focus on the body, a launcher with no box).
  */
 export function modalCause(

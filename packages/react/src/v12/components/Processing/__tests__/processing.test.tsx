@@ -17,7 +17,7 @@ const classes = (html: string) =>
   /class="(cds-processing[^"]*)"/.exec(html)?.[1]?.split(' ') ?? [];
 
 describe('Processing variant', () => {
-  it('is neutral by default: the host’s colour', () => {
+  it('is neutral by default: the host’s color', () => {
     expect(classes(renderToStaticMarkup(<Processing />))).not.toContain(
       'cds-processing--hero'
     );
@@ -63,5 +63,31 @@ describe('Processing variant', () => {
         )
       )
     ).not.toContain('cds-processing--hero');
+  });
+});
+
+describe('Processing size', () => {
+  it('draws 24 and 20px in open rings, as 32px, and only 16px solid', () => {
+    const at = (size: 16 | 20 | 24 | 32) =>
+      renderToStaticMarkup(<Processing size={size} />);
+    expect(classes(at(24))).not.toContain('cds-processing--solid');
+    expect(at(24)).toContain('--cds-processing-size:24px');
+    expect(classes(at(20))).not.toContain('cds-processing--solid');
+    expect(at(20)).toContain('--cds-processing-size:20px');
+    // 24px centers in its box; 20px moves half a pixel inline, never up or down, so it still
+    // centers in its row.
+    expect(at(20)).toContain('transform="translate(0.8 0)"');
+    expect(at(24)).not.toContain('transform="translate(');
+    expect(classes(at(32))).not.toContain('cds-processing--solid');
+    expect(classes(at(16))).toContain('cds-processing--solid');
+  });
+
+  it('draws each dot as its wave group of rings and its tile', () => {
+    const html = renderToStaticMarkup(<Processing wave />);
+    expect(html.match(/cds-processing__wave/g)).toHaveLength(4);
+    expect(html.match(/cds-processing__tile/g)).toHaveLength(4);
+    expect(html).toMatch(
+      /class="cds-processing__dot"><g class="cds-processing__wave"><rect class="cds-processing__ring"/
+    );
   });
 });

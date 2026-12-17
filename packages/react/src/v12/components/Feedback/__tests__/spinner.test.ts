@@ -22,6 +22,7 @@ import {
   spinnerEnterStep,
   spinnerTuning,
   subscribeSpinnerMotion,
+  spinnerStillDots,
 } from '../components/Spinner';
 
 describe('the loaders’ stroke and drawing', () => {
@@ -252,5 +253,40 @@ describe('a new spinner’s entrance', () => {
     expect(calls[0].opts.duration).toBe(
       motionTokens.duration['moderate-02'] * 10
     );
+  });
+});
+
+describe('the reduced spinner’s still dots', () => {
+  // In px at the size: the box is 32 units across.
+  const px = (size: number) => {
+    const { c, gap, r } = spinnerStillDots(size);
+    const k = size / 32;
+    return [-1, 0, 1].map((n) => ({
+      l: (c + n * gap - r) * k,
+      w: 2 * r * k,
+      x: (c + n * gap) * k,
+    }));
+  };
+
+  it('take Processing’s still picture for the nearest size, centered, on whole pixels where it is', () => {
+    const expected: Record<number, [number, number]> = {
+      16: [2, 5],
+      20: [2, 5],
+      24: [3, 7.5],
+      32: [4, 10],
+      48: [6, 15],
+      64: [8, 20],
+    };
+    for (const size of [16, 20, 24, 32, 48, 64]) {
+      const dots = px(size);
+      const [w, gap] = expected[size]!;
+      dots.forEach((d) => expect(d.w).toBeCloseTo(w, 6));
+      expect(dots[1]!.x - dots[0]!.x).toBeCloseTo(gap, 6);
+      expect(dots[1]!.x).toBeCloseTo(size / 2, 6);
+      // 24px is the 32px picture scaled, so its edges land where the scale puts them.
+      if (size !== 24) {
+        dots.forEach((d) => expect(d.l).toBeCloseTo(Math.round(d.l), 6));
+      }
+    }
   });
 });

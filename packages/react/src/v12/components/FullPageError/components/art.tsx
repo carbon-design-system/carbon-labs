@@ -23,7 +23,7 @@ const iso = isoAt(296, 60);
 const W = 22; // a tile's half extent on a and b
 const T = 10; // a tile's thickness
 
-/** The tiles' centres along b, back to front. */
+/** The tiles' centers along b, back to front. */
 const PATH = [0, 1, 2, 3, 4, 5].map((i) => -2 * W * i);
 
 function layers(kind: 'custom' | '403' | '404'): Layer[] {

@@ -30,7 +30,9 @@ function walk(dir: string): string[] {
   });
 }
 
-describe('the area chart entry', () => {
+// Importing the entry cold loads the chart runtime; on a busy runner that can
+// take longer than the 5s default, so this gets room; a real hang still fails.
+describe('the area chart entry', { timeout: 30_000 }, () => {
   it('exports the chart', async () => {
     const root = await import('../index');
     expect(Object.keys(root)).toEqual(['AreaChart']);

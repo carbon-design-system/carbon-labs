@@ -32,6 +32,7 @@ export default {
 
 /** A 404: the label's arrow draws, then the error and the rest fade in. */
 export const Default = {
+  parameters: { v12: { frameHeight: 400 } },
   args: {
     kind: '404',
     label: 'Error 404',
@@ -41,23 +42,13 @@ export const Default = {
   },
 };
 
-/** A 403, with an action as its children. */
-export const Forbidden = {
-  args: {
-    kind: '403',
-    label: 'Error 403',
-    title: 'Access denied',
-    description: 'You do not have permission to view this page.',
-    children: <Button>Request access</Button>,
-  },
-};
-
-/** A new error on a mounted page swaps out, then in. */
+/** A new error on a mounted page swaps out, then in; the 403 has an action as its children. */
 export const Swap = {
+  parameters: { v12: { frameHeight: 440 } },
   render: function SwapStory() {
     const [notFound, setNotFound] = useState(true);
     return (
-      <div>
+      <div style={{ paddingBlockStart: 16, paddingInlineStart: 24 }}>
         <Button
           size="sm"
           variant="outlined"
@@ -76,8 +67,9 @@ export const Swap = {
             kind="403"
             label="Error 403"
             title="Access denied"
-            description="You do not have permission to view this page."
-          />
+            description="You do not have permission to view this page.">
+            <Button>Request access</Button>
+          </FullPageError>
         )}
       </div>
     );

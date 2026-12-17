@@ -10,8 +10,9 @@
       "status": "draft",
       "docs": "v12-aboutmodal--overview",
       "firstSentence": "A small passive modal that says what a product is and which version runs.",
-      "summary": "A small passive modal that says what a product is and which version runs. It shows a logo over the title, the content, a row of links, additional information and a copyright line. One additional information item shows as a block; several show as tabs. It follows `open` and closes itself unless `onClose` returns `false`. The close button, Escape or a press outside closes it, and focus goes back to the launcher.",
+      "summary": "A small passive modal that says what a product is and which version runs. It shows a logo, a title, content, links, additional information and a copyright line.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -38,8 +39,9 @@
       "status": "draft",
       "docs": "v12-activityfeed--overview",
       "firstSentence": "Events in time order, newest first, grouped by day.",
-      "summary": "Events in time order, newest first, grouped by day. Each day has a sticky header that never folds. An event is an avatar with initials, who did what, a status, its time and an optional detail behind Show details. An event that asks for an answer can have up to two actions, drawn as small ghost buttons. Today's times are relative; an earlier day shows the clock time. `categories` adds filter tags over the list. While `loading`, skeleton rows stand in for the events. With none, the feed shows an empty state. Give the feed a height: it scrolls inside it.",
+      "summary": "Events in time order, newest first, grouped by day. New events open their place at the top, or, while the reader is further down, a Jump to latest button counts them.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -306,9 +308,10 @@
       "name": "DescriptionList",
       "status": "draft",
       "docs": "v12-descriptionlist--overview",
-      "firstSentence": "Terms and their values for a details page.",
-      "summary": "Terms and their values for a details page. The list is one column, two, or by width: two once the list itself is 672px wide, the medium size class. Each `DescriptionListItem` is a term and its value, above it or beside it. A value is text or any node. `copyable` adds the kit's CopyButton after the value, and `span` runs a pair across every column. While `loading`, the terms are drawn and each value is a bar of its line.",
+      "firstSentence": "Terms and their values for a details page, in one column or two.",
+      "summary": "Terms and their values for a details page, in one column or two. A value can carry a copy button, and it loads in from a skeleton.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -394,9 +397,10 @@
       "name": "EmptyState",
       "status": "draft",
       "docs": "v12-emptystate--overview",
-      "firstSentence": "What a region shows when it has nothing to show: first use, no results, an error, no access.",
-      "summary": "What a region shows when it has nothing to show: first use, no results, an error, no access. It has a visual, a required `title`, a `subtitle`, an `action` and a `link`, and no words of its own. The visual is your own image, a still 32px `icon`, or the drawing for a `kind`; `EmptyStateArt` is that drawing alone. `context` is the region it sits in, a page, a table's place, a panel or a tile, and sets the size and the alignment. With no context, it is a panel on a framed surface and a page elsewhere. It has no surface of its own.",
+      "firstSentence": "What a region shows when it has nothing to show, such as on first use, with no results, after an error or without access.",
+      "summary": "What a region shows when it has nothing to show, such as on first use, with no results, after an error or without access. It pairs a visual with a title, a short message and an action.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -408,9 +412,10 @@
       "name": "Feedback",
       "status": "draft",
       "docs": "v12-feedback--overview",
-      "firstSentence": "The kit's shared feedback parts, which other v12 components build on: - `Spinner`: the loader, in six sizes, neutral or hero.",
-      "summary": "The kit's shared feedback parts, which other v12 components build on: - `Spinner`: the loader, in six sizes, neutral or hero. - `StatusMark`: a status's icon, with the hand-off from pending to a result. - `CountPill`: a count whose changing digits roll. - `SkeletonText`, `SkeletonPlaceholder` and `SkeletonOf`: loading states, pulsing on the skeleton wave; `SkeletonOf` draws a component as its own skeleton.",
+      "firstSentence": "The kit's shared loading and status parts, which other v12 components build on.",
+      "summary": "The kit's shared loading and status parts, which other v12 components build on.",
       "sections": [
+        "Parts",
         "Reduced motion"
       ]
     },
@@ -463,10 +468,12 @@
       "status": "draft",
       "docs": "v12-fullpageerror--overview",
       "firstSentence": "A whole page that says something went wrong: a 403, a 404, or a custom error.",
-      "summary": "A whole page that says something went wrong: a 403, a 404, or a custom error. Its props are the Carbon Products FullPageError's.",
+      "summary": "A whole page that says something went wrong: a 403, a 404, or a custom error. It takes the Carbon Products FullPageError's props.",
       "sections": [
         "Motion",
-        "Reduced motion"
+        "Reduced motion",
+        "Layout",
+        "Accessibility"
       ]
     },
     {
@@ -514,10 +521,12 @@
       "name": "JobsTray",
       "status": "draft",
       "docs": "v12-jobstray--overview",
-      "firstSentence": "Background jobs in a panel from the header, with no Carbon counterpart.",
-      "summary": "Background jobs in a panel from the header, with no Carbon counterpart. Each job has a title, a ProgressBar, a StatusIndicator, and Cancel or Retry. A job is `queued`, `running`, `finished`, `failed` or `cancelled`; its `progress` is 0 to 100, and a running job with none is indeterminate. The host owns `open` and `jobs`. A press outside, or Escape, calls `onClickOutside`, and Escape puts focus back on the trigger. `JobsTrayIndicator` is the trigger's face: put it in the header's IconButton, and name the button with the count and the status (`jobsStatus`, `jobsStatusLabel`).",
+      "firstSentence": "A panel from the header that lists background jobs and their progress.",
+      "summary": "A panel from the header that lists background jobs and their progress. Each job shows a progress bar, a status, and Cancel or Retry.",
       "sections": [
+        "Parts",
         "Motion",
+        "Toasts",
         "Reduced motion"
       ]
     },
@@ -613,11 +622,11 @@
       "name": "CodeSnippetAlt",
       "status": "draft",
       "docs": "v12-codesnippetalt--overview",
-      "firstSentence": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), kept side by side for comparison: syntax colours, inline code and a MegaButton copy action.",
-      "summary": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), kept side by side for comparison: syntax colours, inline code and a MegaButton copy action. Its exports keep the names `CodeSnippet` and `InlineCode`.",
+      "firstSentence": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), shown beside it for comparison.",
+      "summary": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), shown beside it for comparison. It adds syntax colors, inline code and a round copy button.",
       "sections": [
         "Overview",
-        "Behaviour",
+        "Behavior",
         "Proposals",
         "InlineCode",
         "Getting started"
@@ -831,8 +840,8 @@
       "name": "Loading",
       "status": "draft",
       "docs": "v12-loading--overview",
-      "firstSentence": "`Loading` and `InlineLoading`, with Carbon's props, on the kit's one spinner.",
-      "summary": "`Loading` and `InlineLoading`, with Carbon's props, on the kit's one spinner.",
+      "firstSentence": "A spinner for work in progress, on its own or inline with a status message.",
+      "summary": "A spinner for work in progress, on its own or inline with a status message. It has Carbon's props.",
       "sections": [
         "Motion",
         "Reduced motion"
@@ -860,9 +869,10 @@
       "name": "Modal",
       "status": "draft",
       "docs": "v12-modal--overview",
-      "firstSentence": "A centred dialog over a dimmed page, with Carbon's props.",
-      "summary": "A centred dialog over a dimmed page, with Carbon's props. `Modal` is one piece and controlled: every way of closing calls `onRequestClose`, and only `open` closes it. `ComposedModal` is its shell, built from `ModalHeader`, `ModalBody` and `ModalFooter`; it closes itself unless `onClose` returns `false`. A passive modal has no footer. The body scrolls when it overflows, and the footer's primary button can show a loading status.",
+      "firstSentence": "A centered dialog over a dimmed page.",
+      "summary": "A centered dialog over a dimmed page. It grows from the control that opened it and pulls back toward it on close.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -874,10 +884,12 @@
       "name": "Notification",
       "status": "draft",
       "docs": "v12-notification--overview",
-      "firstSentence": "Inline, toast and actionable notifications, and the callout, with Carbon's props: the six kinds, `title`, `subtitle`, `caption`, `lowContrast`, `hideCloseButton`, `role`, a toast's `timeout` and `onClose`.",
-      "summary": "Inline, toast and actionable notifications, and the callout, with Carbon's props: the six kinds, `title`, `subtitle`, `caption`, `lowContrast`, `hideCloseButton`, `role`, a toast's `timeout` and `onClose`. A plain surface whose outline, in the status color, says the kind. `variant` picks outlined, inverse or tonal; by default errors and actionable notifications are inverse, the rest outlined. `ToastStack` is the one place toasts live, and `useToasts` shows and closes them from anywhere inside it. `StaticNotification` is the callout's deprecated name.",
+      "firstSentence": "Inline, toast and actionable notifications, and the callout, each a plain surface outlined in its status color.",
+      "summary": "Inline, toast and actionable notifications, and the callout, each a plain surface outlined in its status color. Toasts stack in a deck that opens into a list.",
       "sections": [
+        "Parts",
         "Motion",
+        "Toast stack",
         "Reduced motion"
       ]
     },
@@ -888,9 +900,10 @@
       "name": "NotificationsPanel",
       "status": "draft",
       "docs": "v12-notificationspanel--overview",
-      "firstSentence": "Carbon for IBM Products' notifications panel, prop for prop: a floating panel from the header's bell, its notifications grouped into Today, Yesterday and Previous.",
-      "summary": "Carbon for IBM Products' notifications panel, prop for prop: a floating panel from the header's bell, its notifications grouped into Today, Yesterday and Previous. Each row has a status mark, when it came, a title, a description with Read more past two lines, and a link. Unread rows carry a blue dot cut out of the mark, and a semibold title. The header holds Dismiss all, Do not disturb and settings; View all is the foot. The host owns `open` and `data`. A press outside, not on the trigger, or Escape calls `onClickOutside`, and Escape puts focus back on the trigger. `NotificationsBell` is the trigger's icon: pass it the panel's Do not disturb state, and the same state back as `doNotDisturbDefaultToggled`, so the panel opens as it was left.",
+      "firstSentence": "A floating panel that opens from the header's bell, with notifications grouped into Today, Yesterday and Previous.",
+      "summary": "A floating panel that opens from the header's bell, with notifications grouped into Today, Yesterday and Previous. It matches Carbon for IBM Products' notifications panel prop for prop.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -930,8 +943,8 @@
       "name": "Motion icons",
       "status": "draft",
       "docs": "v12-motion-icons-gallery--overview",
-      "firstSentence": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size.",
-      "summary": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size. It moves on hover; a toggle switches between two Carbon drawings; some icons take a status mark or play an action.",
+      "firstSentence": "Carbon's UI icons that move, each matching its Carbon icon at rest.",
+      "summary": "Carbon's UI icons that move, each matching its Carbon icon at rest. They move on hover, switch drawings as toggles, and can show a status mark or play an action.",
       "sections": [
         "Motion"
       ]
@@ -999,8 +1012,8 @@
       "name": "Processing",
       "status": "draft",
       "docs": "v12-processing--overview",
-      "firstSentence": "The working mark for a turn or a job: three dots that load in and pulse on the loading clock, turn into a triangle while the machine acts and a square while it waits on a person, and shrink out.",
-      "summary": "The working mark for a turn or a job: three dots that load in and pulse on the loading clock, turn into a triangle while the machine acts and a square while it waits on a person, and shrink out.",
+      "firstSentence": "The working mark for a turn or a job: three dots that pulse while it loads.",
+      "summary": "The working mark for a turn or a job: three dots that pulse while it loads. They swing into a triangle while the machine acts and a square while it waits on a person, then shrink or meet at the center when the work ends.",
       "sections": [
         "Motion"
       ]
@@ -1012,8 +1025,8 @@
       "name": "ProgressBar",
       "status": "draft",
       "docs": "v12-progressbar--overview",
-      "firstSentence": "An amount of work as a line, with Carbon's props: a label, the bar, helper text and a status mark at the bar's end.",
-      "summary": "An amount of work as a line, with Carbon's props: a label, the bar, helper text and a status mark at the bar's end. With no `value` it is indeterminate. It adds `variant` (neutral or hero), `pulse`, `mark` and `motion`.",
+      "firstSentence": "An amount of work shown as a line, with a label, helper text and a status mark at its end.",
+      "summary": "An amount of work shown as a line, with a label, helper text and a status mark at its end. With no value, a segment loops across the track.",
       "sections": [
         "Motion",
         "Reduced motion"
@@ -1026,9 +1039,10 @@
       "name": "ProgressIndicator",
       "status": "draft",
       "docs": "v12-progressindicator--overview",
-      "firstSentence": "A task's steps on a line, drawn as line tabs.",
-      "summary": "A task's steps on a line, drawn as line tabs. Its props are Carbon's `ProgressIndicator` and `ProgressStep`, plus `reach` from `useProgressReach`. Each step has an icon, a label and an optional secondary label. The current step carries a bar on the line, and a fill runs over the complete steps. `ProgressIndicatorSkeleton` draws it loading.",
+      "firstSentence": "A task's steps on a line, each with an icon and a label.",
+      "summary": "A task's steps on a line, each with an icon and a label. A bar marks the current step and glides to the next as the line fills.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -1041,8 +1055,9 @@
       "status": "draft",
       "docs": "v12-progressring--overview",
       "firstSentence": "An amount of work as a ring, for small places such as a file chip, a row or an uploader item.",
-      "summary": "An amount of work as a ring, for small places such as a file chip, a row or an uploader item. It is the Spinner's sibling, with ProgressBar's prop names: the loud arc over the Spinner's quiet base, a label and helper text. It comes in the Spinner's sizes, 16, 20, 24 and 32px, neutral or hero. With no `value` it is the Spinner.",
+      "summary": "An amount of work as a ring, for small places such as a file chip, a row or an uploader item. It is the Spinner's sibling: with no value, it is the Spinner.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1227,8 +1242,10 @@
       "status": "draft",
       "docs": "v12-sidepanel--overview",
       "firstSentence": "A panel at the side of the page, for a task beside it.",
-      "summary": "A panel at the side of the page, for a task beside it. It has a top bar with the close button, a title block, an optional toolbar, a scrolling body and up to three footer actions. It is controlled: every way of closing calls `onRequestClose`, and only `open` closes it. `frame` sets what it stands on: flush against the edge, inset 8px from the edges, or floating over the page. With `includeOverlay` the page dims and focus stays in the panel. With `slideIn` the page makes room instead of being covered.",
+      "summary": "A panel at the side of the page, for a task beside it. It stands against the page's edge, inset from it or floating over the page, and can push the page aside to make room. The default is an overlay panel: the page dims and focus stays inside the panel. Every example here sits in a stage that fits one screen, with the panel placed inside it (`scope=\"container\"`); on a page, leave `scope` at its default to place the panel at the window's edge.",
       "sections": [
+        "Behavior",
+        "Push",
         "Motion",
         "Reduced motion"
       ]
@@ -1284,11 +1301,12 @@
       "name": "StatusIndicator",
       "status": "draft",
       "docs": "v12-statusindicator--overview",
-      "firstSentence": "A status as a mark and a label.",
-      "summary": "A status as a mark and a label. Its props are Carbon's IconIndicator's (`kind`, `label`, `size`), plus `labels`, `labelSwap` and `variant`.",
+      "firstSentence": "A status shown as a mark and a label.",
+      "summary": "A status shown as a mark and a label. When the status changes, the mark hands off and the label swaps.",
       "sections": [
         "Motion",
-        "Reduced motion"
+        "Reduced motion",
+        "Accessibility"
       ]
     },
     {
@@ -1298,9 +1316,12 @@
       "name": "StepFlow",
       "status": "draft",
       "docs": "v12-stepflow--overview",
-      "firstSentence": "A create flow in steps: a progress indicator, one step's heading and fields at a time, and Back and Next, with Submit on the last step.",
-      "summary": "A create flow in steps: a progress indicator, one step's heading and fields at a time, and Back and Next, with Submit on the last step. `StepFlow` draws it all in place. `useStepFlow` returns the flow, so its parts can go anywhere: `StepFlowProgress` for the indicator, `StepFlowBody` for the steps, and `StepFlowActions` for the buttons, or `stepFlowActions(flow)` for a tearsheet's `actions`. Back always moves. Next and Submit move only past valid steps; a step's `invalid` holds Next on it, and its `disableSubmit` disables Next or Submit. `onCancel` adds Cancel before Back. Each step is a region named by its heading. Steps stay mounted while hidden, so Back keeps what was entered. Once the old step has gone, focus moves to the new heading and the step is announced, \"Step 2 of 3: Access\" by default.",
+      "firstSentence": "A create flow in steps: a progress indicator, one step's fields at a time, and Back and Next buttons.",
+      "summary": "A create flow in steps: a progress indicator, one step's fields at a time, and Back and Next buttons. Each step slides out and the next slides in, the way the flow goes.",
       "sections": [
+        "Parts",
+        "Behavior",
+        "Accessibility",
         "Motion",
         "Reduced motion"
       ]
@@ -1369,8 +1390,9 @@
       "status": "draft",
       "docs": "v12-tearsheet--overview",
       "firstSentence": "A large sheet that rises from the bottom of the page for a task that needs room.",
-      "summary": "A large sheet that rises from the bottom of the page for a task that needs room. It has a header with a label, a title, a description and optional header actions, a navigation row, an influencer column beside a scrolling main area, and up to four footer actions. It follows `open`, and closes itself unless `onClose` returns `false`. A sheet with no actions is passive: it has a close button, and a press outside closes it. Escape closes the topmost sheet. Focus moves in on open, Tab wraps inside, and focus goes back to `launcherButtonRef`, else to what had it, as the sheet starts to leave. The page doesn't scroll while a sheet is open. `TearsheetNarrow` is centred and has no influencer, navigation or header actions. With `warm`, on by default, the sheet mounts hidden, with its content, while its launcher is hovered or focused.",
+      "summary": "A large sheet that rises from the bottom of the page for a task that needs room. It holds a header, an optional navigation row and side column, a scrolling main area and footer actions; a narrow version sits centered.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1519,9 +1541,10 @@
       "name": "UserAvatar",
       "status": "draft",
       "docs": "v12-useravatar--overview",
-      "firstSentence": "A person as their initials, their picture or an icon in a coloured circle, with the props of Carbon for IBM Products' `UserAvatar`.",
-      "summary": "A person as their initials, their picture or an icon in a coloured circle, with the props of Carbon for IBM Products' `UserAvatar`. The initials are the first and last name's first letters, or a single name's first two; with no name it shows the User icon, or `renderIcon`. Sizes are sm 24, md 32 (the default), lg 40 and xl 48px. The twelve colours follow the Carbon theme it sits in; `theme` names one outright. `UserAvatarSkeleton` is its loading state.",
+      "firstSentence": "A person shown as their initials, their picture or an icon in a colored circle.",
+      "summary": "A person shown as their initials, their picture or an icon in a colored circle. It takes the props of Carbon for IBM Products' UserAvatar.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]

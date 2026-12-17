@@ -3389,12 +3389,16 @@
         "MotionLevel",
         "STAGGER",
         "bezierEase",
+        "clamp01",
         "cubicBezier",
         "distanceTokens",
+        "durationStepForDistance",
         "motionTokens",
         "reducedClock",
         "staggerSteps",
-        "toEasing"
+        "toEasing",
+        "useLatest",
+        "usePrefersReducedMotion"
       ]
     },
     {
@@ -4989,7 +4993,7 @@
       "items": [
         {
           "item": "floating-snap",
-          "reduced": null,
+          "reduced": "shorter-clock",
           "tokens": []
         },
         {
@@ -4999,7 +5003,7 @@
         },
         {
           "item": "status-hand-off",
-          "reduced": null,
+          "reduced": "at-once",
           "tokens": []
         },
         {
@@ -5024,7 +5028,7 @@
         },
         {
           "item": "toast",
-          "reduced": null,
+          "reduced": "shorter-clock",
           "tokens": []
         }
       ],
@@ -6131,6 +6135,16 @@
           "tokens": []
         },
         {
+          "item": "square-shape",
+          "reduced": null,
+          "tokens": []
+        },
+        {
+          "item": "wave",
+          "reduced": null,
+          "tokens": []
+        },
+        {
           "item": "swing",
           "reduced": null,
           "tokens": []
@@ -6151,12 +6165,22 @@
           "tokens": []
         },
         {
+          "item": "converge",
+          "reduced": null,
+          "tokens": []
+        },
+        {
           "item": "wiggle",
           "reduced": null,
           "tokens": []
         },
         {
           "item": "out",
+          "reduced": null,
+          "tokens": []
+        },
+        {
+          "item": "converge-exit",
           "reduced": null,
           "tokens": []
         },

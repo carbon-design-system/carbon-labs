@@ -326,31 +326,38 @@
       "text": "hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD"
     }
   ],
+  "V12/CodeSnippet": [
+    {
+      "kind": "proposal",
+      "file": "packages/react/src/v12/components/CodeSnippet/components/CodeSnippet.tsx",
+      "text": "api: code-snippet-textbox-name — The single and multi snippet's code textbox is named by `aria-label`, else \"code-snippet\"; the \"Copy to clipboard\" default names only the inline snippet, which is its copy button. TBD"
+    }
+  ],
   "V12/CodeSnippetAlt": [
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/CodeSnippetAlt/components/code-snippet.scss",
-      "text": "token: code-snippet-syntax-keyword — Carbon ships no syntax colours; resolves to the blue tag text for now. TBD"
+      "text": "token: code-snippet-syntax-keyword — Carbon ships no syntax colors; resolves to the blue tag text for now. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/CodeSnippetAlt/components/code-snippet.scss",
-      "text": "token: code-snippet-syntax-variable — Carbon ships no syntax colours; resolves to the blue tag text for now. TBD"
+      "text": "token: code-snippet-syntax-variable — Carbon ships no syntax colors; resolves to the blue tag text for now. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/CodeSnippetAlt/components/code-snippet.scss",
-      "text": "token: code-snippet-syntax-function — Carbon ships no syntax colours; resolves to the green tag text for now. TBD"
+      "text": "token: code-snippet-syntax-function — Carbon ships no syntax colors; resolves to the green tag text for now. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/CodeSnippetAlt/components/code-snippet.scss",
-      "text": "token: code-snippet-syntax-string — Carbon ships no syntax colours and no orange tag; proposed at orange 70 / 20, falling back to the red tag text. TBD"
+      "text": "token: code-snippet-syntax-string — Carbon ships no syntax colors and no orange tag; proposed at orange 70 / 20, falling back to the red tag text. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/CodeSnippetAlt/components/code-snippet.scss",
-      "text": "token: code-snippet-syntax-number — Carbon ships no syntax colours; resolves to the purple tag text for now. TBD"
+      "text": "token: code-snippet-syntax-number — Carbon ships no syntax colors; resolves to the purple tag text for now. TBD"
     }
   ],
   "V12/ContainedList": [
@@ -461,17 +468,17 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Feedback/components/Spinner.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Feedback/components/StatusMark.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Feedback/components/_loader-color.scss",
-      "text": "loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand colour only when asked, so waiting never competes with the action. TBD"
+      "text": "loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand color only when asked, so waiting never competes with the action. TBD"
     }
   ],
   "V12/FileChip": [
@@ -583,17 +590,17 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Loading/components/InlineLoading.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Loading/components/Loading.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/Loading/components/loading.scss",
-      "text": "loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand colour only when asked, so waiting never competes with the action. TBD"
+      "text": "loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand color only when asked, so waiting never competes with the action. TBD"
     }
   ],
   "V12/MegaButton": [
@@ -831,7 +838,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Notification/components/Notification.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
@@ -938,19 +945,19 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/Processing/components/Processing.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/ProgressBar": [
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ProgressBar/components/ProgressBar.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/ProgressBar/components/progress-bar.scss",
-      "text": "loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand colour only when asked, so waiting never competes with the action. TBD"
+      "text": "loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand color only when asked, so waiting never competes with the action. TBD"
     },
     {
       "kind": "explore",
@@ -969,7 +976,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ProgressRing/components/ProgressRing.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/RadioButton": [
@@ -1127,7 +1134,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/SidePanel/components/SidePanel.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
@@ -1158,7 +1165,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/StatusIndicator/components/StatusIndicator.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/StepList": [

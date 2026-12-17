@@ -17,7 +17,7 @@
   },
   "AreaChart": {
     "raw": 35272,
-    "gzip": 13953
+    "gzip": 13954
   },
   "BarChart": {
     "raw": 31533,
@@ -38,6 +38,10 @@
   "Charts": {
     "raw": 40178,
     "gzip": 15359
+  },
+  "Charts:plot": {
+    "raw": 47216,
+    "gzip": 17876
   },
   "Charts:runtime": {
     "raw": 470336,
@@ -68,8 +72,8 @@
     "gzip": 1919
   },
   "CodeSnippet": {
-    "raw": 6832,
-    "gzip": 2980
+    "raw": 6833,
+    "gzip": 2984
   },
   "CodeSnippetAlt": {
     "raw": 4560,
@@ -136,12 +140,12 @@
     "gzip": 1996
   },
   "Feedback": {
-    "raw": 45763,
-    "gzip": 16097
+    "raw": 47423,
+    "gzip": 16784
   },
   "FileChip": {
-    "raw": 4795,
-    "gzip": 2091
+    "raw": 4759,
+    "gzip": 2076
   },
   "FileUploader": {
     "raw": 13166,
@@ -176,8 +180,8 @@
     "gzip": 3736
   },
   "JobsTray": {
-    "raw": 9296,
-    "gzip": 3591
+    "raw": 9703,
+    "gzip": 3770
   },
   "JumpTo": {
     "raw": 11802,
@@ -220,20 +224,20 @@
     "gzip": 10368
   },
   "Modal": {
-    "raw": 27161,
-    "gzip": 10445
+    "raw": 27227,
+    "gzip": 10468
   },
   "MotionIcons": {
-    "raw": 96128,
-    "gzip": 32071
+    "raw": 96972,
+    "gzip": 32432
   },
   "Notification": {
-    "raw": 29272,
-    "gzip": 11104
+    "raw": 29327,
+    "gzip": 11121
   },
   "NotificationsPanel": {
     "raw": 17653,
-    "gzip": 6592
+    "gzip": 6590
   },
   "NumberInput": {
     "raw": 10241,
@@ -260,8 +264,8 @@
     "gzip": 6329
   },
   "Processing": {
-    "raw": 14888,
-    "gzip": 6503
+    "raw": 24788,
+    "gzip": 10190
   },
   "ProgressBar": {
     "raw": 7291,
@@ -336,8 +340,8 @@
     "gzip": 14247
   },
   "SidePanel": {
-    "raw": 11516,
-    "gzip": 4574
+    "raw": 18632,
+    "gzip": 7480
   },
   "Slider": {
     "raw": 32999,
@@ -348,8 +352,8 @@
     "gzip": 439
   },
   "StatusCard": {
-    "raw": 21980,
-    "gzip": 7770
+    "raw": 21995,
+    "gzip": 7776
   },
   "StatusIndicator": {
     "raw": 2618,
@@ -380,8 +384,8 @@
     "gzip": 5037
   },
   "Tearsheet": {
-    "raw": 12238,
-    "gzip": 4866
+    "raw": 12275,
+    "gzip": 4818
   },
   "TextArea": {
     "raw": 8612,

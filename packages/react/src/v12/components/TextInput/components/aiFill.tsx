@@ -28,8 +28,11 @@ import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
  *   filled     the value arrives by the content swap, 8px up, clipped to the field; a
  *              password's old value leaves as dots. A new value while filled fills again
  *   edited     still; the revert stays
- *   revert     a ghost icon button at the trailing edge plays the swap back, 8px down;
- *              its room is kept whenever `onRevert` is given, so nothing re-wraps
+ *   tone       while the value is the one filled (`filled`, or `edited` back to
+ *              exactly it), the field is toned (`data-ai-tone`): steps of
+ *              Carbon's blue for its fill and outline states (text-input.scss).
+ *              An edit away from it fades back to the regular field on fast-01;
+ *              back to it, the tone returns on fast-02. Reduced motion: at once
  *   reduced    the swap snaps
  *   a11y       a hidden note in the description; a polite region on a fill, a suggestion
  *              and a revert; focus never moves, but a pressed revert hands it to the field
@@ -173,6 +176,34 @@ export function useAiFill({
     live.textContent = '';
     if (text) requestAnimationFrame(() => void (live.textContent = text));
   };
+  // The value the assistant filled: the field is toned while it shows exactly this.
+  const filledValue = useRef<string | null>(null);
+  const stateRef = useRef(aiState);
+  stateRef.current = aiState;
+  const toneOff = disabled || readOnly;
+  const toneOffRef = useRef(toneOff);
+  toneOffRef.current = toneOff;
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
+  const tone = () => {
+    const field = fieldRef.current;
+    const control = controlRef.current;
+    if (!field) return;
+    const state = stateRef.current;
+    if (!filledish(state)) filledValue.current = null;
+    // Known from the fill; a field that mounts `filled` takes the value it shows.
+    else if (filledValue.current === null && control && state === 'filled')
+      filledValue.current = readValue(control);
+    field.toggleAttribute('data-ai', state !== undefined);
+    field.toggleAttribute('data-ai-reduced', reducedRef.current);
+    field.toggleAttribute(
+      'data-ai-tone',
+      !toneOffRef.current &&
+        filledish(state) &&
+        !!control &&
+        readValue(control) === filledValue.current
+    );
+  };
   // Every commit, before the tracker below: a fill is `filled` arriving, or a new value while filled.
   useLayoutEffect(() => {
     const was = prevState.current;
@@ -183,6 +214,9 @@ export function useAiFill({
     const changed = !!control && old.value !== readValue(control);
     const fill = aiState === 'filled' && (was !== 'filled' || changed);
     const revert = filledish(was) && !filledish(aiState);
+    // A fill (or a new value while filled) is the value the tone follows.
+    if (fill && control) filledValue.current = readValue(control);
+    tone();
     if (fill) say(t.filled);
     else if (revert) say(t.reverted);
     else if (was !== aiState)
@@ -242,10 +276,16 @@ export function useAiFill({
       scroll.current = { left: control.scrollLeft, top: control.scrollTop };
       track();
     };
-    control.addEventListener('input', track);
+    const onInput = () => {
+      track();
+      tone();
+    };
+    control.addEventListener('input', onInput);
+    control.addEventListener('change', tone);
     control.addEventListener('scroll', onScroll);
     return () => {
-      control.removeEventListener('input', track);
+      control.removeEventListener('input', onInput);
+      control.removeEventListener('change', tone);
       control.removeEventListener('scroll', onScroll);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `track` reads refs and `readValue`, a pure reader

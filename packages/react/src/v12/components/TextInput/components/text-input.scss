@@ -16,13 +16,14 @@
  *            `$field` on the page, the surface's field on a kit surface, so
  *            it reads on a card), the selection
  *            kit's 8px outer corner (or full / square), and a 1px
- *            `$border-subtle` hairline all round, drawn on `::after` — no
- *            stronger bottom line
+ *            hairline all round, drawn on `::after` — no stronger bottom
+ *            line
  *   ladder   the OUTLINE carries every state, as a progressive contrast
- *            ladder: rest `$border-subtle` < hover
- *            halfway to `$border-strong` (a subtle shift, fast-02 in) <
- *            press `$border-strong`, still 1px (pointer down, at once:
- *            a step in contrast, not weight) < selected
+ *            ladder, its steps the theme's field tokens (v12-styles'
+ *            `--cds-field-edge`, `-hover` and `-press`; Carbon's
+ *            `$border-subtle`, halfway, `$border-strong` where a theme sets
+ *            none): rest < hover (fast-02 in) < press, still 1px (pointer
+ *            down, at once: a step in contrast, not weight) < selected
  *            `--tf-accent` at 2px (fast-01). Each step is darker than the
  *            last on light themes and lighter on dark ones; the same on
  *            read-only (outline only), none when disabled or loading
@@ -48,7 +49,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
   /* v11's sizes, the kit's inset and corners. The spacing inside follows the
      kit's spacing standard: every part's ink — text,
      icon, mark, a control's glyph — sits `--tf-pad` in from the field's
-     edge at either end and `--tf-gap` from its neighbour. */
+     edge at either end and `--tf-gap` from its neighbor. */
   --tf-h: 40px;
   /* The edge inset: 8 · 12 · 14 · 16px at xs · sm · md · lg, or half the
      height on a pill (`--full`). */
@@ -64,7 +65,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
   /* The field's icons (a chevron, the calendar, a control's glyph): 20px at lg. */
   --tf-icon: 16px;
   /* A trailing control (the password toggle, the clear button, the
-     steppers): a circle centred on its glyph, `--tf-ctl` across (the
+     steppers): a circle centered on its glyph, `--tf-ctl` across (the
      field's height less the track inset top and bottom), the glyph where an
      icon would sit, so the circle reaches `--tf-ctl-pad` nearer the edge
      than the ink, and opens the gap before it only as far as its own
@@ -140,7 +141,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
   /* The fill never changes: the hairline carries every state. */
   --tf-fill: #{$field-fill};
   /* The hairline's color, and the ring inside it (transparent = none). */
-  --tf-edge: #{theme.$border-subtle};
+  --tf-edge: var(--cds-field-edge, #{theme.$border-subtle});
   --tf-ring: transparent;
 
   position: relative;
@@ -189,10 +190,10 @@ $entrance: var(--cds-motion-easing-entrance-productive);
    and presses as the filled one does). Disabled and loading have none. MultiFieldInput and
    Search's snap frame draw the same steps on their own outlines.
 
-     hover    the outline halfway from `$border-subtle` to `$border-strong`, in
-              on fast-02, out on fast-01; the placeholder rises a step
-     press    `$border-strong`, the same 1px, at once: a step in contrast,
-              never in weight
+     hover    the outline's hover step (`--cds-field-edge-hover`), in on
+              fast-02, out on fast-01; the placeholder rises a step
+     press    its press step (`--cds-field-edge-press`), the same 1px, at
+              once: a step in contrast, never in weight
      release  the press settles to the focus edge on fast-01
      status   an error's edge beats the hover and the press; focus beats the
               error once the press is over (v11)
@@ -214,10 +215,9 @@ $entrance: var(--cds-motion-easing-entrance-productive);
     [data-status='error']
   )
   .cds-text-input__field:not([data-focus]):hover::after {
-  --tf-edge: color-mix(
-    in srgb,
-    #{theme.$border-subtle},
-    #{theme.$border-strong}
+  --tf-edge: var(
+    --cds-field-edge-hover,
+    color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong})
   );
 
   transition:
@@ -240,7 +240,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
     [data-status='error']
   )
   .cds-text-input__field:active:not([data-held])::after {
-  --tf-edge: #{theme.$border-strong};
+  --tf-edge: var(--cds-field-edge-press, #{theme.$border-strong});
   --tf-ring: transparent;
 
   transition: none;
@@ -319,7 +319,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
 /* Forced colors (Windows high contrast): shadows and our colors are dropped, so
    the ladder is rebuilt from real borders in system colors. Rest and hover
    are told apart by color (`Highlight` on hover), and press, selected and
-   error by weight (2px; the border box doesn't move the layout): colour alone
+   error by weight (2px; the border box doesn't move the layout): color alone
    can't tell press from hover there, so only here the press keeps its weight. Verified
    with Playwright's `forcedColors: 'active'`: the status marks stay
    (black, distinct by shape) and the browser already forces the placeholder
@@ -358,6 +358,24 @@ $entrance: var(--cds-motion-easing-entrance-productive);
   --tf-fill: transparent;
 
   cursor: default;
+}
+
+/* With no fill the edge is the whole boundary, so in the v12 themes it is the
+   line step off the ground the field sits on (1.27:1 on every ground), in
+   place of the ladder's step off a fill that isn't there. A ghost frame keeps
+   its none, a disabled field its none, and an inline Select or Dropdown its
+   none (no hairline until hover); hover, press, focus and the status
+   draw on the `::after` as before. Every field container reads this by class
+   (TextInput, PasswordInput, TextArea, NumberInput, Select, Dropdown,
+   ComboBox, MultiSelect, Search, DatePickerV2, TimePicker's input). */
+.cds-text-input--readonly:not(
+    .cds-text-input--ghost,
+    .cds-text-input--disabled,
+    .cds-select--inline,
+    .cds-dropdown--inline
+  )
+  .cds-text-input__field {
+  @include readonly-edge;
 }
 
 /* Disabled: the fill, no edge, no hover. */
@@ -463,7 +481,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
 }
 
 /* The password toggle: a circle `--tf-inset` from the field's top and
-   bottom, centred on its glyph, the glyph on the field's inset (`--tf-pad`
+   bottom, centered on its glyph, the glyph on the field's inset (`--tf-pad`
    from the end, as an icon or the text would be). */
 .cds-text-input--password .cds-text-input__trail {
   padding-inline-end: var(--tf-ctl-end);
@@ -514,6 +532,64 @@ $entrance: var(--cds-motion-easing-entrance-productive);
   margin-inline-start: var(--tf-ctl-gap);
 }
 
+/* The AI tone: while the value is the one the assistant filled
+   (`data-ai-tone`, set by aiFill.tsx on a field with an AI state, `data-ai`:
+   `filled`, or `edited` back to exactly that value), the field stands on one
+   blue: half steps on Carbon's blue ramp, set per theme as the field's AI
+   tokens (v12-styles' _field-fill.scss), so the fill and every outline state
+   share its hue. Light: a blue 10 fill and a blue 20–30 outline at rest, then
+   blue 40, 50 and 60 for hover, press and selected (the field's accent).
+   Dark: a blue a step below blue 100 and a blue 80–90 outline, then blue
+   70–80, 60–70 and 50–60. An edit that leaves the filled value fades back to the regular
+   field on fast-01; returning to it, the tone fades in on fast-02. Reduced
+   motion: at once. An error's edge still beats hover and press, and focus
+   beats it (v11). Ghost, read-only and disabled fields keep their own look. */
+.cds-text-input:not(
+    .cds-text-input--ghost,
+    .cds-text-input--readonly,
+    .cds-text-input--disabled
+  )
+  .cds-text-input__field[data-ai] {
+  transition: background-color $fast-01 $standard;
+
+  &[data-ai-tone] {
+    --tf-fill: var(--cds-field-ai-fill);
+    --tf-edge: var(--cds-field-ai-edge);
+    --tf-accent: var(--cds-field-ai-selected);
+
+    transition: background-color $fast-02 $standard;
+
+    &::after {
+      transition:
+        border-color $fast-02 $standard,
+        box-shadow $fast-02 $standard;
+    }
+  }
+
+  &[data-ai-reduced] {
+    transition: none;
+
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+.cds-text-input:not(
+  .cds-text-input--ghost,
+  .cds-text-input--readonly,
+  .cds-text-input--disabled,
+  [data-status='error']
+) {
+  .cds-text-input__field[data-ai-tone]:not([data-focus]):hover::after {
+    --tf-edge: var(--cds-field-ai-hover);
+  }
+
+  .cds-text-input__field[data-ai-tone]:active:not([data-held])::after {
+    --tf-edge: var(--cds-field-ai-press);
+  }
+}
+
 /* The swap's 8px of travel stays inside the outline. */
 .cds-text-input__field[data-ai-swap] {
   overflow: clip;
@@ -537,7 +613,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
 }
 
 /* The tooltip's wrapper round a control is a flex box, so the circle sits on
-   the field's centre line: an inline-block wrapper takes the line's height
+   the field's center line: an inline-block wrapper takes the line's height
    and put the toggle and the ComboBox's clear 1px high at xs (Search's clear
    already had this, search.scss). */
 .cds-text-input__trail .cds-icon-tooltip:has(> .cds-text-input__toggle) {

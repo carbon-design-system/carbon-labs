@@ -131,7 +131,7 @@ function sample(): NotificationsPanelData[] {
       'invite',
       'informational',
       'Workspace invitation',
-      'You were added to the Field Research workspace.',
+      'You were added to Field Research.',
       4 * DAY,
       { unread: false }
     ),
@@ -159,8 +159,11 @@ const stage = {
   display: 'grid',
   gap: 16,
   alignContent: 'start',
-  minBlockSize: 680,
+  minBlockSize: 540,
 };
+
+/** How tall a story's frame is in the review app: the header, then the panel (about 510px) under it. */
+const PANEL_HEIGHT = 560;
 
 const header = {
   display: 'flex',
@@ -226,11 +229,14 @@ type PanelArgs = Partial<NotificationsPanelProps>;
 
 /**
  * Open the panel from the bell. Click a row to read it: its dot goes and the
- * bell's count drops. Dismiss a row, or Dismiss all. Add a notification
- * while it is open to see its place open and its mark beat. Do not disturb
- * slashes the bell in the header and in the panel.
+ * bell's count drops. Dismiss a row, or Dismiss all: the list resizes to the
+ * empty state, then it comes in. Add a notification while it is open to see
+ * its place open and its mark beat. Do not disturb slashes the bell in the
+ * header and in the panel. View all can be a link to a full page
+ * (`viewAllHref`); its count rolls as the list changes.
  */
 export const Default = {
+  parameters: { v12: { frameHeight: PANEL_HEIGHT } },
   args: {
     title: 'Notifications',
     dismissAllLabel: 'Dismiss all',
@@ -244,6 +250,7 @@ export const Default = {
   },
   render: function DefaultStory(args: PanelArgs) {
     const { trig, panel, add, setData } = usePanelHost(sample);
+    const [asLink, setAsLink] = useState(false);
     return (
       <div style={stage}>
         <div style={header}>{trig}</div>
@@ -258,7 +265,18 @@ export const Default = {
             Reset
           </Button>
         </div>
-        <NotificationsPanel {...args} {...panel} />
+        <Checkbox
+          id="notifications-panel-link"
+          labelText="View all is a link"
+          checked={asLink}
+          onChange={(_e, { checked }) => setAsLink(checked)}
+        />
+        <NotificationsPanel
+          {...args}
+          {...panel}
+          viewAllHref={asLink ? '#' : undefined}
+          onViewAllClick={(e) => asLink && e.preventDefault()}
+        />
       </div>
     );
   },
@@ -266,6 +284,7 @@ export const Default = {
 
 /** Notifications arrive on a timer while the panel is open: each opens its place at the top, then its mark plays its beat. */
 export const Arrivals = {
+  parameters: { v12: { frameHeight: PANEL_HEIGHT } },
   render: function ArrivalsStory() {
     const { trig, panel, setData } = usePanelHost(() => sample().slice(0, 2));
     const [live, setLive] = useState(true);
@@ -294,57 +313,15 @@ export const Arrivals = {
   },
 };
 
-/** No notifications: the empty state. After Dismiss all, the list resizes to it, then it comes in. */
-export const Empty = {
-  render: function EmptyStory() {
-    const { trig, panel, setData } = usePanelHost(() => []);
-    return (
-      <div style={stage}>
-        <div style={header}>{trig}</div>
-        <div style={row}>
-          <Button
-            size="sm"
-            variant="outlined"
-            onClick={() => setData(sample())}>
-            Fill the list
-          </Button>
-        </div>
-        <NotificationsPanel {...panel} />
-      </div>
-    );
-  },
-};
-
-/** View all as a link to a full page (`viewAllHref`); its count rolls as the list changes. */
-export const ViewAllLink = {
-  render: function ViewAllStory() {
-    const { trig, panel, add } = usePanelHost(sample);
-    return (
-      <div style={stage}>
-        <div style={header}>{trig}</div>
-        <div style={row}>
-          <Button size="sm" variant="outlined" onClick={add}>
-            Add a notification
-          </Button>
-        </div>
-        <NotificationsPanel
-          {...panel}
-          viewAllHref="#"
-          onViewAllClick={(e) => e.preventDefault()}
-        />
-      </div>
-    );
-  },
-};
-
 /** The bell: its pip at each size (a count at 32px), and Do not disturb. Turned on, the slash draws in; turned off, it retracts and the bell rings. */
 export const Bell = {
+  parameters: { v12: { frameHeight: 'content' } },
   name: 'NotificationsBell',
   render: function BellStory() {
     const [count, setCount] = useState(3);
     const [dnd, setDnd] = useState(false);
     return (
-      <div style={{ display: 'grid', gap: 24 }}>
+      <div style={{ display: 'grid', gap: 24, padding: 16 }}>
         <div style={{ ...row, gap: 32 }}>
           {BELL_SIZES.map((size) => (
             <NotificationsBell

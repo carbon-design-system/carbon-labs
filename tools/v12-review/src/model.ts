@@ -28,27 +28,202 @@ export interface StoryFiles {
   (key: string): Promise<StoryModule>;
 }
 
+/**
+ * What a component's folder, stories and checks give its card: computed by
+ * scripts/content.js (`factsOf`), never written by hand.
+ */
+export interface Facts {
+  /** The labs status its manifest row records (null: none). */
+  status: string | null;
+  /** The motion building blocks its source uses, the ones fewest components use first. */
+  blocks: string[];
+  /** The duration tokens its source reads, slowest last (`fast-01`, `moderate-02`). */
+  durations: string[];
+  /** Its unit test files, and the test cases in them. */
+  unit: { files: number; cases: number };
+  /** The behavior scenarios that cover it. */
+  scenes: number;
+  /** The accessibility scenes that cover it. */
+  a11y: number;
+  /** The reduced-motion path its stories declare (mixed: both kinds). */
+  reduced: 'at-once' | 'shorter-clock' | 'mixed' | null;
+}
+
 /** One docs page's text (scripts/content.js). */
 export interface PageText {
   title: string;
   summary: string;
   sections: { title: string; text: string }[];
-  /** What the folder has: tests, and its manifest row's labs status (null: none recorded). */
-  facts?: { tests: boolean; status: string | null };
+  facts?: Facts;
 }
 
-/** What a component has, for its card: the parts of the work that are there. */
-export function tagsOf(text: PageText | undefined): string[] {
-  if (!text) {
+/** What a tag says: a motion building block, a duration band, what checks it, its reduced path, its status, or how many more there are. */
+export type CardTagKind =
+  | 'block'
+  | 'speed'
+  | 'checks'
+  | 'reduced'
+  | 'status'
+  | 'more';
+
+/** A card's tag: its words, its kind and the Tag color of its kind. */
+export interface CardTag {
+  text: string;
+  kind: CardTagKind;
+  /**
+   * The Tag's `type`: one hue for each kind (green is only what checks it); an
+   * outline for a gap, a status and the count (the gray tag's text reads 3.8:1
+   * to 4.1:1 on its fill, the outline's text 5.1:1 or more on a card).
+   */
+  type: 'purple' | 'cyan' | 'green' | 'magenta' | 'outline';
+  /** The tags a count stands for, for a screen reader and a tooltip. */
+  title?: string;
+}
+
+/** The most tags a card names before the rest become one count. */
+export const MAX_TAGS = 4;
+
+/** The most motion building blocks a card names; the rest are counted. */
+export const MAX_BLOCKS = 2;
+
+/**
+ * The reduced-motion path as a tag says it and as its tooltip spells it out:
+ * `both` is some stories that land at once and some on a shorter clock.
+ */
+const REDUCED_WORDS = {
+  'at-once': { tag: 'at once', title: 'at once' },
+  'shorter-clock': { tag: 'shorter clock', title: 'on a shorter clock' },
+  mixed: { tag: 'both', title: 'at once and on a shorter clock' },
+} as const;
+
+/** The duration tokens as a band: one token, or the fastest to the slowest. */
+export function bandOf(durations: string[]): string {
+  return durations.length > 1
+    ? `${durations[0]} to ${durations[durations.length - 1]}`
+    : (durations[0] ?? '');
+}
+
+/** What checks a component, in words: its unit tests, its behavior scenes and its accessibility scenes. */
+export function checksOf(facts: Facts): string {
+  const parts = [
+    facts.unit.cases > 0 &&
+      `${facts.unit.cases} ${facts.unit.cases === 1 ? 'test' : 'tests'}`,
+    facts.scenes > 0 &&
+      `${facts.scenes} ${facts.scenes === 1 ? 'scene' : 'scenes'}`,
+    facts.a11y > 0 && 'axe',
+  ].filter((p): p is string => !!p);
+  return parts.join(' · ');
+}
+
+/**
+ * What a card's tags can filter the home page by: each motion building block
+ * it uses and its reduced-motion path, worded as the card's tags word them
+ * (`Rollover`, `Reduced: at once`).
+ */
+export function filtersOf(text: PageText | undefined): string[] {
+  const facts = text?.facts;
+  if (!facts) {
     return [];
   }
-  const has = (re: RegExp) => text.sections.some((s) => re.test(s.title));
   return [
-    has(/^motion$/i) && 'Motion',
-    has(/^reduced motion$/i) && 'Reduced motion',
-    has(/^(keyboard|accessibility)/i) && 'Accessibility',
-    text.facts?.tests && 'Tests',
-  ].filter((t): t is string => !!t);
+    ...facts.blocks,
+    ...(facts.reduced ? [`Reduced: ${REDUCED_WORDS[facts.reduced].tag}`] : []),
+  ];
+}
+
+/**
+ * A component's motion in one line, for the top of its page: the building
+ * blocks it uses, the duration tokens as a band and its reduced-motion path
+ * (`Hover intent, Rollover · fast-01 to moderate-01 · Reduced motion: on a
+ * shorter clock`). Empty where the page has no facts; "No motion of its own"
+ * where its source names no block and no duration.
+ */
+export function motionLineOf(text: PageText | undefined): string {
+  const facts = text?.facts;
+  if (!facts) {
+    return '';
+  }
+  const parts = [
+    facts.blocks.length ? facts.blocks.join(', ') : '',
+    facts.durations.length ? bandOf(facts.durations) : '',
+  ].filter(Boolean);
+  const reduced = facts.reduced
+    ? `Reduced motion: ${REDUCED_WORDS[facts.reduced].title}`
+    : '';
+  if (!parts.length && !reduced) {
+    return 'No motion of its own.';
+  }
+  return [...(parts.length ? [parts.join(' · ')] : []), reduced]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * A component's tags for its card, each a fact computed from its source and
+ * its checks (scripts/content.js): the motion building blocks it uses, the
+ * duration tokens it reads (as a band), what checks it, the reduced-motion
+ * path it declares and a labs status past draft (every component is draft
+ * today, so draft says nothing). It names no more than `MAX_TAGS`, in that
+ * order with at most `MAX_BLOCKS` blocks; the rest are one count after them,
+ * whose title lists them.
+ */
+export function tagsOf(text: PageText | undefined): CardTag[] {
+  const facts = text?.facts;
+  if (!facts) {
+    return [];
+  }
+  const blocks = facts.blocks.map(
+    (b): CardTag => ({ text: b, kind: 'block', type: 'purple' })
+  );
+  const checks = checksOf(facts);
+  const all: CardTag[] = [
+    ...blocks.slice(0, MAX_BLOCKS),
+    ...(facts.durations.length
+      ? [
+          {
+            text: bandOf(facts.durations),
+            kind: 'speed' as const,
+            type: 'cyan' as const,
+          },
+        ]
+      : []),
+    checks
+      ? { text: checks, kind: 'checks', type: 'green' }
+      : { text: 'No tests', kind: 'checks', type: 'outline' },
+    ...(facts.reduced
+      ? [
+          {
+            text: `Reduced: ${REDUCED_WORDS[facts.reduced].tag}`,
+            kind: 'reduced' as const,
+            type: 'magenta' as const,
+            title: `Reduced motion: ${REDUCED_WORDS[facts.reduced].title}`,
+          },
+        ]
+      : []),
+    ...(facts.status && facts.status !== 'draft'
+      ? [
+          {
+            text: facts.status,
+            kind: 'status' as const,
+            type: 'outline' as const,
+          },
+        ]
+      : []),
+    ...blocks.slice(MAX_BLOCKS),
+  ];
+  if (all.length <= MAX_TAGS) {
+    return all;
+  }
+  const hidden = all.slice(MAX_TAGS);
+  return [
+    ...all.slice(0, MAX_TAGS),
+    {
+      text: `+${hidden.length}`,
+      kind: 'more',
+      type: 'outline',
+      title: hidden.map((t) => t.title ?? t.text).join(', '),
+    },
+  ];
 }
 
 /** A component in the app. */
@@ -361,6 +536,26 @@ export function storyDescription(parameters: unknown): string {
   const docs = (parameters as { docs?: { description?: { story?: string } } })
     ?.docs;
   return docs?.description?.story ?? '';
+}
+
+/**
+ * A story's caption on the review page: its first sentence, as the one line to
+ * read, and the rest (the sentence's remainder and every later paragraph) to
+ * open on request. The story's own comment is untouched.
+ */
+export function captionOf(description: string): { line: string; more: string } {
+  const text = description.trim();
+  if (!text) {
+    return { line: '', more: '' };
+  }
+  const [first, ...later] = text.split(/\n\s*\n/);
+  const end = first.match(/[.!?](\s|$)/);
+  const cut = end?.index !== undefined ? end.index + 1 : first.length;
+  const line = first.slice(0, cut).trim();
+  const more = [first.slice(cut).trim(), ...later.map((l) => l.trim())]
+    .filter(Boolean)
+    .join('\n\n');
+  return { line, more };
 }
 
 /** `SelectionAndNavigation` → `Selection and navigation`; a story's own name wins. */

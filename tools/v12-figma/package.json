@@ -23,6 +23,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@carbon/themes": "^11.83.0",
     "storybook": "^9.1.2",
     "typescript": "^5.7.2"
   },

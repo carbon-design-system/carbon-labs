@@ -53,7 +53,7 @@ import { clamp01 } from '@carbon-labs/v12-motion';
  *             the formation turns clockwise round the center,
  *             PROCESSING_MOTION.swingDeg into a shape (150°) and at least
  *             PROCESSING_MOTION.unwindDeg into the line (90°), every dot on
- *             an arc (spiralling in or out as its radius changes, lifting
+ *             an arc (spiraling in or out as its radius changes, lifting
  *             out to the original's
  *             arc radius between two shapes), in a cascade, the longest arc
  *             first. Line → shape, shape → line and triangle ↔ square all
@@ -2150,7 +2150,7 @@ export function createProcessingEngine(
       T = dots.map((_, i) => formAt(to, i, t));
     }
     // Each traveling dot: the common swing, give or take its own fold. The
-    // place's turn takes it there exactly (a dot spiralling into the center
+    // place's turn takes it there exactly (a dot spiraling into the center
     // lands at its start's angle plus the swing, so nothing jumps there).
     const arcs = T.map((d, i) =>
       free[i] ? swing : swing + wrap180(d.deg - F[i]!.deg - swing)
@@ -2187,7 +2187,7 @@ export function createProcessingEngine(
       let sum = 0;
       let weight = 0;
       F.forEach((d, i) => {
-        // Only dots bound for a place on the circle: one spiralling into the
+        // Only dots bound for a place on the circle: one spiraling into the
         // center has no angle to reach.
         const H = formAt(heading, i, t);
         const w = Math.min(d.p, H.p) * H.r;

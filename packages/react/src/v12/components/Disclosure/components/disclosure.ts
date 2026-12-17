@@ -14,6 +14,7 @@ import {
   type RefObject,
 } from 'react';
 import {
+  MULTI_BODY_CAP,
   beginLayout,
   distanceTokens,
   durationStepForDistance,
@@ -62,8 +63,8 @@ import './disclosure.scss';
  *             standard-productive (one thing grows as another shrinks, a
  *             move within the view) and doesn't step down
  *   cap       a motion of more than one body (expand all, collapse all, a
- *             swap) is never slower than `MULTI_BODY_CAP`, moderate-02
- *             (220ms), before the shut's step down: so expand all is at
+ *             swap) is never slower than the seam's `MULTI_BODY_CAP`,
+ *             moderate-02 (220ms), before the shut's step down: so expand all is at
  *             most 220ms and collapse all 160ms however long the table,
  *             so it feels snappy. One body alone
  *             keeps its travel's step
@@ -299,15 +300,6 @@ export interface DisclosureTiming {
   /** The travel's step is slower than `MULTI_BODY_CAP`, so the cap sets the clock. */
   capped: boolean;
 }
-
-/**
- * The slowest step a motion of more than one body takes (expand all,
- * collapse all, a swap), before a shut's step down: moderate-02, 220ms, the
- * step of one ordinary body (120-480px). Each body only grows its own
- * height; the long travel is the push of what's below the last one, so the
- * one command lands on one body's clock (the multi-body cap), so it feels snappy.
- */
-export const MULTI_BODY_CAP: DurationName = 'moderate-02';
 
 /** `token`, or `cap` when `token` is slower. */
 function capStep(token: DurationName, cap: DurationName): DurationName {

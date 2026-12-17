@@ -7,10 +7,12 @@
 
 /* The kit's corners ladder:
  *
- *   over      16  a surface over the page: modal, tearsheet, popover, the
- *                 notifications panel, the chat shell
- *   in        8   in the page: tiles, cards, menus, fields, tracks,
- *                 notifications, and a rounded container (`corners="rounded"`)
+ *   over      16  a large surface over the page: modal, tearsheet, panels,
+ *                 the notifications panel, the chat shell
+ *   in        8   in the page: tiles, cards, fields, tracks, notifications,
+ *                 a rounded container (`corners="rounded"`); and a surface
+ *                 anchored to its trigger: menus, the dropdown's list, the
+ *                 popover, the toggletip
  *   row       4   a row in a track; in general an inner part is the outer
  *                 radius less its inset (`inner()`)
  *   small     4   a small surface: the tooltip (label, description,
@@ -22,9 +24,9 @@
  * And off the ladder:
  *
  *   full      999px  full round: a circle on a square, a pill on a wider
- *                 box. An icon or a short number on its own hovers on it
- *                 (README.md, "Hovers"). Never a fixed half height: the
- *                 hover grows 1px and the press shrinks it, and only a
+ *                 box. An icon or a short number on its own hovers on it.
+ *                 Never a fixed half height: the hover grows 1px and the
+ *                 press shrinks it, and only a
  *                 radius past half of every size keeps the shape
  */
 

@@ -19,7 +19,7 @@
  *   --rollover-shadow   optional inset box-shadows that are part of the
  *                       surface — an inner contour, a bevel — the same at
  *                       rest, hover and press. Must be `inset`.
- *   --rollover-ring     optional, a status ring's color: 2px centred on the
+ *   --rollover-ring     optional, a status ring's color: 2px centered on the
  *                       surface's edge, 1px over the stroke and 1px outside
  *                       it (the Checkbox's and RadioButton's error and
  *                       warning). It is painted by the surface,
@@ -35,7 +35,7 @@
  *   colors computed from the rest color — `colors: 'lightness'` in
  *   attachRollover — so these two act as the fallback / `'tokens'` mode.)
  *   --rollover-tone     optional: a toned control, its hover and press tints
- *                       of this colour (`@mixin rollover-tone`, below).
+ *                       of this color (`@mixin rollover-tone`, below).
  *   --rollover-scale    optional multiplier on the size-driven glow and soft
  *                       edge (default 1).
  *   --rollover-flat     optional, 1 = the hover is an even wash of the hover
@@ -52,6 +52,10 @@
  *                       whole surface (rest, stroke, glow) grows that far past
  *                       every edge — the mirror of the press's 1px shrink. The
  *                       press still insets from the REST edge. Inherited.
+ *                       A control that should not grow sets 0px.
+ *                       Set it on the element itself, unlayered: a container's
+ *                       value loses to the element's own declaration, and a
+ *                       layered rule loses to an unlayered `:where()` one.
  *   --rollover-size-exclusive  1 (default) = hover expand OR press shrink:
  *                       with an expand, the press returns the surface to its
  *                       rest size instead of shrinking it. 0 = both.
@@ -85,14 +89,22 @@
  * surface's hover and press too, and a `<label>` passes both on to its
  * control (HTML's rule), so hovering and pressing a control's label shows
  * the control's hover and press, however the label wraps. Hovered from the label, the glow sits at the
- * surface's center. */
+ * surface's center. The surface is off (at rest, as a disabled one) while its
+ * control is disabled, `aria-disabled` or read-only: the state is the
+ * control's, and the surface, which has no role, carries no ARIA of its own. */
+
+/* STATE COLORS. motion-core takes a control's hover, press and selected
+ * colors from the color system when it sets them (`--rollover-state-hover`,
+ * `-press`, `-selected`), as they are; any not set it derives, as above.
+ * `@mixin rollover-state-neutral` (below) sets them for a neutral control. */
 
 /* NESTED CONTROLS. The innermost control owns the hover and the
  * press, here so every rollover keeps it (README, "Controls inside a surface"):
  *
  *   contained  a rollover's tokens (`--rollover-rest`, `-hover`, `-press`,
- *              `-stroke`, `-shadow`, `-ring`, `-flat`) stop at its children,
- *              so a ghost button on a card never paints the card's colours.
+ *              `-stroke`, `-shadow`, `-ring`, `-flat`, the `-state-` colors)
+ *              stop at its children,
+ *              so a ghost button on a card never paints the card's colors.
  *              A child that wants a token declares it. `--rollover-inset`,
  *              `-expand`, `-size-exclusive` and `-press-inset` inherit: a
  *              container sets them for everything in it.
@@ -103,9 +115,11 @@
  *              `data-rollover-own` (on it or its wrapper): the surface keeps
  *              its hover over it.
  *   by content a surface holding controls (`$rollover-controls`) hovers with
- *              a 1px `$border-strong-01` inset ring and keeps its fill, with
- *              no press: a fill takes links, fields and 3:1 edges under their
- *              contrast. A text-only surface keeps the fill.
+ *              a 1px `$border-strong-01` inset ring and keeps its fill: a
+ *              hover fill takes links, fields and 3:1 edges under their
+ *              contrast. Its press is the rollover's (the pressed color at
+ *              its press step, the 1px press, the release circle), held
+ *              only while pressed. A text-only surface keeps the fill.
  *              `data-rollover-surface="ring"` or `"fill"` overrides. */
 
 /** What answers its own hover and press inside a surface: motion-core's
@@ -129,6 +143,26 @@ $rollover-moved: ':not(:where([data-rollover-still]))';
 
 /** One of them hovered or pressed: for `:has()` on the surface (its cast shadow steps back with it). */
 $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
+
+/// The surface's pressed color, with the release circle's smoothstep soft
+/// edge: the top layer of `@mixin rollover`'s painting pseudo-element, for a
+/// surface that paints its own layers there and keeps the press.
+@function rollover-press-layer($bleed-x: 0px, $bleed-y: 0px) {
+  @return radial-gradient(
+    circle farthest-corner at
+      calc(var(--cds-motion-rollover-px, 50%) + #{$bleed-x} + var(--_re))
+      calc(var(--cds-motion-rollover-py, 50%) + #{$bleed-y} + var(--_re)),
+    transparent calc(var(--_rr) - var(--_rs)),
+    color-mix(in srgb, var(--_rc) calc(var(--_rp) * 15.6%), transparent)
+      calc(var(--_rr) - var(--_rs) * 0.75),
+    color-mix(in srgb, var(--_rc) calc(var(--_rp) * 50%), transparent)
+      calc(var(--_rr) - var(--_rs) * 0.5),
+    color-mix(in srgb, var(--_rc) calc(var(--_rp) * 84.4%), transparent)
+      calc(var(--_rr) - var(--_rs) * 0.25),
+    color-mix(in srgb, var(--_rc) calc(var(--_rp) * 100%), transparent)
+      var(--_rr)
+  );
+}
 
 /* The hover's IN leg (the control hovered or keyboard-focused, or its native
    control hovered: `$control`). */
@@ -163,6 +197,12 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
 ) {
   /* The hover expand defaults to the press inset's size (1px) — and to 0 with it, so rows built flush stay flush. */
   $hover-expand: 1px;
+  // Off through its control (`$control`): a selector-list entry beside
+  // `[aria-disabled='true']`, in `:where()` so no rule weighs more.
+  $off: '';
+  @if $control {
+    $off: ', :where(:has(#{$control}:is(:disabled, [aria-disabled="true"], [aria-readonly="true"])))';
+  }
   @if $press-inset == 0 or $press-inset == 0px {
     $hover-expand: 0px;
   }
@@ -195,6 +235,9 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
     --rollover-shadow: initial;
     --rollover-ring: initial;
     --rollover-flat: initial;
+    --rollover-state-hover: initial;
+    --rollover-state-press: initial;
+    --rollover-state-selected: initial;
   }
 
   &#{$pseudo} {
@@ -232,21 +275,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
     border-radius: inherit;
     background-clip: content-box, content-box, border-box;
     background-image:
-      /* The pressed color, with the release circle's smoothstep soft edge. */
-      radial-gradient(
-        circle farthest-corner at
-          calc(var(--cds-motion-rollover-px, 50%) + #{$bleed-x} + var(--_re))
-          calc(var(--cds-motion-rollover-py, 50%) + #{$bleed-y} + var(--_re)),
-        transparent calc(var(--_rr) - var(--_rs)),
-        color-mix(in srgb, var(--_rc) calc(var(--_rp) * 15.6%), transparent)
-          calc(var(--_rr) - var(--_rs) * 0.75),
-        color-mix(in srgb, var(--_rc) calc(var(--_rp) * 50%), transparent)
-          calc(var(--_rr) - var(--_rs) * 0.5),
-        color-mix(in srgb, var(--_rc) calc(var(--_rp) * 84.4%), transparent)
-          calc(var(--_rr) - var(--_rs) * 0.25),
-        color-mix(in srgb, var(--_rc) calc(var(--_rp) * 100%), transparent)
-          var(--_rr)
-      ),
+      rollover-press-layer($bleed-x, $bleed-y),
       /* The hover glow: the hover color at the cursor, easing to nothing at
          its reach (size-driven), which grows 80% -> 100% on hover. */
         radial-gradient(
@@ -303,8 +332,12 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   }
 
   /* Or its own action, a control laid over it (`data-rollover-own`: a
-     card's), has the keyboard's focus: the surface hovers as if focused. */
+     card's), has the keyboard's focus: the surface hovers as if focused.
+     Or it is leaving with its content under the pointer
+     (`data-rollover-keep`): its hover stays and goes with the content, on
+     the content's clock. */
   &:hover#{$rollover-moved}#{$pseudo},
+  &[data-rollover-keep]#{$pseudo},
   &:focus-visible#{$pseudo},
   &:has(> [data-rollover-own]:focus-visible)#{$pseudo} {
     @include _rollover-hover-in($hover-expand);
@@ -314,7 +347,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   @if $control {
     &:has(#{$control}:hover#{$rollover-moved})#{$rollover-moved}:not(
         :disabled
-      ):not([aria-disabled='true'])#{$pseudo} {
+      ):not([aria-disabled='true']#{$off})#{$pseudo} {
       @include _rollover-hover-in($hover-expand);
     }
 
@@ -335,7 +368,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
     /* Exclusive (`--rollover-size-exclusive: 1`, the default): a control
        that grows on hover doesn't also shrink on press — the press returns
        it to its rest size. Without a hover expand, the press shrinks. */
-    &:active:not(:disabled):not([aria-disabled='true']):not(
+    &:active:not(:disabled):not([aria-disabled='true']#{$off}):not(
         [data-rollover-slid]
       )#{$pseudo} {
       --_re: calc(
@@ -352,7 +385,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
        pointer) pushes in from rest, whatever the hover does. Not a pointer press
        that has slipped just off its control (`data-rollover-off`,
        motion-core): it is the same press, and stays pressed. */
-    &:active:not(:hover):not(:disabled):not([aria-disabled='true']):not(
+    &:active:not(:hover):not(:disabled):not([aria-disabled='true']#{$off}):not(
         [data-rollover-slid],
         [data-rollover-off]
       )#{$pseudo} {
@@ -361,9 +394,9 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
 
     /* The same two, pressed through its native control (its label). */
     @if $control {
-      &:has(#{$control}:active):not(:disabled):not([aria-disabled='true']):not(
-          [data-rollover-slid]
-        )#{$pseudo} {
+      &:has(#{$control}:active):not(:disabled):not(
+          [aria-disabled='true']#{$off}
+        ):not([data-rollover-slid])#{$pseudo} {
         --_re: calc(
           -1 *
             var(--rollover-press-inset, #{$press-inset}) *
@@ -375,7 +408,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
       }
 
       &:has(#{$control}:active:not(:hover)):not(:disabled):not(
-          [aria-disabled='true']
+          [aria-disabled='true']#{$off}
         ):not([data-rollover-slid], [data-rollover-off])#{$pseudo} {
         --_re: calc(-1 * var(--rollover-press-inset, #{$press-inset}));
       }
@@ -386,7 +419,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
      or pressed is at rest, its size too; it goes there on the hover's OUT
      leg. Specific enough to beat its own `:hover` and `:active` rules. */
   &[data-rollover-surface]:has(#{$rollover-nested-engaged}):not(:disabled):not(
-      [aria-disabled='true']
+      [aria-disabled='true']#{$off}
     )#{$pseudo} {
     --cds-motion-rollover-hover: 0;
     --cds-motion-rollover-grow: 0.8;
@@ -406,16 +439,15 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   }
 
   /* By content: a 1px inset ring on the surface's shape at the hover's
-     strength (its timing, yield and reduced motion); no glow, press or growth. */
+     strength (its timing, yield and reduced motion); no glow or growth. The
+     press is the rollover's. */
   // @carbon-explore hover-ring-by-content — A surface holding controls hovers with a 1px inset ring and keeps its fill, so its hover never reads as one of its controls'; a text-only surface keeps the fill. TBD
   &[data-rollover-surface]:not([data-rollover-surface='fill']):is(
       [data-rollover-surface='ring'],
       :has(#{$rollover-controls})
     )#{$pseudo} {
     --_rhc: transparent;
-    --_rc: transparent;
     --rollover-expand: 0px;
-    --rollover-press-inset: 0px;
 
     box-shadow:
       inset 0 0 0 1px
@@ -432,7 +464,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   /* Disabled: no hover, no expand, no press — and no transition into or out
      of one, so the pointer crossing a disabled control changes nothing (v11's disabled controls have no hover either).
      `aria-disabled` too: v11's IconButton and the menu's rows use it. */
-  &:is(:disabled, [aria-disabled='true'])#{$pseudo} {
+  &:is(:disabled, [aria-disabled='true']#{$off})#{$pseudo} {
     --cds-motion-rollover-hover: 0;
     --cds-motion-rollover-grow: 0.8;
     --_re: 0px;
@@ -447,9 +479,30 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   }
 }
 
-/* A TONED rollover — a coloured control with a transparent
+/* A NEUTRAL control's state colors — a row, a list item, a ghost control on
+ * the page: no fill or tone of its own, its hover and press a gray step off
+ * what it sits on. It takes them from the color system's state tokens
+ * (`--cds-state-hover`, `-active`, `-selected`: lightness steps off the
+ * page), which styles/_surface.scss gives the page as `--rollover-page-*`.
+ * Include it after `@mixin rollover`.
+ *
+ *   on the page   hover `$state-hover`, press `$state-active`, selected
+ *                 `$state-selected`, as they are, in the zone's theme
+ *   on a surface  unset (`states-on-surface`): the steps are the page's, so
+ *                 the rollover derives its colors off the surface's fill
+ *   no tokens     unset (v11's themes): derived, as before
+ *
+ * Not for a filled control (primary, danger, hero): the color system has no
+ * state tokens for them yet, and they keep their derived colors. */
+@mixin rollover-state-neutral {
+  --rollover-state-hover: var(--rollover-page-hover);
+  --rollover-state-press: var(--rollover-page-press);
+  --rollover-state-selected: var(--rollover-page-selected);
+}
+
+/* A TONED rollover — a colored control with a transparent
  * rest (an outline or ghost button in blue or red): its hover and press are
- * tints of its own colour, `$tone`, not the backdrop's gray. Include it
+ * tints of its own color, `$tone`, not the backdrop's gray. Include it
  * after `@mixin rollover` (which resets the tone per control), in the same
  * rule or a later one (a kind's class).
  *
@@ -616,7 +669,7 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
 
   /* `$rest: color` paints the rest as `background-color` (clipped to the
      letters like the layers above it) and drops the rest image: unlike an
-     image, a background colour can change under `:visited` (the Link's
+     image, a background color can change under `:visited` (the Link's
      visited style). */
   @if $rest == color {
     background-color: var(--rollover-rest);

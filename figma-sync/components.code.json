@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 822
+    "pending": 888
   },
   "items": [
     {
@@ -10587,7 +10587,338 @@
       "figma": {
         "status": "code-only"
       },
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g10'], .cds--g10",
+          "property": "--cds-field-edge-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-30}, #{c.$gray-40})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g10'], .cds--g10",
+          "property": "--cds-field-edge-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-40}, #{c.$gray-50})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g100'], .cds--g100",
+          "property": "--cds-field-edge",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-80}, #{c.$gray-90})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g100'], .cds--g100",
+          "property": "--cds-field-edge-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-70}, #{c.$gray-80})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g100'], .cds--g100",
+          "property": "--cds-field-edge-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-60}, #{c.$gray-70})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": ":root, [data-carbon-theme='white'], [data-carbon-theme='v12-light'], .cds--white, .cds--v12-light",
+          "property": "--cds-field-ai-edge",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-20}, #{c.$blue-30})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g10'], .cds--g10",
+          "property": "--cds-field-ai-fill",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-10}, #{c.$blue-20})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-edge",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-80}, #{c.$blue-90})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-70}, #{c.$blue-80})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-60}, #{c.$blue-70})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-selected",
+          "state": "selected",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-50}, #{c.$blue-60})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/styles/ghost",
@@ -10626,7 +10957,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "radial-gradient( circle farthest-corner at calc(var(--cds-motion-rollover-px, 50%) + #{$bleed-x} + var(--_re)) calc(var(--cds-motion-rollover-py, 50%) + #{$bleed-y} + var(--_re)), transparent calc(var(--_rr) - var(--_rs)), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 15.6%), transparent) calc(var(--_rr) - var(--_rs) * 0.75), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 50%), transparent) calc(var(--_rr) - var(--_rs) * 0.5), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 84.4%), transparent) calc(var(--_rr) - var(--_rs) * 0.25), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 100%), transparent) var(--_rr) ), radial-gradient( circle calc( var(--cds-motion-rollover-glow, 64px) * var(--cds-motion-rollover-grow) + var(--rollover-flat, 0) * 100000px ) at calc(var(--cds-motion-rollover-x, 50%) + #{$bleed-x} + var(--_re)) calc(var(--cds-motion-rollover-y, 50%) + #{$bleed-y} + var(--_re)), color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 100%), transparent) 0%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 84.4%), transparent) 25%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 50%), transparent) 50%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 15.6%), transparent) 75%, transparent 100% ), linear-gradient( var(--rollover-rest, transparent), var(--rollover-rest, transparent) )",
+          "expression": "rollover-press-layer($bleed-x, $bleed-y), radial-gradient( circle calc( var(--cds-motion-rollover-glow, 64px) * var(--cds-motion-rollover-grow) + var(--rollover-flat, 0) * 100000px ) at calc(var(--cds-motion-rollover-x, 50%) + #{$bleed-x} + var(--_re)) calc(var(--cds-motion-rollover-y, 50%) + #{$bleed-y} + var(--_re)), color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 100%), transparent) 0%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 84.4%), transparent) 25%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 50%), transparent) 50%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 15.6%), transparent) 75%, transparent 100% ), linear-gradient( var(--rollover-rest, transparent), var(--rollover-rest, transparent) )",
           "values": {
             "white": {
               "pending": "browser-render"

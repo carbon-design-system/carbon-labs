@@ -189,3 +189,12 @@
   inset-inline-start: calc(50% + 2px);
   pointer-events: none;
 }
+
+/* Forced colors drops box-shadow, so the frame's hairline is drawn as an outline
+   (inside the box, so nothing moves). */
+@media (forced-colors: active) {
+  .cds-jobs__frame {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

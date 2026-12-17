@@ -214,6 +214,19 @@ html[data-scroller-window] body::-webkit-scrollbar {
   }
 }
 
+/* A rounded root: each track's ends also come in past the curve of the
+   corner they meet (Scroller.tsx measures the radii, inside the border,
+   into `--scroller-corner-se` / `-es` / `-ee`, block then inline), by the
+   radius less the pill's center line (`--_line`: the inset and half the
+   hover thickness, 7px by default), so the pill's round end keeps the
+   inset from the curve as its side keeps it from the edge. Nothing at a
+   radius within the center line; 1px at 8px, 9px at 16px. */
+.cds-scroller__rail {
+  --_line: calc(
+    var(--scroller-inset, 4px) + var(--scroller-hover-thickness, 6px) / 2
+  );
+}
+
 /* The track insets (`insets` on `<Scroller>`, or these variables on its
    root): the rails start and end clear of a control overlaid on the edge —
    an overlaid control insets the track, so the pill and its hover strip
@@ -222,14 +235,28 @@ html[data-scroller-window] body::-webkit-scrollbar {
    on the window's rails: `WindowScroller`'s `insets` move its whole frame. */
 .cds-scroller__rail--y {
   inline-size: var(--scroller-hit, 16px);
-  inset-block: var(--scroller-track-top, 0px) var(--scroller-track-bottom, 0px);
+  inset-block: calc(
+      var(--scroller-track-top, 0px) +
+        max(0px, var(--scroller-corner-se, 0px) - var(--_line))
+    )
+    calc(
+      var(--scroller-track-bottom, 0px) +
+        max(0px, var(--scroller-corner-ee, 0px) - var(--_line))
+    );
   inset-inline-end: var(--scroller-track-right, 0px);
 }
 
 .cds-scroller__rail--x {
   block-size: var(--scroller-hit, 16px);
   inset-block-end: var(--scroller-track-bottom, 0px);
-  inset-inline: var(--scroller-track-left, 0px) var(--scroller-track-right, 0px);
+  inset-inline: calc(
+      var(--scroller-track-left, 0px) +
+        max(0px, var(--scroller-corner-es, 0px) - var(--_line))
+    )
+    calc(
+      var(--scroller-track-right, 0px) +
+        max(0px, var(--scroller-corner-ee, 0px) - var(--_line))
+    );
 }
 
 /* A nested scroller doesn't inherit its parent's insets (no specificity, so
@@ -239,6 +266,9 @@ html[data-scroller-window] body::-webkit-scrollbar {
   --scroller-track-right: initial;
   --scroller-track-bottom: initial;
   --scroller-track-left: initial;
+  --scroller-corner-se: initial;
+  --scroller-corner-es: initial;
+  --scroller-corner-ee: initial;
 }
 
 /* ── the rest look (the kit's `rest`) ─────────────────────────────────── */

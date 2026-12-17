@@ -65,9 +65,14 @@ import {
   type SelectionLoadingProps,
 } from '@carbon-labs/react-selection-kit';
 import {
+  anchorBox,
+  anchorNameFor,
+  placeOf,
+  tieAnchor,
   useFloatingMount,
   useFloatingPresence,
   useKeptTheme,
+  writePlace,
 } from '@carbon-labs/react-popover';
 import { SNAP_EXIT_FADE_ATTR } from '@carbon-labs/v12-motion';
 import { structureTiming } from '@carbon-labs/react-feedback';
@@ -235,7 +240,7 @@ export interface MenuItemGroupProps {
   className?: string;
 }
 
-/** A labelled group of rows (`group`). Read by `Menu`. */
+/** A labeled group of rows (`group`). Read by `Menu`. */
 export function MenuItemGroup(_props: MenuItemGroupProps): null {
   return null;
 }
@@ -487,7 +492,7 @@ export type MenuStyleProps = Pick<
    * `KitDefaults corners` when not given.
    */
   corners?: SelectionStyleProps['corners'];
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /**
    * The highlight's look: inverse (default), tonal, outlined, or hero: the
    * marker in the kit's brand (IBM blue unless `KitDefaults brand` says
@@ -803,6 +808,7 @@ export function Menu({
       label={label}
       listId={id}
       placement={placement}
+      anchorEl={x != null && y != null ? undefined : () => anchor ?? null}
       minWidth={
         fitAnchor && anchor
           ? () => Math.ceil(anchor.getBoundingClientRect().width)
@@ -846,6 +852,10 @@ interface SurfaceProps {
   placement: (size: { w: number; h: number }) => Placement;
   /** Its narrowest, client px (the root menu with `fitAnchor`: the anchor's width). */
   minWidth?: () => number;
+  /** The trigger it's placed on (the root menu on an anchor): a scroll moves both on the same frame. */
+  anchorEl?: () => HTMLElement | null;
+  /** A submenu: its row, which it follows while open (its root moving moves it). */
+  followEl?: () => HTMLElement | null;
   /** The snap's origin, client px (null: the surface's center). */
   origin: () => { x: number; y: number } | null;
   initialFocus: 'first' | 'last' | 'menu' | 'none';
@@ -1214,6 +1224,27 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     shadow: ctx.elevation,
   });
 
+  // Tied to its trigger so a scroll moves both on the same frame (`anchored.ts` in the Popover).
+  const anchorName = anchorNameFor(useId());
+  const tied = useRef<{ el: HTMLElement; untie: () => void } | null>(null);
+  useEffect(
+    () => () => {
+      tied.current?.untie();
+      tied.current = null;
+    },
+    []
+  );
+  /** The trigger to write against (`writePlace`), tied first: its box in client px, the surface's own (portalled to the viewport). Null zoomed, or with none to tie to. */
+  const tiedName = (z: number) => {
+    const a = z === 1 ? latest.current.anchorEl?.() : null;
+    if (!a) return null;
+    if (tied.current?.el !== a) {
+      tied.current?.untie();
+      tied.current = { el: a, untie: tieAnchor(a, anchorName) };
+    }
+    return { name: anchorName, ...anchorBox(a) };
+  };
+
   /** Where it goes now, on whole device px, at its current size. */
   const target = (s: { w: number; h: number }) => {
     const at = latest.current.placement(s);
@@ -1247,18 +1278,40 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     const s = { w: Math.ceil(r.width), h: Math.ceil(r.height) };
     el.style.width = cssPx(s.w, z);
     const at = target(s);
-    el.style.left = cssPx(at.left, z);
-    el.style.top = cssPx(at.top, z);
+    writePlace(el, at.left, at.top, tiedName(z), z);
+  };
+
+  /**
+   * `surface.open`, with the menu placed at every motion level. The surface
+   * places it as its snap begins; at `none` it plays no snap and places
+   * nothing (the menu would draw at the page's top left corner, untied from
+   * its trigger). A surface that neither placed it nor holds a snap it turned
+   * round places it here, once, at once: the same place as at any other level.
+   */
+  const openPlaced = (o: {
+    cause: { x: number; y: number } | null;
+    turnRound: boolean | ((el: HTMLElement) => boolean);
+  }) => {
+    let placedByOpen = false;
+    surface.open({
+      ...o,
+      place: () => {
+        placedByOpen = true;
+        place();
+      },
+    });
+    if (!placedByOpen && !snapAnimations(surfaceRef.current).length) {
+      place();
+      surface.syncShadow();
+    }
   };
 
   /** Reopened while leaving: does it still belong where it is (else it starts again, somewhere new)? */
   const stillPlaced = (el: HTMLElement) => {
     const z = scale();
     const at = target({ w: el.offsetWidth * z, h: el.offsetHeight * z });
-    return (
-      Math.abs(at.left - parseFloat(el.style.left) * z) < 1 &&
-      Math.abs(at.top - parseFloat(el.style.top) * z) < 1
-    );
+    const was = placeOf(el);
+    return Math.abs(at.left - was.left) < 1 && Math.abs(at.top - was.top) < 1;
   };
 
   const enabledFrom = (from: number, dir: 1 | -1) =>
@@ -1272,7 +1325,10 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     listRef.current?.querySelector<HTMLElement>('.sel__indicator') ?? null;
   // Its lifecycle (`useFloatingPresence`): open, close, and while open the
   // root follows its trigger through scrolls and resizes, once a frame (a
-  // submenu closes). In flow (a gallery), none of it.
+  // submenu closes), and its trigger moving for any other reason (a
+  // re-render, a layout change, an animation), on the frame it moves; an
+  // open submenu follows its row through that move. A move during its snap
+  // in is placed once the snap ends. In flow (a gallery), none of it.
   useFloatingPresence(surface, {
     open,
     enabled: !ctx.inline,
@@ -1281,11 +1337,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
       if (depth === 0) ctx.beforeOpen();
       markerEl()?.style.removeProperty('box-shadow');
       // Reopened mid-exit where it still belongs: it turns round; else it starts again, placed anew.
-      surface.open({
-        cause: latest.current.origin(),
-        place,
-        turnRound: stillPlaced,
-      });
+      openPlaced({ cause: latest.current.origin(), turnRound: stillPlaced });
       // The first row's highlight is content: it comes with the surface, not as a second snap.
       const f = latest.current.initialFocus;
       if (f === 'first' || f === 'last') {
@@ -1315,12 +1367,21 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     },
     onExited: () => latest.current.onExited(),
     follow:
-      depth === 0
+      depth === 0 || p.followEl
         ? {
-            reflow: () => {
-              setSubKey(null);
-              if (!snapAnimations(surfaceRef.current).length) place();
+            reflow: (why) => {
+              // The page moving closes a submenu; its row moving doesn't.
+              if (why === 'page') setSubKey(null);
+              place();
             },
+            anchor: () =>
+              (latest.current.anchorEl ?? latest.current.followEl)?.() ?? null,
+            // Its portal: its rows, its shadow and its own motion.
+            own: () =>
+              ctx.target
+                ? (surfaceRef.current?.parentElement ?? null)
+                : surfaceRef.current,
+            settling: () => snapAnimations(surfaceRef.current),
           }
         : null,
   });
@@ -1340,8 +1401,9 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     // Its own px (zoomed: `place`), placed in client px.
     const z = scale();
     const w0 = el.offsetWidth;
-    const left0 = parseFloat(el.style.left) || 0;
-    const top0 = parseFloat(el.style.top) || 0;
+    const was = placeOf(el);
+    const left0 = was.left / z;
+    const top0 = was.top / z;
     el.style.width = '';
     const w1c = Math.ceil(el.getBoundingClientRect().width);
     const h1 =
@@ -1350,8 +1412,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     const w1 = w1c / z;
     const at = { left: placed.left / z, top: placed.top / z };
     el.style.width = `${w1}px`;
-    el.style.left = `${at.left}px`;
-    el.style.top = `${at.top}px`;
+    writePlace(el, placed.left, placed.top, tiedName(z), z);
     if (
       !load.busy &&
       document.activeElement === list &&
@@ -1406,7 +1467,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     if (!el || !open || ctx.inline) return;
     setSubKey(null);
     hideMarker();
-    surface.open({ cause: latest.current.origin(), place, turnRound: false });
+    openPlaced({ cause: latest.current.origin(), turnRound: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- on a new place only
   }, [p.placeKey]);
 
@@ -1786,6 +1847,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
           open={open && subKey === row.key}
           label={row.label}
           listId={subListId(row.key)}
+          followEl={() => rowEl(row.key)}
           placement={(s) => {
             const r = rowEl(row.key)?.getBoundingClientRect();
             const parent = surfaceRef.current?.getBoundingClientRect();

@@ -9,7 +9,6 @@ import React, { useRef, useState } from 'react';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import { Button } from '@carbon-labs/react-button';
 import { Select, SelectItem } from '@carbon-labs/react-select';
-import { TextArea } from '@carbon-labs/react-text-area';
 import { TextInput } from '@carbon-labs/react-text-input';
 import { Download, Edit, Share } from '@carbon-labs/react-motion-icons';
 import { Tearsheet, TearsheetNarrow } from '../index';
@@ -87,11 +86,23 @@ const page = {
   gap: 16,
   alignContent: 'start',
   justifyItems: 'start',
-  padding: 32,
-  minBlockSize: 480,
+  padding: 24,
+  minBlockSize: 120,
 };
 
-const row = { display: 'flex', gap: 16, flexWrap: 'wrap' as const };
+/** How tall a story's frame is in the review app: a sheet fills the frame below a 48px gap. */
+const SHEET = 420;
+
+const choiceRow = {
+  display: 'flex',
+  gap: 8,
+  flexWrap: 'wrap' as const,
+  alignItems: 'center',
+};
+const choiceLabel = {
+  inlineSize: '6rem',
+  color: 'var(--cds-text-secondary)',
+};
 const text = { margin: 0, maxInlineSize: '40rem' };
 const fields = { display: 'grid', gap: 16, maxInlineSize: '32rem' };
 
@@ -114,7 +125,6 @@ function Fields({ id }: { id: string }) {
         <SelectItem value="west" text="West" />
         <SelectItem value="central" text="Central" />
       </Select>
-      <TextArea id={`${id}-notes`} labelText="Notes" rows={4} defaultValue="" />
     </div>
   );
 }
@@ -134,6 +144,7 @@ function Sections() {
 
 /** Press the button to open the sheet; it rises from the bottom edge. Escape, Cancel or Create closes it. */
 export const Default = {
+  parameters: { v12: { frameHeight: SHEET } },
   args: {
     label: 'Projects',
     title: 'Create a project',
@@ -173,48 +184,150 @@ export const Default = {
   },
 };
 
-/** `influencer`: a column beside the main area, at the start or the end, narrow or wide. It scrolls on its own. */
-export const WithInfluencer = {
-  render: function WithInfluencerStory() {
+type SheetKind = 'standard' | 'influencer' | 'passive' | 'narrow' | 'lower';
+
+interface SheetPick {
+  kind: SheetKind;
+  position: TearsheetInfluencerPosition;
+  width: 'narrow' | 'wide';
+  backdrop: number;
+}
+
+const BASE: SheetPick = {
+  kind: 'standard',
+  position: 'start',
+  width: 'narrow',
+  backdrop: 0,
+};
+
+const BACKDROPS: { name: string; backdrop: TearsheetProps['backdrop'] }[] = [
+  { name: 'Scale and blur', backdrop: { scale: true, blur: 'even' } },
+  { name: 'Blur only', backdrop: { scale: false } },
+  { name: 'Scale only', backdrop: { blur: false } },
+  { name: 'Dim only', backdrop: false },
+];
+
+/** What each kind opens: `Tearsheet` (with an influencer, with no actions, or lower) or `TearsheetNarrow`. */
+const KINDS: Record<SheetKind, { title: string; actions?: string }> = {
+  standard: { title: 'Project settings', actions: 'Save' },
+  influencer: { title: 'Project settings', actions: 'Save' },
+  passive: { title: 'What changed' },
+  narrow: { title: 'Rename the project', actions: 'Rename' },
+  lower: { title: 'Import data', actions: 'Import' },
+};
+
+/** Every layout, influencer placement and backdrop in one place. Each button opens the sheet in that option. */
+export const Variants = {
+  parameters: { v12: { frameHeight: SHEET } },
+  render: function VariantsStory() {
     const [open, setOpen] = useState(false);
-    const [position, setPosition] =
-      useState<TearsheetInfluencerPosition>('start');
-    const [width, setWidth] = useState<'narrow' | 'wide'>('narrow');
+    const [pick, setPick] = useState<SheetPick>(BASE);
+    const show = (next: Partial<SheetPick>) => {
+      setPick({ ...BASE, ...next });
+      setOpen(true);
+    };
     const close = () => setOpen(false);
+    const { kind, position, width, backdrop } = pick;
+    const { title, actions } = KINDS[kind];
+    const buttons = actions
+      ? [
+          { label: 'Cancel', onClick: close },
+          { label: actions, onClick: close },
+        ]
+      : undefined;
     return (
       <div style={page}>
-        <div style={row}>
+        <div style={choiceRow} role="group" aria-label="Influencer">
+          <span style={choiceLabel}>Influencer</span>
           {POSITIONS.flatMap((p) =>
             WIDTHS.map((w) => (
               <Button
                 size="sm"
                 variant="outlined"
                 key={`${p}-${w}`}
-                onClick={() => {
-                  setPosition(p);
-                  setWidth(w);
-                  setOpen(true);
-                }}>
-                Influencer at the {p}, {w}
+                onClick={() =>
+                  show({ kind: 'influencer', position: p, width: w })
+                }>
+                {p}, {w}
               </Button>
             ))
           )}
         </div>
-        <PageText />
+        <div style={choiceRow} role="group" aria-label="Layout">
+          <span style={choiceLabel}>Layout</span>
+          <Button
+            size="sm"
+            variant="outlined"
+            onClick={() => show({ kind: 'passive' })}>
+            Passive
+          </Button>
+          <Button
+            size="sm"
+            variant="outlined"
+            onClick={() => show({ kind: 'narrow' })}>
+            Narrow
+          </Button>
+          <Button
+            size="sm"
+            variant="outlined"
+            onClick={() => show({ kind: 'lower' })}>
+            Lower
+          </Button>
+        </div>
+        <div style={choiceRow} role="group" aria-label="Backdrop">
+          <span style={choiceLabel}>Backdrop</span>
+          {BACKDROPS.map((b, i) => (
+            <Button
+              size="sm"
+              variant="outlined"
+              key={b.name}
+              onClick={() => show({ backdrop: i })}>
+              {b.name}
+            </Button>
+          ))}
+        </div>
         <Tearsheet
-          open={open}
-          title="Project settings"
-          description={`The influencer sits at the ${position}.`}
-          influencer={<Sections />}
+          open={open && kind !== 'narrow'}
+          title={title}
+          description={
+            kind === 'influencer'
+              ? `The influencer sits at the ${position}.`
+              : kind === 'passive'
+                ? 'Read only.'
+                : undefined
+          }
+          influencer={kind === 'influencer' ? <Sections /> : undefined}
           influencerPosition={position}
           influencerWidth={width}
+          verticalPosition={kind === 'lower' ? 'lower' : 'normal'}
+          backdrop={BACKDROPS[backdrop].backdrop}
           onClose={close}
-          actions={[
-            { label: 'Cancel', onClick: close },
-            { label: 'Save', onClick: close },
-          ]}>
-          <Fields id="tearsheet-story-influencer" />
+          actions={buttons}>
+          {kind === 'passive' ? (
+            <p style={text}>Three settings changed since the last visit.</p>
+          ) : kind === 'lower' ? (
+            <TextInput
+              id="tearsheet-story-variants-lower"
+              labelText="Source"
+              defaultValue="contacts.csv"
+            />
+          ) : (
+            <Fields id="tearsheet-story-variants" />
+          )}
         </Tearsheet>
+        <TearsheetNarrow
+          open={open && kind === 'narrow'}
+          label="Projects"
+          title={title}
+          backdrop={BACKDROPS[backdrop].backdrop}
+          onClose={close}
+          actions={buttons}>
+          <TextInput
+            id="tearsheet-story-variants-narrow"
+            labelText="Name"
+            defaultValue="Northwind"
+          />
+        </TearsheetNarrow>
       </div>
     );
   },
@@ -222,6 +335,7 @@ export const WithInfluencer = {
 
 /** `headerActions` beside the title. Their tooltips wait until the sheet and its content have landed. */
 export const HeaderActions = {
+  parameters: { v12: { frameHeight: 340 } },
   render: function HeaderActionsStory() {
     const [open, setOpen] = useState(false);
     const close = () => setOpen(false);
@@ -270,33 +384,9 @@ export const HeaderActions = {
   },
 };
 
-/** No actions: a passive sheet. It has a close button, and a press outside closes it. */
-export const Passive = {
-  render: function PassiveStory() {
-    const [open, setOpen] = useState(false);
-    return (
-      <div style={page}>
-        <Button size="sm" variant="outlined" onClick={() => setOpen(true)}>
-          Open passive tearsheet
-        </Button>
-        <PageText />
-        <Tearsheet
-          open={open}
-          title="What changed"
-          description="Read only."
-          onClose={() => setOpen(false)}>
-          <p style={text}>
-            Three settings changed since the last visit. Nothing needs your
-            attention.
-          </p>
-        </Tearsheet>
-      </div>
-    );
-  },
-};
-
 /** A narrow sheet over another: the one below recedes, lifts, rounds its bottom corners and dims. Escape closes the top one only. */
 export const Stacked = {
+  parameters: { v12: { frameHeight: 420 } },
   render: function StackedStory() {
     const [first, setFirst] = useState(false);
     const [second, setSecond] = useState(false);
@@ -352,64 +442,6 @@ export const Stacked = {
   },
 };
 
-/** TearsheetNarrow: a header and a main area, centred. It has no influencer, navigation or header actions. */
-export const Narrow = {
-  render: function NarrowStory() {
-    const [open, setOpen] = useState(false);
-    const close = () => setOpen(false);
-    return (
-      <div style={page}>
-        <Button size="sm" variant="outlined" onClick={() => setOpen(true)}>
-          Open narrow tearsheet
-        </Button>
-        <PageText />
-        <TearsheetNarrow
-          open={open}
-          label="Projects"
-          title="Rename the project"
-          onClose={close}
-          actions={[
-            { label: 'Cancel', onClick: close },
-            { label: 'Rename', onClick: close },
-          ]}>
-          <TextInput
-            id="tearsheet-story-narrow-name"
-            labelText="Name"
-            defaultValue="Northwind"
-          />
-        </TearsheetNarrow>
-      </div>
-    );
-  },
-};
-
-/** `verticalPosition="lower"` starts the sheet further down the page. */
-export const Lower = {
-  render: function LowerStory() {
-    const [open, setOpen] = useState(false);
-    const close = () => setOpen(false);
-    return (
-      <div style={page}>
-        <Button size="sm" variant="outlined" onClick={() => setOpen(true)}>
-          Open lower tearsheet
-        </Button>
-        <PageText />
-        <Tearsheet
-          open={open}
-          verticalPosition="lower"
-          title="Import data"
-          onClose={close}
-          actions={[
-            { label: 'Cancel', onClick: close },
-            { label: 'Import', onClick: close },
-          ]}>
-          <Fields id="tearsheet-story-lower" />
-        </Tearsheet>
-      </div>
-    );
-  },
-};
-
 const ENTRIES = Array.from(
   { length: 18 },
   (_, i) =>
@@ -418,6 +450,7 @@ const ENTRIES = Array.from(
 
 /** A long main area scrolls inside the sheet, the header and the actions in place. */
 export const LongContent = {
+  parameters: { v12: { frameHeight: 420 } },
   render: function LongContentStory() {
     const [open, setOpen] = useState(false);
     const close = () => setOpen(false);
@@ -441,47 +474,6 @@ export const LongContent = {
               </p>
             ))}
           </div>
-        </Tearsheet>
-      </div>
-    );
-  },
-};
-
-const BACKDROPS: { name: string; backdrop: TearsheetProps['backdrop'] }[] = [
-  { name: 'Scale and blur', backdrop: { scale: true, blur: 'even' } },
-  { name: 'Blur only', backdrop: { scale: false } },
-  { name: 'Scale only', backdrop: { blur: false } },
-  { name: 'Dim only', backdrop: false },
-];
-
-/** `backdrop`: by default the page draws back and blurs under the dim; either can be left out. */
-export const Backdrop = {
-  render: function BackdropStory() {
-    const [open, setOpen] = useState(false);
-    const [choice, setChoice] = useState(0);
-    return (
-      <div style={page}>
-        <div style={row}>
-          {BACKDROPS.map((b, i) => (
-            <Button
-              size="sm"
-              variant="outlined"
-              key={b.name}
-              onClick={() => {
-                setChoice(i);
-                setOpen(true);
-              }}>
-              {b.name}
-            </Button>
-          ))}
-        </div>
-        <PageText />
-        <Tearsheet
-          open={open}
-          backdrop={BACKDROPS[choice].backdrop}
-          title={BACKDROPS[choice].name}
-          onClose={() => setOpen(false)}>
-          <p style={text}>Look at the page behind the sheet.</p>
         </Tearsheet>
       </div>
     );

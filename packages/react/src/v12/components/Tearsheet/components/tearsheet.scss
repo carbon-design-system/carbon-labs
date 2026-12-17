@@ -8,6 +8,7 @@
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/text-pairs';
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
 
@@ -23,12 +24,12 @@
  *             draws them, so the snap moves them as true geometry
  *   place     from `--cds-tearsheet-top` (3rem; `lower` 6rem) to the bottom.
  *             Wide: 4rem from each side (1rem under 66rem). Narrow: 40rem,
- *             centred (the viewport less 1rem a side under 42rem)
+ *             centered (the viewport less 1rem a side under 42rem)
  *   layout    header (label, title, description; header actions; close),
  *             navigation, then the main area: the influencer column and the
  *             main column (the kit's Scroller, then the actions)
  *   stacked   the scrim over a sheet with sheets above it: the overlay's
- *             colour, faded by the component
+ *             color, faded by the component
  */
 
 $_surface: var(--cds-modal-fill, var(--cds-surface, #{theme.$layer-01}));
@@ -76,8 +77,14 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
   isolation: isolate;
   outline: none;
   transform-origin: 50% 0;
-  /* What's inside steps off this fill. */
+  /* What's inside steps off this fill (styles/_ground.scss); a divider in it is the line step off it. */
   --cds-surface: #{$_surface};
+
+  @include ground.ground($_surface, $paint: false);
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
+  /* Its fields are the inset quiet step off its fill, their edges the surface's ladder steps
+     (styles/_surface.scss, `fields-on-ground`); the page's weaker ones stay without relative color. */
+  @include surface.fields-on-ground;
 
   &[data-leaving] {
     pointer-events: none;
@@ -101,12 +108,18 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
   z-index: -1;
   border-radius: var(--cds-tearsheet-radius) var(--cds-tearsheet-radius) 0 0;
   background: $_surface;
-  /* Top and sides only: a joined edge has no hairline (the flush side panel's rule). */
+  /* Top and sides only: a joined edge has no hairline (the flush side panel's rule). In the v12 themes
+     each is the line step off the fill the container publishes (the fixed rule is the fallback). */
   box-shadow:
     inset 0 1px 0 $_rule,
     inset 1px 0 0 $_rule,
     inset -1px 0 0 $_rule;
   inset: 0;
+
+  @include ground.line-shadow(
+    (inset 0 1px 0, inset 1px 0 0, inset -1px 0 0),
+    $_rule
+  );
 }
 
 .cds-tearsheet__content {
@@ -220,7 +233,15 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
 
   flex: none;
   // @carbon-proposal token: surface-raised — One contrast step up from the fill: data table header and zebra. replaces: `$layer-accent-01`. TBD
-  background: var(--cds-surface-raised, #{theme.$layer-02});
+  /* A ground for what is in it, nested stepped grounds too: a track here steps off the influencer. */
+  @include ground.ground(
+    quiet,
+    var(--cds-surface-raised, #{theme.$layer-02}),
+    $nested: true
+  );
+  /* Its fields are the inset quiet step off the influencer's own fill, their edges its ladder steps. */
+  @include surface.fields-on-ground(surface-influencer);
+
   inline-size: 16rem;
 }
 

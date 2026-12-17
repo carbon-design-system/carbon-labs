@@ -184,7 +184,7 @@ describe('the shimmer', () => {
     expect(Math.min(...all)).toBeGreaterThanOrEqual(-1);
   });
 
-  it('has no wave: neighbouring dots are unrelated, in place and in time', () => {
+  it('has no wave: neighboring dots are unrelated, in place and in time', () => {
     const rs: number[] = [];
     const lagged: number[] = [];
     for (let col = 4; col < 64; col += 3) {
@@ -200,7 +200,7 @@ describe('the shimmer', () => {
       }
     }
     const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
-    // The round-12 flow (one shared phase less distance) put neighbours at about 0.9.
+    // The round-12 flow (one shared phase less distance) put neighbors at about 0.9.
     expect(mean(rs)).toBeLessThan(0.2);
     expect(mean(lagged)).toBeLessThan(0.2);
   });

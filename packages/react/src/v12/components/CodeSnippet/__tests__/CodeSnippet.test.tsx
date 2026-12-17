@@ -22,6 +22,21 @@ afterEach(() => {
 });
 
 describe('CodeSnippet', () => {
+  it('names the snippet by default: the code textbox "code-snippet", the inline copy button "Copy to clipboard"', () => {
+    const { unmount } = render(<CodeSnippet type="single">npm i</CodeSnippet>);
+    expect(screen.getByRole('textbox', { name: 'code-snippet' })).toBeTruthy();
+    unmount();
+
+    const multi = render(<CodeSnippet type="multi">a{'\n'}b</CodeSnippet>);
+    expect(screen.getByRole('textbox', { name: 'code-snippet' })).toBeTruthy();
+    multi.unmount();
+
+    render(<CodeSnippet type="inline">npm i</CodeSnippet>);
+    expect(
+      screen.getByRole('button', { name: 'Copy to clipboard' })
+    ).toBeTruthy();
+  });
+
   it('renders a single snippet textbox with copy button, writes clipboard, and announces copied feedback', () => {
     vi.useFakeTimers();
     const writeText = vi.fn().mockResolvedValue(undefined);

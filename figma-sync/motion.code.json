@@ -1961,6 +1961,12 @@
       "entry": null
     },
     {
+      "name": "snapContentMove",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
       "name": "snapDurationMs",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -2058,6 +2064,12 @@
     },
     {
       "name": "snapProfileFor",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "snapSidePanel",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
       "entry": null

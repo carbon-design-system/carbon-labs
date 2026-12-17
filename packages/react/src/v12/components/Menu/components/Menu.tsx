@@ -1234,7 +1234,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     },
     []
   );
-  /** The trigger to write against (`writePlace`), tied first: its box in client px, the surface's own (portalled to the viewport). Null zoomed, or with none to tie to. */
+  /** The trigger to write against (`writePlace`), tied first: its box in client px, the surface's own (portaled to the viewport). Null zoomed, or with none to tie to. */
   const tiedName = (z: number) => {
     const a = z === 1 ? latest.current.anchorEl?.() : null;
     if (!a) return null;

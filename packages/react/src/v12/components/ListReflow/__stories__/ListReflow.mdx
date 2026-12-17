@@ -5,9 +5,33 @@ import * as ListReflowStories from './ListReflow.stories.tsx';
 
 # ListReflow
 
-A short row whose items come and go (a breadcrumb's trail, the page numbers in a
-pagination nav), moved as one change: items that leave fade where they stood,
-the rest slide to their new places.
+A short row whose items come and go, such as a breadcrumb trail or page numbers.
+Leaving items fade and shrink where they stood while the rest slide to their new
+places.
+
+## Parts
+
+- `useListReflow(rootRef, options)` plays the change when `key` changes.
+- `reflowKey(key)` marks each item with `data-reflow-key`.
+- `mode` is `sequence`, where items leave, then the rest move, then new ones
+  arrive, or `carry`, where the whole row travels as one strip.
+
+<Canvas of={ListReflowStories.Default} />
+
+## Motion
+
+- **Move:** an item in both rows slides from its old place to its new one.
+- **Leave:** a copy of the item fades and shrinks in the old place.
+- **Arrive:** a new item fades in, sliding from the side it grows from.
+
+## Reduced motion
+
+Items fade without moving.
+
+## Accessibility
+
+The copy of a leaving item is `aria-hidden` and inert, so focus and screen
+readers never reach it.
 
 ## Props
 

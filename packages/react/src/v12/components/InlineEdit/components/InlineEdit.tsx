@@ -44,7 +44,7 @@ import './inline-edit.scss';
 import { useFormFieldState } from '@carbon-labs/react-util';
 import { useReducedGetter } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
-import { inertProps } from '@carbon-labs/react-util';
+import { inertProps, keepRollover } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * InlineEdit: a value shown as text that turns into its field in place.
@@ -391,6 +391,8 @@ export function InlineEdit({
     if (outEl) {
       outEl.style.inlineSize = `${size.w}px`;
       outEl.style.blockSize = `${size.h}px`;
+      // The pressed save or cancel keeps its hover as its face fades, on the face's clock.
+      keepRollover(outEl);
     }
     const incoming =
       current.querySelector<HTMLElement>('[data-swap-in]') ?? current;
@@ -606,7 +608,16 @@ export function InlineEdit({
           }>
           {field}
         </div>
-        <span className="cds-inline-edit__actions">
+        {/* A pointer press on Save or Cancel leaves focus in the field, so
+            the field keeps its editing look until the save or the cancel
+            (the press's release) changes it; a key still reaches them. */}
+        <span
+          className="cds-inline-edit__actions"
+          onMouseDown={(e) => {
+            if (e.button === 0) {
+              e.preventDefault();
+            }
+          }}>
           <span className="cds-inline-edit__action" data-swap-mark="">
             <IconButton
               label={saveLabel}

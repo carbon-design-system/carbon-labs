@@ -10,6 +10,7 @@
 import {
   useLayoutEffect,
   useRef,
+  useState,
   type CSSProperties,
   type ElementType,
   type HTMLAttributes,
@@ -22,11 +23,17 @@ import {
   useLoopVisibility,
   type LoopVisibility,
 } from '@carbon-labs/react-util';
+import {
+  PLEX_VAR,
+  canWeigh,
+  measureGlyphs,
+  type WeightRun,
+} from './weightBand';
 import './shimmer-text.scss';
 
 /* ============================================================================
- * ShimmerText — a label that shows live work: a band passes through the
- * text, which rests a step quieter than the band.
+ * ShimmerText — a label that shows live work: a lighter band, a
+ * highlight, passes through the text.
  *
  *   band     one text layer: the words' fill is a moving gradient clipped
  *            to their glyphs (`background-clip: text`), so the band is
@@ -35,10 +42,11 @@ import './shimmer-text.scss';
  *            no hard middle), and as wide as the label is long: a share of
  *            the label's width along the sweep, `SHIMMER_TEXT.band` (75%),
  *            between `bandMinPx` (96) and `bandMaxPx` (240); or px
- *   colours  theme tokens, no solving at run time: the band in the primary
- *            text (`--cds-shimmer-band-color`), the words at rest one step
- *            quieter, the secondary text (`--cds-shimmer-rest-color`); a
- *            host can set either. Under the band's edges the two mix
+ *   colors  the kit's shimmer tokens (v12-styles `shimmer`), no solving at
+ *            run time: the band (`--cds-shimmer-band-ink`) lighter than the
+ *            words at rest (`--cds-shimmer-rest-ink`), a highlight in every
+ *            theme; a host can set either (`--cds-shimmer-band-color`,
+ *            `--cds-shimmer-rest-color`). Under the band's edges the two mix
  *   pass     one rule by the words' length: the band crosses
  *            from wholly before the label to wholly past it on
  *            standard-productive at a speed by the words' length
@@ -64,7 +72,7 @@ import './shimmer-text.scss';
  *   states   `active` sweeps; inactive is plain text in its host's color,
  *            its band at rest before the words, there for a reveal to pass
  *            (`playShimmerReveal`). Turning it off finishes no pass: the band
- *            goes at once. The words' colour moves between the host's and
+ *            goes at once. The words' color moves between the host's and
  *            the rest on its own clock (`SHIMMER_TEXT.restToken`,
  *            standard-productive), either way. The band needs plain words
  *            (a string); other children are plain text
@@ -105,8 +113,16 @@ export const SHIMMER_TEXT = {
   bandMaxPx: 240,
   /** The band's travel: standard-productive. */
   easing: 'standard-productive' as EasingName,
-  /** The words' colour, host's ⇄ rest, as `active` turns on or off: its own clock, on `easing`. */
+  /** The words' color, host's ⇄ rest, as `active` turns on or off: its own clock, on `easing`. */
   restToken: 'fast-02' as DurationName,
+  /**
+   * The weight band (`look="weight"`, the default): how much heavier the letters under the band's
+   * middle are than the words' own weight (100: regular 400 to medium 500), never past
+   * `weightMax`; the letters between take a share by their distance from it, eased.
+   */
+  weightStep: 100,
+  /** The heaviest a letter under the band gets. */
+  weightMax: 700,
   /** The sweep's direction, degrees: 0 = left → right, 90 = top → bottom. */
   get angleDeg(): number {
     return SKELETON_WAVE.angleDeg;
@@ -216,6 +232,15 @@ export interface ShimmerTextMotion extends ShimmerRule {
   band: ShimmerBand;
 }
 
+/**
+ * How the band shows. `weight` (default): the band makes the letters under it heavier, on IBM
+ * Plex Sans Variable, and its color is the primary text (darker than the words in light themes,
+ * lighter in dark ones). `highlight`: a color band over words one step quieter, lighter in every
+ * theme, the weight unchanged; text the weight band can't split keeps it too. One text layer
+ * either way: each letter's box keeps its place, so nothing shifts.
+ */
+export type ShimmerLook = 'highlight' | 'weight';
+
 export interface ShimmerTextProps extends Omit<
   HTMLAttributes<HTMLElement>,
   'children'
@@ -226,6 +251,8 @@ export interface ShimmerTextProps extends Omit<
   as?: ElementType;
   /** Tuning: the length rule's `shortSpeed`, `longSpeed` and `restMs`, and the band's `band` width. */
   motion?: Partial<ShimmerTextMotion>;
+  /** How the band shows: `weight` (default), the letters under it heavier; or `highlight`, a color band alone. */
+  look?: ShimmerLook;
   children?: ReactNode;
 }
 
@@ -236,6 +263,8 @@ export const forcedColors = () =>
 
 /** The band's place along the sweep, px: a registered length, so it interpolates. */
 export const SHIMMER_AT = '--cds-shimmer-at';
+/** The band's place along the sweep as a plain number (px), inherited: what the weight band's letters read. */
+export const SHIMMER_AT_N = '--cds-shimmer-at-n';
 /** A reveal's band: its own layer of the fill and its own place, so it never contends with a pass. */
 export const SHIMMER_RIDE_AT = '--cds-shimmer-ride';
 /** A reveal's band's width, px: its own, so a pass keeps the label's. */
@@ -243,16 +272,25 @@ export const SHIMMER_RIDE_BAND = '--cds-shimmer-ride-band';
 let registered = false;
 /** Registers the band's place, once. */
 export function registerShimmer() {
-  if (registered) return;
+  if (registered) {
+    return;
+  }
   registered = true;
   try {
-    for (const name of [SHIMMER_AT, SHIMMER_RIDE_AT])
+    for (const name of [SHIMMER_AT, SHIMMER_RIDE_AT]) {
       CSS.registerProperty({
         name,
         syntax: '<length>',
         inherits: false,
         initialValue: '0px',
       });
+    }
+    CSS.registerProperty({
+      name: SHIMMER_AT_N,
+      syntax: '<number>',
+      inherits: true,
+      initialValue: '0',
+    });
   } catch {
     // Already registered (a second copy of the kit), or unsupported: then the band steps instead of gliding.
   }
@@ -319,10 +357,13 @@ function placeStarting() {
  */
 export function deferShimmerPass(el: HTMLElement, afterMs: number) {
   const pass = passes.get(el);
-  if (!pass || pass.anim.playState === 'idle') return;
+  if (!pass || pass.anim.playState === 'idle') {
+    return;
+  }
   const at = timelineNow() + afterMs + pass.restMs;
-  if (starting?.some((s) => s.el === el)) deferred.set(el, at);
-  else {
+  if (starting?.some((s) => s.el === el)) {
+    deferred.set(el, at);
+  } else {
     pass.anim.startTime = at;
     visOf.get(el)?.refresh();
   }
@@ -336,6 +377,7 @@ export function ShimmerText({
   active = true,
   as: As = 'span',
   motion,
+  look = 'weight',
   className,
   style,
   children,
@@ -356,25 +398,100 @@ export function ShimmerText({
   // The band needs plain words (a change of them re-times the pass), and motion.
   const banded = words != null && !reduced;
   const sweeping = active && banded;
+  // The weight band: the words split into letter boxes measured from the words laid out whole
+  // (`measureGlyphs`), so each keeps its place. Measured again (laid out whole for that moment)
+  // when the words, their box or the fonts change.
+  const weighs = banded && look === 'weight' && canWeigh(words ?? '');
+  const [run, setRun] = useState<WeightRun | null>(null);
+  const [measureKey, setMeasureKey] = useState(0);
+  useLayoutEffect(() => {
+    if (!weighs) {
+      setRun(null);
+      return;
+    }
+    setRun(null);
+    setMeasureKey((k) => k + 1);
+  }, [weighs, words]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!weighs || !el || run) {
+      return;
+    }
+    const measured = measureGlyphs(el, 90 + SHIMMER_TEXT.angleDeg);
+    if (!measured) {
+      return;
+    }
+    const w0 = parseFloat(getComputedStyle(el).fontWeight) || 400;
+    el.style.setProperty('--cds-shimmer-w0', String(w0));
+    el.style.setProperty(
+      '--cds-shimmer-wd',
+      String(
+        Math.max(
+          0,
+          Math.min(SHIMMER_TEXT.weightStep, SHIMMER_TEXT.weightMax - w0)
+        )
+      )
+    );
+    setRun(measured);
+    // A measure pass per request: the run it set stands until the next.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weighs, measureKey]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!weighs || !el) {
+      return;
+    }
+    const again = () => {
+      setRun(null);
+      setMeasureKey((k) => k + 1);
+    };
+    // IBM Plex Sans Variable, for weights between the static ones; its arrival, and any other
+    // font's, changes the letters' widths.
+    void document.fonts?.load(`1em "${PLEX_VAR}"`).then(again, () => {});
+    void document.fonts?.ready.then(again);
+    document.fonts?.addEventListener?.('loadingdone', again);
+    let width = el.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      const w = el.offsetWidth;
+      if (Math.abs(w - width) < 0.5) {
+        return;
+      }
+      width = w;
+      again();
+    });
+    ro.observe(el.parentElement ?? el);
+    window.addEventListener('resize', again);
+    return () => {
+      document.fonts?.removeEventListener?.('loadingdone', again);
+      ro.disconnect();
+      window.removeEventListener('resize', again);
+    };
+  }, [weighs]);
 
   // The speed rule, for a reveal that crosses the label (`shimmerLabelSpeed`).
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !banded) return;
+    if (!el || !banded) {
+      return;
+    }
     rules.set(el, { shortSpeed, longSpeed });
     return () => void rules.delete(el);
   }, [banded, shortSpeed, longSpeed]);
 
-  // `active` turned on or off: the words' colour moves between the host's and the rest on the
-  // rest's own token, slowed with the family. Only for that change, so the host's own colour
+  // `active` turned on or off: the words' color moves between the host's and the rest on the
+  // rest's own token, slowed with the family. Only for that change, so the host's own color
   // changes (a rollover's glow in the letters) still reach the words at once. None under
   // reduced motion or forced colors (not banded): at once.
   const shownSweeping = useRef(sweeping);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (shownSweeping.current === sweeping) return;
+    if (shownSweeping.current === sweeping) {
+      return;
+    }
     shownSweeping.current = sweeping;
-    if (!el || !banded || forcedColors()) return;
+    if (!el || !banded || forcedColors()) {
+      return;
+    }
     const ms = Math.max(
       DURATION_FLOOR_MS,
       motionTokens.duration[SHIMMER_TEXT.restToken] * timeScale
@@ -420,15 +537,27 @@ export function ShimmerText({
     el.style.setProperty('--cds-shimmer-band', `${pass.bandPx}px`);
     // Across on standard-productive, then at rest past the words until the next pass.
     const end = pass.travelMs / pass.periodMs;
+    el.style.setProperty('--cds-shimmer-band-n', String(pass.bandPx));
     const frames: Keyframe[] = [
       {
         [SHIMMER_AT]: '0px',
+        [SHIMMER_AT_N]: '0',
         offset: 0,
         easing: easingCss(SHIMMER_TEXT.easing),
       },
-      { [SHIMMER_AT]: `${pass.span}px`, offset: end },
+      {
+        [SHIMMER_AT]: `${pass.span}px`,
+        [SHIMMER_AT_N]: String(pass.span),
+        offset: end,
+      },
     ];
-    if (end < 1) frames.push({ [SHIMMER_AT]: `${pass.span}px`, offset: 1 });
+    if (end < 1) {
+      frames.push({
+        [SHIMMER_AT]: `${pass.span}px`,
+        [SHIMMER_AT_N]: String(pass.span),
+        offset: 1,
+      });
+    }
     const anim = el.animate(frames, {
       duration: period,
       iterations: Infinity,
@@ -461,8 +590,11 @@ export function ShimmerText({
       const start = loopVis.startTime(anim);
       phase.current = start == null ? null : Number(start);
       anim.cancel();
-      if (passes.get(el)?.anim === anim) passes.delete(el);
+      if (passes.get(el)?.anim === anim) {
+        passes.delete(el);
+      }
       el.style.removeProperty('--cds-shimmer-band');
+      el.style.removeProperty('--cds-shimmer-band-n');
     };
   }, [
     sweeping,
@@ -489,12 +621,42 @@ export function ShimmerText({
         'cds-shimmer-text',
         banded && 'cds-shimmer-text--banded',
         sweeping && 'cds-shimmer-text--active',
+        weighs && 'cds-shimmer-text--weight',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
       style={bandStyle}>
-      {children}
+      {weighs && run ? (
+        <>
+          <span className="cds-shimmer-text__said">{words}</span>
+          <span className="cds-shimmer-text__letters" aria-hidden="true">
+            {run.map((part, i) =>
+              typeof part === 'string' ? (
+                part
+              ) : (
+                <span key={i} className="cds-shimmer-text__word">
+                  {part.map((g, k) => (
+                    <span
+                      key={k}
+                      className="cds-shimmer-text__letter"
+                      style={
+                        {
+                          '--w': `${g.width}px`,
+                          '--g': g.along,
+                        } as CSSProperties
+                      }>
+                      {g.text}
+                    </span>
+                  ))}
+                </span>
+              )
+            )}
+          </span>
+        </>
+      ) : (
+        children
+      )}
     </As>
   );
 }

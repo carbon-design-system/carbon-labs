@@ -59,7 +59,10 @@ import './roll-text.scss';
  *              the glyphs are crisp and nothing is filtered; a roll that
  *              interrupts one already moving starts strong and settles. The
  *              window clips with a hard edge (the blur softens what crosses
- *              it)
+ *              it). `continuous` takes the blur from the speed instead: none
+ *              for a move slower than 3px a frame (a single step's, a slow
+ *              run's), up to 2.4px at 9px a frame and over (a held stepper at
+ *              full speed), held through the move and easing off as it lands
  *   timing     big number counter's productive reel: moderate-01 (160ms) on the
  *              productive standard ease; a roll that interrupts one already
  *              moving carries on at speed, on the productive entrance ease.
@@ -84,6 +87,14 @@ import './roll-text.scss';
  *              never less than about three quarters full (measured).
  *              Turning round, the arriving text leaves the way it
  *              came
+ *   continuous `continuous` (opt-in; a held stepper's run): a roll that starts
+ *              while another runs carries on from where the text is at the
+ *              speed it has, its easing starting at that speed and ending on
+ *              the entrance ease's own end, instead of restarting the
+ *              entrance ease. A run of values is one motion; the last one
+ *              lands as any roll does. A carry (129 → 130) keeps rolling only
+ *              what changes, the still parts still, instead of the whole
+ *              text. Without it, nothing changes
  *   rest       once it lands, the text is one plain run again (the windows go)
  *   reduced    the text swaps in place
  *
@@ -99,11 +110,47 @@ import './roll-text.scss';
 const rollMs = () => motionTokens.duration['moderate-01'];
 const curve = (name: 'standard' | 'entrance') =>
   cubicBezier(toEasing({ name, mode: 'productive' }));
+const curvePoints = (name: 'standard' | 'entrance'): Bezier =>
+  toEasing({ name, mode: 'productive' }) as Bezier;
+
+/** A cubic Bézier easing's control points (x1, y1, x2, y2). */
+type Bezier = [number, number, number, number];
+const bez = (a: number, b: number, t: number) =>
+  3 * a * (1 - t) ** 2 * t + 3 * b * (1 - t) * t ** 2 + t ** 3;
+const bezD = (a: number, b: number, t: number) =>
+  3 * a * (1 - t) ** 2 + 6 * (b - a) * (1 - t) * t + 3 * (1 - b) * t ** 2;
+/** The easing's slope (output over input) at input `x`, 0 to 1. */
+function slopeAt([x1, y1, x2, y2]: Bezier, x: number): number {
+  let t = Math.min(Math.max(x, 0), 1);
+  for (let i = 0; i < 8; i++) {
+    const d = bezD(x1, x2, t);
+    if (Math.abs(d) < 1e-6) break;
+    t = Math.min(Math.max(t - (bez(x1, x2, t) - x) / d, 0), 1);
+  }
+  const dx = bezD(x1, x2, t);
+  return dx < 1e-6 ? 0 : bezD(y1, y2, t) / dx;
+}
+/**
+ * `continuous`: the easing that carries a roll on at the speed it has now. It starts at the
+ * slope `s` (the current speed over the new segment's average) and lands on the entrance
+ * ease's own end, so a run of steps is one motion and the last one settles as any roll does.
+ */
+function carryOn(s: number): Bezier {
+  const [, , x2, y2] = curvePoints('entrance');
+  const slope = Math.min(Math.max(s, 0), 3);
+  return [1 / 3, slope / 3, x2, y2];
+}
 /** The gap between the two texts on the strip, as a share of the line (big number counter's `PITCH_GAP`). */
 const PITCH_GAP = 0.25;
 
 /** The motion blur's filters: one axis each, two strengths (px), defined once per page. */
 const BLUR = [0.6, 1.4];
+/**
+ * `continuous`: the blur follows the roll's speed, px a frame (60fps) along the roll, from a
+ * move's average: none up to `from` (a single step's roll and a slow run's), rising through
+ * `steps` (px) to the last at `to` and over (a held stepper at full speed).
+ */
+const SPEED_BLUR = { from: 3, to: 9, steps: [0.8, 1.6, 2.4] };
 const FILTERS_ID = 'cds-roll-blur';
 function ensureBlurFilters() {
   if (typeof document === 'undefined' || document.getElementById(FILTERS_ID))
@@ -116,24 +163,44 @@ function ensureBlurFilters() {
   svg.setAttribute('height', '0');
   svg.style.position = 'absolute';
   for (const axis of ['y', 'x'] as const) {
-    BLUR.forEach((n, i) => {
-      const f = document.createElementNS(ns, 'filter');
-      f.id = `${FILTERS_ID}-${axis}${i + 1}`;
-      // Room for the blur along its axis.
-      const box =
-        axis === 'y'
-          ? { x: '0', y: '-50%', width: '100%', height: '200%' }
-          : { x: '-25%', y: '0', width: '150%', height: '100%' };
-      for (const [k, v] of Object.entries(box)) f.setAttribute(k, v);
-      f.setAttribute('color-interpolation-filters', 'sRGB');
-      const g = document.createElementNS(ns, 'feGaussianBlur');
-      g.setAttribute('stdDeviation', axis === 'y' ? `0 ${n}` : `${n} 0`);
-      f.appendChild(g);
-      svg.appendChild(f);
-    });
+    const sets = [
+      ['', BLUR],
+      ['s', SPEED_BLUR.steps],
+    ] as const;
+    for (const [set, strengths] of sets)
+      strengths.forEach((n, i) => {
+        const f = document.createElementNS(ns, 'filter');
+        f.id = `${FILTERS_ID}-${axis}${set}${i + 1}`;
+        // Room for the blur along its axis.
+        const box =
+          axis === 'y'
+            ? { x: '0', y: '-50%', width: '100%', height: '200%' }
+            : { x: '-25%', y: '0', width: '150%', height: '100%' };
+        for (const [k, v] of Object.entries(box)) f.setAttribute(k, v);
+        f.setAttribute('color-interpolation-filters', 'sRGB');
+        const g = document.createElementNS(ns, 'feGaussianBlur');
+        g.setAttribute('stdDeviation', axis === 'y' ? `0 ${n}` : `${n} 0`);
+        f.appendChild(g);
+        svg.appendChild(f);
+      });
   }
   document.body.appendChild(svg);
 }
+/**
+ * `continuous`: the blur for a move at `speed` px per ms, held through most of the move and
+ * easing off as it lands (its carry-on ease slows to a stop), or none for a slow one.
+ */
+const speedBlurFrames = (axis: 'x' | 'y', speed: number): Keyframe[] | null => {
+  const { from, to, steps } = SPEED_BLUR;
+  const share = (speed * (1000 / 60) - from) / (to - from);
+  if (share <= 0) return null;
+  const i = Math.min(Math.ceil(share * steps.length), steps.length);
+  const f = (n: number, offset: number) => ({
+    filter: n ? `url(#${FILTERS_ID}-${axis}s${n})` : 'none',
+    offset,
+  });
+  return [f(i, 0), f(i, 0.5), f(Math.ceil(i / 2), 0.8), f(0, 1)];
+};
 /** The blur's steps over a roll: with the standard ease (fastest mid-roll), or the entrance ease (fastest at the start). */
 const blurFrames = (axis: 'x' | 'y', entrance: boolean): Keyframe[] => {
   const f = (i: 0 | 1 | 2, offset: number) => ({
@@ -152,6 +219,8 @@ interface Win {
   ghost: HTMLSpanElement | null;
   roll: { dir: number; pitch: number } | null;
   w: number;
+  /** The arriving text's move under way: its offsets, clock and easing (so its speed can be read). */
+  seg?: { from: number; to: number; ms: number; ease: Bezier; anim: Animation };
 }
 
 /** The text mid-change: its parts and the windows of those that change. */
@@ -170,6 +239,10 @@ interface Roll {
   moving: boolean;
   /** Called as each motion ends: the text joins up once nothing moves. */
   settle: () => void;
+  /** A roll that starts while one runs carries on from its position at its speed. */
+  continuous: boolean;
+  /** `continuous`, a fresh change mid-roll: the speed the text had as it froze, px per ms. */
+  carried?: number;
 }
 
 const span = (className: string, text: string | Node, tone?: string) => {
@@ -183,6 +256,10 @@ const span = (className: string, text: string | Node, tone?: string) => {
 /** The still parts' shape: their texts in order, and where the windows are. */
 const shape = (parts: RollPart[]) =>
   parts.map((p) => ('still' in p ? p.still : null)).join('\u0000|');
+
+/** A move's speed at `elapsed` ms, px per ms (signed along the roll). */
+const segSpeed = (seg: NonNullable<Win['seg']>, elapsed: number) =>
+  ((seg.to - seg.from) / seg.ms) * slopeAt(seg.ease, elapsed / seg.ms);
 
 /**
  * A copy of the text as it is on screen right now: each moving part held where it is, at its
@@ -226,17 +303,49 @@ function rollWindow(win: Win, to: string, r: Roll) {
   // A fresh roll eases in and out (standard); one that interrupts a roll is already moving, so
   // it carries on at speed (entrance: no ease-in), or each new value would stall the text.
   const running = rolling || r.moving;
-  const easing = curve(running ? 'entrance' : 'standard');
+  let ease: Bezier = curvePoints(running ? 'entrance' : 'standard');
+  let easing = curve(running ? 'entrance' : 'standard');
+  // `continuous`: the arriving text's speed now, px per ms (0 when it isn't moving), so the
+  // next move can start at it rather than at the entrance ease's own speed.
+  const seg = win.seg;
+  const elapsed = Number(seg?.anim.currentTime ?? NaN);
+  const speed =
+    r.continuous && rolling && seg && elapsed < seg.ms
+      ? segSpeed(seg, elapsed)
+      : r.continuous && r.moving
+        ? (r.carried ?? 0)
+        : 0;
+  /** Picks the carry-on easing for a move from `a` to `b` over `duration`, when it continues one. */
+  const carry = (a: number, b: number, duration: number) => {
+    if (!speed || b === a || Math.sign(speed) !== Math.sign(b - a)) return;
+    ease = carryOn((speed * duration) / (b - a));
+    easing = cubicBezier(ease);
+  };
+  const track = (anim: Animation, a: number, b: number, duration: number) => {
+    win.seg = { from: a, to: b, ms: duration, ease, anim };
+  };
   const translate = (v: number) =>
     across ? `translateX(${v}px)` : `translateY(${v}px)`;
-  // The motion blur along the roll, on the moving texts, with their speed.
-  const blur = (el: Element, duration: number, entrance: boolean) =>
-    el.animate(blurFrames(across ? 'x' : 'y', entrance), { duration });
+  // The motion blur along the roll, on the moving texts, with their speed: `continuous` from the
+  // move's average speed over its `distance`, else in steps with the ease.
+  const blur = (
+    el: Element,
+    duration: number,
+    entrance: boolean,
+    distance: number
+  ) => {
+    const axis = across ? 'x' : 'y';
+    const frames = r.continuous
+      ? speedBlurFrames(axis, Math.abs(distance) / duration)
+      : blurFrames(axis, entrance);
+    if (frames) el.animate(frames, { duration });
+  };
   const leave = (
     g: HTMLSpanElement,
     frames: Keyframe[],
     duration: number,
-    entrance: boolean
+    entrance: boolean,
+    distance: number
   ) => {
     const out = g.animate(frames, { duration, easing, fill: 'forwards' });
     out.onfinish = () => {
@@ -244,7 +353,7 @@ function rollWindow(win: Win, to: string, r: Roll) {
       if (win.ghost === g) win.ghost = null;
       r.settle();
     };
-    blur(g, duration, entrance);
+    blur(g, duration, entrance, distance);
   };
 
   if (
@@ -264,15 +373,18 @@ function rollWindow(win: Win, to: string, r: Roll) {
     for (const a of c.getAnimations()) a.cancel();
     for (const a of h.getAnimations()) a.cancel();
     const rest = (Math.abs(from) / pitch) * ms;
-    c.animate([{ transform: translate(from) }, { transform: translate(0) }], {
-      duration: rest,
-      easing,
-    }).onfinish = r.settle;
+    carry(from, 0, rest);
+    const move = c.animate(
+      [{ transform: translate(from) }, { transform: translate(0) }],
+      { duration: rest, easing }
+    );
+    move.onfinish = r.settle;
+    track(move, from, 0, rest);
     h.animate([{ width: `${fromW}px` }, { width: `${toW}px` }], {
       duration: rest,
       easing,
     });
-    blur(c, rest, true);
+    blur(c, rest, true, from);
     const g = win.ghost;
     if (g) {
       for (const a of g.getAnimations()) a.cancel();
@@ -283,7 +395,8 @@ function rollWindow(win: Win, to: string, r: Roll) {
           { transform: translate(-dir * pitch) },
         ],
         rest,
-        true
+        true,
+        from
       );
     }
     return;
@@ -309,13 +422,15 @@ function rollWindow(win: Win, to: string, r: Roll) {
     ? Math.max(fromW, toW) + c.offsetHeight * PITCH_GAP
     : c.offsetHeight * (1 + PITCH_GAP);
   win.roll = { dir, pitch };
+  carry(from + dir * pitch, 0, ms);
   // The leaving text goes out through the far edge (a pitch past it) from wherever it is; the
   // new one starts a pitch behind it, so the two travel the same distance, a gap apart, in step.
   leave(
     g,
     [{ transform: translate(from) }, { transform: translate(-dir * pitch) }],
     ms,
-    running
+    running,
+    from + dir * pitch
   );
   const inn = c.animate(
     [{ transform: translate(from + dir * pitch) }, { transform: translate(0) }],
@@ -325,7 +440,8 @@ function rollWindow(win: Win, to: string, r: Roll) {
     if (c.getAnimations().length === 0) win.roll = null;
     r.settle();
   };
-  blur(c, ms, running);
+  track(inn, from + dir * pitch, 0, ms);
+  blur(c, ms, running, from + dir * pitch);
   // The window grows early (the arriving text has room as it comes in) and shrinks late (the
   // leaving text is mostly out before its edge closes in), so neither is cropped mid-roll.
   if (Math.abs(toW - fromW) > 0.5) {
@@ -346,14 +462,22 @@ function rollWindow(win: Win, to: string, r: Roll) {
 }
 
 export interface RollTextProps {
+  /** The text to show; a new value rolls in. */
   text: string;
   /** The value's order (a step's index): a rise rolls up (or left), a fall rolls down (or right). */
   order: number;
+  /** `ai` takes the AI color (IBM blue); the text leaving keeps the tone it came with. */
   tone?: 'ai';
   /** `vertical` (default) or `horizontal`. */
   direction?: 'vertical' | 'horizontal';
   /** Multiplies the duration (slow motion). */
   timeScale?: number;
+  /**
+   * A roll that starts while another runs carries on from where the text is at the speed it
+   * has, instead of restarting the entrance ease, so a quick run of values (a held stepper)
+   * is one motion. Default false.
+   */
+  continuous?: boolean;
   className?: string;
 }
 
@@ -363,6 +487,7 @@ export function RollText({
   tone,
   direction = 'vertical',
   timeScale = 1,
+  continuous = false,
   className,
 }: RollTextProps) {
   const host = useRef<HTMLSpanElement>(null);
@@ -404,6 +529,7 @@ export function RollText({
       across,
       tone,
       moving: false,
+      continuous,
       settle: () => {
         if (host.current !== h || line.current === null) return;
         if (
@@ -420,7 +546,11 @@ export function RollText({
     // Rolling as a whole, it stays whole until it lands; a change of tone rolls whole.
     const wholeNow =
       now !== null && now.parts.length === 1 && 'from' in now.parts[0];
-    const parts = wholeNow || p.tone !== tone ? whole : rollParts(p.text, text);
+    // `continuous` never stays whole: each step rolls only what changes.
+    const parts =
+      (wholeNow && !continuous) || p.tone !== tone
+        ? whole
+        : rollParts(p.text, text, continuous);
 
     if (now && shape(now.parts) === shape(parts)) {
       // Mid-change, with the same still parts: each window carries on from where it is.
@@ -437,10 +567,22 @@ export function RollText({
 
     // A fresh change: the still parts as they are, and a window for each part that changes,
     // holding its old text until it rolls. Mid-change with other still parts, the text as it is
-    // on screen leaves as a whole.
-    const next = now ? whole : parts;
-    const frozen = now ? freeze(h) : null;
-    r.moving = frozen !== null;
+    // on screen leaves as a whole. `continuous` (a held run) keeps rolling only what changes, a
+    // carry (129 → 130) included: the new parts from the last value, at the speed the text had.
+    const keepParts = !!now && continuous;
+    const next = now && !keepParts ? whole : parts;
+    // `continuous`: the fastest window's speed now, so the new windows carry on at it.
+    if (keepParts)
+      r.carried = now.wins.reduce((v, w) => {
+        const t = Number(w.seg?.anim.currentTime ?? NaN);
+        const s =
+          w.seg && t < w.seg.ms && w.cur.getAnimations().length
+            ? segSpeed(w.seg, t)
+            : 0;
+        return Math.abs(s) > Math.abs(v) ? s : v;
+      }, 0);
+    const frozen = now && !keepParts ? freeze(h) : null;
+    r.moving = frozen !== null || keepParts;
     const frozenW = now ? h.getBoundingClientRect().width : 0;
     for (const a of h.getAnimations({ subtree: true })) a.cancel();
     const wins: Win[] = [];
@@ -465,7 +607,7 @@ export function RollText({
     let i = 0;
     for (const part of next)
       if ('to' in part) rollWindow(wins[i++], part.to, r);
-  }, [text, order, tone, reduced, timeScale, across]);
+  }, [text, order, tone, reduced, timeScale, across, continuous]);
 
   return (
     <span

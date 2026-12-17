@@ -7,7 +7,9 @@
 
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/type' as *;
+@use '@carbon/react/scss/spacing' as *;
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* Slider (Slider.tsx). The `line` variant, v11's look: a 2px line in
  * `$border-subtle`, a round knob in one color (`$layer-selected-inverse`, v11's thumb), the filled section
@@ -18,11 +20,11 @@
  *   layout   v11's: [field] min [track] max field. The track is the hit area
  *            (the knob's height plus room for its hover); the line runs from
  *            the knob's center at one end to its center at the other
- *   knob     hover +2px; a pointer press takes back 1px (1px above rest); a
- *            key or touch press −1px (`--cds-slider-press`, on fast-01). A pill
- *            (a 3px stroke, 2px at sm, round a surface-colored center; one knob or two)
- *            grows 1px and a pointer press returns it to rest. Two knobs may
- *            be v11's triangles with a stem. A status never marks the knob
+ *   knob     no growth on hover; a press (pointer, key or touch) insets it 1px
+ *            (`--cds-slider-press`, on fast-01), as the Button's. A pill
+ *            (a 2px stroke, 1px at sm, round a surface-colored center; one knob or two)
+ *            is the same. Two knobs may be v11's triangles with a stem: on
+ *            hover only the stem grows (2px at each end). A status never marks the knob
  *            (the line carries it). Each knob's hit area is at least
  *            24 × 24px (`.cds-slider__hit`), bigger than it looks, and covers
  *            the hovered knob
@@ -35,9 +37,11 @@
  *            track, which steps toward the knob's color on hover and press
  *   ticks    1px marks, 8px tall, behind the line, a step off its color
  *   track    the `track` variant (the step slider's look): a 24px track in
- *            `$layer-accent`, filled in `$background-inverse` up to the knob
- *            (wrapping it), the knob in `$background` inset 3px, its stops as
- *            dots; `corners`; `ai`'s projection texture on the fill */
+ *            `$layer-accent` (in the v12 themes the strong step off its
+ *            ground, as the off toggle's), filled in `$background-inverse` up
+ *            to the knob (wrapping it), the knob in `$background` inset 3px,
+ *            its stops as dots; `corners`; `ai`'s projection texture on the
+ *            fill */
 
 $fast-01: var(--cds-motion-duration-fast-01);
 $fast-02: var(--cds-motion-duration-fast-02);
@@ -105,11 +109,8 @@ $standard: var(--cds-motion-easing-standard-productive);
   --sl-fill-h: var(--sl-line);
   --_track: #{theme.$border-subtle};
   --_knob: #{theme.$layer-selected-inverse};
-  --_tick: color-mix(
-    in srgb,
-    #{theme.$border-subtle},
-    #{theme.$text-primary} 22%
-  );
+  /* The ticks toward the text from the line, so they keep their step off it where the line is floored. */
+  --_tick: color-mix(in srgb, var(--_track), #{theme.$text-primary} 22%);
   /* The fill's contrast ladder (fillStyle contrast / both): a step below the knob at rest. */
   --_fill-rest: color-mix(in srgb, var(--_knob) 55%, var(--_track));
   --_fill-hover: color-mix(in srgb, var(--_knob) 78%, var(--_track));
@@ -118,14 +119,15 @@ $standard: var(--cds-motion-easing-standard-productive);
   /* What the slider sits on: a pill's center. Measured from the nearest opaque backdrop
      (statusRing.ts: `$background`, a `$layer` in `<Layer>`, a card). */
   --_surface: var(--cds-slider-surface, #{theme.$background});
-  /* The pill's stroke: 3px; 2px at sm. The pill is 1px wider than the line's knob, so its
+  /* The pill's stroke: 2px; 1px at sm. The pill is 1px wider than the line's knob, so its
      surface-colored center lands on whole pixels. */
-  --_ring: 3px;
+  --_ring: 2px;
   /* A knob's hit area, at least (WCAG 2.2's target size). */
   --_hit: 24px;
-  /* The hover's growth and a pointer press's size, per side (negative grows). */
-  --_grow: -2px;
-  --_pressed: -1px;
+  /* The hover's growth and a pointer press's size, per side (negative grows): no growth on hover,
+     and a press insets 1px, as the Button's. Set `--_grow` on a slider to bring the growth back. */
+  --_grow: 0px;
+  --_pressed: 1px;
   /* A mark placed at a value from the inline start is centered on it by half its own width,
      back toward the start. */
   --_center: -50%;
@@ -135,6 +137,17 @@ $standard: var(--cds-motion-easing-standard-productive);
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
+
+  /* In the v12 themes, with relative color, the line is floored at the line step off the ground it
+     sits on (styles/_ground.scss): `$border-subtle` where that is already at least the line step
+     (1.27:1) off it, the step where it is not, so it never lowers a line that is already above it.
+     The fixed token is the fallback, and what white, g10, g90 and g100 keep. The range's ladder
+     reads `--_track`, so it follows. The `track` shape sets its own below. */
+  @include ground.paint(
+    --_track,
+    ground.step-floor(line, theme.$border-subtle),
+    null
+  );
 }
 
 /* Right to left the track runs from the right: min is the right-hand end. What is placed from
@@ -150,7 +163,7 @@ $standard: var(--cds-motion-easing-standard-productive);
 .cds-slider--sm {
   --sl-knob: 10px;
   --sl-h: 16px;
-  --_ring: 2px;
+  --_ring: 1px;
 }
 
 .cds-slider--lg {
@@ -158,15 +171,12 @@ $standard: var(--cds-motion-easing-standard-productive);
   --sl-h: 32px;
 }
 
-/* Pills (one knob or two): a vertical capsule, 7 × 12 · 9 × 16 · 11 × 20px, a 3px stroke (2px at sm) round a
-   surface-colored center (3 · 3 · 5px). The hover grows it 1px a side; a pointer press returns it to rest (half
-   of 1px would put the stroke's edges on half pixels and blur it); a key or touch press insets it
-   1px. */
+/* Pills (one knob or two): a vertical capsule, 7 × 12 · 9 × 16 · 11 × 20px, a 2px stroke (1px at sm) round a
+   surface-colored center (5 · 5 · 7px). It doesn't grow on hover; a press insets it 1px, a whole
+   pixel, so the stroke's edges stay sharp. */
 .cds-slider--knob-pill {
   --sl-knob-w: calc(var(--sl-knob) / 2 + 2px);
   --sl-knob-h: calc(var(--sl-knob) + 2px);
-  --_grow: -1px;
-  --_pressed: 0px;
 }
 
 /* v11's range handles: a triangle pointing in at a 2px stem on the value, 8 · 12 · 16px tall,
@@ -260,16 +270,31 @@ $standard: var(--cds-motion-easing-standard-productive);
   min-inline-size: 12.5rem;
 }
 
-/* The number field: v11's is 64px; this one has room for four figures and the status mark. */
+/* The number field's width: its insets, the range's longest value in
+   tabular figures (Slider.tsx `fieldFigures`), and the status mark's room
+   (the gap and the 16px mark). */
+$_field-pad: $spacing-04;
+$_field-size: calc(
+  2 * #{$_field-pad} + var(--cds-slider-figures, 4) * 1ch + #{$spacing-03} +
+    #{$spacing-05}
+);
+
+/* The number field: as wide as the range's longest value (Slider.tsx
+   `fieldFigures`, in tabular figures) with room for the status mark, so a
+   status never resizes it; the value centered in it, as v11's is. With no
+   status, the mark's room is shared either side of the value, not left
+   empty at its end. */
 .cds-slider__field {
-  --tf-pad: 12px;
+  --tf-pad: #{$_field-pad};
 
   flex: none;
-  inline-size: 5.5rem;
+  inline-size: $_field-size;
 
   /* No spinner: the keys and the slider step it. */
   input {
     appearance: textfield;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
   input::-webkit-inner-spin-button,
@@ -466,6 +491,7 @@ $standard: var(--cds-motion-easing-standard-productive);
 /* The track variant's knob reads the same color for its stroke (the stroke is the fill's color). */
 .cds-slider__fill[data-tone],
 .cds-slider--track[data-tone] .cds-slider__knob {
+  /* oklch-ok: saturated status and hero inputs, measured safe in Chrome 158 */
   --_fill: color-mix(
     in oklch,
     var(--_tone),
@@ -493,6 +519,7 @@ $standard: var(--cds-motion-easing-standard-productive);
   --_tone: var(--cds-slider-warning, #{theme.$support-warning});
   --_fill: oklch(
     from
+      /* oklch-ok: saturated status and hero inputs, measured safe in Chrome 158 */
       color-mix(
         in oklch,
         var(--_tone),
@@ -534,9 +561,11 @@ $standard: var(--cds-motion-easing-standard-productive);
 @mixin gradient-ramp {
   background-image: linear-gradient(
     var(--_ramp-to) in oklch,
-    color-mix(in oklch, var(--_g0), var(--_knob) var(--cds-slider-step))
+    /* oklch-ok: saturated status and hero inputs, measured safe in Chrome 158 */
+      color-mix(in oklch, var(--_g0), var(--_knob) var(--cds-slider-step))
       calc(var(--sl-knob-w) / 2),
-    color-mix(in oklch, var(--_g1), var(--_knob) var(--cds-slider-step))
+    /* oklch-ok: saturated status and hero inputs, measured safe in Chrome 158 */
+      color-mix(in oklch, var(--_g1), var(--_knob) var(--cds-slider-step))
       calc(100% - var(--sl-knob-w) / 2)
   );
 }
@@ -807,8 +836,8 @@ $standard: var(--cds-motion-easing-standard-productive);
     calc(var(--cds-motion-selection-t, 0px) + var(--cds-slider-press));
 }
 
-/* Circles: the join is one shape change, with no grey frame (crossfading the knob's color into
-   the surface, with the lens fading out over it, would flash grey). They join only once
+/* Circles: the join is one shape change, with no gray frame (crossfading the knob's color into
+   the surface, with the lens fading out over it, would flash gray). They join only once
    they have landed together (Slider.tsx), when the lens already shows the joined fill inside a
    1px rim; so the fill switches at once (no color transition) and the ring starts at that 1px
    (an unseen 1px ring in the knob's own color while apart), thickening to the pill's stroke on
@@ -1047,6 +1076,50 @@ $standard: var(--cds-motion-easing-standard-productive);
 .cds-slider--knob-pill .cds-slider__knob {
   background: var(--_surface);
   box-shadow: inset 0 0 0 var(--_ring) var(--_knob);
+}
+
+/* A triangle on hover: the triangle stays, and only the stem grows, 2px past each end (3px where
+   the two stand on one value, which already stand 1px past). A press takes the knob in 1px, stem
+   included, so the stem is back at the knob's ends. */
+.cds-slider:not(
+    .cds-slider--disabled,
+    .cds-slider--readonly,
+    .cds-slider--loading
+  ).cds-slider--knob-triangle {
+  @media (hover: hover) {
+    .cds-slider__track[data-hover='lower'] .cds-slider__knob--lower::before,
+    .cds-slider__track[data-hover='upper'] .cds-slider__knob--upper::before {
+      inset-block: -2px;
+    }
+
+    &[data-joined] .cds-slider__track[data-hover] .cds-slider__knob::before {
+      inset-block: -3px;
+    }
+  }
+
+  .cds-slider__track:is(
+      [data-press-lower='pointer'],
+      [data-press-lower='inset']
+    )
+    .cds-slider__knob--lower::before,
+  .cds-slider__track:is(
+      [data-press-upper='pointer'],
+      [data-press-upper='inset']
+    )
+    .cds-slider__knob--upper::before {
+    inset-block: 0;
+  }
+
+  &[data-joined]
+    .cds-slider__track:is(
+      [data-press-lower='pointer'],
+      [data-press-lower='inset'],
+      [data-press-upper='pointer'],
+      [data-press-upper='inset']
+    )
+    .cds-slider__knob::before {
+    inset-block: -1px;
+  }
 }
 
 /* Triangles: each knob's box is cut to its visible half (its triangle, the gap and the stem), so
@@ -1296,11 +1369,21 @@ $standard: var(--cds-motion-easing-standard-productive);
   background: theme.$border-disabled;
 }
 
+/* The line shape's disabled line is not floored: it keeps `$border-subtle`. Floored, it sat level
+   with the disabled fill on a light influencer (1.08:1 apart, where the token leaves them 1.29:1),
+   and disabled controls are exempt from contrast.
+   Set through the same gate as the floored rule above it, after it and one class more specific,
+   so it wins wherever the floor applies; the track shapes keep their own. */
+.cds-slider--disabled:not(.cds-slider--track) {
+  @include ground.paint(--_track, theme.$border-subtle, null);
+}
+
 /* ── read only: a fixed value (Slider.tsx) ──
    A bar half the row's height (4px on the line), filled to the value (or between two) in
-   `$icon-secondary` on `$layer-accent` (4.57–6.76:1 in the four themes), its end where the knob's
-   center would be, so it lines up with an interactive slider. No knob, no stops, no hover: a
-   measure, not a control. The value is text in the field's column. */
+   `$icon-secondary` on `$layer-accent` (4.57–6.76:1 in the four themes; in the v12 themes the bar
+   is the strong step off its ground, and the fill stays 4.3:1 or more on it), its end where the knob's center would be, so it lines up
+   with an interactive slider. No knob, no stops, no hover: a measure, not a control. The value is
+   text in the field's column. */
 /* The knob's center at a share of the track (as the interactive one's). */
 @function knob-at($p) {
   @return calc(
@@ -1322,10 +1405,18 @@ $standard: var(--cds-motion-easing-standard-productive);
   block-size: var(--sl-h);
   cursor: default;
 
+  /* In the v12 themes the bar is the strong step off the ground the slider sits on
+     (styles/_ground.scss), 1.22:1 off it on every ground, as the off toggle's track; the fixed
+     `$layer-accent` is the fallback. Set here, not on the pseudo-element, which can't carry the
+     v12 scope. */
+  --_meter-track: #{theme.$layer-accent};
+
+  @include ground.paint(--_meter-track, ground.step(strong), null);
+
   &::before {
     position: absolute;
     border-radius: corners.$full;
-    background: theme.$layer-accent;
+    background: var(--_meter-track);
     content: '';
     inset-block: calc((var(--sl-h) - var(--_bar)) / 2);
     inset-inline: 0;
@@ -1395,14 +1486,14 @@ $standard: var(--cds-motion-easing-standard-productive);
   }
 }
 
-/* The value, where the number field would be. */
+/* The value, where the number field would be, in the field's width. */
 .cds-slider__value {
   @include type-style('body-compact-01');
 
   flex: none;
   color: theme.$text-primary;
   font-variant-numeric: tabular-nums;
-  inline-size: 5.5rem;
+  inline-size: $_field-size;
   text-align: end;
 }
 
@@ -1508,6 +1599,11 @@ $standard: var(--cds-motion-easing-standard-productive);
      rest; a key or touch insets it 1px. */
   --_grow: -1px;
   --_pressed: 0px;
+
+  /* With relative color the track is the strong step off the ground it sits on (styles/_ground.scss),
+     1.22:1 off it on every ground, as the off toggle's track; the fixed `$layer-accent` is the
+     fallback, which is level with no ground in particular. */
+  @include ground.paint(--_track, ground.step(strong), null);
 }
 
 /* `hero` (the selection kit's hero): the
@@ -1762,42 +1858,33 @@ $standard: var(--cds-motion-easing-standard-productive);
 /* `ai`: the projection texture, on a canvas the size of the track, clipped to the fill (a pixel
    inside its end, so no sliver shows past the knob's stroke). Its dots are IBM blue, the link
    color on the inverse fill. */
-/* The AI knob's disc: the blue the AI dots read as on the fill. On white the fill
-   is dark and the dots are `$link-inverse` (blue 40); on g100 the fill is light and the
-   dots, `$link-inverse` there (blue 60) but under a pixel across, read lighter, so the disc is
-   `$link-primary` (blue 40 there). Set on the theme scopes, so the nearest theme wins. */
-:root,
-[data-carbon-theme='white'],
-.cds--white,
-[data-carbon-theme='v12-light'],
-.cds--v12-light {
-  --cds-slider-ai-disc: #{theme.$link-inverse};
+/* The AI knob: on the special step it is solid IBM blue, with no outline. `$link-inverse` is the
+   link blue for the inverse fill, which is what the knob sits in (the track's fill is the inverse
+   of the page): blue 40 on the dark fill in v12 light (4.9:1) and blue 60 on the light fill in
+   v12 dark (4.55:1; blue 40 there is 2.14:1). */
+.cds-slider--ai {
+  --cds-slider-ai-knob: #{theme.$link-inverse};
 }
 
-[data-carbon-theme='g100'],
-.cds--g100,
-[data-carbon-theme='v12-dark'],
-.cds--v12-dark {
-  --cds-slider-ai-disc: #{theme.$link-primary};
-}
-
-/* AI mode: on the special step the knob is a circle, and a disc in the AI blue scales in from its
-   center inside a ring in the knob's own color, drawn inward so the knob keeps its size (3 · 4 ·
-   5px at sm · md · lg). In on moderate-02 (entrance, expressive), out on fast-02 (exit,
-   productive); reduced, both on fast-01. */
+/* AI mode: on the special step the knob is a circle, and the AI blue scales in from its center
+   over the knob's own color and fills it whole; once it is in, the knob itself turns blue (no
+   delay on the way out), so no edge of the knob's own color shows round the blue at its
+   antialiased rim. In on moderate-02 (entrance, expressive), out on fast-02 (exit, productive);
+   reduced, both on fast-01. */
 .cds-slider--ai .cds-slider__knob--lower {
   transition:
     --cds-slider-press $fast-01 $standard,
     --cds-slider-step $fast-02 $standard,
-    border-radius var(--cds-motion-duration-fast-02) $standard;
+    border-radius var(--cds-motion-duration-fast-02) $standard,
+    background-color 0s;
 
   &::after {
     position: absolute;
-    /* A capsule, as the knob is: squashed at a wall it keeps the ring even all round. */
+    /* A capsule, as the knob is: squashed at a wall it stays the knob's shape. */
     border-radius: corners.$full;
-    background: var(--cds-slider-ai-disc, #{theme.$link-inverse});
+    background: var(--cds-slider-ai-knob, #{theme.$link-inverse});
     content: '';
-    inset: var(--_ai-ring, 4px);
+    inset: 0;
     pointer-events: none;
     scale: 0;
     transition: scale var(--cds-motion-duration-fast-02)
@@ -1805,18 +1892,17 @@ $standard: var(--cds-motion-easing-standard-productive);
   }
 }
 
-.cds-slider--ai.cds-slider--sm {
-  --_ai-ring: 3px;
-}
-
-.cds-slider--ai.cds-slider--lg {
-  --_ai-ring: 5px;
-}
-
 /* A circle at rest; squashed at a wall (the engine's overdrag) a capsule, as the regular knob
-   squashes, with the disc inside it squashing the same way (a 50% ellipse would squash differently from the ring). */
+   squashes, with the blue inside it squashing the same way. */
 .cds-slider--ai[data-ai-on] .cds-slider__knob--lower {
+  --_knob: var(--cds-slider-ai-knob, #{theme.$link-inverse});
+
   border-radius: corners.$full;
+  transition:
+    --cds-slider-press $fast-01 $standard,
+    --cds-slider-step $fast-02 $standard,
+    border-radius var(--cds-motion-duration-fast-02) $standard,
+    background-color 0s linear var(--cds-motion-duration-moderate-02);
 
   &::after {
     scale: 1;
@@ -1829,6 +1915,14 @@ $standard: var(--cds-motion-easing-standard-productive);
   .cds-slider--ai .cds-slider__knob--lower::after,
   .cds-slider--ai[data-ai-on] .cds-slider__knob--lower::after {
     transition-duration: $fast-01;
+  }
+
+  .cds-slider--ai[data-ai-on] .cds-slider__knob--lower {
+    transition-delay:
+      0s,
+      0s,
+      0s,
+      #{$fast-01};
   }
 }
 
@@ -1878,14 +1972,25 @@ $standard: var(--cds-motion-easing-standard-productive);
 }
 
 /* Disabled: the fill a step off the track (opaque: the knob's stroke is in this color, and a
-   translucent one would stack on the fill), the knob the track's color. */
+   translucent one would stack on the fill), the knob the track's color. In the v12 themes the fill
+   is the secondary step off the track (styles/_ground.scss), a control's fill, 1.35:1 off it on
+   every ground; the fixed mix is the fallback. The track is solved again here, as the strong step
+   off the ground, rather than read as `var(--_track)`: the grounds guard names every custom property
+   a step reads, and the toggle's `--_track` is transparent in its read-only look. The knob is the
+   track's own color, stepped or not. */
 .cds-slider--track.cds-slider--disabled {
   --_fill: color-mix(
     in srgb,
     #{theme.$layer-accent},
     #{theme.$text-primary} 25%
   );
-  --_knob: #{theme.$layer-accent};
+  --_knob: var(--_track);
+
+  @include ground.paint(
+    --_fill,
+    ground.step(secondary, ground.step(strong)),
+    null
+  );
 }
 
 .cds-slider.cds-slider--track.cds-slider--disabled .cds-slider__fill {

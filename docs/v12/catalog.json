@@ -5986,7 +5986,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The tooltip's outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The tooltip's outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             },
             "rel": {
               "type": "string"
@@ -8489,7 +8489,7 @@
               "enum": [
                 "full"
               ],
-              "description": "`full`: the list of a pill field is a pill too, its rows and frame fully rounded. Otherwise the list's own 8px."
+              "description": "`full`: the list of a pill field. Its frame and rows keep the 8px corner standard; its options' text lines up under the pill's value."
             },
             "direction": {
               "enum": [
@@ -12328,7 +12328,7 @@
             },
             "visited": {
               "type": "boolean",
-              "description": "Show the visited colour once the browser has the link as visited (v11)."
+              "description": "Show the visited color once the browser has the link as visited (v11)."
             }
           }
         }
@@ -23518,6 +23518,10 @@
             "readOnly": {
               "type": "boolean"
             },
+            "repeatOnHold": {
+              "type": "boolean",
+              "description": "Holding a stepper, or ↑ / ↓, keeps stepping: after a pause it repeats, speeding up, until released. Default false."
+            },
             "size": {
               "enum": [
                 "lg",
@@ -23579,7 +23583,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             },
             "warn": {
               "type": "boolean"
@@ -23635,7 +23639,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             }
           }
         }
@@ -24334,7 +24338,7 @@
                 "rounded",
                 "square"
               ],
-              "description": "`rounded` (16px, default) or `square`."
+              "description": "`rounded` (8px, default) or `square`."
             },
             "dropShadow": {
               "type": "boolean",
@@ -26031,6 +26035,10 @@
             "text"
           ],
           "props": {
+            "continuous": {
+              "type": "boolean",
+              "description": "A roll that starts while another runs carries on from where the text is at the speed it"
+            },
             "direction": {
               "enum": [
                 "horizontal",
@@ -26043,7 +26051,8 @@
               "description": "The value's order (a step's index): a rise rolls up (or left), a fall rolls down (or right)."
             },
             "text": {
-              "type": "string"
+              "type": "string",
+              "description": "The text to show; a new value rolls in."
             },
             "timeScale": {
               "type": "number",
@@ -26052,7 +26061,8 @@
             "tone": {
               "enum": [
                 "ai"
-              ]
+              ],
+              "description": "`ai` takes the AI color (IBM blue); the text leaving keeps the tone it came with."
             }
           }
         }
@@ -26454,7 +26464,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "The focus edge: `neutral` (greyscale, default) or `hero` (blue) — the text input's."
+              "description": "The focus edge: `neutral` (grayscale, default) or `hero` (blue) — the text input's."
             }
           }
         },
@@ -26649,7 +26659,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             },
             "warn": {
               "type": "boolean"
@@ -26813,7 +26823,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             }
           }
         }
@@ -27314,6 +27324,13 @@
             },
             "id": {
               "type": "string"
+            },
+            "look": {
+              "enum": [
+                "highlight",
+                "weight"
+              ],
+              "description": "How the band shows: `weight` (default), the letters under it heavier; or `highlight`, a color band alone."
             },
             "motion": {
               "type": "object",
@@ -28968,7 +28985,7 @@
             },
             "id": {
               "type": "string",
-              "description": "The row's id, for `selectedInitialRow` and the radio's value."
+              "description": "The row's id, for `selectedInitialRow`, the radio's value and the radio's name. Generated when not given."
             },
             "label": {
               "type": "boolean"
@@ -30734,7 +30751,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale. `hero`: the kit's brand, for expressive fields."
+              "description": "`neutral` (default): the selected edge is grayscale. `hero`: the kit's brand, for expressive fields."
             },
             "warn": {
               "type": "boolean"
@@ -30991,7 +31008,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "variantClass": {
               "type": "string",
@@ -31365,7 +31382,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "warn": {
               "type": "boolean"
@@ -31546,7 +31563,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "warn": {
               "type": "boolean"
@@ -31720,7 +31737,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "warn": {
               "type": "boolean"
@@ -32562,6 +32579,14 @@
             "id"
           ],
           "props": {
+            "aria-label": {
+              "type": "string",
+              "description": "The switch's name, for a toggle with no `labelText`."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "The id of the element that names the switch; wins over `labelText`."
+            },
             "corners": {
               "enum": [
                 "full",
@@ -32779,7 +32804,7 @@
                 "rounded",
                 "square"
               ],
-              "description": "`rounded` (16px, default) or `square`."
+              "description": "`rounded` (8px, default) or `square`."
             },
             "defaultOpen": {
               "type": "boolean",
@@ -33450,7 +33475,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             },
             "tooltipText": {
               "$ref": "#/$defs/node"
@@ -33611,7 +33636,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The tooltip's outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The tooltip's outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             },
             "rel": {
               "type": "string"
@@ -33762,7 +33787,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             }
           }
         },
@@ -33811,7 +33836,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The outlined surface (a 1px hairline, the inverse fill mixed 12% toward its text). Default: the enclosing `TooltipMotion`'s, else none."
+              "description": "The outlined surface (a 1px hairline, the fill mixed 12% toward its text). Default: the enclosing `TooltipMotion`'s, else none."
             },
             "tooltipClassName": {
               "type": "string",

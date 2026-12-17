@@ -114,7 +114,7 @@ export interface MultiFieldInputProps {
   typingPauseMs?: number;
   /** The message line: in the form's gap (default) or in the layout. */
   messagePlacement?: 'gap' | 'flow';
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** `hero`: the blue accent for focus (expressive fields). Default `neutral`. */
   variant?: FieldVariant;
   className?: string;

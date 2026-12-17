@@ -13,8 +13,16 @@
 
 /* Toggletip (Toggletip.tsx): a button and the Popover's high-contrast panel. */
 
+/* In a line of text: one line tall, its top on the line's top and the
+   button centered in it, so the icon sits on the line's middle (about the
+   cap height's middle) at every type size and the line keeps its height.
+   `vertical-align: middle` put it on half the x-height, 2-4px below the
+   middle, and its strut grew the line. */
 .cds-toggletip {
-  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  block-size: 1lh;
+  vertical-align: top;
 }
 
 .cds-toggletip-label {
@@ -31,7 +39,14 @@
    (the kit's ghost icon buttons with a 16px icon in a small place: the
    notifications panel's, a notification's close): a 32px hit area (8px
    past the box, `::after`) and a full-round fill 3px inside it, 26px (5px
-   past the box), growing 1px on hover. */
+   past the box). No growth on hover by default, as the icon buttons': a
+   press pushes the fill in 1px from rest. Growth is an opt-in: set
+   `--rollover-expand` on the button. At no specificity, so any unlayered rule
+   on the element that sets it (or an inline style) wins, whatever its order. */
+:where(.cds-toggletip-button) {
+  --rollover-expand: 0px;
+}
+
 .cds-toggletip-button {
   --cds-toggletip-hit: #{$spacing-03};
   --cds-toggletip-fill: calc(#{$spacing-03} - 3px);
@@ -40,6 +55,9 @@
     $bleed-x: var(--cds-toggletip-fill),
     $bleed-y: var(--cds-toggletip-fill)
   );
+  /* Its hover and press: the color system's state colors on the page
+     (`rollover-state-neutral`); this fallback where they are unset. */
+  @include rollover-state-neutral;
   --rollover-hover: #{theme.$background-hover};
 
   display: inline-grid;
@@ -92,9 +110,16 @@
   }
 }
 
-/* Open: the selected fill (as the kit's IconButton's `isSelected`). */
+/* Open: the selected fill (as the kit's IconButton's `isSelected`), the
+   state colors' selected on the page. Its hover and press step off that fill
+   (the rollover's derivation), not back to the unselected hover. */
 .cds-toggletip-button--open {
-  --rollover-rest: #{theme.$background-selected};
+  --rollover-state-hover: initial;
+  --rollover-state-press: initial;
+  --rollover-rest: var(
+    --rollover-state-selected,
+    #{theme.$background-selected}
+  );
   --rollover-hover: #{theme.$background-selected-hover};
 
   color: theme.$icon-primary;
@@ -112,6 +137,14 @@
 
   > * {
     margin: 0;
+  }
+
+  /* Its text is its own type: a global `p` rule (Carbon's reset sets
+     body-02 on every paragraph) loses to this, so a paragraph or a list
+     in it reads body-01 like the content round it. */
+  :where(p, ul, ol, li, dl, dt, dd, blockquote) {
+    font: inherit;
+    letter-spacing: inherit;
   }
 }
 

@@ -10,6 +10,8 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { CastElevation } from '@carbon-labs/v12-motion';
 import '@carbon-labs/v12-styles/scss/_brand.scss';
+// The page's grounds, once for the page: what every static fill steps off (styles/_grounds.scss).
+import '@carbon-labs/v12-styles/scss/_grounds.scss';
 
 /* ============================================================================
  * KitDefaults — the defaults for a subtree: `density`, `corners`,
@@ -35,16 +37,16 @@ import '@carbon-labs/v12-styles/scss/_brand.scss';
  *             MenuButton's menu, its `menuVariant`: inverse · tonal ·
  *             outlined · hero) and ignores it otherwise. Never a button's own
  *             treatment: outlined and tonal are a choice per button, not per
- *             region (and a busy button's spinner stays the button's colour)
+ *             region (and a busy button's spinner stays the button's color)
  *   frame     inset · ghost: what the selection and navigation components
  *             inside stand on. A Region sets it from its
  *             surface (page: inset; quiet or raised: ghost); a component
  *             takes it only when it has that frame (TabList's line, the
  *             content switcher's inset, the menus' floating never change)
- *   brand     the hue `variant="hero"` draws in, a brand colour: blue
+ *   brand     the hue `variant="hero"` draws in, a brand color: blue
  *             (default) · purple ·
  *             magenta · cyan · teal (never red, yellow or green: IBM's
- *             status colours keep their meaning). Unlike the others it is
+ *             status colors keep their meaning). Unlike the others it is
  *             CSS: the provider draws a brand zone (a `display: contents`
  *             wrapper with `data-cds-brand`), which points `--cds-hero` at
  *             the hue's Carbon grades for each theme
@@ -104,12 +106,12 @@ export interface KitDefaultsValue {
   density?: KitDensity;
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   corners?: KitCorners;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   variant?: KitVariant;
-  // @carbon-explore brand-hue — A brand zone turns every hero colour into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD
+  // @carbon-explore brand-hue — A brand zone turns every hero color into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD
   /** The hero hue for the subtree. Default (no provider): IBM blue. */
   brand?: KitBrand;
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /**
    * The default frame of the selection and navigation components inside
    * (the select list, vertical tabs, the side nav, a toolbar's exclusive
@@ -179,7 +181,7 @@ export function BrandZone({
   brand,
   children,
 }: {
-  // @carbon-explore brand-hue — A brand zone turns every hero colour into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD
+  // @carbon-explore brand-hue — A brand zone turns every hero color into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD
   brand: KitBrand;
   children?: ReactNode;
 }) {

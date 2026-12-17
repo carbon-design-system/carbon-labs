@@ -40,7 +40,7 @@ import {
 import { HOLD_ID, tokenMs, transitionOf } from '@carbon-labs/react-disclosure';
 import { usePreviousCommit } from '@carbon-labs/react-feedback';
 import { KitDefaults } from '@carbon-labs/react-kit-defaults';
-import { quietSteps } from '@carbon-labs/react-util';
+import { quietLineSteps } from '@carbon-labs/react-util';
 import { Toggle } from '@carbon-labs/react-toggle';
 import './options-tile.scss';
 import { cx } from '@carbon-labs/react-util';
@@ -326,14 +326,15 @@ export function OptionsTile({
     };
   }, [fadeFirst]);
 
-  // The heading's rollover: the tiles' quiet steps, off the tile's surface.
+  // The heading's rollover: the quiet steps inside lines, off the tile's
+  // surface, so the divider under an open heading stays a step stronger than its press.
   const rolloverReduced = useReducedGetter();
   useEffect(() => {
     const node = headRef.current;
     if (!node || !expandable) return;
     return attachRollover(node, {
       selector: '.cds-options-tile__heading',
-      steps: quietSteps(),
+      steps: quietLineSteps(),
       timeScale,
       reduced: rolloverReduced,
     });
@@ -443,8 +444,10 @@ export function OptionsTile({
             type="button"
             id={headingId}
             className="cds-options-tile__heading"
-            // The switch over its end: a fill would take the track's step to about 1:1.
-            data-rollover-surface={enabled !== undefined ? 'ring' : undefined}
+            // A ring, not a fill: the divider under an open heading leaves no
+            // room for a fill hover that reads, and a switch's track would
+            // take a fill's step to about 1:1. The press keeps its fill.
+            data-rollover-surface="ring"
             aria-expanded={open}
             aria-controls={bodyId}
             data-motion-icon-frame=""

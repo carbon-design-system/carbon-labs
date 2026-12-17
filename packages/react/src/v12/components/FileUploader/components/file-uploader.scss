@@ -189,7 +189,7 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
 
 /* The surface. Its control cell is square, `--file-ctl` wide, set
    `--file-ctl-inset` in from the end, so every face (spinner, mark, remove)
-   shares one centre and the remove button's circle sits concentric in the
+   shares one center and the remove button's circle sits concentric in the
    row. */
 .cds-file__selected-file {
   --file-row: 48px;
@@ -289,7 +289,7 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
   block-size: var(--file-ctl);
   grid-area: 1 / 1;
 
-  /* A single glyph sits centred in the control cell. */
+  /* A single glyph sits centered in the control cell. */
   > .cds-file__ring {
     margin-inline: calc((var(--file-ctl) - 16px) / 2);
   }
@@ -301,7 +301,7 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
 
 /* The progress mark is the kit's ProgressRing (progress-ring.scss): a ring
    with a known size, the kit's one Spinner without; its own clocks, phase and
-   reduced form. This only sets it in the cell, and its colour when disabled. */
+   reduced form. This only sets it in the cell, and its color when disabled. */
 
 /* v11's invalid mark before the remove button: WarningFilled in the error
    color, as the kit's field error mark draws it. */

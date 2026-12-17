@@ -9,9 +9,9 @@
 
 import {
   Children,
-  createElement,
   forwardRef,
   isValidElement,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -25,6 +25,7 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from '@carbon-labs/react-motion-icons';
 import {
   fieldAria,
@@ -121,11 +122,11 @@ export interface SelectProps
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   /** `rounded` (8px, default), `full` or `square`, as the text input's. */
   corners?: 'full' | 'rounded' | 'square';
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `inset` (default) its fill and hairline; `ghost` neither at rest, for a field a header or toolbar frames. */
   frame?: FieldFrame;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
-  /** `neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields. */
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
+  /** `neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields. */
   variant?: FieldVariant;
   /** Where the message line sits: `gap` (default) in the form's 32px gap, or `flow` in the layout. */
   messagePlacement?: 'gap' | 'flow';
@@ -147,6 +148,48 @@ const CUSTOMIZABLE =
   typeof CSS !== 'undefined' &&
   typeof CSS.supports === 'function' &&
   CSS.supports('appearance', 'base-select');
+
+/**
+ * The customizable select's own parts, made outside React, which accepts only
+ * options in a `<select>`: the in-page button with its `<selectedcontent>`,
+ * first in the select, and the box after it that the list's Scroller renders
+ * into (a portal, so the options stay React's and their events still pass
+ * through the select). Null where the select isn't customizable.
+ */
+function usePickerParts(): { value: HTMLElement; list: HTMLElement } | null {
+  const [parts] = useState(() => {
+    if (!CUSTOMIZABLE || typeof document === 'undefined') {
+      return null;
+    }
+    const value = document.createElement('button');
+    value.type = 'button';
+    value.className = 'cds-select__value';
+    value.append(document.createElement('selectedcontent'));
+    const list = document.createElement('div');
+    list.className = 'cds-select__picker';
+    return { value, list };
+  });
+  return parts;
+}
+
+/** Choose the option for `chosen` as the select itself does on mount (the first enabled one when none matches). */
+function chooseOption(
+  sel: HTMLSelectElement,
+  chosen: unknown,
+  asDefault: boolean
+) {
+  const want = String(chosen);
+  const options = Array.from(sel.options);
+  const match =
+    options.find((o) => o.value === want) ?? options.find((o) => !o.disabled);
+  if (!match) {
+    return;
+  }
+  match.selected = true;
+  if (asDefault) {
+    match.defaultSelected = true;
+  }
+}
 
 /** The shown option's text: what the AI fill's swap moves. */
 const optionText = (el: HTMLElement) => {
@@ -227,6 +270,26 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 
     const selectRef = useRef<HTMLSelectElement>(null);
     const fieldRef = useRef<HTMLDivElement>(null);
+
+    // Customizable: put the parts in the select, then choose its option, as
+    // React's select did on mount before its options were there (they arrive
+    // through the portal, after it).
+    const parts = usePickerParts();
+    useLayoutEffect(() => {
+      const sel = selectRef.current;
+      if (!sel || !parts) {
+        return;
+      }
+      sel.prepend(parts.value);
+      sel.append(parts.list);
+      if (rest.value != null) {
+        chooseOption(sel, rest.value, false);
+      } else if (rest.defaultValue != null) {
+        chooseOption(sel, rest.defaultValue, true);
+      }
+      // Once, on mount: later values reach the options through React's select.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [parts]);
     const [title, setTitle] = useState(() =>
       initialTitle(children, rest.title, rest.value ?? rest.defaultValue)
     );
@@ -304,7 +367,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       if ((e.target as Element).closest('.cds-field-ai-revert')) return;
       // A press on an option in the open list is a pick, not a press on the field.
       if (e.target !== sel && sel.contains(e.target as Node)) return;
-      if (document.activeElement !== sel) pointerDown.current = true;
+      // Focused: the select itself, or, with its picker open, an option in it (focus sits on the
+      // option, so a re-press on the field would otherwise read as a first press and step the
+      // selected edge down to the press's, which has no ring).
+      const active = document.activeElement;
+      if (active !== sel && !sel.contains(active)) pointerDown.current = true;
       else {
         // A press on the focused field holds its selected edge (the press never steps it down).
         const field = e.currentTarget;
@@ -405,28 +472,24 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               onBlur={handleBlur}
               onMouseDown={handleMouseDown}
               onKeyDown={handleKeyDown}>
-              {CUSTOMIZABLE && (
-                <button type="button" className="cds-select__value">
-                  {createElement('selectedcontent')}
-                </button>
-              )}
-              {CUSTOMIZABLE ? (
-                /* The list scrolls in the kit's Scroller, not the picker: its
+              {parts
+                ? /* The list scrolls in the kit's Scroller, not the picker: its
                  pill, and the soft edge content leaves into as it scrolls
                  (the picker never scrolls itself: a mask on it would take
                  its frame too). Customizable
                  select keeps options inside a `<div>` as the select's own;
                  the keys still move through them and scroll this. Not a tab
                  stop: focus is on the options. */
-                <Scroller
-                  className="cds-select__scroller"
-                  viewportClassName="cds-select__list"
-                  focusable={false}>
-                  {children}
-                </Scroller>
-              ) : (
-                children
-              )}
+                  createPortal(
+                    <Scroller
+                      className="cds-select__scroller"
+                      viewportClassName="cds-select__list"
+                      focusable={false}>
+                      {children}
+                    </Scroller>,
+                    parts.list
+                  )
+                : children}
             </select>
             <span className="cds-text-input__trail cds-select__trail">
               <span className="cds-text-input__mark-slot">

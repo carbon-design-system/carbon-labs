@@ -46,8 +46,9 @@ import { isRtl, useFormFieldState } from '@carbon-labs/react-util';
  * `readOnly`. `role="switch"`, `aria-checked`; Space and Enter flip it.
  *
  *   look     the track fully rounded (`corners`: full default, rounded,
- *            square); off, `$layer-accent` with the knob in `$icon-on-color`
- *            and a faint mark on the far side; on, `$background-inverse`
+ *            square); off, `$toggle-off`, a quiet fill, with the knob dark
+ *            on a light theme and white on a dark one, and a faint mark on
+ *            the far side; on, `$background-inverse`
  *            with the knob in `$background` and a `$support-success` mark
  *            on the near side — the reference's status dot
  *   glide    the knob travels as the family's selector does: its leading
@@ -60,7 +61,7 @@ import { isRtl, useFormFieldState } from '@carbon-labs/react-util';
  *   variant  the content switcher's looks for the neutral colors: `inverse`
  *            (default, the reference's), `tonal` (the layer, then the
  *            selected layer), `outlined` (a hairline, no fill); `hero` (the
- *            neutral off, a blue on track, a white knob); `status` (a red
+ *            neutral off, a blue on track with a white knob); `status` (a red
  *            off, a green on track), each side taking a white knob
  *   press    anywhere on the track, the knob included: the knob reaches 2px
  *            toward the other side at once (the kit's reach), since there is
@@ -81,6 +82,10 @@ export interface ToggleProps {
   id: string;
   /** The label above the switch. */
   labelText?: ReactNode;
+  /** The switch's name, for a toggle with no `labelText`. */
+  'aria-label'?: string;
+  /** The id of the element that names the switch; wins over `labelText`. */
+  'aria-labelledby'?: string;
   /** The state text when off. Default "Off". */
   labelA?: string;
   /** The state text when on. Default "On". */
@@ -104,7 +109,7 @@ export interface ToggleProps {
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   /** `full` (default, a pill), `rounded` (8px), `square`. */
   corners?: 'full' | 'rounded' | 'square';
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** The content switcher's looks for the neutral track; `hero`, the blue on track; `status`, a red off and a green on track. Default `inverse`. */
   variant?: ToggleVariant;
   /** The status dot on the track, at the step the knob isn't on. `true` (default) gray; `status` red off, green on; `false` hides it. A colored track (`hero`, `status`) never shows it. */
@@ -120,6 +125,8 @@ export interface ToggleProps {
 export function Toggle({
   id,
   labelText,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   labelA = 'Off',
   labelB = 'On',
   hideLabel = false,
@@ -260,7 +267,10 @@ export function Toggle({
           type="button"
           role="switch"
           aria-checked={on}
-          aria-labelledby={labelText != null ? labelId : undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={
+            ariaLabelledBy ?? (labelText != null ? labelId : undefined)
+          }
           aria-readonly={readOnly || undefined}
           // With a reason it stays focusable: aria-disabled, never the attribute.
           disabled={disabled && !reason.active}

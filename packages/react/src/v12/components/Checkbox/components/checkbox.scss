@@ -34,7 +34,7 @@ $color: calc(#{$fast-01} * 4 / 7);
   color: theme.$text-primary;
   cursor: pointer;
   gap: 8px;
-  /* v11's row: 24px, the box centred on the first line. */
+  /* v11's row: 24px, the box centered on the first line. */
   padding-block: 2px;
 }
 
@@ -55,15 +55,23 @@ $color: calc(#{$fast-01} * 4 / 7);
 
 /* ── the box ──────────────────────────────────────────────────────────── */
 
+/* No growth on hover by default, as the Button's: a press pushes the box's surface in 1px from
+   rest. Growth is an opt-in: set `--rollover-expand` on the box (`.cds-checkbox__box`). At no
+   specificity, so any unlayered rule on the box that sets it (or an inline style) wins,
+   whatever its order. */
+:where(.cds-checkbox__box) {
+  --rollover-expand: 0px;
+}
+
 .cds-checkbox__box {
   /* The input's hover and press are its label's too (HTML): hovering or
      pressing the label plays the box's rollover. */
   @include rollover($control: '> .cds-checkbox__input');
 
-  /* Off: a stroke and no fill; hover, a wash of the text color. No press colour: the press
+  /* Off: a stroke and no fill; hover, a wash of the text color. No press color: the press
      holds the hover's, since the checked fill replaces it in the same moment. */
   --rollover-rest: transparent;
-  // @carbon-explore hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD
+  // @carbon-explore hover-tint — Hover and press as a share of the text color mixed into the fill. TBD
   --rollover-hover: color-mix(
     in srgb,
     var(--cds-text-primary, #161616) 8%,
@@ -218,9 +226,9 @@ $color: calc(#{$fast-01} * 4 / 7);
    A 2px ring in the status's color: the box's own 1px stroke and 1px more
    OUTSIDE it, so a thicker stroke never eats into the shape: the box, its fill and its corner are the same
    in every state. Both are painted by the rollover's surface
-   (`--rollover-ring`), so on hover the ring grows out with the fill at the
-   same 2px and comes back with it on press: an error checkbox grows both
-   its fill and its red outline.
+   (`--rollover-ring`), so where growth is opted in (`--rollover-expand`) the ring grows out with
+   the fill at the same 2px on hover and comes back with it on press; otherwise both press in
+   together.
 
    Warning (v11's `warn`): the same ring all in `$support-warning`, the
    box's stroke too, all yellow. Yellow on a light page is about 1.6:1, under
@@ -228,8 +236,8 @@ $color: calc(#{$fast-01} * 4 / 7);
    says it in words.
 
    Focus: while a status shows, the keyboard ring sits 3px out, not 2px. The
-   status ring reaches 1px past the box at rest and 2px on hover, so at 2px
-   the two would touch. */
+   status ring reaches 1px past the box at rest (2px on hover where growth is opted in), so at
+   2px the two would touch. */
 
 /* Error: read from the input's `aria-invalid`, which says it to assistive
    tech too (the box holds the input). The same specificity as the box's own

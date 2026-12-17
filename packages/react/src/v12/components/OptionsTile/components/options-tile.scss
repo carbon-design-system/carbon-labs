@@ -10,6 +10,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/text-pairs';
 
 /* OptionsTile — OptionsTile.tsx (its header lists the choices). The body and
@@ -20,6 +21,9 @@ $_radius: 8px;
 
 .cds-options-tile {
   @include surface.fields-on-surface;
+  /* What's in it steps off its fill (styles/_ground.scss): a divider in it is the line step off it. */
+  @include ground.ground($_surface, $paint: false);
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
 
   /* The surface the body's ghost selection stands on. */
   --sel-ghost-page: #{$_surface};
@@ -129,8 +133,9 @@ $_radius: 8px;
 /* The rings' bottom edge at the divider, at the sheet's opacity, while the heading
    reaches under it; their own edge under the sheet crossfades. */
 
-/* The ring's edge: a 1px line in its layer, at the ring's own strength. A
-   layer under the rest fill; forced colors drop it with the ring. */
+/* The ring's edge: a 1px line in its layer, at the ring's own strength,
+   over the rest fill and under the press (the rollover's, which the ring
+   keeps); forced colors drop it with the ring. */
 .cds-options-tile--expandable
   .cds-options-tile__heading[data-rollover-surface='ring']::before {
   @include _edge;
@@ -148,17 +153,19 @@ $_radius: 8px;
   background-clip: border-box;
 
   background-image:
-    linear-gradient(#{$_edge}, #{$_edge}),
+    rollover-press-layer(), linear-gradient(#{$_edge}, #{$_edge}),
     linear-gradient(
       var(--rollover-rest, transparent),
       var(--rollover-rest, transparent)
     );
   background-origin: border-box;
   background-position:
+    0 0,
     0 calc(100% + var(--cds-disclosure-hold)),
     0 0;
   background-repeat: no-repeat;
   background-size:
+    100% 100%,
     100% 1px,
     100% 100%;
 }

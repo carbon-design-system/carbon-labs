@@ -24,7 +24,11 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { attachRollover } from '@carbon-labs/v12-motion';
+import {
+  attachRollover,
+  lightnessColors,
+  lightnessStep,
+} from '@carbon-labs/v12-motion';
 import {
   usePrefersReducedMotion,
   type Selection,
@@ -38,7 +42,11 @@ import {
 } from '@carbon-labs/react-selection-kit';
 import { RadioMark } from '@carbon-labs/react-radio-button';
 import { SkeletonText } from '@carbon-labs/react-feedback';
-import { quietSteps } from '@carbon-labs/react-util';
+import {
+  onThemeChange,
+  parseCssColor,
+  quietSteps,
+} from '@carbon-labs/react-util';
 import {
   useContainerCorners,
   type ContainerCorners,
@@ -61,12 +69,17 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *              `$text-primary`. `isCondensed` 8px cells, `isFlush` no
  *              start padding (not with `selection`)
  *   hover      `selection` only (a static list doesn't answer the pointer,
- *              principle 5): the rollover on the row, the quiet card hover
- *              (`quietSteps`, half the house steps), as an even wash
+ *              principle 5): the rollover on the row, the color system's
+ *              state colors on the page (the quiet card hover, `quietSteps`,
+ *              half the house steps, on a surface), as an even wash
  *              (`--rollover-flat`: a glow is a spot in a long bar). Rows
- *              press flat, flush with their hairlines. The cells' text
- *              steps up to primary on the hover's clock
- *   selected   the selection kit's marker, travelling from the row it's
+ *              press flat, flush with their hairlines, one line per row
+ *              edge; a hovered or pressed row's two lines step up by its
+ *              fill's hover and press steps, on its clock, and a press's
+ *              go back behind the release circle. The cells' text
+ *              steps up to primary on the hover's clock. A row's content
+ *              sits in its middle, the radio on its first line's capitals
+ *   selected   the selection kit's marker, traveling from the row it's
  *              on to the new one, its duration from the travel (40 / 80 /
  *              120 / 160ms), its leading edge ahead. The first pick grows
  *              it in from its row's center. A press on another row reaches
@@ -90,10 +103,10 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *   reduced    the marker fades at its new row while a ghost fades at the
  *              old, at half the clock; the hover at once
  *   corners    `square` (v11, the default) or `rounded`, inside a card or a
- *              rounded region: 8px on the list, and the rows at its corners
- *              (the last row; the first, with no head) on the same radius
- *              (they sit at inset 0): their hover, their focus ring and the
- *              marker on them. Given none, KitDefaults' (a rounded Region's)
+ *              rounded region: 8px on the list. Its rows stay square, their
+ *              hover, focus ring and marker too: their edges are hairlines,
+ *              which meet a square corner. Given none, KitDefaults' (a
+ *              rounded Region's)
  *
  * The kit adds `timeScale` (slow motion), `corners` and `frame` on the wrapper.
  * ========================================================================== */
@@ -140,7 +153,7 @@ export interface StructuredListWrapperProps extends HTMLAttributes<HTMLDivElemen
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   /** `square` (v11, default) or `rounded` (8px), inside a card or a rounded region. Default: KitDefaults' (a Region's), else `square`. */
   corners?: ContainerCorners;
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /**
    * The selection marker's look. `line` (default): the two row
    * lines it lands on, in the selected treatment, no fill and no sides.
@@ -259,12 +272,49 @@ export function StructuredListWrapper({
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !selection) return;
-    return attachRollover(root, {
+    const steps = quietSteps();
+    // The rows' lines on hover and press: the rule takes the steps its row's
+    // fill takes (the rollover's matched lightness, on the row's size), so
+    // the lines step up with the hover and the press and come back with them.
+    const clear = () => {
+      root.style.removeProperty('--cds-sl-rule-hover');
+      root.style.removeProperty('--cds-sl-rule-press');
+    };
+    const steppedRules = () => {
+      const row = root.querySelector<HTMLElement>(ROW);
+      const cell = row?.querySelector('.cds-structured-list__td');
+      const rule = cell
+        ? parseCssColor(getComputedStyle(cell, '::before').backgroundColor)
+        : null;
+      if (!row || !rule || rule[3] < 0.999) {
+        clear();
+        return;
+      }
+      const size = Math.max(row.offsetWidth, row.offsetHeight);
+      const stepped = lightnessColors(
+        rule,
+        rule,
+        lightnessStep(rule, size, steps),
+        steps
+      );
+      const css = ([r, g, b]: readonly number[]) =>
+        `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`;
+      root.style.setProperty('--cds-sl-rule-hover', css(stepped.hover));
+      root.style.setProperty('--cds-sl-rule-press', css(stepped.press));
+    };
+    steppedRules();
+    const unwatch = onThemeChange(root, steppedRules);
+    const detach = attachRollover(root, {
       selector: ROW,
-      steps: quietSteps(),
+      steps,
       timeScale,
       reduced: rolloverReduced,
     });
+    return () => {
+      unwatch();
+      detach();
+      clear();
+    };
   }, [selection, timeScale, rolloverReduced]);
 
   // The press reaches the marker toward the pressed row; sliding retargets,
@@ -388,7 +438,7 @@ export interface StructuredListRowProps extends HTMLAttributes<HTMLDivElement> {
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
   /** A selectable row: the leading cell shows its radio (and a header row keeps that column). */
   selection?: boolean;
-  /** The row's id, for `selectedInitialRow` and the radio's value. */
+  /** The row's id, for `selectedInitialRow`, the radio's value and the radio's name. Generated when not given. */
   id?: string;
 }
 
@@ -431,9 +481,14 @@ export function StructuredListRow({
   return (
     <div
       {...rest}
-      id={id}
+      // Always an id: the row's radio is named by it.
+      id={rowId}
       role="row"
       data-row-id={rowId}
+      // A choice is pressable (the rollover presses buttons, inputs and
+      // surfaces, not rows); `fill`: it keeps its fill, never the ring a
+      // surface holding a control takes.
+      data-rollover-surface={list?.selection ? 'fill' : undefined}
       // No aria-selected: it is valid on a row only in a grid or treegrid; the row's radio
       // carries the selection.
       className={cx(
@@ -471,7 +526,10 @@ export function StructuredListRow({
       <RowContext.Provider value={row}>
         {selection && (
           <StructuredListCell className="cds-structured-list__select">
-            <RadioMark checked={selected} />
+            {/* The mark's box, empty in the flow so its baseline is its bottom edge. */}
+            <span className="cds-structured-list__mark">
+              <RadioMark checked={selected} />
+            </span>
           </StructuredListCell>
         )}
         {children}
@@ -497,7 +555,10 @@ export interface StructuredListInputProps extends Omit<
   value?: string | number;
 }
 
-/** The row's radio: visually hidden, the list's keyboard (v11's). */
+/**
+ * The row's radio: visually hidden, the list's keyboard (v11's). Named by its
+ * row's text unless it is given `aria-label`, `aria-labelledby` or `title`.
+ */
 export function StructuredListInput({
   className,
   defaultChecked: _defaultChecked,
@@ -511,9 +572,15 @@ export function StructuredListInput({
   const fallbackId = `cds-structured-list-input-${useId().replace(/:/g, '')}`;
   const row = useContext(RowContext);
   const list = useContext(ListContext);
+  // The row holds the radio, which has no text of its own, so the name is the
+  // cells' text.
+  const labelledBy =
+    rest['aria-labelledby'] ??
+    (rest['aria-label'] || title ? undefined : row?.id);
   return (
     <input
       {...rest}
+      aria-labelledby={labelledBy}
       type="radio"
       tabIndex={0}
       checked={!!row && row.id === list?.selectedRow}

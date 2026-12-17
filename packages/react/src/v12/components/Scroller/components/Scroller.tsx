@@ -245,6 +245,85 @@ function useScrollerEngine(
   return engine;
 }
 
+/**
+ * The root's corner radii as the rails see them, px: inside the border,
+ * after the browser's own scaling (radii that overlap on a side shrink
+ * together, so 999px on a 48px strip is 24px), an elliptical corner by its
+ * larger radius. The three the rails meet are written on the root as
+ * `--scroller-corner-se` / `-es` / `-ee` (block, then inline: the y rail's
+ * two ends at the inline end, the x rail's other end at the block end), so
+ * each track's ends clear the curve (scroller.scss). Kept current as the root resizes or its style changes.
+ */
+function attachCornerRadii(root: HTMLElement): () => void {
+  const last: Record<string, string> = {};
+  const measure = () => {
+    const cs = getComputedStyle(root);
+    const w = root.offsetWidth;
+    const h = root.offsetHeight;
+    const len = (s: string, side: number) =>
+      s.endsWith('%')
+        ? ((parseFloat(s) || 0) / 100) * side
+        : parseFloat(s) || 0;
+    const radius = (v: string) => {
+      const [rx = '0', ry = rx] = v.split(' ');
+      return { x: len(rx, w), y: len(ry, h) };
+    };
+    const tl = radius(cs.borderTopLeftRadius);
+    const tr = radius(cs.borderTopRightRadius);
+    const bl = radius(cs.borderBottomLeftRadius);
+    const br = radius(cs.borderBottomRightRadius);
+    const f = Math.min(
+      1,
+      w / (tl.x + tr.x || 1),
+      w / (bl.x + br.x || 1),
+      h / (tl.y + bl.y || 1),
+      h / (tr.y + br.y || 1)
+    );
+    const bt = parseFloat(cs.borderTopWidth) || 0;
+    const bb = parseFloat(cs.borderBottomWidth) || 0;
+    const bLeft = parseFloat(cs.borderLeftWidth) || 0;
+    const bRight = parseFloat(cs.borderRightWidth) || 0;
+    const inner = (r: { x: number; y: number }, bx: number, by: number) =>
+      Math.max(0, r.x * f - bx, r.y * f - by);
+    const corners = {
+      tl: inner(tl, bLeft, bt),
+      tr: inner(tr, bRight, bt),
+      bl: inner(bl, bLeft, bb),
+      br: inner(br, bRight, bb),
+    };
+    const rtl = cs.direction === 'rtl';
+    const logical: Record<'se' | 'es' | 'ee', number> = {
+      se: rtl ? corners.tl : corners.tr,
+      es: rtl ? corners.br : corners.bl,
+      ee: rtl ? corners.bl : corners.br,
+    };
+    (['se', 'es', 'ee'] as const).forEach((k) => {
+      const v = `${Math.round(logical[k] * 100) / 100}px`;
+      if (last[k] === v) return;
+      last[k] = v;
+      root.style.setProperty(`--scroller-corner-${k}`, v);
+    });
+  };
+  measure();
+  const ro =
+    typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+  ro?.observe(root);
+  // A new class or style can change the corners without a resize; the
+  // writes above are skipped when nothing changed, so this settles at once.
+  const mo =
+    typeof MutationObserver === 'undefined'
+      ? null
+      : new MutationObserver(measure);
+  mo?.observe(root, {
+    attributes: true,
+    attributeFilter: ['class', 'style', 'dir'],
+  });
+  return () => {
+    ro?.disconnect();
+    mo?.disconnect();
+  };
+}
+
 function Rail({
   axis,
   railRef,
@@ -332,6 +411,13 @@ export function Scroller(props: ScrollerProps) {
     return attachScrollSoftEdge(vp, { x: axis !== 'y', y: axis !== 'x' });
   }, [isWindow, softEdge, axis]);
 
+  // The corners, so the tracks' ends clear a rounded root's curve.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (isWindow || !root) return;
+    return attachCornerRadii(root);
+  }, [isWindow]);
+
   if (isWindow) {
     return (
       <>
@@ -343,7 +429,7 @@ export function Scroller(props: ScrollerProps) {
 
   const y = axis !== 'x';
   const x = axis !== 'y';
-  const labelled = !!(ariaLabel || ariaLabelledBy);
+  const labeled = !!(ariaLabel || ariaLabelledBy);
   const box = insets
     ? ({
         ...style,
@@ -367,7 +453,7 @@ export function Scroller(props: ScrollerProps) {
           assignRef(viewportRef, el);
         }}
         className={cx('cds-scroller__viewport', viewportClassName)}
-        role={viewportProps?.role ?? (labelled ? 'region' : undefined)}
+        role={viewportProps?.role ?? (labeled ? 'region' : undefined)}
         aria-label={ariaLabel ?? viewportProps?.['aria-label']}
         aria-labelledby={ariaLabelledBy ?? viewportProps?.['aria-labelledby']}>
         {children}

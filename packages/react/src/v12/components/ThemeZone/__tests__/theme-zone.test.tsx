@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
+import { Layer, useLayer } from '@carbon/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ThemeZone,
@@ -133,5 +134,42 @@ describe('ThemeZone', () => {
     const page = zoneOf(container, 'p');
     expect(page.className).toBe('');
     expect(page.dataset.themeZone).toBe('page');
+  });
+  it('keeps what is in it mounted when a zone comes and goes', () => {
+    root.setAttribute('data-carbon-theme', 'v12-light');
+    const zoned = (theme: 'light' | 'page') => (
+      <ThemeZone theme={theme} data-testid="ws">
+        <input data-testid="field" defaultValue="" />
+      </ThemeZone>
+    );
+    const { container, rerender } = render(zoned('light'));
+    const field = zoneOf(container, 'field') as HTMLInputElement;
+    field.value = 'typed';
+    rerender(zoned('page'));
+    expect(zoneOf(container, 'field')).toBe(field);
+    expect(field.value).toBe('typed');
+    expect(zoneOf(container, 'ws').dataset.cdsTheme).toBeUndefined();
+    rerender(zoned('light'));
+    expect(zoneOf(container, 'field')).toBe(field);
+    expect(zoneOf(container, 'ws').className).toContain('cds--v12-light');
+  });
+
+  it('keeps the layer round it for page, and starts a zone at the first', () => {
+    const seen: number[] = [];
+    function Level() {
+      seen.push(useLayer().level);
+      return null;
+    }
+    render(
+      <Layer>
+        <ThemeZone theme="page">
+          <Level />
+        </ThemeZone>
+        <ThemeZone theme="dark">
+          <Level />
+        </ThemeZone>
+      </Layer>
+    );
+    expect(seen).toEqual([2, 1]);
   });
 });

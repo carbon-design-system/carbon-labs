@@ -5,14 +5,27 @@ import * as ThemeZoneStories from './ThemeZone.stories.tsx';
 
 # ThemeZone
 
-An area of the page in a theme of its own, through Carbon's `Theme`: `light` or
-`dark`, `page` (no zone of its own) or `inverse` (the opposite of the theme
-round it). On a page in a v12 theme, `light` and `dark` are v12 light and v12
-dark (the zone classes `cds--v12-light` and `cds--v12-dark`), and `inverse`
-inside v12 light is v12 dark, and the reverse. Elsewhere they are white and g100
-(`cds--white`, `cds--g100`).
+An area of the page in a theme of its own: light, dark, the page's own, or the
+inverse of the theme around it.
+
+## Themes
+
+The zone draws through Carbon's `Layer` and theme context and takes a Carbon
+zone class.
+
+- `light`: `cds--v12-light` on a v12 page, else `cds--white`.
+- `dark`: `cds--v12-dark` on a v12 page, else `cds--g100`.
+- `inverse`: the opposite of the theme around it, in the same pair.
+- `page`: no zone of its own.
+
+A zone starts at the first layer. It reads the theme around it again whenever
+that changes.
 
 <Canvas of={ThemeZoneStories.Default} />
+
+## Motion
+
+None. The theme is set by the zone's class.
 
 ## Props
 

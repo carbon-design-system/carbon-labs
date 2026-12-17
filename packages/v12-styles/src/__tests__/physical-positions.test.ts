@@ -21,6 +21,8 @@ const components = path.resolve(here, '../../../react/src/v12/components');
 
 // Each stylesheet, the rule, and the physical sides that place it.
 const PLACED: [file: string, selector: string, sides: string[]][] = [
+  // createTooltip writes `left` and `top`.
+  ['SelectionKit/components/selection-kit.scss', '.sel__tip', ['left']],
   // The icon's cut for the pip is drawn at the right in either direction.
   ['Tabs/components/tabs.scss', '.tabs__badge', ['left']],
   // The track is mirrored whole in right to left; its shares stay physical.

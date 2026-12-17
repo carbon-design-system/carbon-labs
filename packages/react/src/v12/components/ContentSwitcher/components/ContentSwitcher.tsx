@@ -49,6 +49,7 @@ import {
   type SelectionStyleProps,
   type TooltipController,
   useSelectionLoading,
+  useTipTheme,
   skeletonRowProps,
   rowStructureProps,
   SelectionSkeletonFace,
@@ -612,6 +613,8 @@ export function ContentSwitcher({
   /* ── the tooltip (icon switches) ─────────────────────────────────────── */
 
   const tipElRef = useRef<HTMLDivElement>(null);
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(() => tipElRef.current);
   const tipRef = useRef<TooltipController | null>(null);
   useEffect(() => {
     if (!tipElRef.current) return;

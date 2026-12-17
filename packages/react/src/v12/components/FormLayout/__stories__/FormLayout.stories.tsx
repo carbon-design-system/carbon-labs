@@ -17,6 +17,7 @@ import { Checkbox } from '@carbon-labs/react-checkbox';
 import { TextInput } from '@carbon-labs/react-text-input';
 import { SidePanel } from '@carbon-labs/react-side-panel';
 import { useFormFieldState } from '@carbon-labs/react-util';
+import { Scroller } from '@carbon-labs/react-scroller';
 import {
   FormLayout,
   FormRow,
@@ -213,7 +214,7 @@ const resizable = {
   minInlineSize: 240,
   maxInlineSize: '100%',
   padding: 16,
-  overflow: 'auto',
+  overflow: 'hidden',
   resize: 'horizontal' as const,
   border: '1px solid var(--cds-border-subtle-01, #c6c6c6)',
 };
@@ -293,11 +294,12 @@ export const SectionState = {
 };
 
 const scrollBox = {
+  blockSize: 480,
+  border: '1px solid var(--cds-border-subtle-01, #c6c6c6)',
+};
+const scrollColumn = {
   display: 'flex',
   flexDirection: 'column' as const,
-  blockSize: 480,
-  overflow: 'auto',
-  border: '1px solid var(--cds-border-subtle-01, #c6c6c6)',
 };
 const scrollContent = { padding: 32 };
 
@@ -347,7 +349,7 @@ export const UnsavedChanges = {
           checked={failNext}
           onChange={(_e, { checked }) => setFailNext(checked)}
         />
-        <div style={scrollBox}>
+        <Scroller style={scrollBox} viewportProps={{ style: scrollColumn }}>
           <div style={scrollContent}>
             <FormLayout aria-label="Project settings" onSubmit={submit}>
               <FormSection title="Project">
@@ -388,7 +390,7 @@ export const UnsavedChanges = {
             onSave={save}
             onDiscard={discard}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },

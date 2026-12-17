@@ -12,7 +12,7 @@
 
 /* Link — v11's Link on the rollover's text standard (Link.tsx). The look and the motion are
    `@mixin rollover-link`: link-blue text with the hover glow, press and
-   release painted into its letters. Its rest is a background colour
+   release painted into its letters. Its rest is a background color
    (`$rest: color`), so `:visited` can change it. */
 
 .cds-link {
@@ -24,7 +24,7 @@
 
   vertical-align: baseline;
 
-  /* The ring in the link's rest colour, not the dimmed hover colour that
+  /* The ring in the link's rest color, not the dimmed hover color that
      focus shows in the letters (as the Button's text kind). */
   &:focus {
     outline: none;
@@ -91,8 +91,8 @@
 }
 
 /* Visited (v11's `visited` + `:visited`): the rest takes `link-visited`.
-   Only colours can change under `:visited`, which is why the rest is a
-   background colour here. Hovered, focused or pressed, it takes the link
+   Only colors can change under `:visited`, which is why the rest is a
+   background color here. Hovered, focused or pressed, it takes the link
    blue's rollover, as v11 hovers a visited link in the hover blue. */
 .cds-link--visited:visited:not(
     :hover,
@@ -105,7 +105,7 @@
 }
 
 /* Disabled: no glow, no underline on a standalone link (v11); an inline
-   link keeps its underline in the disabled colour. */
+   link keeps its underline in the disabled color. */
 .cds-link--disabled {
   cursor: not-allowed;
 }

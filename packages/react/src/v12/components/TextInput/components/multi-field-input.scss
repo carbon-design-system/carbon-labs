@@ -11,10 +11,11 @@
 
 /* MultiFieldInput — `MultiFieldInput.tsx`. The TextInput's field (its size,
  * corners and accent variables come from `.cds-text-input`), cut into
- * segments. Each segment carries the fill, its share of the `$border-subtle`
- * hairline, and its own state on an outline over it, the TextInput's ladder:
- * hover halfway to `$border-strong` (1px, fast-02 in), press `$border-strong`
- * at the same 1px (at once: a step in contrast, not weight), focus
+ * segments. Each segment carries the fill, its share of the field's hairline
+ * (`--cds-field-edge`), and its own state on an outline over it, the
+ * TextInput's ladder: hover `--cds-field-edge-hover` (1px, fast-02 in), press
+ * `--cds-field-edge-press` at the same 1px (at once: a step in contrast, not
+ * weight), focus
  * the accent at 2px (fast-01), error
  * `$support-error` at 2px (moderate-02, entrance). Only the field's two outer
  * ends are rounded.
@@ -106,7 +107,8 @@ $entrance: var(--cds-motion-easing-entrance-productive);
     position: absolute;
     z-index: 0;
     box-sizing: border-box;
-    border: 1px solid theme.$border-subtle;
+    border: 1px solid
+      var(--mf-rest, var(--cds-field-edge, #{theme.$border-subtle}));
     border-radius: inherit;
     content: '';
     inset: 0;
@@ -151,7 +153,7 @@ $entrance: var(--cds-motion-easing-entrance-productive);
    `$border-subtle` down the seams would run from 3.5 L* off the fill on white to more on other fills). The state
    outline covers the seam on
    every side: on the end and below sides it's the segment's own edge; on the start and above sides
-   it reaches 1px over the neighbour's seam. A 2px state (focus, error) is the seam and 1px
+   it reaches 1px over the neighbor's seam. A 2px state (focus, error) is the seam and 1px
    inside, so a selected segment shows no seam line beside its outline. */
 .cds-multi-field--hairline .cds-multi-field__segment {
   --mf-seam: color-mix(in oklab, var(--tf-fill), #{theme.$text-primary} 9.5%);
@@ -350,10 +352,9 @@ $pad: (
     [data-focus],
     [data-status='error']
   ):hover::after {
-  --mf-edge: color-mix(
-    in srgb,
-    #{theme.$border-subtle},
-    #{theme.$border-strong}
+  --mf-edge: var(
+    --cds-field-edge-hover,
+    color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong})
   );
 
   transition:
@@ -370,7 +371,7 @@ $pad: (
   .cds-multi-field__segment:not([data-status='error']):active:not(
     [data-held]
   )::after {
-  --mf-edge: #{theme.$border-strong};
+  --mf-edge: var(--cds-field-edge-press, #{theme.$border-strong});
   --mf-ring: transparent;
   --mf-reach: 1px;
 
@@ -451,6 +452,12 @@ $pad: (
 /* Read-only: no fill, the hairline stays (v11), and the ladder with it (text-input.scss). */
 .cds-multi-field.cds-text-input--readonly .cds-multi-field__shell {
   --tf-fill: transparent;
+}
+
+/* In the v12 themes the hairline at rest is the line step off the ground, as a read-only text input's. */
+.cds-multi-field.cds-text-input--readonly:not(.cds-text-input--disabled)
+  .cds-multi-field__segment {
+  @include readonly-edge(--mf-rest);
 }
 
 .cds-multi-field.cds-text-input--readonly .cds-multi-field__segment {

@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.40.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.39.0...%40carbon-labs%2Fv12-workbench%400.40.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/v12-workbench
+
+
+
+
+
 # [0.39.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.38.0...%40carbon-labs%2Fv12-workbench%400.39.0) (2026-12-16)
 
 **Note:** Version bump only for package @carbon-labs/v12-workbench

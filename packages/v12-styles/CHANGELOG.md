@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.17.0...%40carbon-labs%2Fv12-styles%400.18.0) (2026-12-17)
+
+### Features
+
+* **v12-styles:** add the ink, secondary and shimmer partials and extend the ground, surface and rollover ones ([#1587](https://github.com/carbon-design-system/carbon-labs/issues/1587)) ([0576981](https://github.com/carbon-design-system/carbon-labs/commit/0576981ee2841b7a90c4e0376f3ae0c649f3e26c))
+
+
 # [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.16.0...%40carbon-labs%2Fv12-styles%400.17.0) (2026-12-16)
 
 ### Features

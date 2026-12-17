@@ -122,10 +122,11 @@ control, not a fill inside a surface.
   second layer zone publishes layer-01, and the third publishes layer-02.
 - **A surface that paints a fill** publishes it as the ground for what is inside
   (`ground.ground(...)`; the fixed fill stays as the fallback). The AppShell
-  does so for its chrome and its canvas (see "The AppShell chrome"). A surface
-  that sits in a layer zone but paints a fill the zone doesn't should publish
-  the fill it paints, not the zone's ground, so a rule or a divider on it is the
-  line step off its own fill.
+  does so for its chrome and its canvas (see "The AppShell chrome"), and the
+  Popover for its content (a toggletip's too). A surface that sits in a layer
+  zone but paints a fill the zone doesn't should publish the fill it paints, not
+  the zone's ground, so a rule or a divider on it is the line step off its own
+  fill.
 - **A surface that steps its own ground** (a quiet band inside a card, say)
   publishes the stepped fill for what is inside, a stepped ground included. A
   custom property can't read its own inherited value, so a stepped ground (a
@@ -154,8 +155,10 @@ fill) step off it; a ghost switcher paints no track and publishes none, and
 without relative color the fixed track and selectors stay. `fields-on-surface`
 emits the field fill, stepped off the ground, and the field edges for the
 surfaces that include it (Card, Tile, Popover, OptionsTile, the AppShell lift
-surface). Button and Tooltip read the quiet secondary fill as a fixed token, and
-no stylesheet on main takes the secondary step. The other selection tracks,
+surface). The Popover publishes the fill its frame paints as the ground, so a
+divider inside it is the line step off that fill; the frame's own edge keeps its
+fixed token. Button and Tooltip read the quiet secondary fill as a fixed token,
+and no stylesheet on main takes the secondary step. The other selection tracks,
 sliders, data tables, tearsheets, modals, side panels, fields and the other
 components keep their fixed fills and hairlines; each takes the steps in the
 change that adopts the API.
@@ -439,5 +442,5 @@ to 1.46:1 off the hover.
 - The components that keep their fixed fills and hairlines, until each takes
   grounds and steps in the change that adopts them: selection tracks, the
   slider, data tables, the tearsheet, the modal family, the side panel, the
-  popover's own fills, the field components, the contained list, the toolbar,
-  the chat family and the buttons.
+  field components, the contained list, the toolbar, the chat family and the
+  buttons.

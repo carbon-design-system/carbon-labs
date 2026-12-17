@@ -1088,6 +1088,20 @@ describe('without relative color, the fills are today’s', () => {
       ).toEqual(EDGES('surface'));
     });
   }
+
+  it("a popover's divider is the line step off its fill; its edge keeps its own", () => {
+    const css = split(
+      compile(path.join(components, 'Popover/components/popover.scss'))
+    );
+    const content = '.cds-popover__content';
+    expect(declared(css.fixed, content, '--cds-surface-divider')).toEqual([]);
+    const [line] = declared(css.relative, content, '--cds-surface-divider');
+    expect(lightness(line)).toBe(EXPR.line);
+    expect(line).toContain('oklab(from var(--cds-ground,');
+    expect(
+      declared(css.relative, '.cds-popover', '--cds-surface-divider')
+    ).toEqual([]);
+  });
 });
 
 describe('the page grounds are written once', () => {

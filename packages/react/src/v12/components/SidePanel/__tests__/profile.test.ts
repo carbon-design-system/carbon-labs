@@ -7,7 +7,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { snapFades, snapSliverTimes } from '@carbon-labs/v12-motion';
-import { sidePanelProfile } from '../components/SidePanel';
+import {
+  SIDE_PANEL_MOTION,
+  SIDE_PANEL_ORIGIN_BIAS,
+  sidePanelProfile,
+  sidePanelScalesIn,
+} from '../components/SidePanel';
 
 describe('the side panel’s fades: the sliver guard docked, the presence fade floating', () => {
   it('flush and inset: opaque but for the guard, both exits', () => {
@@ -26,8 +31,68 @@ describe('the side panel’s fades: the sliver guard docked, the presence fade f
     }
   });
 
-  it('floating: no guard, the presence fade', () => {
+  it('by its edge, starts with no width and its full height', () => {
+    expect(SIDE_PANEL_MOTION.fromX).toBe(0);
+    expect(SIDE_PANEL_MOTION.fromY).toBe(1);
+  });
+
+  for (const frame of ['flush', 'inset'] as const) {
+    it(`${frame}, opens from its edge with its full height: only its width grows`, () => {
+      for (const exit of ['collapse', 'reversed'] as const) {
+        const p = sidePanelProfile(frame, exit);
+        expect(p.fromX).toBe(0);
+        expect(p.fromY).toBe(1);
+        // Both exits: the collapse on x, the height held (reversed, the width-only entrance played back, is the same).
+        expect([p.exitMode, p.collapseAxis]).toEqual(['collapse', 'x']);
+      }
+      // By default, the collapse.
+      expect(sidePanelProfile(frame).exitMode).toBe('collapse');
+    });
+  }
+
+  it('floating: no guard, the presence fade; reversed still scales back toward its cause', () => {
     const p = sidePanelProfile('floating');
+    expect(sidePanelProfile('floating', 'reversed').exitMode).toBe('scale');
     expect(p.sliver).toBeUndefined();
+  });
+});
+
+describe('a contained panel opens on Axial’s floating rule', () => {
+  it('scales in on both axes: an inset panel, or one with an overlay, with nothing pushed', () => {
+    expect(sidePanelScalesIn({ frame: 'inset' })).toBe(true);
+    expect(sidePanelScalesIn({ frame: 'flush', includeOverlay: true })).toBe(
+      true
+    );
+    expect(sidePanelScalesIn({ frame: 'inset', includeOverlay: true })).toBe(
+      true
+    );
+  });
+
+  it('a flush panel with no overlay is the edge itself; a pushing one is revealed by the page; floating is its own', () => {
+    expect(sidePanelScalesIn({})).toBe(false);
+    expect(sidePanelScalesIn({ frame: 'flush' })).toBe(false);
+    expect(sidePanelScalesIn({ frame: 'inset', slideIn: true })).toBe(false);
+    expect(
+      sidePanelScalesIn({ frame: 'flush', includeOverlay: true, slideIn: true })
+    ).toBe(false);
+    expect(sidePanelScalesIn({ frame: 'floating' })).toBe(false);
+  });
+
+  it('takes the floating profile: the height scales too, the presence fade, no sliver guard', () => {
+    for (const frame of ['inset', 'flush'] as const) {
+      const scaled = sidePanelProfile(frame, 'collapse', null, true);
+      const floating = sidePanelProfile('floating', 'collapse');
+      expect(scaled).toEqual(floating);
+      expect(scaled.fromY).toBeLessThan(1);
+      expect(scaled.fromX).toBeLessThan(1);
+      expect(scaled.sliver).toBeUndefined();
+      // The edge-only panel keeps its full height.
+      expect(sidePanelProfile(frame, 'collapse').fromY).toBe(1);
+    }
+  });
+
+  it('pulls its origin only part of the way toward the press', () => {
+    expect(SIDE_PANEL_ORIGIN_BIAS).toBeGreaterThan(0);
+    expect(SIDE_PANEL_ORIGIN_BIAS).toBeLessThan(1);
   });
 });

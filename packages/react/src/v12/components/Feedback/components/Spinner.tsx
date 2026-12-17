@@ -27,6 +27,7 @@ import {
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
 import { LOADER_KIT, useKitProps } from '@carbon-labs/react-kit-defaults';
 import { useLoopVisibility } from '@carbon-labs/react-util';
+import { PROCESSING_GEOMETRY } from '@carbon-labs/react-processing-v2';
 import './spinner.scss';
 
 /* ============================================================================
@@ -39,14 +40,14 @@ import './spinner.scss';
  *   look      a quiet base ring and a loud arc. The base
  *             is a full ring in the loaders' neutral base (`--cds-loader-base`,
  *             a host's `--cds-spinner-base` over it); the arc is
- *             `currentColor` (neutral: the host's colour). Hero
+ *             `currentColor` (neutral: the host's color). Hero
  *             (`variant="hero"`): the arc in the kit's brand (`--cds-hero-loader`,
  *             IBM blue unless a `KitDefaults brand` or a brand zone says
  *             otherwise), over the same neutral base, as the ring's and the
  *             progress bar's (`_loader-color.scss`, styles/_brand.scss).
  *             Neutral by default, as every loader; `KitDefaults variant`
  *             reaches it when no `variant` is given (a busy button passes
- *             `neutral`, so its spinner stays the button's colour)
+ *             `neutral`, so its spinner stays the button's color)
  *   gap      by size, whatever the stroke (`loaderGap`): 2px at 16px
  *             (`SPINNER_MOTION.gapSmall`) to 4px at 64px (`gapLarge`),
  *             linearly by size between, rounded to whole pixels: 2, 2, 2,
@@ -337,6 +338,29 @@ export function loaderGap(
   return Math.round(m.gapSmall + (m.gapLarge - m.gapSmall) * t);
 }
 
+/**
+ * The reduced spinner's still dots at `size`, in box units: Processing's still picture for the
+ * nearest of its sizes (16, 24 or 32; a tie goes to the smaller), so the reduced loader reads as
+ * the working mark and lands on the same pixels (24px: the 32px picture scaled, 3px dots 7.5
+ * apart); past 32 its 32px picture scaled by the size (48px: dots 6 across, 15 apart; 64px: 8
+ * and 20). `c` is the line's center, `gap` the spacing, `r` a dot's radius.
+ */
+export function spinnerStillDots(size: number): {
+  c: number;
+  gap: number;
+  r: number;
+} {
+  const base = size <= 20 ? 16 : size <= 28 ? 24 : 32;
+  const g = PROCESSING_GEOMETRY[base];
+  const k = size > 32 ? size / 32 : 1;
+  const u = LOADER_BOX / size;
+  return {
+    c: LOADER_BOX / 2 + g.offset * k * u,
+    gap: g.line * k * u,
+    r: (g.dot * k * u) / 2,
+  };
+}
+
 /** The loaders' drawing box: the icons' 32 units, the base ring's outer edge at 14 (Carbon's ring). */
 export const LOADER_BOX = 32;
 /** The base ring's outer edge, in box units: where a loader's footprint ends, whatever its line. */
@@ -487,7 +511,7 @@ export const SPINNER_EXIT = {
   ease: 'exit-productive' as const,
 };
 
-/** Shrinks about its centre, lines held, fading over the last 40ms, ending at `endMs` (default the stop's clock):
+/** Shrinks about its center, lines held, fading over the last 40ms, ending at `endMs` (default the stop's clock):
  *  its last frames, or with `fill` the whole of it. Held; callers cancel it on a restart, skip it when reduced. */
 export function playSpinnerExit(
   svg: SVGSVGElement,
@@ -548,8 +572,8 @@ export interface SpinnerProps extends Omit<
   size?: SpinnerSize;
   /** The line, px. Default size / 16, at most 2px (`loaderStroke`): 1px at 16px, 2px from 32px. */
   stroke?: number;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
-  /** `neutral` (default): the arc in the host's colour. `hero`: the arc in the kit's brand (IBM blue by default; `KitDefaults brand`). Both over the neutral base. Not given: `KitDefaults variant`, else neutral. */
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
+  /** `neutral` (default): the arc in the host's color. `hero`: the arc in the kit's brand (IBM blue by default; `KitDefaults brand`). Both over the neutral base. Not given: `KitDefaults variant`, else neutral. */
   variant?: SpinnerVariant;
   /**
    * Tuning, this spinner's alone: any of `SpinnerMotion` (the arc's share,
@@ -788,8 +812,7 @@ export function Spinner({
     '--cds-spinner-ac': d.arcCirc.toFixed(3),
     '--cds-spinner-gap': d.gap.toFixed(3),
   } as CSSProperties;
-  // The still dots: across the middle, as wide as the line allows.
-  const dot = Math.min(4, Math.max(1.5, 1.5 * d.line));
+  const still = spinnerStillDots(size);
 
   return (
     <svg
@@ -830,8 +853,13 @@ export function Spinner({
       />
       {reduced && (
         <g className="cds-spinner__dots">
-          {[c - 10, c, c + 10].map((cx) => (
-            <circle key={cx} cx={cx} cy={c} r={dot} />
+          {[-1, 0, 1].map((k) => (
+            <circle
+              key={k}
+              cx={still.c + k * still.gap}
+              cy={still.c}
+              r={still.r}
+            />
           ))}
         </g>
       )}

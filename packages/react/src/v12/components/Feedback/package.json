@@ -42,6 +42,7 @@
   "dependencies": {
     "@carbon-labs/react-kit-defaults": "workspace:*",
     "@carbon-labs/react-motion-icons": "workspace:*",
+    "@carbon-labs/react-processing-v2": "workspace:*",
     "@carbon-labs/react-roll-text": "workspace:*",
     "@carbon-labs/react-shimmer-text": "workspace:*",
     "@carbon-labs/react-util": "workspace:*",

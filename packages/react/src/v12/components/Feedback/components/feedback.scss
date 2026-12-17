@@ -91,7 +91,7 @@
 }
 
 /* The success check's draw-in (StatusMark): the check's line covered in the
-   disc's colour, uncovered from its short arm; it goes once the check is in. */
+   disc's color, uncovered from its short arm; it goes once the check is in. */
 .fb-mark__draw path {
   fill: none;
   stroke: currentColor;
@@ -161,7 +161,7 @@
 
 /* fit="fill": a block the container's width, its faces blocks that fill it
    across (`justify-items` reset too: browsers align a block child by it,
-   and the centre above would shrink a table to its narrowest), each its own
+   and the center above would shrink a table to its narrowest), each its own
    height (so a swap can read the new content's, and the slot resize for
    it). The faces still share the one cell, so the old leaves where the new
    arrives. */

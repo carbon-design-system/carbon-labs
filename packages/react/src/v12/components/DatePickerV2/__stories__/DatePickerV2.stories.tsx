@@ -5,7 +5,16 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Checkbox } from '@carbon-labs/react-checkbox';
+import { RadioButton, RadioButtonGroup } from '@carbon-labs/react-radio-button';
+import {
+  animateLayout,
+  durationStepForDistance,
+  easingCss,
+  motionTokens,
+  usePrefersReducedMotion,
+} from '@carbon-labs/v12-motion';
 import { DatePicker, DatePickerInput, DatePickerSkeleton } from '../index';
 import type { DateMark, DatePickerInputSize, DatePickerProps } from '../index';
 import mdx from './DatePickerV2.mdx';
@@ -276,6 +285,116 @@ export const Skeleton = {
     <div style={column}>
       <DatePickerSkeleton />
       <DatePickerSkeleton range />
+    </div>
+  ),
+};
+
+/** How the moving example moves its trigger. */
+type Move = 'all' | 'jump' | 'transition' | 'script';
+
+const MOVES: Move[] = ['all', 'jump', 'transition', 'script'];
+
+/** How far it moves, px; the clock follows the distance. */
+const TRAVEL = 160;
+
+/**
+ * Moves what it holds every 1.6s: `jump` re-renders it elsewhere,
+ * `transition` eases its margin (CSS), `script` grows the space before it
+ * with the seam's `animateLayout`, nothing else changing. `all` takes turns.
+ */
+function MovingRow({
+  id,
+  children,
+}: {
+  id: string;
+  children: React.ReactNode;
+}) {
+  const reduced = usePrefersReducedMotion();
+  const space = useRef<HTMLSpanElement>(null);
+  const [move, setMove] = useState<Move>('all');
+  const [still, setStill] = useState(false);
+  const [far, setFar] = useState(false);
+  const [eased, setEased] = useState(false);
+  const turn = useRef(0);
+  const ms = motionTokens.duration[durationStepForDistance(TRAVEL)];
+  const ease = easingCss('standard-productive');
+  useEffect(() => {
+    if (still) return;
+    const timer = window.setInterval(() => {
+      const kinds: Move[] =
+        move === 'all' ? ['jump', 'transition', 'script'] : [move];
+      const kind = kinds[turn.current++ % kinds.length];
+      const el = space.current;
+      if (kind === 'script' && el) {
+        const from = el.offsetWidth;
+        const to = from ? 0 : TRAVEL;
+        const { animation } = animateLayout(
+          el,
+          el,
+          [{ inlineSize: `${from}px` }, { inlineSize: `${to}px` }],
+          { ms, easing: ease, reason: 'moving-example' }
+        );
+        void animation.finished.then(
+          () => (el.style.inlineSize = `${to}px`),
+          () => {}
+        );
+        return;
+      }
+      setEased(kind === 'transition' && !reduced);
+      setFar((f) => !f);
+    }, 1600);
+    return () => window.clearInterval(timer);
+  }, [move, still, reduced, ms, ease]);
+  return (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <RadioButtonGroup
+        name={`${id}-move`}
+        legendText="Move"
+        orientation="horizontal"
+        valueSelected={move}
+        onChange={(v) => setMove(v as Move)}>
+        {MOVES.map((m) => (
+          <RadioButton key={m} value={m} id={`${id}-move-${m}`} labelText={m} />
+        ))}
+      </RadioButtonGroup>
+      <Checkbox
+        id={`${id}-still`}
+        labelText="Hold still"
+        checked={still}
+        onChange={(_e, { checked }) => setStill(checked)}
+      />
+      <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+        <span
+          ref={space}
+          aria-hidden="true"
+          style={{ flex: 'none', inlineSize: 0 }}
+        />
+        <div
+          style={{
+            marginInlineStart: far ? TRAVEL : 0,
+            transition: eased ? `margin-inline-start ${ms}ms ${ease}` : 'none',
+          }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The calendar stays on its field while the field moves: open it, and pick a kind of move. */
+export const MovingField = {
+  render: () => (
+    // Clear of the page's edge, where the calendar would be held in.
+    <div style={{ ...row, paddingInline: 32 }}>
+      <MovingRow id="dp2-moving">
+        <DatePicker datePickerType="single">
+          <DatePickerInput
+            id="dp2-moving"
+            labelText="Start date"
+            placeholder="mm/dd/yyyy"
+          />
+        </DatePicker>
+      </MovingRow>
     </div>
   ),
 };

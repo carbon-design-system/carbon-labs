@@ -114,7 +114,7 @@ describe('@carbon-labs/v12-styles/scss', () => {
     // The live custom property, its value the fallback: a runtime token
     // sheet (a time scale) reaches the style too.
     expect(css).toContain(
-      'transition: opacity var(--cds-motion-duration-fast-02, 120ms) var(--cds-motion-easing-standard-productive, cubic-bezier(0.4, 0, 0.2, 1));'
+      'transition: opacity var(--cds-motion-duration-fast-02, 120ms) var(--cds-motion-easing-standard-productive, cubic-bezier(0.3, 0, 0.45, 1));'
     );
   });
 

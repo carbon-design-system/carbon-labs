@@ -37,8 +37,9 @@ import { assignRef, useReducedGetter } from '@carbon-labs/react-util';
  *              `$icon-inverse` — the SelectableTag's on
  *   hover      the rollover on the box: off, a wash of the text color (8%);
  *              on, a toned step of the inverse fill (86% into the page); no
- *              press colour of its own. The box grows 1px
- *              on hover and presses 1px in, as every rollover control.
+ *              press color of its own. The box does not grow on hover
+ *              (an opt-in: `--rollover-expand` on the box) and presses 1px
+ *              in, as the Button.
  *              Hovering and pressing the label plays it too (the label
  *              passes both on to its input), however the label wraps
  *   hit area   4px round the box (24px), so a near miss still takes it
@@ -62,7 +63,8 @@ import { assignRef, useReducedGetter } from '@carbon-labs/react-util';
  *   invalid    the box's 1px stroke in `$support-error` and 1px more outside
  *              it, so the box's shape never changes; the message below (the
  *              text input's FieldMessage). The ring is the rollover surface's,
- *              so it grows out with the hover at the same 2px
+ *              so it grows out with the hover at the same 2px where growth is
+ *              opted in
  *   warn       error's ring all in `$support-warning`: the box's stroke
  *              yellow too, and 1px more outside it, accepting yellow's
  *              ~1.6:1 edge on a light page; the message below

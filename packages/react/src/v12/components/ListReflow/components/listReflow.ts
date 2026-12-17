@@ -11,7 +11,9 @@ import {
   DURATION_FLOOR_MS,
   RELAYOUT,
   REDUCED_MOTION,
+  SELECTION_ARRIVAL,
   animateLayout,
+  arrivalRect,
   durationStepForDistance,
   motionTokens,
   toEasing,
@@ -34,8 +36,10 @@ import {
  *              from the largest edge travel (`durationStepForDistance`), on
  *              the productive standard curve
  *   leaving    a copy of the item, left in its old place (`aria-hidden`, inert),
- *              fades out on fast-02 (exit-productive): exits are faster than
- *              entrances
+ *              fades out and shrinks to the kit's arrival box, 4px in
+ *              (`arrivalRect`), on the jump-to pill's exit, fast-01
+ *              (`SELECTION_ARRIVAL.out`), exit-productive: exits are faster
+ *              than entrances
  *   arriving   fades in on moderate-01 (entrance-productive), sliding the
  *              content slide (8px) from the side it grows from; with
  *              `enter: 'snap'` it appears at once when its turn comes and
@@ -78,7 +82,7 @@ import {
  * ========================================================================== */
 
 const ATTR = 'data-reflow-key';
-/** An item that comes and goes in place (fades only), never travelling with the row: a "…" between numbers. */
+/** An item that comes and goes in place (fades only), never traveling with the row: a "…" between numbers. */
 const STILL = 'data-reflow-still';
 /**
  * What travels: an item's `data-reflow-target` descendant if it has one, else
@@ -113,7 +117,7 @@ export interface ListReflowOptions {
   enterFrom?: -1 | 1;
   /** `fade` (default): arriving items fade in. `snap`: they appear at once, when their turn comes (no fade; the slide stays). */
   enter?: 'fade' | 'snap';
-  /** The leaving items' fade-out duration token. Default `fast-02`. */
+  /** The leaving items' exit duration token. Default `fast-01`, the jump-to pill's (`SELECTION_ARRIVAL.out`). */
   exitToken?: DurationToken;
   /** Multiplies every duration (slow motion). Default 1. */
   timeScale?: number;
@@ -207,7 +211,7 @@ interface Running {
   held: HTMLElement[];
 }
 
-/** Stops a reflow where it is: its animations cancelled, its copies gone, its holds let go. */
+/** Stops a reflow where it is: its animations canceled, its copies gone, its holds let go. */
 function stopReflow(r: Running) {
   r.running.forEach((a) => a.cancel());
   r.running = [];
@@ -281,7 +285,7 @@ function playReflow(
     mode = 'sequence',
     enterFrom = -1,
     enter = 'fade',
-    exitToken = 'fast-02',
+    exitToken = SELECTION_ARRIVAL.out,
     timeScale = 1,
     reduced,
     onReflow,
@@ -384,13 +388,30 @@ function playReflow(
       p.clone.style.top = `${p.top + dy}px`;
     }
   });
-  for (const { clone } of placed) {
+  for (const { box, clone } of placed) {
     const fade = clone.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: exitMs,
       easing: css('exit'),
       fill: 'forwards',
     });
     run.running.push(fade);
+    // It shrinks as it goes, as the jump-to pill does on its way out: to the
+    // kit's arrival box (`arrivalRect`, 4px in), about its middle, on the
+    // fade's clock. Reduced: the fade alone.
+    if (!reduced && box.width > 0 && box.height > 0) {
+      const r = arrivalRect({ l: 0, t: 0, r: box.width, b: box.height });
+      run.running.push(
+        clone.animate(
+          [
+            { scale: '1 1' },
+            {
+              scale: `${(r.r - r.l) / box.width} ${(r.b - r.t) / box.height}`,
+            },
+          ],
+          { duration: exitMs, easing: css('exit'), fill: 'forwards' }
+        )
+      );
+    }
     if (!sequence && Math.abs(shift) > 0.5 && !clone.hasAttribute(STILL)) {
       run.running.push(
         clone.animate(

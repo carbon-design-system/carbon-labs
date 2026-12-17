@@ -146,13 +146,19 @@ control, not a fill inside a surface.
 ## What takes it today
 
 The AppShell's chrome and canvas, and the charts' hover marks, use grounds and
-steps. `fields-on-surface` emits the field fill, stepped off the ground, and the
-field edges for the surfaces that include it (Card, Tile, Popover, OptionsTile,
-the AppShell lift surface). Button and Tooltip read the quiet secondary fill as
-a fixed token, and no stylesheet on main takes the secondary step. Selection
-tracks, sliders, data tables, tearsheets, modals, side panels, fields and the
-other components keep their fixed fills and hairlines; each takes the steps in
-the change that adopts the API.
+steps. The content switcher's track (`SelectionKit`) is the quiet step off the
+ground it sits on, a ground of its own, so its tonal selector (the standard
+step, off the track) and its outlined selector (a lift off the track: quiet for
+the default fill, standard for the full one; its hairline the line step off that
+fill) step off it; a ghost switcher paints no track and publishes none, and
+without relative color the fixed track and selectors stay. `fields-on-surface`
+emits the field fill, stepped off the ground, and the field edges for the
+surfaces that include it (Card, Tile, Popover, OptionsTile, the AppShell lift
+surface). Button and Tooltip read the quiet secondary fill as a fixed token, and
+no stylesheet on main takes the secondary step. The other selection tracks,
+sliders, data tables, tearsheets, modals, side panels, fields and the other
+components keep their fixed fills and hairlines; each takes the steps in the
+change that adopts the API.
 
 ## The gray family
 

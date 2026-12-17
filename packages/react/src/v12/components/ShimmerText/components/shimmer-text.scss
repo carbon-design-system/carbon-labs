@@ -6,6 +6,24 @@
 //
 
 @use '@carbon/react/scss/theme';
+@use '@carbon-labs/v12-styles/scss/shimmer';
+
+/* IBM Plex Sans Variable (Latin 1) for the weight band: one continuous weight
+ * axis, the same face as the selection kit's (`_plex-var.scss`); other
+ * scripts fall back to the static Plex. */
+$font-path: '@ibm/plex' !default;
+
+@font-face {
+  font-family: 'IBM Plex Sans Var';
+  font-style: normal;
+  font-weight: 100 700;
+  src: url('#{$font-path}/IBM-Plex-Sans-Variable/fonts/split/woff2/IBM Plex Sans Var-Roman-Latin1.woff2')
+    format('woff2');
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030,
+    U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
 
 /* ShimmerText (ShimmerText.tsx) and its reveal (reveal.ts).
  *
@@ -15,12 +33,14 @@
  * never changes. Three layers, top first: a reveal's band
  * (`--cds-shimmer-ride`, reveal.ts), the label's own band
  * (`--cds-shimmer-at`, moved by the script; at rest 0, wholly before the
- * words), and the words' own colour (`currentColor`).
+ * words), and the words' own color (`currentColor`).
  *
- * The band is `--cds-shimmer-band-color` if a host sets one, else
- * `$text-primary`, `--cds-shimmer-band` wide along the sweep, soft on both
- * sides. Active, the words rest at `--cds-shimmer-rest-color` if a host sets
- * one, else `$text-secondary`: one step quieter than the band.
+ * The band is `--cds-shimmer-band-color` if a host sets one, else the kit's
+ * `--cds-shimmer-band-ink` mixed `--cds-shimmer-band-mix` toward the surface
+ * under the words, `--cds-shimmer-band` wide along the sweep, soft on both
+ * sides. Active, the words rest at `--cds-shimmer-rest-color` if a host
+ * sets one, else `--cds-shimmer-rest-ink`. Both inks are v12-styles `shimmer`
+ * tokens: the band lighter than the rest, a highlight, in every theme.
  *
  * Inactive, the words are in the host's color, the band at rest before them.
  * Turning `active` on or off moves the words between the two on the rest's
@@ -47,7 +67,19 @@
 }
 
 $angle: var(--cds-shimmer-angle, 135deg);
-$ink: var(--cds-shimmer-band-color, #{theme.$text-primary});
+/* The band's ink, mixed toward the surface the words sit on here, at the
+ * element, so a framing container's surface (`--sel-ghost-page`: a tile's, a
+ * card's, a modal's) is the one it lightens toward; the page's otherwise. In
+ * oklab: the ink and the surface are near-grays, and Chrome 158 reads the hue
+ * of a near-gray as none (a pink) in an oklch mix. */
+$ink: var(
+  --cds-shimmer-band-color,
+  color-mix(
+    in oklab,
+    var(--cds-shimmer-band-ink, #{theme.$text-primary}),
+    var(--sel-ghost-page, #{theme.$background}) var(--cds-shimmer-band-mix, 0%)
+  )
+);
 $width: var(--cds-shimmer-band, 160px);
 
 .cds-shimmer-text--banded {
@@ -68,7 +100,77 @@ $width: var(--cds-shimmer-band, 160px);
 /* Two classes: the rest is the shimmer's own, over a host's color for its
  * words (set `--cds-shimmer-rest-color` to change it). */
 .cds-shimmer-text.cds-shimmer-text--active {
-  color: var(--cds-shimmer-rest-color, #{theme.$text-secondary});
+  color: var(
+    --cds-shimmer-rest-color,
+    var(--cds-shimmer-rest-ink, #{theme.$text-secondary})
+  );
+}
+
+/* The weight band (`look="weight"`, ShimmerText.tsx): the letters under the
+ * band grow heavier on IBM Plex Sans Variable, and the band is the primary
+ * text, darker than the words in light themes and lighter in dark ones. The
+ * words are split into one box per letter, each as wide as the letter's
+ * advance in the words laid out whole (`--w`, its kerning kept), so every
+ * letter keeps its place and a heavier one grows inside its own box: nothing
+ * reflows and nothing drifts. One text layer: the band's color is the same
+ * fill, clipped to the same letters. A letter's weight is by its distance
+ * from the band's middle along the sweep (`--g`, its center; the band's
+ * place, `--cds-shimmer-at-n`, and width, `--cds-shimmer-band-n`), eased
+ * (smoothstep) to nothing at the band's edges. The words are said once, from
+ * a visually hidden copy of them; the letters are hidden from assistive
+ * technology. */
+.cds-shimmer-text--weight {
+  --cds-shimmer-band-ink: #{theme.$text-primary};
+  --cds-shimmer-band-mix: 0%;
+  --cds-shimmer-half: calc(var(--cds-shimmer-band-n, 100) / 2);
+  --cds-shimmer-mid: calc(var(--cds-shimmer-at-n, 0) - var(--cds-shimmer-half));
+
+  font-family: 'IBM Plex Sans Var', 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+.cds-shimmer-text__said {
+  position: absolute;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  white-space: nowrap;
+}
+
+/* The words keep the order they had laid out whole: a letter box is an atomic inline, which the
+ * bidi algorithm would otherwise order by the paragraph's direction. Only left-to-right scripts
+ * take the weight band (`canWeigh`). */
+.cds-shimmer-text__letters {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.cds-shimmer-text__word {
+  white-space: nowrap;
+}
+
+.cds-shimmer-text__letter {
+  --s: max(
+    0,
+    1 - max(
+        var(--g) - var(--cds-shimmer-mid),
+        var(--cds-shimmer-mid) - var(--g)
+      ) /
+      var(--cds-shimmer-half)
+  );
+
+  display: inline-block;
+  direction: ltr;
+  font-weight: calc(
+    var(--cds-shimmer-w0, 400) + var(--cds-shimmer-wd, 200) * var(--s) *
+      var(--s) * (3 - 2 * var(--s))
+  );
+  inline-size: var(--w);
+  text-align: start;
+  white-space: pre;
 }
 
 @media (forced-colors: active) {

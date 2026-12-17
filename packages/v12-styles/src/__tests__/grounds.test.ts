@@ -2674,11 +2674,6 @@ const USES: Use[] = [
   },
 ];
 
-/** The default ground a step reads when the mixin names none. */
-const GROUND_DEFAULT = 'var(--cds-ground, var(--cds-background, #ffffff))';
-/** The number of line-step solves in a value (one per shadow). */
-const solves = (value: string, expr: string) => value.split(expr).length - 1;
-
 /** The components whose uses are checked here; a use's folder is the first part of its file. */
 const CHECKED_USES = new Set([
   'FormLayout',

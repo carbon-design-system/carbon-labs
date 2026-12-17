@@ -3298,7 +3298,7 @@
         },
         {
           "item": "snap",
-          "reduced": null,
+          "reduced": "at-once",
           "tokens": [
             "pattern-snap-floating",
             "pattern-snap-mark",
@@ -3309,7 +3309,7 @@
         },
         {
           "item": "motion-icons",
-          "reduced": null,
+          "reduced": "at-once",
           "tokens": []
         }
       ],
@@ -5384,11 +5384,6 @@
           "tokens": []
         },
         {
-          "item": "busy",
-          "reduced": "at-once",
-          "tokens": []
-        },
-        {
           "item": "focus",
           "reduced": null,
           "tokens": []
@@ -5398,8 +5393,7 @@
         "closed",
         "open",
         "loading",
-        "disabled",
-        "busy"
+        "disabled"
       ],
       "seam": [
         "CastElevation",
@@ -5763,6 +5757,11 @@
         },
         {
           "item": "ai-fill",
+          "reduced": "at-once",
+          "tokens": []
+        },
+        {
+          "item": "repeat-on-hold",
           "reduced": "at-once",
           "tokens": []
         }
@@ -6965,7 +6964,7 @@
           "tokens": []
         },
         {
-          "item": "colours",
+          "item": "colors",
           "reduced": null,
           "tokens": []
         },

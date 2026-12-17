@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 888
+    "pending": 924
   },
   "items": [
     {
@@ -1244,7 +1244,9 @@
         "rollover-text-card": "at-once",
         "rollover-card-with-controls": "at-once",
         "controls-inside": "at-once",
-        "cast-shadow": "at-once"
+        "cast-shadow": "at-once",
+        "snap": "at-once",
+        "motion-icons": "at-once"
       },
       "departures": [
         "explore: cast-shadow",
@@ -2958,7 +2960,8 @@
         "v12-datepickerv2--kinds",
         "v12-datepickerv2--sizes",
         "v12-datepickerv2--states",
-        "v12-datepickerv2--skeleton"
+        "v12-datepickerv2--skeleton",
+        "v12-datepickerv2--moving-field"
       ],
       "docs": "v12-datepickerv2--overview",
       "props": {
@@ -3138,7 +3141,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "inset 0 0 0 1px color-mix(in srgb, var(--_pip) 50%, #{theme.$text-inverse})",
+          "expression": "inset 0 0 0 1px color-mix(in srgb, var(--_pip) 50%, #{theme.$text-primary})",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -3387,7 +3390,9 @@
         "v12-dropdown--status-change",
         "v12-dropdown--inline",
         "v12-dropdown--corners",
-        "v12-dropdown--skeleton"
+        "v12-dropdown--lists-from-pill-fields",
+        "v12-dropdown--skeleton",
+        "v12-dropdown--moving-field"
       ],
       "docs": "v12-dropdown--overview",
       "props": {
@@ -3532,7 +3537,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$border-strong} )",
+          "expression": "var( --cds-field-edge-hover, color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong}) )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -5738,11 +5743,7 @@
         "v12-listreflow--default"
       ],
       "docs": "v12-listreflow--overview",
-      "props": {
-        "mode": {
-          "figma": "TEXT"
-        }
-      },
+      "props": {},
       "notMapped": [],
       "state": [
         "rest"
@@ -5853,22 +5854,27 @@
         "status": "unmapped"
       },
       "title": "V12/Menu",
+      "titles": [
+        "V12/Menu",
+        "V12/ComboButton"
+      ],
       "stories": [
         "v12-menu--default",
         "v12-menu--with-menu-button",
         "v12-menu--with-overflow-menu",
         "v12-menu--corners",
-        "v12-menu--with-combo-button",
-        "v12-menu--combo-button-looks",
-        "v12-menu--combo-button-sizes",
-        "v12-menu--combo-button-busy",
         "v12-menu--submenu",
         "v12-menu--selectable",
         "v12-menu--groups-and-dividers",
         "v12-menu--danger",
         "v12-menu--context-menu",
         "v12-menu--variants",
-        "v12-menu--loading"
+        "v12-menu--loading",
+        "v12-menu--moving-trigger",
+        "v12-combobutton--with-combo-button",
+        "v12-combobutton--combo-button-looks",
+        "v12-combobutton--combo-button-sizes",
+        "v12-combobutton--combo-button-busy"
       ],
       "docs": "v12-menu--overview",
       "props": {
@@ -5930,6 +5936,14 @@
         "children": {
           "figma": "SLOT"
         },
+        "menuVariant": {
+          "figma": "VARIANT",
+          "values": [
+            "inverse",
+            "tonal",
+            "outlined"
+          ]
+        },
         "kind": {
           "figma": "VARIANT",
           "values": [
@@ -5973,8 +5987,7 @@
         "closed",
         "open",
         "loading",
-        "disabled",
-        "busy"
+        "disabled"
       ],
       "motion": [
         "open",
@@ -5989,7 +6002,6 @@
         "tooltip",
         "hover",
         "press-and-release",
-        "busy",
         "focus"
       ],
       "reduced": {
@@ -6002,8 +6014,7 @@
         "chevron": "at-once",
         "tooltip": "at-once",
         "hover": "at-once",
-        "press-and-release": "at-once",
-        "busy": "at-once"
+        "press-and-release": "at-once"
       },
       "departures": [
         "explore: floating-hairline",
@@ -6614,6 +6625,7 @@
         "v12-numberinput--sizes",
         "v12-numberinput--states",
         "v12-numberinput--stepping",
+        "v12-numberinput--repeat-on-hold",
         "v12-numberinput--range",
         "v12-numberinput--locale",
         "v12-numberinput--frames",
@@ -6678,6 +6690,9 @@
             "filled",
             "edited"
           ]
+        },
+        "repeatOnHold": {
+          "figma": "BOOLEAN"
         },
         "label": {
           "figma": "TEXT"
@@ -6744,7 +6759,8 @@
         "late-status",
         "rollover",
         "tooltip",
-        "ai-fill"
+        "ai-fill",
+        "repeat-on-hold"
       ],
       "reduced": {
         "roll": "at-once",
@@ -6755,11 +6771,13 @@
         "late-status": "full",
         "rollover": "at-once",
         "tooltip": "at-once",
-        "ai-fill": "at-once"
+        "ai-fill": "at-once",
+        "repeat-on-hold": "at-once"
       },
       "departures": [
         "explore: corners-prop",
         "proposal: api: frame-prop",
+        "proposal: api: number-input-repeat-on-hold",
         "proposal: api: variant-prop"
       ],
       "stateColors": []
@@ -7341,7 +7359,8 @@
         "v12-popover--default",
         "v12-popover--toggle",
         "v12-popover--variants",
-        "v12-popover--anchored"
+        "v12-popover--anchored",
+        "v12-popover--moving-anchor"
       ],
       "docs": "v12-popover--overview",
       "props": {
@@ -7430,7 +7449,6 @@
         "explore: corners-prop",
         "explore: floating-hairline",
         "explore: popover-caret-off",
-        "explore: radius-over",
         "proposal: api: variant-prop"
       ],
       "stateColors": []
@@ -8162,11 +8180,7 @@
         "v12-rolltext--default"
       ],
       "docs": "v12-rolltext--overview",
-      "props": {
-        "direction": {
-          "figma": "TEXT"
-        }
-      },
+      "props": {},
       "notMapped": [],
       "state": [
         "rest"
@@ -8198,7 +8212,8 @@
         "v12-scroller--rest-looks",
         "v12-scroller--both-axes",
         "v12-scroller--content-change",
-        "v12-scroller--track-jump"
+        "v12-scroller--track-jump",
+        "v12-scroller--corners"
       ],
       "docs": "v12-scroller--overview",
       "props": {
@@ -8297,6 +8312,7 @@
         "v12-search--default",
         "v12-search--sizes",
         "v12-search--states",
+        "v12-search--ghost",
         "v12-search--clear-button",
         "v12-search--expandable",
         "v12-search--skeleton"
@@ -8399,7 +8415,38 @@
         "proposal: api: frame-prop",
         "proposal: api: variant-prop"
       ],
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/Search/components/search.scss",
+          "selector": ".cds-search.cds-text-input--ghost:not( .cds-search--collapsed, .cds-text-input--disabled ) > .cds-search__field",
+          "property": "--rollover-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, currentColor 10%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/select",
@@ -8676,7 +8723,8 @@
       },
       "title": "V12/SelectionKit",
       "stories": [
-        "v12-selectionkit--panels"
+        "v12-selectionkit--panels",
+        "v12-selectionkit--options"
       ],
       "docs": "v12-selectionkit--overview",
       "props": {
@@ -9056,7 +9104,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "1px solid color-mix(in srgb, #{theme.$background-inverse} 88%, #{theme.$text-inverse})",
+          "expression": "1px solid color-mix( in srgb, var(--cds-surface, #{theme.$layer}) 88%, #{theme.$text-primary} )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -9090,7 +9138,8 @@
       },
       "title": "V12/ShimmerText",
       "stories": [
-        "v12-shimmertext--default"
+        "v12-shimmertext--default",
+        "v12-shimmertext--highlight"
       ],
       "docs": "v12-shimmertext--overview",
       "props": {
@@ -9107,7 +9156,7 @@
         "pass",
         "speed",
         "band",
-        "colours",
+        "colors",
         "start",
         "wave",
         "active-off",
@@ -9116,7 +9165,38 @@
       ],
       "reduced": {},
       "departures": [],
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/ShimmerText/components/shimmer-text.scss",
+          "selector": "",
+          "property": "$ink",
+          "state": null,
+          "spaces": [
+            "oklab"
+          ],
+          "expression": "var( --cds-shimmer-band-color, color-mix( in oklab, var(--cds-shimmer-band-ink, #{theme.$text-primary}), var(--sel-ghost-page, #{theme.$background}) var(--cds-shimmer-band-mix, 0%) ) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/side-nav",
@@ -9695,7 +9775,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$text-primary} 22% )",
+          "expression": "color-mix(in srgb, var(--_track), #{theme.$text-primary} 22%)",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -10466,6 +10546,66 @@
             "srgb"
           ],
           "expression": "color-mix(in srgb, #{$_step} 10%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StructuredList/components/structured-list.scss",
+          "selector": "",
+          "property": "$_press-circle",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "radial-gradient( circle farthest-corner at var(--cds-motion-rollover-px, 50%) var(--cds-motion-rollover-py, 50%), transparent calc(var(--_rr) - var(--_rs)), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 15.6%), transparent) calc(var(--_rr) - var(--_rs) * 0.75), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 50%), transparent) calc(var(--_rr) - var(--_rs) * 0.5), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 84.4%), transparent) calc(var(--_rr) - var(--_rs) * 0.25), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 100%), transparent) var(--_rr) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StructuredList/components/structured-list.scss",
+          "selector": "",
+          "property": "$_line-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, var(--cds-sl-rule-hover, #{$_rule}) calc( var(--cds-sl-line-hover) * var(--cds-motion-rollover-rehover, 1) * 100% ), transparent )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -12061,6 +12201,7 @@
         "v12-textarea--validation",
         "v12-textarea--scrolling",
         "v12-textarea--ai-fill",
+        "v12-textarea--ai-fill-look",
         "v12-textarea--skeleton"
       ],
       "docs": "v12-textarea--overview",
@@ -12202,7 +12343,38 @@
         "proposal: api: textarea-size",
         "proposal: api: variant-prop"
       ],
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/TextArea/components/text-area.scss",
+          "selector": ".cds-text-area .cds-text-area__field[data-grip='press'] .cds-text-area__grip",
+          "property": "stroke",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{theme.$border-strong}, #{theme.$icon-primary})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/text-input",
@@ -12222,7 +12394,8 @@
         "v12-textinput--password",
         "v12-textinput--multi-field",
         "v12-textinput--loading",
-        "v12-textinput--ai-fill"
+        "v12-textinput--ai-fill",
+        "v12-textinput--status-outline-options"
       ],
       "docs": "v12-textinput--overview",
       "props": {
@@ -12393,7 +12566,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$border-strong} )",
+          "expression": "var( --cds-field-edge-hover, color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong}) )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -12483,7 +12656,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$border-strong} )",
+          "expression": "var( --cds-field-edge-hover, color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong}) )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -13097,6 +13270,36 @@
             "srgb"
           ],
           "expression": "color-mix( in srgb, var(--_on-knob) calc(var(--_k) * 100%), var(--_off-knob) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/Toggle/components/toggle.scss",
+          "selector": ".cds-toggle--tonal .cds-toggle__track",
+          "property": "--_on-track",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "oklch( from color-mix( in srgb, #{theme.$layer-selected}, #{theme.$text-primary} var(--cds-toggle-tonal-on-share, 0%) ) l var(--tonal-c, c) var(--tonal-h, h) )",
           "values": {
             "white": {
               "pending": "browser-render"

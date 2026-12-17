@@ -884,6 +884,9 @@ describe("a read-only field's edge at rest is the line step off its ground", () 
     });
   }
 
+  const textInput = split(
+    compile(path.join(components, 'TextInput/components/text-input.scss'))
+  );
   const readonlyField =
     '.cds-text-input--readonly:not(.cds-text-input--ghost, .cds-text-input--disabled, .cds-select--inline, .cds-dropdown--inline) .cds-text-input__field';
 
@@ -912,6 +915,62 @@ describe("a read-only field's edge at rest is the line step off its ground", () 
         '--tf-edge'
       )
     ).toEqual(['transparent']);
+  });
+
+  it('the shared field class draws it in the v12 themes, and keeps the ladder step without relative color', () => {
+    const [edge, ...more] = declared(
+      textInput.relative,
+      readonlyField,
+      '--tf-edge'
+    );
+    expect(more).toEqual([]);
+    expect(lightness(edge)).toBe(EXPR.line);
+    expect(edge).toContain('oklab(from var(--cds-ground,');
+    // Without relative color the read-only edge is the field's own (the ladder step, then `$border-subtle`).
+    expect(declared(textInput.fixed, readonlyField, '--tf-edge')).toEqual([]);
+    expect(
+      declared(textInput.fixed, '.cds-text-input__field', '--tf-edge')[0]
+    ).toBe(`var(--cds-field-edge, ${theme('$border-subtle')})`);
+    // A ghost frame and a disabled field keep their none, and the rule names neither.
+    expect(readonlyField).toContain(
+      ':not(.cds-text-input--ghost, .cds-text-input--disabled'
+    );
+  });
+
+  it('reads the ground the field sits on, so every ground takes it (the band and the influencer publish theirs)', () => {
+    // The step is solved off the nearest `--cds-ground`, on the field's own element.
+    const [edge] = declared(textInput.relative, readonlyField, '--tf-edge');
+    expect(
+      edge.startsWith('color(from color(from oklab(from var(--cds-ground,')
+    ).toBe(true);
+  });
+
+  it('hover and press draw on the ::after, as before, so the read-only edge changes only at rest', () => {
+    for (const k of ['hover', 'press']) {
+      expect(textInput.fixed).toMatch(
+        new RegExp(`--tf-edge:\\s*var\\(\\s*--cds-field-edge-${k},`)
+      );
+    }
+    // The rule that sets the read-only edge sits on the field, which the ::after inherits and its own steps override.
+    expect(readonlyField.endsWith('.cds-text-input__field')).toBe(true);
+  });
+
+  it('a multi-field input takes it on its own edge', () => {
+    const multi = split(
+      compile(
+        path.join(components, 'TextInput/components/multi-field-input.scss')
+      )
+    );
+    const segment =
+      '.cds-multi-field.cds-text-input--readonly:not(.cds-text-input--disabled) .cds-multi-field__segment';
+    expect(lightness(declared(multi.relative, segment, '--mf-rest')[0])).toBe(
+      EXPR.line
+    );
+    expect(declared(multi.fixed, segment, '--mf-rest')).toEqual([]);
+    // The segment's rest hairline reads it, and falls back to the ladder step and then Carbon's hairline.
+    expect(multi.fixed).toContain(
+      `var(--mf-rest, var(--cds-field-edge, ${theme('$border-subtle')}))`
+    );
   });
 });
 
@@ -1101,6 +1160,55 @@ describe('without relative color, the fills are today’s', () => {
     expect(
       declared(css.relative, '.cds-popover', '--cds-surface-divider')
     ).toEqual([]);
+  });
+
+  it("a select list's divider is the fixed hairline, the line step off its track", () => {
+    const css = split(
+      compile(path.join(components, 'SelectList/components/select-list.scss'))
+    );
+    const divider = '.sel.sl:not(.sel--ghost) .sl__divider';
+    expect(declared(css.fixed, '.sl__divider', 'background')).toEqual([
+      theme('$border-subtle'),
+    ]);
+    expect(declared(css.fixed, divider, 'background-color')).toEqual([]);
+    const [line] = declared(css.relative, divider, 'background-color');
+    expect(lightness(line)).toBe(EXPR.line);
+    expect(line).toContain('oklab(from var(--cds-ground,');
+  });
+
+  it("every field is the text input's: the Select reads the same edge ladder, rest through press", () => {
+    const input = split(
+      compile(path.join(components, 'TextInput/components/text-input.scss'))
+    );
+    // The field's edge: the ladder's rest step, then hover and press, each with Carbon's
+    // hairline as the fallback where a theme names no ladder.
+    expect(
+      declared(input.fixed, '.cds-text-input__field', '--tf-edge')[0]
+    ).toBe(`var(--cds-field-edge, ${theme('$border-subtle')})`);
+    for (const k of ['hover', 'press']) {
+      expect(input.fixed).toMatch(
+        new RegExp(`--tf-edge:\\s*var\\(\\s*--cds-field-edge-${k},`)
+      );
+    }
+    // The Select paints no edge of its own but the inline Select's transparent one at rest: its field
+    // is the text input's, by class, so the ladder is the one every field reads.
+    const select = fs
+      .readFileSync(
+        path.join(components, 'Select/components/select.scss'),
+        'utf8'
+      )
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(select).not.toContain('field-edge');
+    expect(select.match(/--tf-edge:\s*([^;]+);/g)).toEqual([
+      '--tf-edge: transparent;',
+    ]);
+    const tsx = fs.readFileSync(
+      path.join(components, 'Select/components/Select.tsx'),
+      'utf8'
+    );
+    expect(tsx).toContain(
+      'className="cds-text-input__field cds-select__field"'
+    );
   });
 });
 
@@ -2271,7 +2379,45 @@ const USES: Use[] = [
   },
 ];
 
+/** The default ground a step reads when the mixin names none. */
+const GROUND_DEFAULT = 'var(--cds-ground, var(--cds-background, #ffffff))';
+/** The number of line-step solves in a value (one per shadow). */
+const solves = (value: string, expr: string) => value.split(expr).length - 1;
+
+/** The components whose uses are checked here; a use's folder is the first part of its file. */
+const CHECKED_USES = new Set(['FormLayout']);
+
 describe('the rule round a surface, and the hairlines that read $border-subtle, are the line step where each is used', () => {
+  for (const use of USES.filter((u) =>
+    CHECKED_USES.has(u.file.split('/')[0])
+  )) {
+    const name = `${use.file.split('/')[0]}: ${use.selector} ${use.prop}`;
+
+    it(`${name}: the fixed rule stays, and the line step off ${use.from ?? 'the ground'} follows it`, () => {
+      const css = sheet(use.file);
+      const [fixedProp, has] = use.fixed;
+      // Today's value, for a browser without relative color and for white, g10, g90 and g100.
+      const fixed = declared(
+        css.fixed,
+        use.fixedOn ?? use.selector,
+        fixedProp
+      ).filter((v) => !v.includes('CanvasText'));
+      expect(fixed.length, `${use.selector} keeps its fixed ${fixedProp}`).toBe(
+        1
+      );
+      expect(fixed[0]).toContain(has);
+      expect(fixed[0]).not.toContain('oklab(');
+      // With relative color, in the v12 themes: the line step, off the ground the element sits on.
+      const relative = declared(css.relative, use.selector, use.prop);
+      expect(relative.length, `${use.selector} steps ${use.prop}`).toBe(1);
+      expect(lightness(relative[0])).toBe(EXPR.line);
+      expect(solves(relative[0], EXPR.line)).toBe(use.shadows ?? 1);
+      expect(relative[0]).toContain(
+        `oklab(from ${use.from ?? GROUND_DEFAULT} `
+      );
+    });
+  }
+
   it('each is solved on the element that draws it: no custom property carries a ground down', () => {
     // Where the line step is a custom property (a stroke, a list's rule, a step's line), the element that sets
     // it is the one that draws it or the one list that holds every row.

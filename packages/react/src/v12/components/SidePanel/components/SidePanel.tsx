@@ -29,7 +29,7 @@ import {
   animateLayout,
   distanceTokens,
   motionTokens,
-  reducedClock,
+  levelClock,
   snapClocks,
   snapEaseAt,
   snapEaseCss,
@@ -41,8 +41,9 @@ import {
   snapProfileOn,
   snapSidePanel,
   stepDown,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
+  type MotionLevel,
   type SnapOrigin,
   type SnapProfile,
   easingCss,
@@ -321,10 +322,18 @@ export function fadeSidePanelOverlay(
   el: HTMLElement,
   on: boolean,
   {
+    level: given,
     reduced = false,
     timeScale = 1,
-  }: { reduced?: boolean; timeScale?: number } = {}
+  }: {
+    /** The motion level; wins over `reduced`. */
+    level?: MotionLevel;
+    /** Superseded by `level`. */
+    reduced?: boolean;
+    timeScale?: number;
+  } = {}
 ): void {
+  const level: MotionLevel = given ?? (reduced ? 'reduced' : 'full');
   const from = parseFloat(getComputedStyle(el).opacity) || 0;
   const to = on ? 1 : 0;
   el.getAnimations().forEach((a) => a.cancel());
@@ -335,7 +344,7 @@ export function fadeSidePanelOverlay(
       on ? SIDE_PANEL_MOTION.overlayIn : SIDE_PANEL_MOTION.overlayOut
     ] *
     timeScale *
-    reducedClock(reduced);
+    levelClock(level);
   el.animate([{ opacity: from }, { opacity: to }], {
     duration: Math.max(DURATION_FLOOR_MS, d),
     easing: tokenCss(on ? 'entrance-productive' : 'exit-productive'),
@@ -645,14 +654,14 @@ const SidePanelShell = forwardRef<
     pad: 'paddingInlineEnd' | 'paddingInlineStart';
   } | null>(null);
   const slides = useRef<Animation[]>([]);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const uid = useId().replace(/:/g, '');
   const titleId = `${uid}-title`;
   const latest = useLatest({
     exit,
     frame,
     placement,
-    reduced,
+    level,
     timeScale,
     slideIn,
     selectorPageContent,
@@ -683,7 +692,7 @@ const SidePanelShell = forwardRef<
         surfaceRef.current,
         sidePanelScalesIn(latest.current)
       ),
-    reduced,
+    level,
     timeScale,
     // A floating panel is raised over the page: the floating surfaces' cast shadow, when asked for.
     shadow: frame === 'floating' ? elevation : null,
@@ -804,10 +813,10 @@ const SidePanelShell = forwardRef<
       frame: f,
       exit: x,
       placement: side,
-      reduced: r,
+      level,
       timeScale: k,
     } = latest.current;
-    if (!el || !s || r) return;
+    if (!el || !s || level !== 'full') return;
     const at = surface.origin() ?? origin();
     // The longest axis's clock in (the snap's `ms`), and the content just after it, from the first frame.
     const { ms } = snapClocks(
@@ -910,7 +919,7 @@ const SidePanelShell = forwardRef<
       frame: f,
       selectorPageContent: sel,
       placement: side,
-      reduced: r,
+      level,
     } = latest.current;
     // A floating panel is over the page: nothing makes room for it.
     const on = slideIn && f !== 'floating';
@@ -933,7 +942,7 @@ const SidePanelShell = forwardRef<
     // Where its edge is drawn now: the margin held and the window's clip; what's in it, as drawn.
     const live =
       (parseFloat(getComputedStyle(page)[prop]) || 0) + clipOf(win, right);
-    const first = r ? null : flipFirst(win);
+    const first = level !== 'full' ? null : flipFirst(win);
     stopPush();
     const base = parseFloat(getComputedStyle(page)[prop]) || 0;
     const own = widthClock(to === 'open' ? 'in' : 'out');
@@ -956,7 +965,7 @@ const SidePanelShell = forwardRef<
       }
     };
     // Reduced: straight to where it settles, at once.
-    if (r || !first || Math.abs(step.to - step.from) < 0.5) {
+    if (level !== 'full' || !first || Math.abs(step.to - step.from) < 0.5) {
       settle();
       return null;
     }
@@ -985,7 +994,7 @@ const SidePanelShell = forwardRef<
         ms: step.ms,
         easing: step.easing,
         reason: 'side-panel',
-        reduced: r,
+        level,
       }
     );
     // Held at its end until it settles, so no frame shows the box unclipped.
@@ -1148,9 +1157,9 @@ const SidePanelShell = forwardRef<
     if (!el) {
       return;
     }
-    const { reduced: r, timeScale: k } = latest.current;
+    const { level, timeScale: k } = latest.current;
     const clock = resizeClock(from, to, widthClock('in').easing, k);
-    if (!r) {
+    if (level === 'full') {
       resizing.current = el.animate(
         [{ inlineSize: `${from}px` }, { inlineSize: `${to}px` }],
         { duration: clock.ms, easing: clock.easing }
@@ -1163,8 +1172,8 @@ const SidePanelShell = forwardRef<
   const fadeOverlay = (on: boolean) => {
     const el = overlayRef.current;
     if (!el) return;
-    const { reduced, timeScale: k } = latest.current;
-    fadeSidePanelOverlay(el, on, { reduced, timeScale: k });
+    const { level, timeScale: k } = latest.current;
+    fadeSidePanelOverlay(el, on, { level, timeScale: k });
   };
 
   /**

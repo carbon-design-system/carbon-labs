@@ -31,9 +31,9 @@ import {
   distanceTokens,
   motionTokens,
   parseColor,
-  reducedClock,
+  levelClock,
   stepDown,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type RGBA,
   type SnapProfile,
@@ -408,7 +408,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     release.current = null;
   };
   const { blur, scale: pageScale } = resolveBackdrop(backdrop);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const uid = useId().replace(/:/g, '');
   const ids = {
     labelId: `${uid}-label`,
@@ -426,7 +426,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     selectorsFloatingMenus,
     preventCloseOnClickOutside,
     danger,
-    reduced,
+    level,
     timeScale,
     pageScale,
   });
@@ -501,7 +501,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
       const el = surfaceRef.current;
       return modalSnapProfile(el?.offsetWidth ?? 0, el?.offsetHeight ?? 0);
     },
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
   });
@@ -512,7 +512,8 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
    * clock, the blur is there at once, and the page doesn't scale.
    */
   const fadeOverlay = (on: boolean) => {
-    const { reduced: r, timeScale: k, pageScale: s } = latest.current;
+    const { level: lv, timeScale: k, pageScale: s } = latest.current;
+    const r = lv !== 'full';
     const d = ms(on ? MODAL_MOTION.overlayIn : MODAL_MOTION.overlayOut) * k;
     const easing = bezier(on ? 'entrance-productive' : 'exit-productive');
     const blurs = Array.from(
@@ -523,11 +524,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     const from = els.map((el) => parseFloat(getComputedStyle(el).opacity) || 0);
     els.forEach((el, i) => {
       const duration =
-        el === overlayRef.current
-          ? Math.max(1, d * reducedClock(r))
-          : r
-            ? 0
-            : d;
+        el === overlayRef.current ? Math.max(1, d * levelClock(lv)) : r ? 0 : d;
       el.getAnimations().forEach((a) => a.cancel());
       el.style.opacity = on ? '1' : '0';
       if (duration > 0)
@@ -692,8 +689,8 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
       }
     };
     const ease = (frame: HTMLElement) => {
-      const { reduced: r, timeScale: k } = latest.current;
-      if (r) return;
+      const { level: lv, timeScale: k } = latest.current;
+      if (lv !== 'full') return;
       frame.dataset.castEase = '';
       window.clearTimeout(timer);
       timer = window.setTimeout(

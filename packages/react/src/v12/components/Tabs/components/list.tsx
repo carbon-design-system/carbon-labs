@@ -21,7 +21,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import { Close } from '@carbon-labs/react-motion-icons';
 import {
   SelectionFaces,
@@ -289,8 +289,8 @@ export function useTabList(who: string, o: TabListOptions) {
   const setItemRef = useCallback((i: number, el: HTMLButtonElement | null) => {
     itemRefs.current[i] = el;
   }, []);
-  const reduced = usePrefersReducedMotion();
-  const reducedRef = useLatest(reduced);
+  const { level } = useMotionPreference();
+  const levelRef = useLatest(level);
   const mRef = useLatest(m);
   const selectedRef = useLatest(selected);
   const itemsRef = useLatest(items);
@@ -302,7 +302,7 @@ export function useTabList(who: string, o: TabListOptions) {
     rootRef,
     itemSelector: ITEM,
     motion: m,
-    reduced,
+    level,
     onMove,
     getRest: () =>
       oRef.current.holding?.() || oRef.current.carrying?.()
@@ -350,10 +350,10 @@ export function useTabList(who: string, o: TabListOptions) {
       if (Math.abs(d) > 0.5)
         sc.scrollBy({
           [x ? 'left' : 'top']: d,
-          behavior: instant || reducedRef.current ? 'auto' : 'smooth',
+          behavior: instant || levelRef.current !== 'full' ? 'auto' : 'smooth',
         });
     },
-    [axis, oRef, reducedRef]
+    [axis, oRef, levelRef]
   );
 
   // A selection from anywhere (a click, a key, the prop) glides there — unless
@@ -389,7 +389,7 @@ export function useTabList(who: string, o: TabListOptions) {
   const hold = useLandingHold({
     root: () => rootRef.current,
     sel: () => selRef.current,
-    reduced: () => reducedRef.current,
+    reduced: () => levelRef.current !== 'full',
   });
   const commit = useCallback(
     (index: number, how: LandingHold = 'hover-focus') => {
@@ -412,7 +412,7 @@ export function useTabList(who: string, o: TabListOptions) {
     press: m.pressColor,
     preview: style.preview,
     timeScale: m.timeScale,
-    reduced: reducedRef,
+    level: levelRef,
     steps: style.steps,
   });
 
@@ -476,14 +476,14 @@ export function useTabList(who: string, o: TabListOptions) {
   useEffect(() => {
     if (!tipElRef.current) return;
     const t = createTooltip(tipElRef.current, {
-      reduced: () => reducedRef.current,
+      level: () => levelRef.current,
     });
     tipRef.current = t;
     return () => {
       t.destroy();
       tipRef.current = null;
     };
-  }, [reducedRef]);
+  }, [levelRef]);
   // Slow motion reaches the tooltip too.
   useEffect(() => {
     tipRef.current?.configure({ timeScale: m.timeScale });
@@ -590,8 +590,8 @@ export function useTabList(who: string, o: TabListOptions) {
     rootRef,
     itemRefs,
     setItemRef,
-    reduced,
-    reducedRef,
+    level,
+    levelRef,
     mRef,
     selectedRef,
     itemsRef,

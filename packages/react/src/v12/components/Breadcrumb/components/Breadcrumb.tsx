@@ -30,7 +30,7 @@ import { mergeRefs } from '@carbon-labs/react-tooltip';
 import { reflowKey, useListReflow } from '@carbon-labs/react-list-reflow';
 import type { OverflowMenuProps } from '@carbon-labs/react-menu';
 import './breadcrumb.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Breadcrumb — Carbon v11's Breadcrumb and BreadcrumbItem, on the kit's link
@@ -94,7 +94,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
     const navRef = useRef<HTMLElement | null>(null);
     const setRef = useMemo(() => mergeRefs<HTMLElement>(navRef, ref), [ref]);
     const reduced = usePrefersReducedMotion();
-    const rolloverReduced = useReducedGetter();
+    const rolloverLevel = useLevelGetter();
 
     // Each crumb, marked with its key for the reflow; the last one knows it is.
     const crumbs = Children.toArray(children).filter(
@@ -130,9 +130,9 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       return attachRollover(el, {
         selector: '.cds-breadcrumb__link',
         timeScale,
-        reduced: rolloverReduced,
+        level: rolloverLevel,
       });
-    }, [timeScale, rolloverReduced]);
+    }, [timeScale, rolloverLevel]);
 
     return (
       <nav

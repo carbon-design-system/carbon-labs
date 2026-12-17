@@ -20,7 +20,7 @@ import {
   SNAP,
   SNAP_FRAME,
   playContentSwap,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type SnapProfile,
 } from '@carbon-labs/v12-motion';
@@ -276,7 +276,8 @@ function TrayBody({
 }: JobsTrayProps & { onExited: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const id = `cds-jobs-${useId().replace(/:/g, '')}`;
   const latest = useLatest({
     triggerButtonRef,
@@ -369,18 +370,18 @@ function TrayBody({
         axis: 'y',
         direction: 1,
         timeScale,
-        reduced,
+        level,
       });
     }
     hadRows.current = entries.length > 0;
-  }, [entries.length, timeScale, reduced]);
+  }, [entries.length, timeScale, level]);
 
   /* ── the surface: the snap from its trigger ──────────────────────────── */
 
   const elevation = useSurfaceShadow(shadow);
   const surface = useSnapSurface(ref, {
     profile: () => floatingOrSurface(ref.current, PROFILE),
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
   });

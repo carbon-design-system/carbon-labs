@@ -27,7 +27,7 @@ import { mergeRefs } from '@carbon-labs/v12-motion';
 import { ghostSteps } from '@carbon-labs/react-selection-kit';
 import './tile.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Tile, ClickableTile, SelectableTile — Carbon v11's, on the kit's look:
@@ -118,7 +118,7 @@ export function useTileRollover(
   selector = '.cds-kit-tile, .cds-kit-card',
   press = true
 ) {
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = ref.current;
     if (!node || off) return;
@@ -127,9 +127,9 @@ export function useTileRollover(
       steps: tileSteps(hoverSteps),
       timeScale,
       press,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [ref, off, hoverSteps, timeScale, rolloverReduced, selector, press]);
+  }, [ref, off, hoverSteps, timeScale, rolloverLevel, selector, press]);
 }
 
 /**

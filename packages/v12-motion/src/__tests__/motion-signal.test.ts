@@ -78,7 +78,7 @@ describe('the motion signal', () => {
     }
     const seen = vi.fn();
     const stop = watchMotion(document, seen);
-    playContentSwap({ out, in: incoming, direction: 1, reduced: true });
+    playContentSwap({ out, in: incoming, direction: 1, level: 'reduced' });
     expect(seen.mock.calls.map(([el]) => el)).toEqual([out, incoming]);
     stop();
   });
@@ -176,7 +176,7 @@ describe('the motion signal', () => {
     }
     const seen = vi.fn();
     const stop = watchMotion(document, seen);
-    playContentSwap({ out, in: incoming, direction: 1, reduced: true });
+    playContentSwap({ out, in: incoming, direction: 1, level: 'reduced' });
     // Now paused on both: the swap's signals wait on nothing.
     out.getAnimations = () => [paused];
     let settled = 0;

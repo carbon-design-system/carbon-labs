@@ -31,7 +31,7 @@ import {
   staggerSteps,
   stepDown,
   useSnapSurface,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useStagger,
   type SnapProfile,
 } from '@carbon-labs/v12-motion';
@@ -67,7 +67,7 @@ import {
 import { disclosureArrival } from '@carbon-labs/react-disclosure';
 import './notifications-panel.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
 import { inertProps } from '@carbon-labs/react-util';
 
@@ -454,18 +454,18 @@ function PanelBody({
 }: NotificationsPanelProps & { onExited: () => void; warm?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const id = `cds-npanel-${useId().replace(/:/g, '')}`;
   const latest = useLatest({
     triggerButtonRef,
     align,
     onClickOutside,
     onExited,
-    reduced,
+    level,
     timeScale,
     warm,
   });
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   const [dnd, setDnd] = useState(doNotDisturbDefaultToggled);
 
   /* ── the list: what's there, what's leaving, what's arriving ─────────── */
@@ -518,7 +518,7 @@ function PanelBody({
   const elevation = useSurfaceShadow(shadow);
   const surface = useSnapSurface(ref, {
     profile: () => floatingOrSurface(ref.current, PROFILE),
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
   });
@@ -583,7 +583,8 @@ function PanelBody({
     const body = bodyRef.current;
     if (!body) return;
     const ts = latest.current.timeScale;
-    const red = latest.current.reduced;
+    const lv = latest.current.level;
+    const red = lv !== 'full';
     const rowOf = (key: string | number) =>
       body.querySelector<HTMLElement>(`[data-entry="${entryKey(key)}"]`);
     const drop = (ids: Set<string | number>) =>
@@ -637,7 +638,7 @@ function PanelBody({
           ms,
           easing: bezier('exit-productive'),
           reason: 'notifications-panel-dismiss',
-          reduced: red,
+          level: lv,
         }
       );
       if (groupGoes) shutting.current.set(group, animation);
@@ -803,7 +804,7 @@ function PanelBody({
           ms,
           easing: bezier('entrance-productive'),
           reason: 'notifications-panel-arrive',
-          reduced: red,
+          level: lv,
         }
       );
       // The content moves with the opening (the kit's disclosure): 8px back,
@@ -841,7 +842,7 @@ function PanelBody({
     setEmptyFrom(null);
     const toH = body.offsetHeight;
     const ts = latest.current.timeScale;
-    const red = latest.current.reduced;
+    const lv = latest.current.level;
     const token = durationStepForDistance(
       Math.abs(toH - emptyFrom)
     ) as keyof typeof motionTokens.duration;
@@ -853,7 +854,7 @@ function PanelBody({
         ms: motionTokens.duration[token] * ts,
         easing: bezier('standard-productive'),
         reason: 'notifications-panel-empty',
-        reduced: red,
+        level: lv,
       }
     ).animation.finished.then(
       () => surface.syncShadow(),
@@ -865,7 +866,7 @@ function PanelBody({
       axis: 'y',
       direction: 1,
       timeScale: ts,
-      reduced: red,
+      level: lv,
     });
   }, [emptyFrom, latest, surface]);
 
@@ -920,9 +921,9 @@ function PanelBody({
     return attachRollover(panel, {
       selector: '.cds-npanel__item--clickable, .cds-npanel__view-all',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
 
   /* ── render ──────────────────────────────────────────────────────────── */
 
@@ -1112,7 +1113,8 @@ function PanelRow({
   body: RefObject<HTMLDivElement | null>;
 }) {
   const { n, leaving, entering } = entry;
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const clickable = !!n.onNotificationClick;
   const descRef = useRef<HTMLParagraphElement>(null);
   const [long, setLong] = useState(false);
@@ -1168,7 +1170,7 @@ function PanelRow({
         ms,
         easing: bezier(opening ? 'entrance-productive' : 'exit-productive'),
         reason: 'notifications-panel-more',
-        reduced,
+        level,
       }
     );
     moveRef.current = animation;

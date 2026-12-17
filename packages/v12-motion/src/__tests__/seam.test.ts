@@ -47,9 +47,11 @@ describe('@carbon-labs/v12-motion', () => {
     expect(typeof seam.DURATION_FLOOR_MS).toBe('number');
   });
 
-  it('re-exports reduced motion', () => {
+  it('re-exports reduced motion and the motion level', () => {
     expect(typeof seam.usePrefersReducedMotion).toBe('function');
-    expect(typeof seam.reducedClock).toBe('function');
+    expect(typeof seam.levelClock).toBe('function');
+    expect(typeof seam.levelAt).toBe('function');
+    expect(typeof seam.useMotionPreference).toBe('function');
   });
 
   it('re-exports the primitives', () => {

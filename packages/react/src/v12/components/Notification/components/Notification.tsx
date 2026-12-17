@@ -34,7 +34,7 @@ import {
 } from '@carbon-labs/v12-motion';
 import { Close } from '@carbon-labs/react-motion-icons';
 import { IconButton } from '@carbon-labs/react-tooltip';
-import { useFeedbackMotion } from '@carbon-labs/v12-motion';
+import { useFeedbackMotion, type MotionLevel } from '@carbon-labs/v12-motion';
 import { StackHost, useStackItem } from '@carbon-labs/react-feedback';
 import { CountPill, type CountClock } from '@carbon-labs/react-feedback';
 import {
@@ -43,7 +43,7 @@ import {
   type FeedbackKind,
 } from '@carbon-labs/react-feedback';
 import './notification.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
 import { inertProps } from '@carbon-labs/react-util';
 import type { NodeRef } from '@carbon-labs/react-util';
@@ -321,7 +321,7 @@ function playSwapInPlace(
   out: HTMLElement,
   incoming: HTMLElement,
   timeScale: number,
-  reduced: boolean,
+  level: MotionLevel,
   inDelay?: number
 ) {
   return playContentSwap({
@@ -331,7 +331,7 @@ function playSwapInPlace(
     direction: 1,
     distance: 0,
     timeScale,
-    reduced,
+    level,
     inDelay,
   });
 }
@@ -446,8 +446,9 @@ function Surface({
   const ref = surfaceRef ?? ownRef;
   const closeRef = useRef<HTMLButtonElement>(null);
   const slot = useContext(ToastSlotContext);
-  const { reduced, timeScale } = useFeedbackMotion();
-  const rolloverReduced = useReducedGetter(reduced);
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
+  const rolloverLevel = useLevelGetter(level);
   const [open, setOpen] = useState(true);
   const going = useRef(false);
   // The icon's beat, once the arrival has landed: after the snap, or after a deck's crossfade.
@@ -558,9 +559,9 @@ function Surface({
     return attachRollover(el, {
       selector: '.fb-action',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [ref, timeScale, rolloverReduced]);
+  }, [ref, timeScale, rolloverLevel]);
 
   useChildrenGuard(ref, guardChildren, variant);
 
@@ -681,7 +682,7 @@ function Surface({
       outEl,
       inEl,
       timeScale,
-      reduced,
+      level,
       resizes && !reduced ? 0 : undefined
     );
     const inA = swap.inAnimation;

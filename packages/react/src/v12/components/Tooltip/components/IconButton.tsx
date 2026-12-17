@@ -40,7 +40,7 @@ import { resolveButtonLook, type ButtonRole } from '@carbon-labs/react-props';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import './tooltip.scss';
 import { TOOLTIP_LEAVE_LABEL_MS } from './delays';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * IconButton — Carbon v11's IconButton: an icon-only button whose `label` is
@@ -227,7 +227,7 @@ const IconButtonBody = forwardRef<
   useTipTheme(tipId);
 
   const btnRef = useRef<HTMLElement | null>(null);
-  const { timeScale, reduced: tipReduced } = useContext(TooltipMotionContext);
+  const { timeScale, level: tipLevel } = useContext(TooltipMotionContext);
   // Disabled with a reason: the label stays the name; the reason is the tooltip.
   const reason = useDisabledReason(disabled, disabledReason);
   const rc = reason.controlProps;
@@ -295,7 +295,7 @@ const IconButtonBody = forwardRef<
       trigger.onBlur(e);
     },
   };
-  const rolloverReduced = useReducedGetter(tipReduced);
+  const rolloverLevel = useLevelGetter(tipLevel);
 
   // The rollover: hover glow, flat press, release circle.
   useEffect(() => {
@@ -304,7 +304,7 @@ const IconButtonBody = forwardRef<
     const detach = attachRollover(el, {
       selector: '.cds-icon-btn',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -313,7 +313,7 @@ const IconButtonBody = forwardRef<
       el.style.removeProperty('--cds-motion-rollover-color');
       el.style.removeProperty('--cds-motion-rollover-label');
     };
-  }, [disabled, timeScale, rolloverReduced, look, isSelected]);
+  }, [disabled, timeScale, rolloverLevel, look, isSelected]);
 
   useIconPixelSnap(btnRef, 'svg', size);
 

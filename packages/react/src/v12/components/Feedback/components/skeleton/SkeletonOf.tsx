@@ -50,7 +50,7 @@ export function SkeletonOf({
   className,
 }: SkeletonOfProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
 
   // Every render: a part React re-created is marked again (the attributes aren't React's).
   useLayoutEffect(() => {
@@ -75,11 +75,11 @@ export function SkeletonOf({
     if (!el) return;
     return attachSkeletonWaveRoot(
       el,
-      waveOptions(timeScale, reduced, {
+      waveOptions(timeScale, level, {
         origin: el.ownerDocument.documentElement,
       })
     );
-  }, [timeScale, reduced]);
+  }, [timeScale, level]);
 
   return (
     // A span with `display: contents`: it adds no box, and it may wrap block content.

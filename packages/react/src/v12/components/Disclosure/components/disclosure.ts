@@ -587,7 +587,7 @@ function runMoves(root: HTMLElement, r: RootMoves) {
       typeof r.options.reason === 'function'
         ? r.options.reason(landing.length)
         : (r.options.reason ?? 'disclosure'),
-    reduced: false,
+    level: 'full',
   });
   for (const [m, t] of landing) {
     if (m.body.hasAttribute('data-hold-edge')) {

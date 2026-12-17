@@ -199,7 +199,8 @@ export const Processing = forwardRef<ProcessingHandle, ProcessingProps>(
       { variant: variantProp },
       LOADER_KIT
     );
-    const { reduced, timeScale } = useFeedbackMotion();
+    const { level, timeScale } = useFeedbackMotion();
+    const reduced = level !== 'full';
     const rootRef = useRef<HTMLDivElement>(null);
     const group = useRef<SVGGElement>(null);
     const dots = useRef<SVGGElement[]>([]);

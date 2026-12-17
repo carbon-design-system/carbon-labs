@@ -25,7 +25,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Selection, SelectionMoveInfo } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference, type MotionLevel } from '@carbon-labs/v12-motion';
 import {
   SELECTION_KIT_MOTION,
   SelectionFaces,
@@ -487,9 +487,10 @@ export function SelectList({
     4,
     { timeScale: m.timeScale, labels: rows.map((r) => r.label) }
   );
-  const systemReduced = usePrefersReducedMotion();
-  const reduced = reducedProp ?? systemReduced;
-  const reducedRef = useLatest(reduced);
+  const { level: pageLevel } = useMotionPreference();
+  const level: MotionLevel =
+    reducedProp === undefined ? pageLevel : reducedProp ? 'reduced' : 'full';
+  const levelRef = useLatest(level);
   const mRef = useLatest(m);
   const selectedRef = useLatest(selected);
   const rowsRef = useLatest(rows);
@@ -511,7 +512,7 @@ export function SelectList({
     rootRef,
     itemSelector: ITEM,
     motion: m,
-    reduced,
+    level,
     onMove,
     // The list places its selector itself (below): it can have none.
     getRest: () => null,
@@ -532,7 +533,7 @@ export function SelectList({
     root: () => rootRef.current,
     sel: () => selRef.current,
     motion: () => mRef.current,
-    reduced: () => reducedRef.current,
+    reduced: () => levelRef.current !== 'full',
     current: () => itemRefs.current[selectedRef.current] ?? null,
   });
   /**
@@ -543,7 +544,7 @@ export function SelectList({
   const crosses = useCallback(
     (el: HTMLElement) => {
       const sel = selRef.current;
-      if (!sel || !sel.shown() || reducedRef.current) return false;
+      if (!sel || !sel.shown() || levelRef.current !== 'full') return false;
       const items = itemRefs.current;
       const live = sel.live();
       const mid = (live.t + live.b) / 2;
@@ -562,7 +563,7 @@ export function SelectList({
       const r = runsRef.current;
       return from >= 0 && to >= 0 && r[from] !== r[to];
     },
-    [selRef, reducedRef, runsRef]
+    [selRef, levelRef, runsRef]
   );
 
   // The selector shows while there's a selection: placed at once on mount, gliding between rows
@@ -642,7 +643,7 @@ export function SelectList({
     press: m.pressColor,
     preview: style.preview,
     timeScale: m.timeScale,
-    reduced: reducedRef,
+    level: levelRef,
     steps: style.steps,
   });
 

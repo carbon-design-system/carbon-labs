@@ -95,7 +95,8 @@ export function SwapSlot({
   className,
   faceClassName,
 }: SwapSlotProps) {
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const isEmpty = empty ?? (children == null || children === false);
   // `current` is the face as its key arrived with it: it leaves with what it showed.
   const [state, setState] = useState<{
@@ -201,7 +202,7 @@ export function SwapSlot({
       direction: fit === 'fill' ? direction : 1,
       distance,
       timeScale,
-      reduced,
+      level,
     });
     const delay = reduced ? 0 : Math.max(swap.wait, inDelay * timeScale);
     // A snap's in has finished: a delay would re-arm it, showing the new face early.

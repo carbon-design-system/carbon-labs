@@ -39,7 +39,7 @@ import {
   useSelectionGesture,
   type SelectionSize,
 } from '@carbon-labs/react-selection-kit';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import {
   TooltipGroupContext,
   useTooltipTrigger,
@@ -253,8 +253,8 @@ function SingleToggleGroup({
   const look = useDefaultFrame(frame ?? tb?.groupFrame, GROUP_FRAMES, 'inset');
   const m = tb?.motion ?? SELECTION_KIT_MOTION;
   // Outside a Toolbar, the MotionProvider's or the OS's setting.
-  const prefersReduced = usePrefersReducedMotion();
-  const reduced = tb?.reduced ?? prefersReduced;
+  const { level: pageLevel } = useMotionPreference();
+  const level = tb?.level ?? pageLevel;
   // The track's opt-in hairline is an inset group's only (a ghost group has no track; not `.sel--ghost`, so not via `frame`).
   const style = resolveSelectionStyle(
     {
@@ -278,7 +278,7 @@ function SingleToggleGroup({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const reducedRef = useLatest(reduced);
+  const levelRef = useLatest(level);
   const mRef = useLatest(m);
   const selectedRef = useLatest(selected);
   const itemsRef = useLatest(items);
@@ -301,7 +301,7 @@ function SingleToggleGroup({
     rootRef,
     itemSelector: ITEM,
     motion: m,
-    reduced,
+    level,
     getRest: () => itemRefs.current[selectedRef.current] ?? null,
     layoutKey,
   });
@@ -341,7 +341,7 @@ function SingleToggleGroup({
     press: m.pressColor,
     preview: style.preview,
     timeScale: m.timeScale,
-    reduced: reducedRef,
+    level: levelRef,
   });
 
   const { onPointerDown } = useSelectionGesture({

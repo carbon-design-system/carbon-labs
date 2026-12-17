@@ -157,7 +157,7 @@ export const SeriesLegend = forwardRef<HTMLElement, SeriesLegendProps>(
         selector: '.cds-chart-legend__chip',
         // The Tag's hover and press (legend.scss), not matched lightness.
         colors: 'tokens',
-        reduced: () => chartMotionLevel(el, reduced.current) !== 'full',
+        level: () => chartMotionLevel(el, reduced.current),
       });
     }, [chipsMode, reduced]);
 

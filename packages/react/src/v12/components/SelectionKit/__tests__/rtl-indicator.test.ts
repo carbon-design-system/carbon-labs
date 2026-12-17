@@ -141,7 +141,7 @@ describe('the selector in right to left', () => {
 
   it('puts the indicator over the selected item', () => {
     const { root, indicator, items } = rtlTrack();
-    const selection = attachSelection(root, { reduced: () => true });
+    const selection = attachSelection(root, { level: () => 'reduced' });
     const rootBox = root.getBoundingClientRect();
     // `left: calc(var(-l) + var(--sel-press))`, with no press.
     const placedLeft = () =>

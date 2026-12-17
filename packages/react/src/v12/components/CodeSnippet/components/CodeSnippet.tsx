@@ -45,7 +45,7 @@ import {
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
 import './code-snippet.scss';
 import { TOOLTIP_LEAVE_LABEL_MS } from '@carbon-labs/react-tooltip';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * CodeSnippet — Carbon v11's CodeSnippet (single, inline, multi) on the
@@ -248,8 +248,8 @@ function InlineSnippet({
   });
   // A snippet that comes under a resting pointer shows no tooltip until it moves.
   const gated = useStillTrigger(trigger);
-  const { timeScale, reduced: tipReduced } = useContext(TooltipMotionContext);
-  const rolloverReduced = useReducedGetter(tipReduced);
+  const { timeScale, level: tipLevel } = useContext(TooltipMotionContext);
+  const rolloverLevel = useLevelGetter(tipLevel);
 
   // The rollover on the snippet's surface.
   useEffect(() => {
@@ -258,7 +258,7 @@ function InlineSnippet({
     const detach = attachRollover(el, {
       selector: '.cds-snippet--inline',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -266,7 +266,7 @@ function InlineSnippet({
       el.style.removeProperty('--cds-motion-rollover-press-color');
       el.style.removeProperty('--cds-motion-rollover-color');
     };
-  }, [disabled, timeScale, rolloverReduced]);
+  }, [disabled, timeScale, rolloverLevel]);
 
   type H = (e: never) => void;
   const both =

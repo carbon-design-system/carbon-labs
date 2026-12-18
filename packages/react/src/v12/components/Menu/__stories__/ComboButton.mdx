@@ -1,0 +1,43 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as ComboButtonStories from './ComboButton.stories.tsx';
+
+<Meta of={ComboButtonStories} />
+
+# ComboButton
+
+A primary action with a chevron beside it that opens a menu of related actions.
+For two equal actions, use two Buttons instead.
+
+## Parts
+
+- It takes Carbon's ComboButton props, on the Button's kinds, variants and
+  sizes.
+- It shares the menu trigger props with MenuButton and OverflowMenu.
+- `busy` shows a spinner in the action's place.
+
+<Canvas of={ComboButtonStories.WithComboButton} />
+
+<Canvas of={ComboButtonStories.ComboButtonLooks} />
+
+<Canvas of={ComboButtonStories.ComboButtonSizes} />
+
+<Canvas of={ComboButtonStories.ComboButtonBusy} />
+
+## Motion
+
+- **Menu:** the chevron opens the Menu, and turns while it shows.
+- **Tooltip:** the chevron's name shows in a tooltip until the menu opens.
+- **Hover and press:** the Button's, clipped to each cell.
+- **Busy:** the label fades out, then the spinner draws on, and back.
+
+## Reduced motion
+
+The menu, hover, press, chevron, tooltip and busy swap all change at once.
+
+## Keyboard
+
+↓, Enter or Space on the chevron opens the menu on its first row; ↑ on its last.
+
+## Props
+
+<ArgTypes of={ComboButtonStories} />

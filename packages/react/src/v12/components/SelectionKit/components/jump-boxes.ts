@@ -25,7 +25,7 @@ import { JUMP_IN_SHRINK, JUMP_OUT_SHARE, JUMP_OUT_SHRINK } from './jump';
  * same amounts, curves and clock:
  *
  *   out      each leaving box shrinks JUMP_OUT_SHRINK px in width and height
- *            (half on every side), from its centre, exit-productive, opaque
+ *            (half on every side), from its center, exit-productive, opaque
  *            to its last frame, and is gone (it stays hidden: a copy the
  *            caller removes, or an element that's leaving anyway)
  *   in       then each arriving box comes in JUMP_IN_SHRINK px small, opaque,
@@ -47,12 +47,19 @@ const easing = (name: keyof typeof motionTokens.easing) => easingCss(name);
 /** The selection arrival's curve, entrance-snap. */
 const ENTRANCE_SNAP = cubicBezier([...SELECTION_ARRIVAL.ease]);
 
-/** A box `px` smaller in width and height, from its centre, as a scale (its laid-out size: transforms left out). */
-function shrunk(el: HTMLElement, px: number): string {
+/**
+ * A box `px` smaller in width and height, from its center, as a scale (its laid-out size:
+ * transforms left out). `uniform`: one scale, `px` off its height, for text, which a different
+ * scale on each axis would squash.
+ */
+function shrunk(el: HTMLElement, px: number, uniform = false): string {
   const w = el.offsetWidth;
   const h = el.offsetHeight;
-  const sx = w > px ? (w - px) / w : 1;
   const sy = h > px ? (h - px) / h : 1;
+  if (uniform) {
+    return `scale(${sy})`;
+  }
+  const sx = w > px ? (w - px) / w : 1;
   return `scale(${sx}, ${sy})`;
 }
 
@@ -73,6 +80,12 @@ export interface JumpBoxesOptions {
   timeScale?: number;
   /** The whole jump's clock, ms, when it's a beat of a longer motion (that motion's clock). Default the glide's shortest step. */
   clock?: number;
+  /**
+   * Text: one scale for both axes, so a line of type shrinks in place instead of squashing:
+   * `scale` (else the jump's px off its height), from `origin` (default its center). Default
+   * off: boxes, the jump's px off each axis, from their center.
+   */
+  text?: { origin?: string; scale?: number };
 }
 
 export interface JumpBoxes {
@@ -101,8 +114,19 @@ export function jumpBoxes(o: JumpBoxesOptions): JumpBoxes {
   const animations: Animation[] = [];
   // Every size read before any animation starts: a start between two reads
   // made each read recalculate the page's style.
-  const outSmall = out.map((el) => shrunk(el, JUMP_OUT_SHRINK));
-  const inSmall = into.map((el) => shrunk(el, JUMP_IN_SHRINK));
+  const uniform = !!o.text;
+  const fixed = o.text?.scale != null ? `scale(${o.text.scale})` : null;
+  const outSmall = out.map(
+    (el) => fixed ?? shrunk(el, JUMP_OUT_SHRINK, uniform)
+  );
+  const inSmall = into.map(
+    (el) => fixed ?? shrunk(el, JUMP_IN_SHRINK, uniform)
+  );
+  if (o.text?.origin) {
+    for (const el of [...out, ...into]) {
+      el.style.transformOrigin = o.text.origin;
+    }
+  }
   out.forEach((el, i) => {
     const small = outSmall[i]!;
     animations.push(

@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-date-picker%400.17.0...%40carbon-labs%2Fwc-date-picker%400.18.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/wc-date-picker
+
+
+
+
+
 # [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-date-picker%400.16.0...%40carbon-labs%2Fwc-date-picker%400.17.0) (2026-11-11)
 
 * fix(date-picker)!: register clabs- tags instead of cds- tags (#1476) ([fb14b2a](https://github.com/carbon-design-system/carbon-labs/commit/fb14b2ad5ffd390dc23dd8694c18fef3e5ba1456)), closes [#1476](https://github.com/carbon-design-system/carbon-labs/issues/1476)

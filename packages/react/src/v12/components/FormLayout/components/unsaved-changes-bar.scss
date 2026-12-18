@@ -9,6 +9,8 @@
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
+@use '@carbon-labs/v12-styles/scss/state';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* Sticky at the bottom of its scroll, square and on the standard surface;
    in a flex column the auto margin keeps a short form's bar at the bottom. */
@@ -27,6 +29,12 @@
 }
 
 .cds-unsaved-bar {
+  /* An off toggle on it: the quiet surface's step (styles/_surface.scss), as its frame paints the
+     surface. No page state colors on it either (`states-on-surface`). */
+  --cds-toggle-off: var(--cds-toggle-off-01);
+
+  @include state.states-on-surface;
+
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
@@ -41,6 +49,13 @@
   /* The hairline as a shadow: a border keeps 1px of box when the frame folds to nothing. */
   box-shadow: inset 0 1px 0 var(--cds-surface-rule, #{theme.$border-subtle-01});
   inset: 0;
+
+  /* In the v12 themes the line step off the fill it paints (the quiet surface). */
+  @include ground.line-shadow(
+    inset 0 1px 0,
+    var(--cds-surface-rule, #{theme.$border-subtle-01}),
+    var(--cds-surface, #{theme.$layer-01})
+  );
 }
 
 .cds-unsaved-bar__content {

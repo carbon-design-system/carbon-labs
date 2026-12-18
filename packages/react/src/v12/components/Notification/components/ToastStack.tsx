@@ -29,6 +29,7 @@ import {
   snapEaseCss,
   snapIn,
   snapProfileFor,
+  snapProfileOn,
   reducedClock,
   stepDown,
   DURATION_FLOOR_MS,
@@ -206,6 +207,15 @@ export interface ToastStackProps extends Omit<
   corners?: NotificationCorners;
   /** Each card's cast shadow: `true` (`floating`), an elevation, or `false`. Default: the kit's (`KitDefaults shadow`, none), the card on its fill and status outline. */
   shadow?: SurfaceShadowOption;
+}
+
+/**
+ * The snap's entrance clock for the deck's move under `frontChange="snap"`: the notification
+ * profile as the snap resolves it, so its `minIn` (fast-02) holds. The raw profile's `in` is
+ * fast-01, shorter than the clock the snap plays.
+ */
+export function deckSnapMs(): number {
+  return snapDurationMs(snapProfileOn(FEEDBACK_SNAP, null).in);
 }
 
 /** The deck's geometry. */
@@ -548,7 +558,7 @@ const kebab = (p: string) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
  * put it — the inset of a card pushed back while still snapping in (6px in
  * one frame), the content of a card pushed back mid-swap (full to none in one
  * frame). So each running snap or swap animation that only moves the deck's
- * properties is committed where it is and cancelled; the caller then lays the
+ * properties is committed where it is and canceled; the caller then lays the
  * card out and calls the returned function, which lets go of the committed
  * values: each transition runs from where the animation left it. The clip,
  * the content's offset and the soft edge (no transition of the deck's) play
@@ -606,7 +616,7 @@ function fadeGhosts(el: HTMLElement, ms: number): number {
         g.getAnimations().forEach((a) => a.cancel());
         return g.remove();
       }
-      // A copy fades: cancelled, the earlier fade removes its own ghost, which would drop this one at once.
+      // A copy fades: canceled, the earlier fade removes its own ghost, which would drop this one at once.
       const copy = g.cloneNode(true) as HTMLElement;
       copy.style.opacity = String(op);
       g.replaceWith(copy);
@@ -686,9 +696,7 @@ export function ToastStack({
   const k = timeScale * reducedClock(reduced);
   const moveMs = Math.max(
     DURATION_FLOOR_MS,
-    (swapping
-      ? motionTokens.duration[DECK.swap.duration]
-      : snapDurationMs(FEEDBACK_SNAP.in)) * k
+    (swapping ? motionTokens.duration[DECK.swap.duration] : deckSnapMs()) * k
   );
   const moveEase = swapping
     ? `cubic-bezier(${motionTokens.easing[DECK.swap.ease].join(', ')})`

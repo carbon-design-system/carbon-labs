@@ -295,9 +295,9 @@ function useFirstOpenWarmUp(closed: boolean): boolean {
   useEffect(() => {
     if (!closed || warmedPage || typeof window === 'undefined') return;
     let started = false;
-    let cancelled = false;
+    let canceled = false;
     const start = () => {
-      if (cancelled || warmedPage) return;
+      if (canceled || warmedPage) return;
       // A hidden page draws nothing: wait to be shown.
       if (document.visibilityState === 'hidden') {
         document.addEventListener('visibilitychange', start, { once: true });
@@ -312,7 +312,7 @@ function useFirstOpenWarmUp(closed: boolean): boolean {
       ? window.requestIdleCallback(start, { timeout: 2000 })
       : window.setTimeout(start, 200);
     return () => {
-      cancelled = true;
+      canceled = true;
       if (idle) window.cancelIdleCallback(id);
       else window.clearTimeout(id);
       document.removeEventListener('visibilitychange', start);

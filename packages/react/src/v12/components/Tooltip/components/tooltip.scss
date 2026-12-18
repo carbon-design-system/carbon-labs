@@ -13,6 +13,8 @@
 @use '@carbon-labs/v12-styles/scss/tertiary';
 @use '@carbon-labs/v12-styles/scss/anchor-inset';
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/secondary';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* The tooltip family — what the selection kit's `.sel__tip` doesn't cover:
  * the trigger wrapper, IconButton and DefinitionTooltip's term. Carbon tokens
@@ -28,13 +30,18 @@
 
 /* ── IconButton ───────────────────────────────────────────────────────────── */
 
+/* No growth on hover by default, as Button's: a press pushes the surface in
+   1px from rest. Growth is an opt-in: set `--rollover-expand` on the button.
+   At no specificity, so any unlayered rule on the element that sets it (or an inline style) wins,
+   whatever its order. */
+:where(.cds-icon-btn) {
+  --rollover-expand: 0px;
+}
+
 .cds-icon-btn {
-  /* Size: the HOVER EXPANSION (the mixin's default) — a freestanding icon
-     button grows 1px toward the pointer and a press returns it to rest.
-     In a toolbar, the press shrink instead (toolbar.scss): the
-     expand or the shrink is a per-element choice. The painted surface
-     sits `--icon-btn-inset` inside the box (a negative bleed): 0, except a
-     freestanding ghost button (below). */
+  /* Size: no hover growth (above); a press insets 1px from rest. The painted
+     surface sits `--icon-btn-inset` inside the box (a negative bleed): 0,
+     except a freestanding ghost button (below). */
   @include rollover(
     $bleed-x: calc(-1 * var(--icon-btn-inset, 0px)),
     $bleed-y: calc(-1 * var(--icon-btn-inset, 0px))
@@ -171,6 +178,27 @@
   --rollover-hover: #{button-tokens.$button-secondary-hover};
 
   color: theme.$icon-on-color;
+
+  /* In the v12 themes it is the text Button's secondary (button.scss): the
+     quiet fill one step off what it sits on, its hover, and the ink on it,
+     so an icon-only secondary matches a text one beside it; disabled, the
+     text one's disabled ink. White, g10, g90 and g100 keep Carbon's
+     `$button-secondary` (`ground.v12`: where the nearest theme scope is a
+     v12 one). The selected look keeps its own (below). */
+  &:not(.cds-icon-btn--selected, .cds-icon-btn--disabled) {
+    @include ground.v12 {
+      @include secondary.secondary-quiet;
+    }
+
+    /* And, with relative color, the secondary step off the ground it sits on. */
+    @include secondary.secondary-step;
+  }
+
+  &.cds-icon-btn--disabled {
+    @include ground.v12 {
+      color: theme.$text-on-color-disabled;
+    }
+  }
 }
 
 /* The icon-only Button's danger kinds: v11's danger tokens, the same rollover. */
@@ -181,11 +209,11 @@
   color: theme.$icon-on-color;
 }
 
-/* The coloured outline and ghost kinds are toned: they hover and press in tints of their own colour, not the
+/* The colored outline and ghost kinds are toned: they hover and press in tints of their own color, not the
    backdrop's gray, and the icon takes one Carbon step from the backdrop
    (more if it would still fall under 4.5:1 on them; `@mixin
    rollover-tone`). The tertiary's stroke is its tone, the Button's
-   tertiary colour (`--cds-tertiary`: `$text-primary` light, white dark;
+   tertiary color (`--cds-tertiary`: `$text-primary` light, white dark;
    styles/_tertiary.scss). They glow, as every rollover does (v11 fills
    them solid). */
 .cds-icon-btn--tertiary {

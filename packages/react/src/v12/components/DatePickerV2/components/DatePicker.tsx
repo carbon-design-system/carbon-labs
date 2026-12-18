@@ -968,7 +968,10 @@ function SurfaceBody(p: CalendarSurfaceProps & { onExited: () => void }) {
   };
 
   // Its lifecycle (`useFloatingPresence`): open, close, and while open it
-  // follows the field through scrolls and resizes, once a frame.
+  // follows the field through scrolls and resizes, once a frame, and the
+  // field moving for any other reason (a re-render, a layout change, an
+  // animation), on the frame it moves. A move during its snap in is placed
+  // once the snap ends.
   useFloatingPresence(surface, {
     open: p.open,
     enter: () => {
@@ -984,11 +987,15 @@ function SurfaceBody(p: CalendarSurfaceProps & { onExited: () => void }) {
     follow: {
       reflow: () => {
         const node = el.current;
-        if (node && !snapAnimations(node).length) {
+        if (node) {
           place(node);
           surface.syncShadow();
         }
       },
+      anchor: () => latest.current.anchor(),
+      // Its portal: the calendar, its shadow and its own motion.
+      own: () => el.current?.parentElement ?? null,
+      settling: () => snapAnimations(el.current),
     },
   });
 

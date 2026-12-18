@@ -22,7 +22,7 @@ import { useTooltipReduced } from '@carbon-labs/react-tooltip';
 import { RollText } from '@carbon-labs/react-roll-text';
 
 /* ============================================================================
- * The copy feedback — v11's `Copy` behaviour, shared by CopyButton and the
+ * The copy feedback — v11's `Copy` behavior, shared by CopyButton and the
  * inline CodeSnippet: a click turns the tooltip's description into the
  * feedback ("Copied") for `feedbackTimeout`, then back.
  * ============================================================================
@@ -34,7 +34,7 @@ import { RollText } from '@carbon-labs/react-roll-text';
  *             (moderate-01), its window resizing with it. Under reduced
  *             motion it swaps at once
  *   place     the tooltip re-places itself on every frame its box resizes
- *             (its width follows the roll), so it stays centred on its
+ *             (its width follows the roll), so it stays centered on its
  *             trigger. The surface re-places on a scroll or a resize; a
  *             ResizeObserver on it raises one (`scroll` on the tooltip
  *             element, which only its own listener reads), a candidate for

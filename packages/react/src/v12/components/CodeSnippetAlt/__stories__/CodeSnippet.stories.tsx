@@ -122,7 +122,7 @@ const meta: Meta<StoryArgs> = {
     proposals: {
       control: 'boolean',
       description:
-        'Read the proposed syntax colours. Off shows the Carbon fallbacks.',
+        'Read the proposed syntax colors. Off shows the Carbon fallbacks.',
     },
   },
 };

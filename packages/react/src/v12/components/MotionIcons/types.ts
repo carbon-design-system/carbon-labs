@@ -6,6 +6,7 @@
  */
 
 import type React from 'react';
+import type { Weight } from '@carbon-labs/motion-icons-core/engine/weight';
 import type {
   ActionOptions,
   ActionThen,
@@ -86,8 +87,10 @@ export interface AnimatedIconProps extends SvgPassThroughProps {
    * icons are forwardRef components, so `ref` works the same.
    */
   ref?: React.Ref<MotionIconHandle>;
-  /** The icon's size in px: one of Carbon's icon sizes. Default 32. */
-  size?: 16 | 20 | 24 | 32;
+  /** The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight="pictogram"`). Default 32. */
+  size?: 16 | 20 | 24 | 32 | 48 | 64 | 80;
+  /** The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about its centerline; the motion is the same. */
+  weight?: Weight;
   /**
    * When false, renders the icon still (toggles draw Carbon's own art, the
    * same DOM as @carbon/icons-react, from @carbon/icons descriptors) and runs

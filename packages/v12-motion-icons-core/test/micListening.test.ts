@@ -8,8 +8,9 @@
 /**
  * MicrophoneListeningToggle on the engine: the microphone leaves before the
  * pills arrive, the pills land on their still pose, follow a live level
- * (rising faster than they fall, still in silence), run nothing with no level,
- * and hold still under reduced motion.
+ * (rising faster than they fall, a quiet voice already well up, a crest
+ * running through them left to right, still in silence), run nothing with
+ * no level, and hold still under reduced motion.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -59,15 +60,19 @@ function mount(initial: 'off' | 'listening' = 'off') {
 
 const d = (s: Shapes, k: string) =>
   String((s as Record<string, { d?: string }>)[k]?.d ?? '');
-/** The pills' height: the span of the y their path's moves and arcs end on (the outer edge). */
-function height(s: Shapes): number {
-  const path = d(s, 'pills');
+/** The y span of the moves and arcs a path ends on (its edge). */
+function span(path: string): number {
   const ys = [
     ...path.matchAll(/M-?[\d.]+ (-?[\d.]+)/g),
     ...path.matchAll(/A[\d.]+ [\d.]+ 0 0 [01] -?[\d.]+ (-?[\d.]+)/g),
   ].map((m) => Number(m[1]));
   return ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
 }
+/** The pills' height (the tallest). */
+const height = (s: Shapes) => span(d(s, 'pills'));
+/** Each pill's height, left to right. */
+const heights = (s: Shapes) =>
+  d(s, 'pills').split(/(?=M)/).filter(Boolean).map(span);
 
 describe('followLevel', () => {
   it('rises faster than it falls, and stays in 0 to 1', () => {
@@ -77,6 +82,18 @@ describe('followLevel', () => {
     expect(followLevel(0, 5, 10)).toBeCloseTo(1, 6);
     expect(followLevel(0.5, Number.NaN, 10)).toBeCloseTo(0, 6);
     expect(followLevel(0.4, 0.4, 0.1)).toBe(0.4);
+  });
+
+  it('follows a syllable: most of the way up in 40ms, and down in 80ms', () => {
+    // A time constant each: 1 - 1/e of the way.
+    expect(followLevel(0, 1, 0.04)).toBeCloseTo(1 - Math.exp(-1), 3);
+    expect(1 - followLevel(1, 0, 0.08)).toBeCloseTo(1 - Math.exp(-1), 3);
+    // Three frames in, a rise is past seven tenths.
+    let v = 0;
+    for (let i = 0; i < 3; i++) {
+      v = followLevel(v, 1, 1 / 60);
+    }
+    expect(v).toBeGreaterThan(0.7);
   });
 });
 
@@ -94,15 +111,71 @@ describe('MicrophoneListeningToggle', () => {
     ctl.destroy();
   });
 
-  it('lands on its still pose at the end of the change: three outlined pills', async () => {
+  it('rests 10 tall, all three pills', () => {
+    const still = JSON.parse(mount().rest(1)) as Shapes;
+    expect(heights(still)).toEqual([10, 10, 10]);
+  });
+
+  it('at rest the pill ends land on whole pixels at 2x at every size: 10 tall at 16', () => {
+    const ends = (size: number) =>
+      [
+        ...d(SPEC.geo({ h: 0, p: 1, e: 0 }, size), 'pills').matchAll(
+          /M-?[\d.]+ (-?[\d.]+)|A[\d.]+ [\d.]+ 0 0 [01] -?[\d.]+ (-?[\d.]+)/g
+        ),
+      ].map((m) => Number(m[1] ?? m[2]));
+    for (const size of [16, 20, 24, 32]) {
+      const ys = ends(size);
+      expect(ys.length, `@${size}`).toBeGreaterThan(0);
+      // The ends: each pill's top and bottom.
+      for (const y of [Math.min(...ys), Math.max(...ys)]) {
+        const device = ((y * size) / 32) * 2;
+        expect(
+          Math.abs(device - Math.round(device)),
+          `@${size} y ${y}`
+        ).toBeLessThan(1e-3);
+      }
+      // Within half a pixel of 10 tall.
+      const tall = Math.max(...ys) - Math.min(...ys);
+      expect(Math.abs(tall - 10) * (size / 32), `@${size}`).toBeLessThanOrEqual(
+        0.5 + 1e-6
+      );
+    }
+    expect(heights(SPEC.geo({ h: 0, p: 1, e: 0 }, 16))).toEqual([10, 10, 10]);
+  });
+
+  it('a level reaches from 10 to 30 tall: speech near the top, full by 0.4', async () => {
+    const top = async (level: number) => {
+      const { ctl, frames } = mount();
+      ctl.setLevel(level);
+      ctl.setMoving(true);
+      ctl.setState('listening');
+      const seen = await frames(CHANGE + RAMP + CYCLE * 2);
+      ctl.destroy();
+      return Math.max(...seen.slice(-Math.round(CYCLE / FRAME)).map(height));
+    };
+    const [quiet, speech, raised, loud] = [
+      await top(0.15),
+      await top(0.3),
+      await top(0.4),
+      await top(1),
+    ];
+    expect(loud).toBeCloseTo(30, 1);
+    expect(raised).toBeCloseTo(30, 1);
+    // Speech peaks near the top: 27 of 30 or more.
+    expect(speech).toBeGreaterThan(27);
+    expect(speech).toBeLessThan(raised);
+    expect(quiet).toBeLessThan(speech - 3);
+  });
+
+  it('lands on its still pose at the end of the change: three solid pills', async () => {
     const { ctl, clock, rest } = mount();
     ctl.setMoving(true);
     ctl.setState('listening');
     clock.advance(CHANGE);
     await Promise.resolve();
     expect(JSON.stringify(ctl.shapes())).toBe(rest(1));
-    // Each pill an outline: an outer and an inner edge.
-    expect(d(ctl.shapes(), 'pills').match(/M/g)).toHaveLength(6);
+    // Each pill solid: one edge each.
+    expect(d(ctl.shapes(), 'pills').match(/M/g)).toHaveLength(3);
     ctl.destroy();
   });
 
@@ -125,12 +198,51 @@ describe('MicrophoneListeningToggle', () => {
     const loud = (await frames(CHANGE + RAMP + 100)).at(-1)!;
     const still = JSON.parse(rest(1)) as Shapes;
     expect(height(loud)).toBeGreaterThan(height(still) + 8);
-    expect(height(loud)).toBeLessThanOrEqual(26 + 1e-6);
+    expect(height(loud)).toBeLessThanOrEqual(30 + 1e-6);
     level = 0;
     const quiet = (await frames(600)).at(-1)!;
-    // Falling on moderate-01 as its time constant: within a twentieth of the range in 600ms.
-    expect(height(quiet) - height(still)).toBeLessThan(0.6);
+    // Falling on fast-01 as its time constant: within a hundredth of the range in 600ms.
+    expect(height(quiet) - height(still)).toBeLessThan(0.2);
     expect(height(quiet)).toBeGreaterThanOrEqual(height(still));
+    ctl.destroy();
+  });
+
+  it('a quiet voice already lifts the pills well up', async () => {
+    const { ctl, frames, rest } = mount();
+    ctl.setLevel(0.1);
+    ctl.setMoving(true);
+    ctl.setState('listening');
+    const seen = await frames(CHANGE + RAMP + CYCLE);
+    const still = height(JSON.parse(rest(1)) as Shapes);
+    // A tenth of the level, over a third of the way to full height at the crest.
+    const top = Math.max(...seen.slice(-Math.round(CYCLE / FRAME)).map(height));
+    expect(top - still).toBeGreaterThan((30 - still) / 3);
+    ctl.destroy();
+  });
+
+  it('a crest runs through the pills left to right', async () => {
+    const { ctl, frames } = mount();
+    ctl.setLevel(1);
+    ctl.setMoving(true);
+    ctl.setState('listening');
+    await frames(CHANGE + RAMP);
+    const cycle = await frames(CYCLE);
+    // When in the cycle each pill is tallest: left, then center, then right.
+    const peak = [0, 1, 2].map((i) => {
+      let best = 0;
+      cycle.forEach((s, t) => {
+        if (heights(s)[i] > heights(cycle[best])[i]) {
+          best = t;
+        }
+      });
+      return best;
+    });
+    const later = (a: number, b: number) =>
+      ((b - a + cycle.length) % cycle.length) / cycle.length;
+    expect(later(peak[0], peak[1])).toBeGreaterThan(0.05);
+    expect(later(peak[0], peak[1])).toBeLessThan(0.5);
+    expect(later(peak[1], peak[2])).toBeGreaterThan(0.05);
+    expect(later(peak[1], peak[2])).toBeLessThan(0.5);
     ctl.destroy();
   });
 
@@ -158,7 +270,7 @@ describe('MicrophoneListeningToggle', () => {
     const seen = await frames(300);
     // Down over a few frames, not at once.
     expect(height(seen[0])).toBeGreaterThan(height(seen.at(-1)!));
-    expect(height(seen[0])).toBeGreaterThan(12.5);
+    expect(height(seen[0])).toBeGreaterThan(10.5);
     expect(JSON.stringify(seen.at(-1))).toBe(rest(1));
     const n = painted.length;
     await frames(CYCLE);

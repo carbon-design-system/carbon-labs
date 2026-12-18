@@ -44,7 +44,7 @@ import * as KeyboardShortcutStories from './KeyboardShortcut.stories';
 > readers to announce `⌘` as "place of interest sign". `KeyboardShortcut` takes
 > the keys once (`keys={['mod', 'K']}`), shows `⌘K` on macOS and `Ctrl+K`
 > elsewhere, and names the combination in words ("Command K"). Its nearest
-> Carbon neighbour is `MenuItem.shortcut`, and `kind="plain"` matches it.
+> Carbon neighbor is `MenuItem.shortcut`, and `kind="plain"` matches it.
 
 It only **displays** a shortcut. Like `MenuItem.shortcut`, it never registers or
 listens for the keys.
@@ -67,11 +67,11 @@ and Linux words and the browser takes over straight after hydration. Pass
 `platform="mac"` or `"other"` when the server knows better, for example from the
 request's `User-Agent`.
 
-Where IBM Plex Sans has the character, the key is drawn in Plex: the arrows
-(↑ ↓ ← →), Return (↩), Home and End (↖ ↘), and every letter, digit and
-punctuation key. Plex has no ⌘ ⌥ ⌃ ⇧ ⌫ ⌦ ⎋ ⇥ ⇪ ⇞ ⇟, so on macOS those are drawn by
-the system's symbol font, the glyphs macOS shows in its own menus, and their
-weight and optical centring follow the system.
+Where IBM Plex Sans has the character, the key is drawn in Plex: the arrows (↑ ↓
+← →), Return (↩), Home and End (↖ ↘), and every letter, digit and punctuation
+key. Plex has no ⌘ ⌥ ⌃ ⇧ ⌫ ⌦ ⎋ ⇥ ⇪ ⇞ ⇟, so on macOS those are drawn by the
+system's symbol font, the glyphs macOS shows in its own menus, and their weight
+and optical centering follow the system.
 
 <Canvas of={KeyboardShortcutStories.PlatformMac} />
 <Canvas of={KeyboardShortcutStories.PlatformOther} />
@@ -95,18 +95,19 @@ weight and optical centring follow the system.
 ## On surfaces
 
 - **In a tooltip.** Inside Carbon's high-contrast popover (`Tooltip`,
-  `DefinitionTooltip`, an `IconButton`'s label), keycaps take a chip one
-  step past the popover's ground by themselves (the proposed
+  `DefinitionTooltip`, an `IconButton`'s label), keycaps take a chip one step
+  past the popover's ground by themselves (the proposed
   `keyboard-shortcut-keycap-inverse` fill, falling back to
   `$background-inverse-hover`) and a `$text-inverse` label. `kind="plain"`
-  inherits the popover's text colour. Nothing to set.
+  inherits the popover's text color. Nothing to set.
 
 <Canvas of={KeyboardShortcutStories.InIconButtonTooltip} />
 
 - **On a Tile or any other layer.** A keycap's fill is the contextual `$layer`,
-  so directly on a `Tile` it is the tile's own colour and the key shape
-  disappears, leaving the legend. Put the content in a `<Layer>` inside the tile, as Carbon does for
-  any control on a layer; or use `kind="plain"` where a keycap is not wanted.
+  so directly on a `Tile` it is the tile's own color and the key shape
+  disappears, leaving the legend. Put the content in a `<Layer>` inside the
+  tile, as Carbon does for any control on a layer; or use `kind="plain"` where a
+  keycap is not wanted.
 
 <Canvas of={KeyboardShortcutStories.OnTileWithLayer} />
 

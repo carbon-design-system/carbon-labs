@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@carbon-labs/react-button';
 import type { ReactNode } from 'react';
 import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
@@ -68,7 +68,10 @@ const row = {
   flexWrap: 'wrap' as const,
 };
 
-const SECTIONS: { title: string; body: ReactNode }[] = [
+type Item = { title: string; body: ReactNode };
+
+/** Three bodies of different lengths: the longer one travels farther, so it takes a longer step. */
+const SECTIONS: Item[] = [
   {
     title: 'Summary',
     body: <p>A short note: the body travels a little, on a quick step.</p>,
@@ -108,6 +111,28 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
     ),
   },
 ];
+
+/** Two answers, one open at a time. */
+const ANSWERS: Item[] = [
+  {
+    title: 'Billing',
+    body: <p>Invoices go to the owner on the first of each month.</p>,
+  },
+  {
+    title: 'Access',
+    body: (
+      <p>Members see the project. Only the owner can change who is in it.</p>
+    ),
+  },
+];
+
+/** Four one-line steps, for opening and shutting together. */
+const STEPS: Item[] = [
+  ['Install', 'Add the package to the project.'],
+  ['Configure', 'Set the density and corners once, at the top.'],
+  ['Run', 'Start the dev server and open the page.'],
+  ['Deploy', 'Build, then publish the output.'],
+].map(([title = '', line = '']) => ({ title, body: <p>{line}</p> }));
 
 /** One section: a heading button and the body it discloses. */
 function Section({
@@ -166,32 +191,44 @@ interface SectionsProps {
   mode?: 'multiple' | 'single';
   /** Show the expand all and collapse all buttons. */
   all?: boolean;
+  /** The sections; default the three of different lengths. */
+  items?: Item[];
+  /** Which are open to begin with. */
+  initial?: number[];
 }
 
-/** Three sections under one root: what changes in one commit moves as one motion. */
-function Sections({ mode = 'multiple', all = false }: SectionsProps) {
+/** Sections under one root: what changes in one commit moves as one motion. */
+function Sections({
+  mode = 'multiple',
+  all = false,
+  items = SECTIONS,
+  initial = [],
+}: SectionsProps) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   const moves = useDisclosureMoves(root);
-  const [open, setOpen] = useState<boolean[]>(() => SECTIONS.map(() => false));
+  const uid = useId();
+  const [open, setOpen] = useState<boolean[]>(() =>
+    items.map((_, i) => initial.includes(i))
+  );
   const toggle = (i: number) =>
     setOpen((prev) =>
       prev.map((o, j) => (j === i ? !o : mode === 'single' ? false : o))
     );
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 480 }}>
+    <div style={{ display: 'grid', gap: 12, maxWidth: 420 }}>
       {all && (
         <div style={row}>
           <Button
             size="sm"
             variant="outlined"
-            onClick={() => setOpen(SECTIONS.map(() => true))}>
+            onClick={() => setOpen(items.map(() => true))}>
             Expand all
           </Button>
           <Button
             size="sm"
             variant="outlined"
-            onClick={() => setOpen(SECTIONS.map(() => false))}>
+            onClick={() => setOpen(items.map(() => false))}>
             Collapse all
           </Button>
         </div>
@@ -199,10 +236,10 @@ function Sections({ mode = 'multiple', all = false }: SectionsProps) {
       <div
         ref={root}
         style={{ borderBlockStart: '1px solid var(--cds-border-subtle)' }}>
-        {SECTIONS.map((s, i) => (
+        {items.map((s, i) => (
           <Section
             key={s.title}
-            id={`disclosure-story-${mode}-${all ? 'all' : 'one'}-${i}`}
+            id={`${uid}-${i}`}
             title={s.title}
             open={open[i] ?? false}
             onToggle={() => toggle(i)}
@@ -223,19 +260,23 @@ function Sections({ mode = 'multiple', all = false }: SectionsProps) {
  */
 export const Default = {
   args: { mode: 'multiple' },
-  render: (args: SectionsProps) => <Sections {...args} />,
+  render: (args: SectionsProps) => <Sections {...args} initial={[1]} />,
 };
 
 /** One open at a time: opening one shuts the other, as one motion on standard-productive. */
 export const Swap = {
   args: { mode: 'single' },
-  render: (args: SectionsProps) => <Sections {...args} />,
+  render: (args: SectionsProps) => (
+    <Sections {...args} items={ANSWERS} initial={[0]} />
+  ),
 };
 
 /** Expand all and collapse all: every body is one motion, never slower than moderate-02 (220ms), shutting a step faster. */
 export const ExpandAll = {
   args: { mode: 'multiple' },
-  render: (args: SectionsProps) => <Sections {...args} all />,
+  render: (args: SectionsProps) => (
+    <Sections {...args} items={STEPS} initial={[0, 1, 2, 3]} all />
+  ),
 };
 
 /** A row's place in a list: it opens as the row arrives, and shuts as it leaves. */

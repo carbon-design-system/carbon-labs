@@ -5,27 +5,23 @@ import * as ProgressIndicatorStories from './ProgressIndicator.stories.tsx';
 
 # ProgressIndicator
 
-A task's steps on a line, drawn as line tabs. Its props are Carbon's
-`ProgressIndicator` and `ProgressStep`, plus `reach` from `useProgressReach`.
-Each step has an icon, a label and an optional secondary label. The current step
-carries a bar on the line, and a fill runs over the complete steps.
-`ProgressIndicatorSkeleton` draws it loading.
+A task's steps on a line, each with an icon and a label. A bar marks the current
+step and glides to the next as the line fills.
 
 <Canvas of={ProgressIndicatorStories.Flow} />
 
+## Parts
+
+- `ProgressIndicator` and `ProgressStep` take Carbon's props. Each step has an
+  optional secondary label.
+- `ProgressIndicatorSkeleton` stands in while it loads.
+
 ## Motion
 
-- **Bar:** the selection's bar glides to the current step by travel, its leading
-  edge ahead by a stretch that scales with the track.
-- **Reach:** a press that will move the bar, on a step or on Back and Next
-  through `useProgressReach`, leans it toward that step. A press let go
-  elsewhere reaches back.
-- **Line:** one fill to the current step, on the bar's clock, so the two land
-  together. Without a bar move, on its own travel's duration.
-- **Icons:** each step's icon changes to its new state in place.
-- **Rollover:** a step you can choose takes the press shrink.
-- **Layout:** a resize or a change of direction places the bar and the line at
-  once.
+- **Bar:** the bar glides to the current step, and the line fills with it.
+- **Reach:** a press that will move the bar leans it toward that step.
+  `useProgressReach` lets Back and Next do this, through the `reach` prop.
+- **Icons:** each step's icon changes state in place.
 
 <Canvas of={ProgressIndicatorStories.Vertical} />
 
@@ -33,8 +29,7 @@ carries a bar on the line, and a fill runs over the complete steps.
 
 ## Reduced motion
 
-No travel and no reach: the bar fades across to the new step. The line and the
-icons are there at once.
+The bar fades across to the new step. The line and icons change at once.
 
 ## Props
 

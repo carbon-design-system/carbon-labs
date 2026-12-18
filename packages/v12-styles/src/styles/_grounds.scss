@@ -7,10 +7,11 @@
 
 @use 'ground';
 
-// The page's grounds (styles/_ground.scss), written once for the whole page.
-// It switches the grounds on in the v12 themes (`--cds-ground-on`) and
-// publishes their bases; white, g10, g90 and g100 publish none. Without this
-// sheet no ground applies and every fill keeps its fixed value.
+// The page's grounds (styles/_ground.scss), written once for the whole page:
+// KitDefaults imports this stylesheet, as it does the brand's. It switches the
+// grounds on in the v12 themes (`--cds-ground-on`) and publishes their bases;
+// white, g10, g90 and g100 publish none. Without this sheet no ground applies
+// and every fill keeps its fixed value.
 
 // Which themes a ground applies in (`ground.v12`): each theme scope says
 // whether it is a v12 one, and what's inside inherits the nearest's. The v11
@@ -30,11 +31,25 @@
 }
 
 // What's in a second-level layer sits on the first layer, and what's in a
-// third on the second; a zone itself, the first level, is the page.
+// third on the second; a zone itself, the first level, is the page. Its off
+// toggle takes the step for that ground (the fallback without relative color;
+// with it, the strong step off the ground).
+.cds--layer-one {
+  @include ground.v12 {
+    --cds-toggle-off: var(--cds-toggle-off-page);
+  }
+}
+
 .cds--layer-two {
   @include ground.ground(var(--cds-layer-01), $paint: false);
+  @include ground.v12 {
+    --cds-toggle-off: var(--cds-toggle-off-01);
+  }
 }
 
 .cds--layer-three {
   @include ground.ground(var(--cds-layer-02), $paint: false);
+  @include ground.v12 {
+    --cds-toggle-off: var(--cds-toggle-off-02);
+  }
 }

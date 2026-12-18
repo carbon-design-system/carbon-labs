@@ -7,6 +7,8 @@
 
 @use '@carbon/react/scss/theme';
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
+@use '@carbon-labs/v12-styles/scss/corners';
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
 
 /* Popover (Popover.tsx): the floating surface. The frame (`data-snap-frame`)
@@ -29,12 +31,15 @@
 .cds-popover {
   @include surface.fields-on-surface;
 
-  // @carbon-explore radius-over — A surface over the page: popover, toggletip, notifications panel, chat shell. TBD
-  --cds-popover-radius: 16px;
+  /* Anchored to its trigger, as a menu is: the ladder's `in` step (8px). */
+  --cds-popover-radius: #{corners.$in};
   /* The floating standard: every variant, the toggletip and the menus' frame, in its theme.
      Only Carbon's `backgroundToken="background"` asks for another fill. */
   --cds-popover-fill: var(--cds-surface, #{theme.$layer});
   --cds-popover-edge: var(--cds-surface-divider, #{theme.$border-subtle-01});
+  /* Its frame paints the fill; what's in it, a toggletip's content too, steps off it
+     (styles/_ground.scss). */
+  @include ground.ground(var(--cds-popover-fill), $paint: false);
 
   /* Placed by the component (client px, whole device px). */
   position: fixed;
@@ -82,7 +87,6 @@
 .cds-popover__frame {
   position: absolute;
   z-index: -1;
-  // @carbon-explore radius-over — A surface over the page: popover, toggletip, notifications panel, chat shell. TBD
   border-radius: var(--cds-popover-radius);
   background: var(--cds-popover-fill);
   // @carbon-explore floating-hairline — A floating surface (a menu, a popover, a modal, a panel) stands on its fill and a 1px hairline, with no cast shadow unless one is asked for. TBD
@@ -97,6 +101,9 @@
 .cds-popover__content {
   position: relative;
   display: block;
+
+  /* A divider in it is the line step off the fill (styles/_ground.scss); the frame's edge keeps its own. */
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
 }
 
 /* A tab tip: the corner it shares with its trigger is square. */

@@ -3,6 +3,53 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.14.0...%40carbon-labs%2Freact-icon-motion%400.15.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
+# [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.13.0...%40carbon-labs%2Freact-icon-motion%400.14.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
+# [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.12.0...%40carbon-labs%2Freact-icon-motion%400.13.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the foundations, fields, popovers and menus, and the controls and lists ([#1589](https://github.com/carbon-design-system/carbon-labs/issues/1589)) ([dcf95c2](https://github.com/carbon-design-system/carbon-labs/commit/dcf95c2e99d1cf9a6a6bf734d41ffe13b5b6286e))
+
+
+# [0.12.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.11.0...%40carbon-labs%2Freact-icon-motion%400.12.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
+# [0.11.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.10.0...%40carbon-labs%2Freact-icon-motion%400.11.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
+# [0.10.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.9.0...%40carbon-labs%2Freact-icon-motion%400.10.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
 # [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.8.0...%40carbon-labs%2Freact-icon-motion%400.9.0) (2026-11-13)
 
 **Note:** Version bump only for package @carbon-labs/react-icon-motion

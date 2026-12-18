@@ -82,8 +82,8 @@ export function ExplorationsPanel() {
         <section key={group.kind}>
           <Heading>{group.heading}</Heading>
           <List>
-            {group.marks.map((mark) => (
-              <li key={`${mark.file}:${mark.line}`}>
+            {group.marks.map((mark, i) => (
+              <li key={`${mark.file}:${i}`}>
                 <MarkText text={mark.text} />
                 <Place>{markPlace(mark)}</Place>
               </li>

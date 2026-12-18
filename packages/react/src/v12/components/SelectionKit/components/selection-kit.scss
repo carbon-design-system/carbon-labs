@@ -9,6 +9,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/corners';
 @use './selector-glow' as *;
 @use './selection-landing' as *;
@@ -25,7 +26,7 @@
  * the kit's quiet surface (`--cds-surface`, styles/_surface.scss: the side
  * nav's panel fill), fill only; its hairline (`--cds-surface-rule`) is
  * opt-in, `outline`. In a <Layer>, `$layer`; a switcher on a raised surface, a
- * step off its fill (`_track.scss`). The variants colour the selector:
+ * step off its fill (`_track.scss`). The variants color the selector:
  *
  *   inverse   (default) selector `$layer-selected-inverse` — v11's
  *             default look, and the Figma's
@@ -145,10 +146,11 @@ $sel: --cds-motion-selection;
   user-select: none;
 }
 
-/* A content switcher's track is the family's (`_track.scss`): on a raised surface, one step off
-   its fill, as the page's track is off the page; without it, the surface's own colour. */
+/* A content switcher's track is the family's (`_track.scss`): the quiet step off the ground it sits
+   on (the page, a card, a modal, a workspace, a zone), so it reads the same on each. Without relative
+   color, the fixed track: on a raised surface one step off its fill, else the surface's own color. */
 .sel.cs {
-  --sel-surface: #{track.$surface};
+  @include track.on-ground(track.$surface);
 }
 
 /* Inside a Carbon <Layer> (or a surface that steps the layers, as the
@@ -159,9 +161,9 @@ $sel: --cds-motion-selection;
 }
 
 /* A raised surface inside a <Layer> (a side panel or a popover in a layered shell) still steps
-   off its own fill: the layer's token there is the surface's colour. */
+   off its own fill: the layer's token there is the surface's color. */
 #{track.$layer-scopes} .sel.cs {
-  --sel-surface: #{track.$in-layer};
+  @include track.on-ground(track.$in-layer);
 }
 
 /* `outline`: the quiet surface's hairline round the track (the side nav's,
@@ -229,6 +231,13 @@ $sel: --cds-motion-selection;
   );
 }
 
+/* A content switcher's tonal selector, the selected tint: with relative color, the standard step
+   off its track (the ground the track publishes, `_track.scss`), re-hued as the track is, so it
+   stays 1.1:1 or more off the track on every ground. The fixed `$layer-selected` is its fallback. */
+.sel.cs.sel--tonal {
+  @include track.tonal-on-ground;
+}
+
 .sel--outlined {
   /* One step up from the track, in elevation: the quiet surface's lift
      (`--cds-surface-lift`, styles/_surface.scss), as the track is the quiet
@@ -248,6 +257,19 @@ $sel: --cds-motion-selection;
    tonal. */
 .sel--outlined.sel--outline-led {
   --sel-selector: color-mix(in srgb, var(--sel-track) 50%, var(--sel-raised));
+}
+
+/* A content switcher's outlined selector, the raised element on its track: with relative color, a
+   lift off the track (the ground the track publishes, `_track.scss`), lighter on both themes. The
+   outline-led fill (the default) is the quiet lift, the full fill the standard one, so either stays
+   1.1:1 or more off the track; its hairline is the line step off its own fill. The fixed fills and
+   hairline above are the fallback. */
+.sel.cs.sel--outlined {
+  @include track.outlined-on-ground;
+}
+
+.sel.cs.sel--outlined.sel--outline-led {
+  @include track.outline-led-on-ground;
 }
 
 .sel--xs {
@@ -322,7 +344,7 @@ $sel: --cds-motion-selection;
 
 /* Ghost (ghost.ts): for a list inside something that already frames it — a card, a side panel,
    a tearsheet column, a settings section. No track and no inset round the rows: the first row's
-   edge is the list's. The variant still colours the selector. */
+   edge is the list's. The variant still colors the selector. */
 /* Rows sit 2px apart (the kit's gap, so a hover never touches the selector) with a 4px corner
    (`rounded`), a pill (`full`, half the row) or none (`square`), as TreeView's always have. The
    row's height is the inset list's (the control size less its inset), so a ghost and an inset
@@ -339,6 +361,13 @@ $sel: --cds-motion-selection;
   padding: 0;
   border-radius: 0;
   background: transparent;
+}
+
+/* A ghost switcher paints no track, so it publishes none: what's in it stands on the ground round it. */
+.sel.cs.sel--ghost {
+  @include ground.v12 {
+    --cds-ground: inherit;
+  }
 }
 
 .sel.sel--ghost.sel--full {
@@ -438,7 +467,8 @@ $sel: --cds-motion-selection;
    high-contrast). It steps down from `$border-strong` in every theme — white
    #c6c6c6, g100 #525252 — where
    `$border-subtle-selected-01` only softened the light themes. The outlined
-   hairline is `$border-subtle-01` (above). */
+   hairline is `$border-subtle-01` (above); on a track that is a ground, the
+   line step off the selector's own fill (`_track.scss`). */
 .sel--contour.sel--tonal {
   --sel-outline: oklch(
     from #{theme.$border-tile-01} l var(--tonal-c, c) var(--tonal-h, h)
@@ -1072,8 +1102,8 @@ $sel: --cds-motion-selection;
 /* The snap's container model (motion-core snap: the
    container scales from a point by the cursor):
    the surface draws nothing itself. Its first child, the frame
-   (`.sel__tip-frame`, `SNAP_FRAME`), is the container — the inverse fill and
-   the radius — and grows from the cursor as true geometry while the surface
+   (`.sel__tip-frame`, `SNAP_FRAME`), is the container — the fill and the
+   radius — and grows from the cursor as true geometry while the surface
    clips to it; the text (`.sel__tip-text`, the surface's other child) never
    scales, it only translates on one axis (or holds still, `content:
    'mask'`). `isolation` keeps the frame's `z-index: -1` inside the surface. */
@@ -1082,6 +1112,10 @@ $sel: --cds-motion-selection;
 
   position: absolute;
   z-index: 2;
+  /* createTooltip writes `left` in px in either direction: from the inline
+     start, right to left, the box would hold at the right edge. */
+  /* stylelint-disable-next-line csstools/use-logical -- the script places it in px from the left */
+  left: 0;
   box-sizing: border-box;
   /* A label: 2px block, 8px inline. The inline padding is the field inset
      rule's for its height (8 · 12 · 14 · 16px at
@@ -1097,13 +1131,14 @@ $sel: --cds-motion-selection;
      checkbox's box stays a 2px mark. Every tooltip: the label, a description, a
      definition, the content switcher's and the toolbar's. */
   border-radius: corners.$small;
-  color: theme.$text-inverse;
+  /* The toggletip's colors: the tooltip is a zone in the opposite theme
+     (tipTheme.ts), so this is that theme's text. */
+  color: theme.$text-primary;
   inline-size: max-content;
   /* createTooltip places the box's top-left (the side, the alignment and the
      4px gap, `$spacing-02`, are all in its arithmetic), so nothing here offsets it. Its width
      is its content's, wherever it is placed. */
   inset-block-start: 0;
-  inset-inline-start: 0;
   isolation: isolate;
   pointer-events: none;
   /* The drift (createTooltip): a `translate` that follows the cursor over the
@@ -1133,28 +1168,36 @@ $sel: --cds-motion-selection;
   }
 }
 
+/* The zone's class paints the page's background on its element: the tooltip
+   paints only its frame. */
+.sel__tip[class*='cds--'] {
+  background: transparent;
+}
+
 /* The container: behind the text, the surface's whole box at rest; the snap
-   moves its insets (never a scale, so the radius stays 4px on every frame). */
+   moves its insets (never a scale, so the radius stays 4px on every frame).
+   Its fill is the toggletip's: the floating surface in the opposite theme. */
 .sel__tip-frame {
   position: absolute;
   z-index: -1;
   box-sizing: border-box;
   border-radius: inherit;
-  background: theme.$background-inverse;
+  background: var(--cds-surface, #{theme.$layer});
   inset: 0;
 }
 
 /* The outlined surface (`outline`): a hairline in the page's subtle border
-   colour on the container, inside its box — it grows with the frame as
+   color on the container, inside its box — it grows with the frame as
    geometry, so it stays 1px on every frame. Off by default. */
 .sel__tip--outline > .sel__tip-frame {
-  /* The hairline is the INVERSE surface's own: one gray step from its fill
-     toward its text (white theme #393939 → ~#525252; g100 #f4f4f4 →
-     ~#e0e0e0), as the opposite theme's `$border-subtle` sits on its layer.
-     The page's `$border-subtle` here would draw a near-white ring round a
-     dark tooltip. */
+  /* The hairline is the tooltip's own theme's: one gray step from its fill
+     toward its text, as that theme's `$border-subtle` sits on its layer. */
   border: 1px solid
-    color-mix(in srgb, #{theme.$background-inverse} 88%, #{theme.$text-inverse});
+    color-mix(
+      in srgb,
+      var(--cds-surface, #{theme.$layer}) 88%,
+      #{theme.$text-primary}
+    );
 }
 
 /* The content: a block, so it can translate (an inline box can't). */
@@ -1171,14 +1214,14 @@ $sel: --cds-motion-selection;
 
 /* Open, a fixed tooltip is a manual popover in the top layer (createTooltip):
    above every stacking context round its trigger. The UA's popover box —
-   centred, bordered, Canvas-filled, scrolling — is undone; the frame is the
+   centered, bordered, Canvas-filled, scrolling — is undone; the frame is the
    container. */
 .sel__tip--fixed[popover] {
   overflow: visible;
   border: 0;
   margin: 0;
   background: transparent;
-  color: theme.$text-inverse;
+  color: theme.$text-primary;
   inset: 0 auto auto 0;
 }
 

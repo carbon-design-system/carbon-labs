@@ -86,6 +86,7 @@ export {
   SkeletonReveal,
   SkeletonRun,
   SkeletonText,
+  SkeletonWave,
   structureSlot,
   structureTiming,
   useSkeletonBlocks,
@@ -94,6 +95,7 @@ export {
 } from './components/skeleton/index';
 export type { CountClock } from './components/CountPill';
 export type { RevealPhase } from './components/skeleton/SkeletonReveal';
+export type { SkeletonWaveProps } from './components/skeleton/SkeletonWave';
 export { SkeletonBar } from './components/skeleton/Skeleton';
 export type { StructureEntry } from './components/skeleton/StructureReveal';
 export {

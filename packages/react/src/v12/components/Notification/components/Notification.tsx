@@ -965,7 +965,7 @@ interface CommonProps extends Omit<
   title?: string;
   subtitle?: ReactNode;
   lowContrast?: boolean;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** The selection family's style — `outlined` | `inverse` | `tonal`. Wins over `lowContrast`. */
   variant?: NotificationVariant;
   statusIconDescription?: string;

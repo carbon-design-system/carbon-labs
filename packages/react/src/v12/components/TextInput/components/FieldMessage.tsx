@@ -7,8 +7,7 @@
 
 /** @jsxRuntime automatic */
 
-import { useState, type ReactNode } from 'react';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import type { ReactNode } from 'react';
 import { hasText, type FieldStatus } from '@carbon-labs/v12-motion';
 import './field.scss';
 
@@ -26,14 +25,12 @@ import './field.scss';
  *             overflow only. `placement="flow"`: in the layout, outside that
  *             rhythm (no room with no text in any state); `inline` beside the
  *             field (v11's inline TextInput).
- *   swap      the three faces share one cell, swapped in place, out then in
- *             (the kit's content swap, not a crossfade): the
- *             face leaving fades on fast-01, then the new one fades in where
- *             it is, nothing slides. With nothing showing before (no helper),
- *             the new face comes in at once. An error fades in on moderate-02
- *             (it settles in with the field's border).
- *   reduced   at once: the new words replace the old on one frame, from the
- *             motion level (`MotionProvider`) or the system setting.
+ *   swap      the three faces share one cell and change by a hard cut: the
+ *             new words replace the old on one frame, nothing fades or
+ *             slides. The status mark's snap carries the change's motion;
+ *             the words are there to be read at once, and a field that
+ *             validates as you type changes them often.
+ *   reduced   the same cut: there is no motion to remove.
  *   a11y      only the shown face is visible to assistive tech (the others
  *             are `visibility: hidden` once faded); the ids are v11's so the
  *             control's `aria-describedby` / `aria-errormessage` point at it.
@@ -79,13 +76,6 @@ export function FieldMessage({
     ['error', invalidText, invalidId],
   ];
   const any = faces.some(([, t]) => hasText(t));
-  // The status shown before this one: when it had text, the new face waits for it to leave.
-  const [swap, setSwap] = useState({ status, from: status });
-  if (swap.status !== status) setSwap({ status, from: swap.status });
-  const leaving =
-    swap.from !== status &&
-    faces.some(([f, t]) => f === swap.from && hasText(t));
-  const reduced = usePrefersReducedMotion();
   return (
     <div
       className={[
@@ -99,8 +89,6 @@ export function FieldMessage({
         .filter(Boolean)
         .join(' ')}
       data-status={status}
-      data-swap={leaving || undefined}
-      data-reduced={reduced || undefined}
       data-empty={any ? undefined : ''}
       aria-hidden={any ? undefined : true}>
       {faces.map(([s, text, id]) =>

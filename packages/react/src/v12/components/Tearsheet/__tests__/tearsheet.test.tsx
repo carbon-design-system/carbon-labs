@@ -19,6 +19,7 @@ import {
   TEARSHEET_MOTION,
   tearsheetContentClock,
   tearsheetExitProfile,
+  tearsheetPlayedClock,
   tearsheetProfileOn,
   tearsheetSnapProfile,
 } from '../components/Tearsheet';
@@ -80,40 +81,54 @@ describe('tearsheetSnapProfile', () => {
 });
 
 describe('tearsheetProfileOn', () => {
-  it('a step shorter in and two shorter out than the travel steps, each axis by the same share', () => {
-    // 1440 × 900 page: the wide sheet 1312 × 852, the narrow 640 × 852 (852px of travel: moderate-03).
-    for (const w of [1312, 640]) {
-      const el = sheet(w, 852);
-      const origin = { x: w / 2, y: 852 };
-      const axial = snapProfileOn(tearsheetSnapProfile(), el, origin);
+  it('on the page cap: moderate-03 in and moderate-02 out however tall, each axis by the same share', () => {
+    // 1440 × 900 page: the wide sheet 1312 × 852, the narrow 640 × 852; and a taller page, 952.
+    for (const [w, h] of [
+      [1312, 852],
+      [640, 852],
+      [1312, 952],
+    ]) {
+      const el = sheet(w, h);
+      const origin = { x: w / 2, y: h };
+      const uncapped = snapProfileOn(
+        { ...tearsheetSnapProfile(), page: false },
+        el,
+        origin
+      );
       const p = tearsheetProfileOn(tearsheetSnapProfile(), el, origin);
-      expect(axial.in).toBe('moderate-03');
-      expect(axial.out).toBe('moderate-02');
-      expect(p.in).toBe('moderate-02');
-      expect(p.out).toBe('fast-02');
-      expect(snapClocks(p, 'in').ms).toBe(220);
-      expect(snapClocks(p, 'out').ms).toBe(120);
+      expect(p.in).toBe('moderate-03');
+      expect(p.out).toBe('moderate-02');
+      expect(snapClocks(p, 'in').ms).toBe(300);
+      expect(snapClocks(p, 'out').ms).toBe(220);
       // The width still leads, done at the same share.
       expect(Number(p.inX) / Number(p.inY)).toBeCloseTo(
-        Number(axial.inX) / Number(axial.inY),
+        Number(uncapped.inX) / Number(uncapped.inY),
         6
       );
-      // Played as it is: the snap doesn't time it again.
-      expect(snapProfileOn(p, el, origin)).toBe(p);
     }
-    // A taller page (over 900px of travel: slow-01): 300ms in, 160ms out.
-    const tall = tearsheetProfileOn(tearsheetSnapProfile(), sheet(1312, 952), {
-      x: 656,
-      y: 952,
-    });
-    expect([snapClocks(tall, 'in').ms, snapClocks(tall, 'out').ms]).toEqual([
-      300, 160,
-    ]);
   });
 
   it('with no element, the profile as it is', () => {
     const p = tearsheetSnapProfile();
     expect(tearsheetProfileOn(p, null)).toBe(p);
+  });
+
+  it('the dim clears on the clock the snap plays, in and out', () => {
+    // The snap's page cap: 300 in, 220 out, however tall the page.
+    for (const [h, inMs, outMs] of [
+      [852, 300, 220],
+      [952, 300, 220],
+    ]) {
+      const el = sheet(1312, h);
+      const origin = { x: 656, y: h };
+      const p = tearsheetProfileOn(tearsheetSnapProfile(), el, origin);
+      const played = snapProfileOn(p, el, origin);
+      expect(tearsheetPlayedClock(p, el, origin, 'in').ms).toBe(inMs);
+      expect(tearsheetPlayedClock(p, el, origin, 'out').ms).toBe(outMs);
+      expect(tearsheetPlayedClock(p, el, origin, 'out').ms).toBe(
+        snapClocks(played, 'out').ms
+      );
+    }
   });
 });
 
@@ -121,8 +136,8 @@ describe('tearsheetContentClock', () => {
   it('sets contentIn just after the sheet’s entrance clock', () => {
     const base = tearsheetSnapProfile();
     const withClock = tearsheetContentClock(base, null, { x: 400, y: 600 });
-    // Base SNAP.surface entrance clock is moderate-01 (160ms) -> 220ms (moderate-02: the step and 60ms agree).
-    expect(withClock.contentIn).toBe(220);
+    // Just after the sheet's entrance clock: 280ms.
+    expect(withClock.contentIn).toBe(280);
   });
 });
 

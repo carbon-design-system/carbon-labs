@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-charts",
-  "version": "0.6.0",
+  "version": "0.16.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - Charts for React (v12): the chart family's shared base",
@@ -9,7 +9,19 @@
     "title": "V12 charts",
     "entries": [
       "plot.ts"
-    ]
+    ],
+    "size": {
+      "entries": {
+        "plot": {
+          "entry": "plot.ts",
+          "limitKb": 18
+        }
+      },
+      "runtime": {
+        "entry": "components/plot/runtime.ts",
+        "limitKb": 160
+      }
+    }
   },
   "license": "Apache-2.0",
   "repository": {
@@ -53,6 +65,7 @@
     "@carbon-labs/react-feedback": "workspace:*",
     "@carbon-labs/react-motion-icons": "workspace:*",
     "@carbon-labs/react-roll-text": "workspace:*",
+    "@carbon-labs/react-selection-kit": "workspace:*",
     "@carbon-labs/react-theme-zone": "workspace:*",
     "@carbon-labs/react-util": "workspace:*",
     "@carbon-labs/v12-motion": "workspace:*",
@@ -61,13 +74,25 @@
     "@ibm/telemetry-js": "^1.10.2"
   },
   "peerDependencies": {
-    "react": "^18.2.0 || ^19.0.0"
+    "echarts": "~6.1.0",
+    "react": "^18.2.0 || ^19.0.0",
+    "zrender": "~6.1.0"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    },
+    "zrender": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@carbon-labs/utilities": "0.28.0",
     "@testing-library/react": "^16.1.0",
+    "echarts": "~6.1.0",
     "esbuild": "^0.25.12",
     "jsdom": "^26.0.0",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "zrender": "~6.1.0"
   }
 }

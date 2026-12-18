@@ -60,7 +60,7 @@ import './progress-ring.scss';
  *             the spinner's gap (by size, whatever the stroke: `loaderGap`,
  *             2, 2, 2 and 3px at 16, 20, 24 and 32px): the base breaks round the
  *             arc, stopping short of each end by the gap (or, inset, the arc
- *             on its own circle inside it). The loaders' colours, as the
+ *             on its own circle inside it). The loaders' colors, as the
  *             progress bar's: neutral (`$icon-primary`, the default;
  *             `KitDefaults variant` when none is given), or
  *             `variant="hero"`: the arc in the kit's brand (`--cds-hero-loader`),
@@ -136,7 +136,7 @@ export interface ProgressRingProps {
   size?: ProgressRingSize;
   /** The line, px. Default size / 16, at most 2px (`loaderStroke`), as the Spinner's. */
   stroke?: number;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** `neutral` (default, `$icon-primary`) or `hero` (the kit's brand, IBM blue by default), as the Spinner's and the progress bar's. Not given: `KitDefaults variant`, else neutral. */
   variant?: SpinnerVariant;
   /** `active` (default), `finished` or `error`. */
@@ -521,7 +521,7 @@ export function ProgressRing({
         const cs = getComputedStyle(arc);
         const base = svg.querySelector('.cds-spinner__base');
         handoff.current = {
-          // The tail: the turn, and the dash's offset (the arc is centred on the turn, and draws on from its head).
+          // The tail: the turn, and the dash's offset (the arc is centered on the turn, and draws on from its head).
           angle:
             (Math.atan2(m.b, m.a) * 180) / Math.PI -
             ((parseFloat(cs.strokeDashoffset) || 0) * 360) / CIRC,

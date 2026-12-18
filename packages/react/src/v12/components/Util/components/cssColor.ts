@@ -9,7 +9,7 @@ import { parseColor } from '@carbon-labs/v12-motion';
 
 type RGBA = NonNullable<ReturnType<typeof parseColor>>;
 
-/** A colour as CSS writes it, to RGBA: what `parseColor` reads, and hex (a custom property keeps it as written). */
+/** A color as CSS writes it, to RGBA: what `parseColor` reads, and hex (a custom property keeps it as written). */
 export function parseCssColor(s: string): RGBA | null {
   const t = s.trim();
   const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(t)?.[1];

@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.5.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.4.0...%40carbon-labs%2Fmotion-icons-core%400.5.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the overlays, the feedback and status components and the motion icons ([#1590](https://github.com/carbon-design-system/carbon-labs/issues/1590)) ([10e9d39](https://github.com/carbon-design-system/carbon-labs/commit/10e9d39dd1795d2b8a88d0f4e3606ab2cd422168))
+
+
+# [0.4.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.3.0...%40carbon-labs%2Fmotion-icons-core%400.4.0) (2026-12-16)
+
+### Features
+
+* **v12-motion:** move to carbon-motion 0.3.0 and add the motion signal ([#1585](https://github.com/carbon-design-system/carbon-labs/issues/1585)) ([82ba357](https://github.com/carbon-design-system/carbon-labs/commit/82ba357aae452f51dba661f1febc4b627215336e))
+
+
+# [0.3.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.2.0...%40carbon-labs%2Fmotion-icons-core%400.3.0) (2026-12-09)
+
+### Features
+
+* **v12-dot-matrix:** add the DotMatrix chart ([#1569](https://github.com/carbon-design-system/carbon-labs/issues/1569)) ([5b34938](https://github.com/carbon-design-system/carbon-labs/commit/5b34938b4c3bf07b90979064eee4d99add07092b))
+
+
 # [0.2.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.1.0...%40carbon-labs%2Fmotion-icons-core%400.2.0) (2026-11-13)
 
 ### Features

@@ -11,13 +11,7 @@
 
 /* The pieces every kit field shares (FieldMessage, FieldStatusMark,
  * the label and the counter), so validation's other fields reuse them as
- * they are. Carbon tokens only; motion-core's duration and easing tokens. */
-
-$fast-01: var(--cds-motion-duration-fast-01);
-$moderate-01: var(--cds-motion-duration-moderate-01);
-$moderate-02: var(--cds-motion-duration-moderate-02);
-$standard: var(--cds-motion-easing-standard-productive);
-$entrance: var(--cds-motion-easing-entrance-productive);
+ * they are. Carbon tokens only; the mark's motion is FieldStatusMark's. */
 
 /* ── the label row ───────────────────────────────────────────────────── */
 
@@ -94,30 +88,19 @@ $entrance: var(--cds-motion-easing-entrance-productive);
   min-block-size: 0;
 }
 
-/* The faces share one cell. The shown one fades in where it is; the
-   others fade out under it, then leave the accessibility tree. */
+/* The faces share one cell. The shown one is there at once; the others are
+   hidden and out of the accessibility tree (a hard cut: FieldMessage). */
 .cds-field-message__face {
   grid-area: 1 / 1;
   min-inline-size: 0;
   opacity: 0;
   overflow-wrap: anywhere;
-  transition:
-    opacity $fast-01 $standard,
-    visibility 0s linear $fast-01;
   visibility: hidden;
 
   &[data-on] {
     opacity: 1;
-    transition:
-      opacity $moderate-01 $standard,
-      visibility 0s;
     visibility: visible;
   }
-}
-
-/* Out then in: a face replacing one that showed text waits for it to leave (fast-01). */
-.cds-field-message[data-swap] .cds-field-message__face[data-on] {
-  transition-delay: $fast-01, 0s;
 }
 
 .cds-field-message__face--none {
@@ -131,13 +114,6 @@ $entrance: var(--cds-motion-easing-entrance-productive);
 
 .cds-field-message__face--error {
   color: theme.$text-error;
-
-  /* It settles in with the border, on the same clock. */
-  &[data-on] {
-    transition:
-      opacity $moderate-02 $entrance,
-      visibility 0s;
-  }
 }
 
 .cds-field-message--disabled .cds-field-message__face {
@@ -180,17 +156,6 @@ $entrance: var(--cds-motion-easing-entrance-productive);
   [data-icon-path='inner-path'] {
     fill: c.$black-100;
     opacity: 1;
-  }
-}
-
-/* The message, under reduced motion: at once. The old words go and the new ones are there
-   on the same frame. */
-.cds-field-message[data-reduced] {
-  .cds-field-message__face,
-  .cds-field-message__face[data-on],
-  &[data-swap] .cds-field-message__face[data-on] {
-    transition-delay: 0s;
-    transition-duration: 0s;
   }
 }
 

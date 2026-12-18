@@ -69,7 +69,7 @@ describe('CodeSnippet', () => {
     expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
-  it('colours tokens, and highlight false shows plain code', () => {
+  it('colors tokens, and highlight false shows plain code', () => {
     const { container, rerender } = render(
       <CodeSnippet code="const gulp = require('gulp');" />
     );

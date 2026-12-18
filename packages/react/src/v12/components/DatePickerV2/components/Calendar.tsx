@@ -33,6 +33,7 @@ import {
   useItemRollover,
   useLatest,
   useSelectionEngine,
+  useSelectionJump,
   type SelectionMotion,
 } from '@carbon-labs/react-selection-kit';
 import { useStableCallback } from '@carbon-labs/react-util';
@@ -77,8 +78,10 @@ import { inertProps } from '@carbon-labs/react-util';
  *             today a 1px stroke on the same surface (neutral), disabled
  *             days quiet; picked, today keeps a 2px ring outside the selector
  *   marker    the kit's marker on the picked day, in the hero blue: it
- *             glides from day to day within a month (by travel, 40–160ms),
- *             arrives (grows in) on a first pick, and comes with the month
+ *             jumps from day to day within a month (the kit's jump: the old
+ *             one shrinks away, the new one comes in, on the glide's shortest
+ *             clock; reduced, it fades in place), arrives (grows in) on a
+ *             first pick, and comes with the month
  *             when the month changes — each month carries its own
  *   range     nothing travels from one end to the other. The band previews
  *             under the pointer (or the keys) in a light tint of the blue,
@@ -556,7 +559,7 @@ function MonthPage({
     reduced: reducedRef,
   });
   // A day inside a confirmed range: the blue-contrast hover of date-picker.scss, as written (`colors: 'tokens'`):
-  // matched lightness would write a grey over it, which vanishes against the band. No press, as every day:
+  // matched lightness would write a gray over it, which vanishes against the band. No press, as every day:
   // a press picks the day, and the selector arrives.
   useEffect(() => {
     const root = rootRef.current;
@@ -579,18 +582,39 @@ function MonthPage({
   /** The days painted as picked at the last placing. */
   const painted = useRef<string[]>([]);
   const pickedKey = p.dates.map(iso).join(' ');
-  useLayoutEffect(() => {
+  const mRef = useLatest(m);
+  const leavingRef = useLatest(leaving);
+  // A single pick after another jumps (the kit's jump, as the side nav's and the tree's selector
+  // does between groups): the old marker shrinks away, then the new one comes in at its day.
+  const jump = useSelectionJump({
+    root: () => rootRef.current,
+    sel: () => selRef.current,
+    motion: () => mRef.current,
+    reduced: () => reducedRef.current,
+    current: () =>
+      rootRef.current?.querySelector(`${ITEM}[aria-selected='true']`) ?? null,
+  });
+  /** `place`, for the jump's out to call when it's done (it ends after the commit that started it). */
+  const placeRef = useRef<() => void>(() => {});
+  const place = useCallback(() => {
     const sel = selRef.current;
     const root = rootRef.current;
-    if (!sel || !root || leaving) return;
+    if (!sel || !root || leavingRef.current) return;
+    const cal = latest.current;
+    const date = cal.dates[cal.markerIndex] ?? null;
+    const markerNow = date ? iso(date) : null;
+    const keyNow = cal.dates.map(iso).join(' ');
+    // A jump's out under way: the in waits for it, and plays at whatever is picked then.
+    if (cal.mode !== 'range' && jump.leaving()) return;
     const first = !mounted.current;
     mounted.current = true;
-    const wasPainted = !!markerIso && painted.current.includes(markerIso);
-    painted.current = pickedKey ? pickedKey.split(' ') : [];
-    const el = markerIso
-      ? root.querySelector<HTMLElement>(`${ITEM}[data-date="${markerIso}"]`)
+    const wasPainted = !!markerNow && painted.current.includes(markerNow);
+    painted.current = keyNow ? keyNow.split(' ') : [];
+    const el = markerNow
+      ? root.querySelector<HTMLElement>(`${ITEM}[data-date="${markerNow}"]`)
       : null;
     if (!el) {
+      jump.clear();
       if (sel.shown()) sel.hide();
       return;
     }
@@ -598,12 +622,18 @@ function MonthPage({
     // swapping in, or of the surface snapping in): simply there. A first
     // pick grows in.
     if (first || !sel.shown()) {
-      sel.show(el, { instant: first });
+      // The jump's in: the kit's arrival, from JUMP_IN_SHRINK small, on its share of the jump's clock.
+      if (jump.arriving() && !first && cal.mode !== 'range') jump.arrive(el);
+      else sel.show(el, { instant: first });
+      jump.clear();
       return;
     }
-    // Single: a pick after another glides (by travel).
-    if (p.mode !== 'range') {
-      sel.show(el);
+    jump.clear();
+    // Single: a pick after another jumps (reduced: the marker's own fade in place).
+    if (cal.mode !== 'range') {
+      if (sel.target() === el) return;
+      if (reducedRef.current) sel.show(el);
+      else jump.leave(el, () => placeRef.current());
       return;
     }
     // Range: nothing travels between the ends; an end's selector never
@@ -616,7 +646,13 @@ function MonthPage({
     }
     sel.hide();
     sel.show(el);
-  }, [markerIso, pickedKey, leaving, selRef, p.mode]);
+  }, [selRef, latest, jump, leavingRef, reducedRef]);
+  useLayoutEffect(() => {
+    placeRef.current = place;
+  }, [place]);
+  useLayoutEffect(() => {
+    place();
+  }, [markerIso, pickedKey, leaving, place, p.mode]);
 
   /* ── keys ──────────────────────────────────────────────────────────── */
 
@@ -991,7 +1027,7 @@ function EventList({ marks }: { marks: readonly ResolvedDateMark[] }) {
 
 /**
  * The band's box on one day. A day between the ends reaches half the gap
- * past each side to meet its neighbours' (`out`), or stops at a week's
+ * past each side to meet its neighbors' (`out`), or stops at a week's
  * first or last day, rounded (`edge`). An end's strip lies outside its
  * marker: from its edge to the gap's middle (`start`: after a range's
  * start, `end`: before its end). A preview's free end (`free-start`,

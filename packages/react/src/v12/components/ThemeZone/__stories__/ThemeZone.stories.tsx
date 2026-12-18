@@ -6,6 +6,8 @@
  */
 
 import React from 'react';
+import { Button } from '@carbon-labs/react-button';
+import { Tag } from '@carbon-labs/react-tag';
 import { ThemeZone } from '../index';
 import mdx from './ThemeZone.mdx';
 
@@ -24,24 +26,49 @@ export default {
 };
 
 const box = {
-  padding: '1rem',
+  display: 'grid',
+  gap: 8,
+  alignContent: 'start',
+  padding: '0.75rem',
   background: 'var(--cds-layer-01)',
   color: 'var(--cds-text-primary)',
+  border: '1px solid var(--cds-border-subtle)',
 };
 
-/** Each zone, and an inverse zone inside a dark one. */
+/** What sits in each zone, drawn in the zone's theme. */
+function Inside({ label }: { label: string }) {
+  return (
+    <>
+      <strong>{label}</strong>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <Button size="sm" kind="primary">
+          Button
+        </Button>
+        <Tag arrive={false}>Tag</Tag>
+      </div>
+    </>
+  );
+}
+
+/** Each zone in a row, then an inverse zone inside a dark one. */
 export const Default = {
   render: () => (
-    <div style={{ display: 'grid', gap: '1rem' }}>
+    <div
+      style={{
+        display: 'grid',
+        gap: 8,
+        alignItems: 'start',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+      }}>
       {(['page', 'light', 'dark', 'inverse'] as const).map((theme) => (
         <ThemeZone key={theme} theme={theme} style={box}>
-          {theme}
+          <Inside label={theme} />
         </ThemeZone>
       ))}
       <ThemeZone theme="dark" style={box}>
-        dark
-        <ThemeZone theme="inverse" style={{ ...box, marginTop: '0.5rem' }}>
-          inverse, inside dark
+        <Inside label="dark" />
+        <ThemeZone theme="inverse" style={box}>
+          <Inside label="inverse, inside dark" />
         </ThemeZone>
       </ThemeZone>
     </div>

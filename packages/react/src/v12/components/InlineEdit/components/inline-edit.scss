@@ -103,9 +103,12 @@ $fast-01: var(--cds-motion-duration-fast-01);
   padding-inline-end: 0;
 }
 
-/* The quiet hover: an even wash, flat on press. */
+/* The quiet hover: an even wash, flat on press, in the color system's state
+   colors on the page (`rollover-state-neutral`); the fallbacks below where
+   they are unset. */
 .cds-inline-edit__view--editable {
   @include rollover($press-inset: 0);
+  @include rollover-state-neutral;
   --rollover-rest: transparent;
   --rollover-flat: 1;
   --rollover-hover: color-mix(in srgb, #{$_step} 8%, transparent);

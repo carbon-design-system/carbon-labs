@@ -72,7 +72,7 @@ import './progress-bar.scss';
  *               `LOADER_GROWTH`). Only the fill grows, not the base line:
  *               the base keeps its rest stroke, and the fill
  *               grows down from the top edge it shares with the base (a
- *               centred growth would put the line on half pixels). The
+ *               centered growth would put the line on half pixels). The
  *               track's box is the rest stroke, so the label, the status
  *               icon and the layout never move; the knockout keeps
  *               its rest width. Unlike the ring, whose arc and base grow
@@ -80,13 +80,13 @@ import './progress-bar.scss';
  *               (`--cds-progress-bar-w`, in the same keyframes as the edges);
  *               the indeterminate loop has no amount, so it keeps the rest
  *               width
- *   colour      the loaders' (as the Spinner's and the ring's): neutral by
+ *   color      the loaders' (as the Spinner's and the ring's): neutral by
  *               default, the fill in `$icon-primary`, as every loader, not
  *               v11's blue; or
  *               `variant="hero"`, the fill in the kit's brand (`--cds-hero-loader`:
  *               IBM blue, v11's, unless a `KitDefaults brand` says
  *               otherwise). `KitDefaults variant` when none is given.
- *               Finished and error take the support colours. All over the
+ *               Finished and error take the support colors. All over the
  *               neutral base, under every brand
  *   fill        travels from where it is to the new value, its clock from the
  *               distance (`durationStepForDistance`), on standard-productive.
@@ -116,7 +116,7 @@ import './progress-bar.scss';
  *               stays where it failed: the fill doesn't run on to full, as
  *               v11's does. The error icon swaps in
  *   icon        one place in every example, the same for error and
- *               success: its end on the bar's end, centred on the label
+ *               success: its end on the bar's end, centered on the label
  *               row, 17px above the line's top, at either size, with a label
  *               or a hidden one, with helper text or without. Indented sets
  *               the words in, not the icon; inline, the line gone, the icon
@@ -128,7 +128,7 @@ import './progress-bar.scss';
  *   mark        `mark={false}`: the bar never shows a status mark (the kit's
  *               `mark`): no icon and no swap, and nothing held for
  *               one, so with `hideLabel` it is the bare line, v11's hidden
- *               label (no row above it). Finished and error still colour the
+ *               label (no row above it). Finished and error still color the
  *               line; inline, the line stays rather than giving way to the
  *               label
  *   active      back from a status: the icon swaps out, the fill travels
@@ -179,10 +179,10 @@ export interface ProgressBarProps {
   /**
    * The status mark (the check or the error icon at the bar's end). Default
    * true. False: the bar never shows one, and holds no room for it; with
-   * `hideLabel`, the bare line. Finished and error still colour the line.
+   * `hideLabel`, the bare line. Finished and error still color the line.
    */
   mark?: boolean;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** `neutral` (default, `$icon-primary` over the neutral base) or `hero` (the kit's brand, IBM blue by default), as the Spinner's and the ring's. Not given: `KitDefaults variant`, else neutral. */
   variant?: 'neutral' | 'hero';
 }

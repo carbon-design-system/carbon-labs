@@ -77,7 +77,7 @@ export type FeedbackKind =
   | 'success'
   | 'warning'
   | 'warning-alt';
-/** A process's states with no severity: grey, told apart by their shapes. */
+/** A process's states with no severity: gray, told apart by their shapes. */
 export type NeutralStatusKind = 'not-started' | 'paused' | 'unknown';
 /** A status mark's kinds: the feedback kinds, the neutral ones, and pending (the spinner). */
 export type StatusMarkKind = FeedbackKind | NeutralStatusKind | 'pending';
@@ -146,8 +146,8 @@ export interface StatusMarkProps {
   icon?: ActionIcon;
   /** With `icon`: the action is under way (the icon's spinner). */
   pending?: boolean;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
-  /** The pending spinner's `neutral` (default) or `hero` (the kit's brand, IBM blue by default). The status kinds keep their colours. */
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
+  /** The pending spinner's `neutral` (default) or `hero` (the kit's brand, IBM blue by default). The status kinds keep their colors. */
   variant?: SpinnerVariant;
   className?: string;
 }
@@ -156,13 +156,13 @@ type MarkSize = 16 | 20 | 24 | 32;
 type Pt = [number, number];
 
 /**
- * The status glyphs' centrelines at rest, per size, on the 32-unit box, in
+ * The status glyphs' centerlines at rest, per size, on the 32-unit box, in
  * the order they're drawn, and the knocked-out line's width. They are the
  * motion-icons drawings: success is CheckmarkFilled (`FILLED_CHECK`,
  * icons/status/states.ts), short arm first; error is ErrorFilled's slash
  * (`ERROR_ART`'s filled glyph: a band on the top-left → bottom-right
- * diagonal, `half` each way from the centre), from the top left. The draw-on
- * covers the glyph in the disc's colour and uncovers it along this line, so
+ * diagonal, `half` each way from the center), from the top left. The draw-on
+ * covers the glyph in the disc's color and uncovers it along this line, so
  * where it lands is the icon itself.
  */
 const CHECK_LINE: Record<MarkSize, { pts: Pt[]; w: number }> = {
@@ -402,7 +402,11 @@ export function StatusMark({
     if (was !== 'pending') {
       const severity = severityOf(shown);
       if (severity)
-        playCue(mark, severity, { reduced, timeScale, landed: false });
+        playCue(mark, severity, {
+          level: reduced ? 'reduced' : 'full',
+          timeScale,
+          landed: false,
+        });
       return;
     }
     if (reduced || !mark) return;

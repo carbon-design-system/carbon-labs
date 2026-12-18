@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-search",
-  "version": "0.20.0",
+  "version": "0.28.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - Search for React (v12)",
@@ -36,7 +36,8 @@
   ],
   "scripts": {
     "build": "node ../../../../tasks/build.js",
-    "clean": "rimraf es lib scss"
+    "clean": "rimraf es lib scss",
+    "test": "vitest run --config ../../vitest.shared.ts"
   },
   "dependencies": {
     "@carbon-labs/react-disclosure": "workspace:*",
@@ -44,10 +45,12 @@
     "@carbon-labs/react-kit-defaults": "workspace:*",
     "@carbon-labs/react-motion-icons": "workspace:*",
     "@carbon-labs/react-props": "workspace:*",
+    "@carbon-labs/react-selection-kit": "workspace:*",
     "@carbon-labs/react-text-input": "workspace:*",
     "@carbon-labs/react-tooltip": "workspace:*",
     "@carbon-labs/react-util": "workspace:*",
     "@carbon-labs/v12-motion": "workspace:*",
+    "@carbon-labs/v12-styles": "workspace:*",
     "@carbon/react": "^1.118.0",
     "@ibm/telemetry-js": "^1.10.2"
   },
@@ -55,6 +58,10 @@
     "react": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@carbon-labs/utilities": "0.28.0"
+    "@carbon-labs/utilities": "0.28.0",
+    "@testing-library/jest-dom": "^6.0.0",
+    "@testing-library/react": "^16.1.0",
+    "jsdom": "^26.0.0",
+    "vitest": "^4.0.0"
   }
 }

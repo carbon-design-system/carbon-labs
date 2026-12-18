@@ -43,7 +43,7 @@ function Field({ label, disabled }: { label: string; disabled?: boolean }) {
 
 const COLORS = ['#0f62fe', '#0f62fe80', 'rgb(36 161 72)'];
 
-/** Form state from nested sections, colours as CSS writes them, and inert. */
+/** Form state from nested sections, colors as CSS writes them, and inert. */
 export const Default = {
   render: () => (
     <>
@@ -59,7 +59,7 @@ export const Default = {
         </tbody>
       </table>
       <table>
-        <caption>Colours</caption>
+        <caption>Colors</caption>
         <tbody>
           {COLORS.map((c) => (
             <tr key={c}>

@@ -27,6 +27,37 @@ describe('Toggle', () => {
     );
   });
 
+  it('with no label, is named by `aria-label`', () => {
+    render(<Toggle id="t" aria-label="Wi-Fi" />);
+    expect(screen.getByRole('switch', { name: 'Wi-Fi' })).not.toHaveAttribute(
+      'aria-labelledby'
+    );
+  });
+
+  it('with no label, is named by the element `aria-labelledby` points at', () => {
+    render(
+      <>
+        <span id="heading">Bluetooth</span>
+        <Toggle id="t" aria-labelledby="heading" />
+      </>
+    );
+    expect(screen.getByRole('switch', { name: 'Bluetooth' })).toBeTruthy();
+  });
+
+  it('takes `aria-labelledby` over its label, and its label over `aria-label`', () => {
+    const { rerender } = render(
+      <>
+        <span id="heading">Bluetooth</span>
+        <Toggle id="t" labelText="Wi-Fi" aria-labelledby="heading" />
+      </>
+    );
+    expect(sw()).toHaveAttribute('aria-labelledby', 'heading');
+    expect(screen.getByRole('switch', { name: 'Bluetooth' })).toBeTruthy();
+    rerender(<Toggle id="t" labelText="Wi-Fi" aria-label="Network" />);
+    expect(sw()).toHaveAttribute('aria-labelledby', 't-label');
+    expect(screen.getByRole('switch', { name: 'Wi-Fi' })).toBeTruthy();
+  });
+
   it('shows the state text, "Off" and "On" unless told otherwise', () => {
     const { container } = render(<Toggle id="t" labelText="Wi-Fi" />);
     const state = () => container.querySelector('.cds-toggle__state');

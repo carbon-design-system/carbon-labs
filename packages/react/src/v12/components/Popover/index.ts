@@ -21,4 +21,12 @@ export {
   useFloatingPresence,
   useKeptTheme,
 } from './components/useFloatingPresence';
+export {
+  anchorBox,
+  anchorNameFor,
+  anchorsSupported,
+  placeOf,
+  tieAnchor,
+  writePlace,
+} from './components/anchored';
 export { useMergedRef } from './components/Popover';

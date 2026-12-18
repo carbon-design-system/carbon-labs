@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import { Checkbox } from '@carbon-labs/react-checkbox';
 import { Button } from '@carbon-labs/react-button';
+import { ThemeZone } from '@carbon-labs/react-theme-zone';
 import {
   FieldMessage,
   FieldStatusMark,
@@ -187,7 +188,7 @@ export const States = {
 
 type Status = 'none' | 'warn' | 'error';
 
-/** Change the status: the message line swaps out then in, the mark swaps, and an error's border settles in. */
+/** Change the status: the words cut to the new ones, the mark snaps out and in at its place, and an error's border settles in. */
 export const StatusChange = {
   render: function StatusChangeStory() {
     const [status, setStatus] = useState<Status>('none');
@@ -390,6 +391,64 @@ export const AiFill = {
           />
         </div>
       </div>
+    );
+  },
+};
+
+/* The selected (focused) outline of a field with a status, explored: nothing
+   here is a default. Story-only CSS; the selected look is drawn on every
+   field in the row so they can be compared, and on focus as well. */
+const OUTLINE_OPTIONS = [
+  { key: 'rest', name: 'At rest' },
+  { key: 'today', name: 'Selected today: accent' },
+  { key: 'toned', name: 'Selected, toned: half status' },
+  { key: 'status', name: 'Selected: status color' },
+] as const;
+
+const statusOutlineCss = `
+.ti-so-x[data-status='error'] { --x-status: var(--cds-support-error); }
+.ti-so-x[data-status='warn'] { --x-status: var(--cds-support-warning); }
+.ti-so-x--today { --x-selected: var(--tf-accent); }
+.ti-so-x--toned { --x-selected: color-mix(in srgb, var(--x-status) 50%, var(--tf-accent)); }
+.ti-so-x--status { --x-selected: var(--x-status); }
+.ti-so-x.ti-so-x:not(.ti-so-x--rest) .cds-text-input__field::after,
+.ti-so-x.ti-so-x .cds-text-input__field[data-focus]::after {
+  --tf-edge: var(--x-selected, var(--tf-accent));
+  --tf-ring: var(--x-selected, var(--tf-accent));
+}
+.ti-so-x__zone { display: grid; grid-template-columns: repeat(4, 220px); gap: 32px 24px; padding: 24px; background: var(--cds-background); }
+.ti-so-x__name { margin: 0 0 8px; color: var(--cds-text-secondary); font-size: 12px; }
+`;
+
+/** Exploration, not a default: should a selected field with a status tone its outline? Today's first, in light and dark. */
+export const StatusOutlineOptions = {
+  render: function StatusOutlineOptionsStory() {
+    return (
+      <>
+        <style>{statusOutlineCss}</style>
+        {(['light', 'dark'] as const).map((theme) => (
+          <ThemeZone key={theme} theme={theme} className="ti-so-x__zone">
+            {(['error', 'warn'] as const).flatMap((status) =>
+              OUTLINE_OPTIONS.map(({ key, name }) => (
+                <div key={`${status}-${key}`}>
+                  <p className="ti-so-x__name">{name}</p>
+                  <TextInput
+                    id={`ti-so-x-${theme}-${status}-${key}`}
+                    className={`ti-so-x ti-so-x--${key}`}
+                    labelText="Project name"
+                    defaultValue="my project!"
+                    invalid={status === 'error'}
+                    invalidText="Use letters, numbers and dashes only"
+                    warn={status === 'warn'}
+                    warnText="This name is already in use"
+                    lateErrors={false}
+                  />
+                </div>
+              ))
+            )}
+          </ThemeZone>
+        ))}
+      </>
     );
   },
 };

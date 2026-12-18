@@ -52,6 +52,8 @@ export default {
         'rollover-card-with-controls': 'at-once',
         'controls-inside': 'at-once',
         'cast-shadow': 'at-once',
+        snap: 'at-once',
+        'motion-icons': 'at-once',
       },
       states: ['rest', 'hover', 'pressed', 'focus'],
     },

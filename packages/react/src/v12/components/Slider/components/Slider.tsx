@@ -88,9 +88,8 @@ import { inlineKey, isRtl } from '@carbon-labs/react-util';
  *            (bigger than the knob, and covering it hovered); where a range's
  *            two overlap, the knob whose center is nearer takes the hover and
  *            the press
- *   states   the hover grows the knob 2px; a pointer press takes back 1px of
- *            it (1px above rest); a press with no hover (a key, a touch) insets
- *            it 1px. A drag is a press
+ *   states   no growth on hover (a triangle's stem grows 2px a side); a press
+ *            (pointer, key or touch) insets the knob 1px. A drag is a press
  *   shapes   `knobShape`: a vertical pill (a stroke round a surface-colored
  *            center; one knob or two), or triangles with a stem (two)
  *   press    on the line: the knob reaches toward the pressed point; the
@@ -136,8 +135,9 @@ import { inlineKey, isRtl } from '@carbon-labs/react-util';
  *            within 4px of each other, they snap together. Two thumbs still,
  *            to the keys and assistive tech
  *   ai knob  in AI mode (on the special step of an `ai` slider) the knob is a
- *            circle in the AI dot color inside a ring in the knob's own color,
- *            scaling in from its center, and back out on leaving
+ *            solid IBM blue (`$link-inverse`, the link blue for the track's
+ *            fill) with no outline, scaling in from its center, and back out
+ *            on leaving
  *   shape    `line` (default): a thin line and a round knob. `track`: a 24px
  *            track the knob sits in (the step slider's look), its stops as
  *            dots that grow toward the pointer, `corners`, `base` (inset inside
@@ -147,7 +147,9 @@ import { inlineKey, isRtl } from '@carbon-labs/react-util';
  *            from the knob, out from the track's start (`twinkleWave.ts`).
  *            `knob`: the track's knob, stops and base, no fill
  *   fields   the kit's TextInput: sync, clamping and correction on blur or
- *            Enter; one message line under the slider (FieldMessage)
+ *            Enter; one message line under the slider (FieldMessage). As
+ *            wide as the range's longest value and the status mark's room,
+ *            the value centered (v11's), so a status never resizes it
  *   ring     the keyboard's only (`data-input`): round the focused knob
  *   readonly a fixed value, not a control (not v11's read-only look): a
  *            bar to the value (or between two) on the slider's
@@ -283,7 +285,7 @@ export interface SliderProps extends Omit<
   gradient?: 'none' | 'red-green' | 'cold-warm';
   /** The slider's shape (as `knobShape` is the knob's). `line` (default): a thin line and a round knob. `track`: the knob sits in a 24px track (16 / 32 at sm / lg), filled up to it; the step slider's look. `knob`: the track's knob, stops and base with no fill, for an ordered choice where a fill would read as an amount. */
   shape?: SliderShape;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /**
    * The treatment. `inverse` (default) or `hero`: the selection kit's hero,
    * the knob and the fill in the
@@ -349,6 +351,26 @@ const clamp = (v: number, lo: number, hi: number) =>
 /** A drag starts past this many px. */
 const DRAG_SLOP = 3;
 const FIELD_SIZE = { sm: 'sm', md: 'md', lg: 'lg' } as const;
+/** A number's decimal places as written (`0.25` → 2). */
+const decimalsOf = (v: number) => {
+  const t = String(v);
+  const dot = t.indexOf('.');
+  return dot < 0 ? 0 : t.length - dot - 1;
+};
+/**
+ * The most characters the number field shows for the range: the longer
+ * end's whole digits, a sign below 0, and the step's (or the minimum's)
+ * decimals with their point. The field is sized to it (slider.scss).
+ */
+const fieldFigures = (min: number, max: number, step: number) => {
+  const whole = (v: number) => String(Math.trunc(Math.abs(v))).length;
+  const decimals = Math.max(decimalsOf(step), decimalsOf(min));
+  return (
+    Math.max(whole(min), whole(max)) +
+    (min < 0 ? 1 : 0) +
+    (decimals ? decimals + 1 : 0)
+  );
+};
 /** The knob's diameter (slider.scss), for the ticks' spacing before layout: the line's, the track's. */
 const KNOB_PX = { sm: 10, md: 14, lg: 18 } as const;
 const TRACK_KNOB_PX = { sm: 12, md: 18, lg: 24 } as const;
@@ -706,7 +728,7 @@ export function Slider({
   }, [upper, min, max]);
   // Pills and circles on one value join once they have landed together: the join waits for the
   // glide that brings them there, so the knobs change shape where they meet, not while still apart
-  // (no grey frame flashes between the two shapes).
+  // (no gray frame flashes between the two shapes).
   const together = (pills || circles) && lower === (upper ?? max);
   // Once joined they stay joined until they part: a knob pushing the other moves them together
   // value by value, and waiting for each value to land again would take the join off and put it
@@ -1772,7 +1794,10 @@ export function Slider({
           className,
         ]
           .filter(Boolean)
-          .join(' ')}>
+          .join(' ')}
+        style={{
+          ['--cds-slider-figures' as string]: fieldFigures(min, max, step),
+        }}>
         <div
           className={[
             'cds-slider__head',
@@ -1906,7 +1931,10 @@ export function Slider({
       ]
         .filter(Boolean)
         .join(' ')}
-      style={stepped ? { ['--cds-slider-n' as string]: n } : undefined}
+      style={{
+        ...(stepped && { ['--cds-slider-n' as string]: n }),
+        ['--cds-slider-figures' as string]: fieldFigures(min, max, step),
+      }}
       data-status={shown}
       data-tone={toneAttr(status)}
       // AI mode: the knob on the special step becomes the AI knob (slider.scss).

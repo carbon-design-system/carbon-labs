@@ -35,8 +35,9 @@ export interface LoopInput {
   ramp?: number;
   /**
    * The loop follows a live level (0 to 1, the binding's `level`) as the
-   * frame's `v`, read each frame: it rises on fast-01 and falls on
-   * moderate-01. With no level it doesn't run: the state holds its still pose.
+   * frame's `v`, read each frame: it rises on fast-00 and falls on fast-01,
+   * so a syllable shows. With no level it doesn't run: the state holds its
+   * still pose.
    */
   level?: boolean;
 }
@@ -56,9 +57,9 @@ export interface LoopStage {
   readonly level?: () => number;
 }
 
-/** How fast the frame's `v` follows the level: up quickly, down more slowly. */
-const RISE = motionTokens.duration.fast01 / 1000;
-const FALL = motionTokens.duration.moderate01 / 1000;
+/** How fast the frame's `v` follows the level (time constants): up at once, down a little slower. */
+const RISE = motionTokens.duration.fast00 / 1000;
+const FALL = motionTokens.duration.fast01 / 1000;
 
 /** `v` after `dt` seconds following `level` (0 to 1) from `v`. */
 export function followLevel(v: number, level: number, dt: number): number {

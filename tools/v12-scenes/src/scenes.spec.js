@@ -6,10 +6,12 @@
  */
 
 // The scene tier: every picked story loads with no console error and no page
-// error; each picked `Matrix` story renders in v12 light and in v12 dark.
+// error; each picked `Matrix` story renders in v12 light and in v12 dark; and
+// a picked component's accessibility checks pass (src/a11y.js).
 
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { CHECKS, forUnit, storyOf } from './a11y.js';
 import { collectErrors, lightnessOf, openStory } from './story.js';
 
 const plan = JSON.parse(fs.readFileSync(process.env.SCENES_PLAN, 'utf8'));
@@ -56,6 +58,25 @@ for (const row of plan.rows) {
             contentType: 'image/png',
           });
           expect(errors, 'console and page errors').toEqual([]);
+        });
+      }
+    }
+    for (const entry of forUnit(row.unit)) {
+      for (const theme of entry.themes ?? [null]) {
+        test(`${entry.id} is accessible${theme ? ` in ${theme}` : ''}`, async ({
+          page,
+        }, testInfo) => {
+          const id = storyOf(row.stories, entry);
+          expect(id, `a story ${entry.story} in ${row.unit}`).not.toBeNull();
+          const shown = await openStory(page, id, {
+            globals: theme ? { theme } : undefined,
+          });
+          expect(shown, 'Storybook shows the story').toBe('main');
+          for (const [kind, options = {}] of entry.checks) {
+            await test.step(kind, () =>
+              CHECKS[kind](page, expect, options, testInfo)
+            );
+          }
         });
       }
     }

@@ -1,0 +1,96 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/type';
+@use '@carbon-labs/v12-styles/scss/focus';
+
+/* BarChart (BarPlot.tsx): the plot fills its card's plot slot. The chart's
+   canvas, the hover band and the labels are layers in one box; the hover's
+   layer and the keyboard cursor lie over them all. The band's place and its
+   fades are the component's, on the motion tokens. */
+
+.cds-bar-chart__plot {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.cds-bar-chart__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* The band behind the bars: the hover's wash (`.cds-chart-hover__band`,
+   Charts/components/plot/hover.scss, which also sets its paint, its fades'
+   start and its forced-colors outline); here only where it starts. */
+.cds-bar-chart__band {
+  inset-block-start: 0;
+}
+
+/* Rows: the band spans the plot's width; MarkCursor's options do too, so
+   the band marks the row in place of the cursor's ring. */
+.cds-bar-chart__plot[data-orientation='horizontal'] {
+  .cds-bar-chart__band {
+    inset-inline: 0;
+  }
+
+  .cds-chart-cursor__ring {
+    display: none;
+  }
+
+  /* The lane's focus ring, inside the band. */
+  .cds-bar-chart__band:has(~ .cds-chart-cursor:focus-within) {
+    @include focus.focus-ring;
+
+    outline-offset: -2px;
+  }
+}
+
+.cds-bar-chart__label--row,
+.cds-bar-chart__label--value {
+  transform: translateY(-50%);
+}
+
+.cds-bar-chart__label--row {
+  overflow: hidden;
+  inset-inline-start: 0;
+  text-overflow: ellipsis;
+}
+
+.cds-bar-chart__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The card's caption: the lane's label-01, in sentence case. */
+.cds-bar-chart__label {
+  position: absolute;
+  color: var(--cds-chart-color-caption, #{theme.$text-secondary});
+  font-family: type.font-family('sans');
+  font-size: var(--cds-chart-caption);
+  font-weight: 400;
+  line-height: var(--cds-chart-caption-line);
+  white-space: nowrap;
+}
+
+.cds-bar-chart__label--rule {
+  inset-block-start: 0;
+}
+
+.cds-bar-chart__label--reference {
+  transform: translateY(calc(-100% - 2px));
+}
+
+.cds-bar-chart__label--x {
+  inset-block-end: 4px;
+
+  &[data-end] {
+    transform: translateX(-100%);
+  }
+}

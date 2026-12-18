@@ -76,6 +76,7 @@ import type {
 } from '@carbon-labs/react-data-table';
 import type { StepFlowStep } from '@carbon-labs/react-step-flow';
 import type { ChatTurn, ChipFile, Suggestion } from '@carbon-labs/react-chat';
+import { Scroller } from '@carbon-labs/react-scroller';
 import { Assistant, CreateFlow, ResourceIndex, resourceIndex } from '../index';
 import type { ResourceIndexState } from '../index';
 import mdx from './Recipes.mdx';
@@ -114,7 +115,7 @@ const screen: CSSProperties = {
   background: 'var(--cds-background)',
   color: 'var(--cds-text-primary)',
 };
-const scroll: CSSProperties = { blockSize: '100%', overflow: 'auto' };
+const scroll: CSSProperties = { blockSize: '100%' };
 const bodyStyle: CSSProperties = {
   display: 'grid',
   gap: 16,
@@ -351,7 +352,7 @@ function AssistantDemo({ start }: { start: 'empty' | 'conversation' }) {
         launcherButtonRef={launcher}
         onRate={() => {}}
         onRetry={retry}>
-        <div style={scroll}>
+        <Scroller style={scroll}>
           <PageHeader
             frame="ghost"
             title="Deployments"
@@ -377,7 +378,7 @@ function AssistantDemo({ start }: { start: 'empty' | 'conversation' }) {
               isSortable
             />
           </div>
-        </div>
+        </Scroller>
       </Assistant>
     </div>
   );
@@ -775,7 +776,7 @@ export const CreateFlowSheet = {
     const [made, setMade] = useState<Made[]>(MADE);
     const launcher = useRef<HTMLElement | null>(null);
     return (
-      <div style={{ ...screen, overflow: 'auto' }}>
+      <Scroller style={screen}>
         <PageHeader
           frame="ghost"
           title="Projects"
@@ -820,7 +821,7 @@ export const CreateFlowSheet = {
             setOpen(false);
           }}
         />
-      </div>
+      </Scroller>
     );
   },
 };

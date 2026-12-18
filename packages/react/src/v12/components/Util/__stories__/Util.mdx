@@ -5,19 +5,47 @@ import * as UtilStories from './Util.stories.tsx';
 
 # Util
 
-The helpers the v12 components share: class names, form state, the page's
-layer stack and focus, colour parsing, the reduced-motion getter, the
-visibility a looping motion pauses on, and the ref and `inert` helpers that
-read the same on React 18 and 19.
-
-The keyboard and screen reader helpers:
-
-- `isRtl`, `useDirection` and `inlineKey`: direction, read one way.
-  `inlineKey(e.key, el)` hands back a horizontal arrow as it reads left to
-  right, so one handler serves both directions.
-- `rovingIndex` and `useRovingTabStop`: a group of controls that is one tab
-  stop, moved through with the arrows (by direction), Home and End.
-- `useAnnouncer`: a polite and an assertive live region to render, and the
-  `announce` that writes to them.
+The helpers the v12 components share. They cover class names, form state, layers
+and focus, color, reduced motion, pausing loops when hidden, and refs and inert
+that work the same on React 18 and 19.
 
 <Canvas of={UtilStories.Default} />
+
+## Keyboard and screen reader helpers
+
+- `isRtl`, `useDirection`, `inlineKey`: read the text direction.
+  `inlineKey(e.key, el)` returns a horizontal arrow as it reads left to right,
+  so one handler serves both directions.
+- `rovingIndex`, `useRovingTabStop`: make a group, such as a toolbar or a list
+  of tabs, one Tab stop, moved through with the arrows, Home and End.
+- `useAnnouncer`: polite and assertive live regions, and the `announce` that
+  writes to them.
+- `isComposing`: whether a key belongs to an input method's composition.
+- `enterLayer`, `leaveLayer`, `isTopLayer`, `wrapTab`: one stack of the open
+  modals, side panels and tearsheets. Escape, the focus guard and a press
+  outside belong to the topmost.
+
+## Other helpers
+
+- `cx` joins class names and drops the falsy ones.
+- `FormStateContext`, `useFormFieldState`: a field's disabled and read-only
+  state, its own or its section's.
+- `parseCssColor`: a CSS color to RGBA.
+- `onThemeChange`: calls back when a theme changes round an element.
+- `useReducedGetter`: reduced motion from an override, else the
+  `MotionProvider`, else the OS.
+- `useLoopVisibility`, `attachLoopVisibility`: pause infinite loops while their
+  element is off screen, closed or the page is hidden.
+- `inertProps`, `assignRef`, `elementRef`: `inert` and refs that work on React
+  18 and 19.
+- `holdUntilRelease`: marks an element `data-held` until the press ends.
+- `keepRollover`: keeps a hover on controls in content that is leaving.
+- `quietSteps`, `quietLineSteps`: the lightness steps of a quiet card's hover
+  and press.
+- `useStableCallback`: a callback with a fixed identity that calls the latest
+  function.
+- `IN_DEVELOPMENT`: true outside a production build.
+
+## Motion
+
+None of its own. The helpers read the viewer's preference and the page.

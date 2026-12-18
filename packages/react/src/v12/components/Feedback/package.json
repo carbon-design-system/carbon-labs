@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-feedback",
-  "version": "0.19.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - Feedback for React (v12)",
@@ -42,6 +42,7 @@
   "dependencies": {
     "@carbon-labs/react-kit-defaults": "workspace:*",
     "@carbon-labs/react-motion-icons": "workspace:*",
+    "@carbon-labs/react-processing-v2": "workspace:*",
     "@carbon-labs/react-roll-text": "workspace:*",
     "@carbon-labs/react-shimmer-text": "workspace:*",
     "@carbon-labs/react-util": "workspace:*",

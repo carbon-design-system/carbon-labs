@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 792
+    "pending": 924
   },
   "items": [
     {
@@ -45,9 +45,7 @@
       "title": "V12/AboutModal",
       "stories": [
         "v12-aboutmodal--default",
-        "v12-aboutmodal--with-links",
-        "v12-aboutmodal--legal-text",
-        "v12-aboutmodal--with-tabs"
+        "v12-aboutmodal--variants"
       ],
       "docs": "v12-aboutmodal--overview",
       "props": {
@@ -550,6 +548,223 @@
       ]
     },
     {
+      "key": "v12/area-chart",
+      "id": "area-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/AreaChart",
+      "stories": [
+        "v12-areachart--default",
+        "v12-areachart--twelve-series",
+        "v12-areachart--one-series",
+        "v12-areachart--more-series",
+        "v12-areachart--range-selector",
+        "v12-areachart--small",
+        "v12-areachart--medium",
+        "v12-areachart--large",
+        "v12-areachart--live-update",
+        "v12-areachart--loading",
+        "v12-areachart--empty",
+        "v12-areachart--error-state",
+        "v12-areachart--dark",
+        "v12-areachart--right-to-left"
+      ],
+      "docs": "v12-areachart--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "rangeSelector": {
+          "figma": "BOOLEAN"
+        },
+        "legend": {
+          "figma": "VARIANT",
+          "values": [
+            "chips",
+            "none"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "zoomed": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [
+        "series"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "pattern-relayout-distance-steps",
+        "duration-fast-01",
+        "duration-fast-02",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "duration-slow-01",
+        "duration-slow-03"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "duration-fast-01": "at-once",
+        "duration-fast-02": "at-once",
+        "duration-moderate-01": "at-once",
+        "duration-moderate-02": "at-once",
+        "duration-slow-01": "at-once",
+        "duration-slow-03": "shorter-clock"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
+      "key": "v12/bar-chart",
+      "id": "bar-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/BarChart",
+      "stories": [
+        "v12-barchart--default",
+        "v12-barchart--range",
+        "v12-barchart--grouped",
+        "v12-barchart--stacked",
+        "v12-barchart--twelve-series-grouped",
+        "v12-barchart--twelve-series-stacked",
+        "v12-barchart--horizontal",
+        "v12-barchart--horizontal-stacked",
+        "v12-barchart--small",
+        "v12-barchart--medium",
+        "v12-barchart--large",
+        "v12-barchart--live-update",
+        "v12-barchart--loading",
+        "v12-barchart--empty",
+        "v12-barchart--error-state",
+        "v12-barchart--dark",
+        "v12-barchart--right-to-left"
+      ],
+      "docs": "v12-barchart--overview",
+      "props": {
+        "dataset": {
+          "figma": "VARIANT",
+          "values": []
+        },
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "pips": {
+          "figma": "BOOLEAN"
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        }
+      },
+      "notMapped": [
+        "series"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "chartReveal-projectedFront",
+        "chartReveal-dissolve",
+        "pattern-relayout-distance-steps",
+        "duration-moderate-01",
+        "duration-moderate-02"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "chartReveal-projectedFront": "shorter-clock",
+        "chartReveal-dissolve": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "duration-moderate-01": "at-once",
+        "duration-moderate-02": "at-once"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/breadcrumb",
       "id": "breadcrumb",
       "kind": "component",
@@ -1027,7 +1242,9 @@
         "rollover-text-card": "at-once",
         "rollover-card-with-controls": "at-once",
         "controls-inside": "at-once",
-        "cast-shadow": "at-once"
+        "cast-shadow": "at-once",
+        "snap": "at-once",
+        "motion-icons": "at-once"
       },
       "departures": [
         "explore: cast-shadow",
@@ -1106,6 +1323,10 @@
         "status": "code-only"
       },
       "title": "V12/Charts",
+      "titles": [
+        "V12/Charts",
+        "V12/Charts/Plot"
+      ],
       "stories": [
         "v12-charts--fixtures",
         "v12-charts--small",
@@ -1114,7 +1335,20 @@
         "v12-charts--loading",
         "v12-charts--empty",
         "v12-charts--load-error",
-        "v12-charts--palette"
+        "v12-charts--palette",
+        "v12-charts--legend",
+        "v12-charts--legend-with-values",
+        "v12-charts--legend-one-hidden",
+        "v12-charts--legend-last-visible",
+        "v12-charts--legend-static",
+        "v12-charts--legend-wrapping",
+        "v12-charts--legend-in-card",
+        "v12-charts--cursor",
+        "v12-charts--right-to-left",
+        "v12-charts-plot--bars",
+        "v12-charts-plot--large",
+        "v12-charts-plot--solid-fill",
+        "v12-charts-plot--cpu-fill"
       ],
       "docs": "v12-charts--overview",
       "props": {
@@ -1152,6 +1386,20 @@
         },
         "live": {
           "figma": "BOOLEAN"
+        },
+        "look": {
+          "figma": "VARIANT",
+          "values": [
+            "texture",
+            "solid"
+          ]
+        },
+        "renderer": {
+          "figma": "VARIANT",
+          "values": [
+            "auto",
+            "cpu"
+          ]
         }
       },
       "notMapped": [],
@@ -1160,20 +1408,96 @@
         "live-update",
         "loading",
         "empty",
-        "error"
+        "error",
+        "series-focus",
+        "series-off",
+        "cursor"
       ],
       "motion": [
         "duration-moderate-01",
         "easing-standard-productive",
-        "easing-entrance-productive"
+        "easing-entrance-productive",
+        "series-focus-dim",
+        "series-focus-weight",
+        "chip-hover",
+        "cursor-move"
       ],
       "reduced": {
         "duration-moderate-01": "at-once",
         "easing-standard-productive": "at-once",
-        "easing-entrance-productive": "at-once"
+        "easing-entrance-productive": "at-once",
+        "series-focus-dim": "shorter-clock",
+        "series-focus-weight": "shorter-clock",
+        "chip-hover": "at-once",
+        "cursor-move": "at-once"
       },
-      "departures": [],
-      "stateColors": []
+      "departures": [
+        "explore: chart-library",
+        "explore: chart-projected-fill",
+        "explore: chart-reveal"
+      ],
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/Charts/components/legend.scss",
+          "selector": ".cds-chart-legend__chip",
+          "property": "--rollover-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{theme.$text-primary} 8%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/Charts/components/legend.scss",
+          "selector": ".cds-chart-legend__chip",
+          "property": "--rollover-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{theme.$text-primary} 16%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/chat",
@@ -1803,7 +2127,9 @@
         "copy": "at-once",
         "rollover": "at-once"
       },
-      "departures": [],
+      "departures": [
+        "proposal: api: code-snippet-textbox-name"
+      ],
       "stateColors": [
         {
           "file": "packages/react/src/v12/components/CodeSnippet/components/code-snippet.scss",
@@ -1836,6 +2162,86 @@
           }
         }
       ]
+    },
+    {
+      "key": "v12/cone-chart",
+      "id": "cone-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/ConeChart",
+      "stories": [
+        "v12-conechart--default",
+        "v12-conechart--medium",
+        "v12-conechart--large",
+        "v12-conechart--live-update",
+        "v12-conechart--loading",
+        "v12-conechart--empty",
+        "v12-conechart--load-error",
+        "v12-conechart--dark"
+      ],
+      "docs": "v12-conechart--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [],
+      "state": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "duration-slow-01",
+        "duration-fast-01",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "easing-standard-productive"
+      ],
+      "reduced": {
+        "duration-slow-01": "shorter-clock",
+        "duration-fast-01": "shorter-clock",
+        "duration-moderate-01": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "easing-standard-productive": "at-once"
+      },
+      "departures": [],
+      "stateColors": []
     },
     {
       "key": "v12/contained-list",
@@ -2554,7 +2960,8 @@
         "v12-datepickerv2--kinds",
         "v12-datepickerv2--sizes",
         "v12-datepickerv2--states",
-        "v12-datepickerv2--skeleton"
+        "v12-datepickerv2--skeleton",
+        "v12-datepickerv2--moving-field"
       ],
       "docs": "v12-datepickerv2--overview",
       "props": {
@@ -2734,7 +3141,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "inset 0 0 0 1px color-mix(in srgb, var(--_pip) 50%, #{theme.$text-inverse})",
+          "expression": "inset 0 0 0 1px color-mix(in srgb, var(--_pip) 50%, #{theme.$text-primary})",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -2880,6 +3287,90 @@
       "stateColors": []
     },
     {
+      "key": "v12/dot-matrix",
+      "id": "dot-matrix",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/DotMatrix",
+      "stories": [
+        "v12-dotmatrix--default",
+        "v12-dotmatrix--medium",
+        "v12-dotmatrix--large",
+        "v12-dotmatrix--live-update",
+        "v12-dotmatrix--all-measured",
+        "v12-dotmatrix--loading",
+        "v12-dotmatrix--empty",
+        "v12-dotmatrix--load-error",
+        "v12-dotmatrix--dark"
+      ],
+      "docs": "v12-dotmatrix--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "measured": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [],
+      "state": [
+        "entrance",
+        "rest",
+        "live-update",
+        "tooltip",
+        "cursor",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "duration-slow-01",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "easing-standard-productive",
+        "easing-entrance-productive"
+      ],
+      "reduced": {
+        "duration-slow-01": "shorter-clock",
+        "duration-moderate-01": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "easing-standard-productive": "at-once",
+        "easing-entrance-productive": "at-once"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/dropdown",
       "id": "dropdown",
       "kind": "component",
@@ -2899,7 +3390,9 @@
         "v12-dropdown--status-change",
         "v12-dropdown--inline",
         "v12-dropdown--corners",
-        "v12-dropdown--skeleton"
+        "v12-dropdown--lists-from-pill-fields",
+        "v12-dropdown--skeleton",
+        "v12-dropdown--moving-field"
       ],
       "docs": "v12-dropdown--overview",
       "props": {
@@ -3044,7 +3537,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$border-strong} )",
+          "expression": "var( --cds-field-edge-hover, color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong}) )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -3698,7 +4191,6 @@
       "title": "V12/FullPageError",
       "stories": [
         "v12-fullpageerror--default",
-        "v12-fullpageerror--forbidden",
         "v12-fullpageerror--swap"
       ],
       "docs": "v12-fullpageerror--overview",
@@ -3720,9 +4212,6 @@
         },
         "description": {
           "figma": "TEXT"
-        },
-        "children": {
-          "figma": "SLOT"
         }
       },
       "notMapped": [],
@@ -4051,11 +4540,14 @@
         "toast"
       ],
       "reduced": {
+        "floating-snap": "shorter-clock",
         "retarget": "at-once",
+        "status-hand-off": "at-once",
         "list-arrival": "at-once",
         "place-shut": "at-once",
         "status-mark": "at-once",
-        "count-roll": "shorter-clock"
+        "count-roll": "shorter-clock",
+        "toast": "shorter-clock"
       },
       "departures": [
         "proposal: token: surface-divider",
@@ -4713,6 +5205,111 @@
       "stateColors": []
     },
     {
+      "key": "v12/labs/line-chart",
+      "id": "labs/line-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "unmapped"
+      },
+      "title": "V12/LineChart",
+      "stories": [
+        "v12-linechart--default",
+        "v12-linechart--one-series",
+        "v12-linechart--many-series",
+        "v12-linechart--range-selector",
+        "v12-linechart--loading",
+        "v12-linechart--empty",
+        "v12-linechart--live-update"
+      ],
+      "docs": "v12-linechart--overview",
+      "props": {
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "rangeSelector": {
+          "figma": "BOOLEAN"
+        },
+        "legend": {
+          "figma": "VARIANT",
+          "values": [
+            "chips",
+            "none"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "zoomed": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [
+        "series"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "hover",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "pattern-relayout-distance-steps",
+        "duration-fast-01",
+        "duration-fast-02",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "duration-slow-01",
+        "duration-slow-03"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "duration-fast-01": "at-once",
+        "duration-fast-02": "at-once",
+        "duration-moderate-01": "at-once",
+        "duration-moderate-02": "at-once",
+        "duration-slow-01": "at-once",
+        "duration-slow-03": "shorter-clock"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/labs/mega-button",
       "id": "labs/mega-button",
       "kind": "component",
@@ -5145,11 +5742,7 @@
         "v12-listreflow--default"
       ],
       "docs": "v12-listreflow--overview",
-      "props": {
-        "mode": {
-          "figma": "TEXT"
-        }
-      },
+      "props": {},
       "notMapped": [],
       "state": [
         "rest"
@@ -5260,22 +5853,27 @@
         "status": "unmapped"
       },
       "title": "V12/Menu",
+      "titles": [
+        "V12/Menu",
+        "V12/ComboButton"
+      ],
       "stories": [
         "v12-menu--default",
         "v12-menu--with-menu-button",
         "v12-menu--with-overflow-menu",
         "v12-menu--corners",
-        "v12-menu--with-combo-button",
-        "v12-menu--combo-button-looks",
-        "v12-menu--combo-button-sizes",
-        "v12-menu--combo-button-busy",
         "v12-menu--submenu",
         "v12-menu--selectable",
         "v12-menu--groups-and-dividers",
         "v12-menu--danger",
         "v12-menu--context-menu",
         "v12-menu--variants",
-        "v12-menu--loading"
+        "v12-menu--loading",
+        "v12-menu--moving-trigger",
+        "v12-combobutton--with-combo-button",
+        "v12-combobutton--combo-button-looks",
+        "v12-combobutton--combo-button-sizes",
+        "v12-combobutton--combo-button-busy"
       ],
       "docs": "v12-menu--overview",
       "props": {
@@ -5337,6 +5935,14 @@
         "children": {
           "figma": "SLOT"
         },
+        "menuVariant": {
+          "figma": "VARIANT",
+          "values": [
+            "inverse",
+            "tonal",
+            "outlined"
+          ]
+        },
         "kind": {
           "figma": "VARIANT",
           "values": [
@@ -5380,8 +5986,7 @@
         "closed",
         "open",
         "loading",
-        "disabled",
-        "busy"
+        "disabled"
       ],
       "motion": [
         "open",
@@ -5396,7 +6001,6 @@
         "tooltip",
         "hover",
         "press-and-release",
-        "busy",
         "focus"
       ],
       "reduced": {
@@ -5409,8 +6013,7 @@
         "chevron": "at-once",
         "tooltip": "at-once",
         "hover": "at-once",
-        "press-and-release": "at-once",
-        "busy": "at-once"
+        "press-and-release": "at-once"
       },
       "departures": [
         "explore: floating-hairline",
@@ -5462,13 +6065,10 @@
       "title": "V12/Modal",
       "stories": [
         "v12-modal--default",
-        "v12-modal--sizes",
-        "v12-modal--passive",
-        "v12-modal--danger",
+        "v12-modal--variants",
         "v12-modal--with-form",
         "v12-modal--long-content",
-        "v12-modal--composed",
-        "v12-modal--backdrop"
+        "v12-modal--composed"
       ],
       "docs": "v12-modal--overview",
       "props": {
@@ -5940,8 +6540,6 @@
       "stories": [
         "v12-notificationspanel--default",
         "v12-notificationspanel--arrivals",
-        "v12-notificationspanel--empty",
-        "v12-notificationspanel--view-all-link",
         "v12-notificationspanel--bell"
       ],
       "docs": "v12-notificationspanel--overview",
@@ -6021,6 +6619,7 @@
         "v12-numberinput--sizes",
         "v12-numberinput--states",
         "v12-numberinput--stepping",
+        "v12-numberinput--repeat-on-hold",
         "v12-numberinput--range",
         "v12-numberinput--locale",
         "v12-numberinput--frames",
@@ -6085,6 +6684,9 @@
             "filled",
             "edited"
           ]
+        },
+        "repeatOnHold": {
+          "figma": "BOOLEAN"
         },
         "label": {
           "figma": "TEXT"
@@ -6151,7 +6753,8 @@
         "late-status",
         "rollover",
         "tooltip",
-        "ai-fill"
+        "ai-fill",
+        "repeat-on-hold"
       ],
       "reduced": {
         "roll": "at-once",
@@ -6162,11 +6765,13 @@
         "late-status": "full",
         "rollover": "at-once",
         "tooltip": "at-once",
-        "ai-fill": "at-once"
+        "ai-fill": "at-once",
+        "repeat-on-hold": "at-once"
       },
       "departures": [
         "explore: corners-prop",
         "proposal: api: frame-prop",
+        "proposal: api: number-input-repeat-on-hold",
         "proposal: api: variant-prop"
       ],
       "stateColors": []
@@ -6748,7 +7353,8 @@
         "v12-popover--default",
         "v12-popover--toggle",
         "v12-popover--variants",
-        "v12-popover--anchored"
+        "v12-popover--anchored",
+        "v12-popover--moving-anchor"
       ],
       "docs": "v12-popover--overview",
       "props": {
@@ -6837,7 +7443,6 @@
         "explore: corners-prop",
         "explore: floating-hairline",
         "explore: popover-caret-off",
-        "explore: radius-over",
         "proposal: api: variant-prop"
       ],
       "stateColors": []
@@ -6852,7 +7457,13 @@
       },
       "title": "V12/Processing",
       "stories": [
-        "v12-processing--default"
+        "v12-processing--default",
+        "v12-processing--square-shape",
+        "v12-processing--wave",
+        "v12-processing--converge",
+        "v12-processing--converge-exit",
+        "v12-processing--small",
+        "v12-processing--sizes"
       ],
       "docs": "v12-processing--overview",
       "props": {},
@@ -6866,12 +7477,16 @@
       "motion": [
         "load-in",
         "pulse",
+        "square-shape",
+        "wave",
         "swing",
         "swing-clock",
         "spin",
         "square-s-fourth-dot",
+        "converge",
         "wiggle",
         "out",
+        "converge-exit",
         "shared-clock",
         "interruption"
       ],
@@ -7178,6 +7793,137 @@
       "stateColors": []
     },
     {
+      "key": "v12/radial-chart",
+      "id": "radial-chart",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/RadialChart",
+      "stories": [
+        "v12-radialchart--default",
+        "v12-radialchart--small",
+        "v12-radialchart--rings",
+        "v12-radialchart--four-rings",
+        "v12-radialchart--expandable",
+        "v12-radialchart--size-small",
+        "v12-radialchart--size-medium",
+        "v12-radialchart--size-large",
+        "v12-radialchart--live-update",
+        "v12-radialchart--loading",
+        "v12-radialchart--empty",
+        "v12-radialchart--error-state",
+        "v12-radialchart--low-limit",
+        "v12-radialchart--under-limit",
+        "v12-radialchart--near-limit",
+        "v12-radialchart--at-limit",
+        "v12-radialchart--past-limit",
+        "v12-radialchart--rings-near-limit",
+        "v12-radialchart--nine-rings",
+        "v12-radialchart--dark"
+      ],
+      "docs": "v12-radialchart--overview",
+      "props": {
+        "dataset": {
+          "figma": "VARIANT",
+          "values": []
+        },
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "span": {
+          "figma": "VARIANT",
+          "values": [
+            "auto",
+            "half",
+            "full"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "expandable": {
+          "figma": "BOOLEAN"
+        },
+        "limit": {
+          "figma": "BOOLEAN"
+        }
+      },
+      "notMapped": [
+        "limitAt",
+        "ringCount",
+        "valueAt"
+      ],
+      "state": [
+        "entrance",
+        "rest",
+        "live-update",
+        "expand",
+        "collapse",
+        "ring-focus",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "chartReveal-front",
+        "chartReveal-move",
+        "chartReveal-phaseGap",
+        "chartReveal-rule",
+        "chartReveal-dissolve",
+        "pattern-relayout-distance-steps",
+        "series-focus-dim",
+        "duration-moderate-02",
+        "duration-slow-01",
+        "duration-slow-02",
+        "duration-fast-00",
+        "duration-fast-01",
+        "duration-fast-02"
+      ],
+      "reduced": {
+        "chartReveal-front": "shorter-clock",
+        "chartReveal-move": "shorter-clock",
+        "chartReveal-phaseGap": "at-once",
+        "chartReveal-rule": "shorter-clock",
+        "chartReveal-dissolve": "shorter-clock",
+        "pattern-relayout-distance-steps": "shorter-clock",
+        "series-focus-dim": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "duration-slow-01": "shorter-clock",
+        "duration-slow-02": "shorter-clock",
+        "duration-fast-00": "shorter-clock",
+        "duration-fast-01": "shorter-clock",
+        "duration-fast-02": "shorter-clock"
+      },
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/radio-button",
       "id": "radio-button",
       "kind": "component",
@@ -7438,11 +8184,7 @@
         "v12-rolltext--default"
       ],
       "docs": "v12-rolltext--overview",
-      "props": {
-        "direction": {
-          "figma": "TEXT"
-        }
-      },
+      "props": {},
       "notMapped": [],
       "state": [
         "rest"
@@ -7474,7 +8216,8 @@
         "v12-scroller--rest-looks",
         "v12-scroller--both-axes",
         "v12-scroller--content-change",
-        "v12-scroller--track-jump"
+        "v12-scroller--track-jump",
+        "v12-scroller--corners"
       ],
       "docs": "v12-scroller--overview",
       "props": {
@@ -7573,6 +8316,7 @@
         "v12-search--default",
         "v12-search--sizes",
         "v12-search--states",
+        "v12-search--ghost",
         "v12-search--clear-button",
         "v12-search--expandable",
         "v12-search--skeleton"
@@ -7675,7 +8419,38 @@
         "proposal: api: frame-prop",
         "proposal: api: variant-prop"
       ],
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/Search/components/search.scss",
+          "selector": ".cds-search.cds-text-input--ghost:not( .cds-search--collapsed, .cds-text-input--disabled ) > .cds-search__field",
+          "property": "--rollover-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, currentColor 10%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/select",
@@ -7952,7 +8727,8 @@
       },
       "title": "V12/SelectionKit",
       "stories": [
-        "v12-selectionkit--panels"
+        "v12-selectionkit--panels",
+        "v12-selectionkit--options"
       ],
       "docs": "v12-selectionkit--overview",
       "props": {
@@ -8332,7 +9108,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "1px solid color-mix(in srgb, #{theme.$background-inverse} 88%, #{theme.$text-inverse})",
+          "expression": "1px solid color-mix( in srgb, var(--cds-surface, #{theme.$layer}) 88%, #{theme.$text-primary} )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -8366,7 +9142,8 @@
       },
       "title": "V12/ShimmerText",
       "stories": [
-        "v12-shimmertext--default"
+        "v12-shimmertext--default",
+        "v12-shimmertext--highlight"
       ],
       "docs": "v12-shimmertext--overview",
       "props": {
@@ -8383,7 +9160,7 @@
         "pass",
         "speed",
         "band",
-        "colours",
+        "colors",
         "start",
         "wave",
         "active-off",
@@ -8392,7 +9169,38 @@
       ],
       "reduced": {},
       "departures": [],
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/ShimmerText/components/shimmer-text.scss",
+          "selector": "",
+          "property": "$ink",
+          "state": null,
+          "spaces": [
+            "oklab"
+          ],
+          "expression": "var( --cds-shimmer-band-color, color-mix( in oklab, var(--cds-shimmer-band-ink, #{theme.$text-primary}), var(--sel-ghost-page, #{theme.$background}) var(--cds-shimmer-band-mix, 0%) ) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/side-nav",
@@ -8635,16 +9443,11 @@
       "title": "V12/SidePanel",
       "stories": [
         "v12-sidepanel--default",
-        "v12-sidepanel--placement",
-        "v12-sidepanel--sizes",
-        "v12-sidepanel--frames",
-        "v12-sidepanel--overlay",
-        "v12-sidepanel--slide-in",
+        "v12-sidepanel--options",
+        "v12-sidepanel--push",
         "v12-sidepanel--with-actions",
         "v12-sidepanel--multi-step",
-        "v12-sidepanel--long-content",
-        "v12-sidepanel--exits",
-        "v12-sidepanel--in-container"
+        "v12-sidepanel--long-content"
       ],
       "docs": "v12-sidepanel--overview",
       "props": {
@@ -8971,7 +9774,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$text-primary} 22% )",
+          "expression": "color-mix(in srgb, var(--_track), #{theme.$text-primary} 22%)",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -9261,6 +10064,223 @@
       "stateColors": []
     },
     {
+      "key": "v12/status-card",
+      "id": "status-card",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "code-only"
+      },
+      "title": "V12/StatusCard",
+      "stories": [
+        "v12-statuscard--default",
+        "v12-statuscard--success",
+        "v12-statuscard--warning",
+        "v12-statuscard--danger",
+        "v12-statuscard--live",
+        "v12-statuscard--stale",
+        "v12-statuscard--failed",
+        "v12-statuscard--paused",
+        "v12-statuscard--small",
+        "v12-statuscard--medium",
+        "v12-statuscard--large",
+        "v12-statuscard--loading",
+        "v12-statuscard--empty",
+        "v12-statuscard--load-error",
+        "v12-statuscard--with-meter",
+        "v12-statuscard--with-forecast",
+        "v12-statuscard--with-forecast-plot",
+        "v12-statuscard--forecast-plot-warning",
+        "v12-statuscard--forecast-plot-critical",
+        "v12-statuscard--forecast-plot-standing-change",
+        "v12-statuscard--forecast-plot-small",
+        "v12-statuscard--forecast-plot-right-to-left",
+        "v12-statuscard--with-strip",
+        "v12-statuscard--plain",
+        "v12-statuscard--live-update",
+        "v12-statuscard--right-to-left",
+        "v12-statuscard--group"
+      ],
+      "docs": "v12-statuscard--overview",
+      "props": {
+        "feed": {
+          "figma": "VARIANT",
+          "values": [
+            "Error rate",
+            "Storage used",
+            "Queue depth",
+            "Requests per hour"
+          ]
+        },
+        "live": {
+          "figma": "BOOLEAN"
+        },
+        "size": {
+          "figma": "VARIANT",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "surface": true
+        },
+        "state": {
+          "figma": "VARIANT",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ]
+        },
+        "theme": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "light",
+            "dark",
+            "inverse"
+          ]
+        },
+        "actions": {
+          "figma": "BOOLEAN"
+        },
+        "standing": {
+          "figma": "VARIANT",
+          "values": [
+            "success",
+            "warning",
+            "danger"
+          ]
+        }
+      },
+      "notMapped": [
+        "fixture",
+        "moment",
+        "reading"
+      ],
+      "state": [
+        "rest",
+        "live-update",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "motion": [
+        "duration-fast-01",
+        "duration-fast-02",
+        "duration-moderate-01",
+        "duration-moderate-02",
+        "easing-standard-productive",
+        "easing-entrance-productive",
+        "easing-exit-productive"
+      ],
+      "reduced": {
+        "duration-fast-01": "at-once",
+        "duration-fast-02": "at-once",
+        "duration-moderate-01": "shorter-clock",
+        "duration-moderate-02": "shorter-clock",
+        "easing-standard-productive": "at-once",
+        "easing-entrance-productive": "at-once",
+        "easing-exit-productive": "at-once"
+      },
+      "departures": [
+        "explore: status-pips"
+      ],
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/StatusCard/components/status-card.scss",
+          "selector": ".cds-status-card__pill--control",
+          "property": "--rollover-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, currentColor 12%, var(--cds-background))",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StatusCard/components/status-card.scss",
+          "selector": ".cds-status-card__pip-rim",
+          "property": "stroke",
+          "state": null,
+          "spaces": [
+            "oklab"
+          ],
+          "expression": "color-mix(in oklab, currentColor 72%, var(--cds-text-primary))",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StatusCard/components/status-card.scss",
+          "selector": ".cds-status-card__pip[data-kind='warning'] .cds-status-card__pip-rim",
+          "property": "stroke",
+          "state": null,
+          "spaces": [
+            "oklab"
+          ],
+          "expression": "var( --cds-status-warning-edge, color-mix(in oklab, currentColor 72%, var(--cds-text-primary)) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
+    },
+    {
       "key": "v12/status-indicator",
       "id": "status-indicator",
       "kind": "component",
@@ -9548,6 +10568,66 @@
         },
         {
           "file": "packages/react/src/v12/components/StructuredList/components/structured-list.scss",
+          "selector": "",
+          "property": "$_press-circle",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "radial-gradient( circle farthest-corner at var(--cds-motion-rollover-px, 50%) var(--cds-motion-rollover-py, 50%), transparent calc(var(--_rr) - var(--_rs)), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 15.6%), transparent) calc(var(--_rr) - var(--_rs) * 0.75), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 50%), transparent) calc(var(--_rr) - var(--_rs) * 0.5), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 84.4%), transparent) calc(var(--_rr) - var(--_rs) * 0.25), color-mix(in srgb, var(--_rl) calc(var(--_rp) * 100%), transparent) var(--_rr) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StructuredList/components/structured-list.scss",
+          "selector": "",
+          "property": "$_line-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, var(--cds-sl-rule-hover, #{$_rule}) calc( var(--cds-sl-line-hover) * var(--cds-motion-rollover-rehover, 1) * 100% ), transparent )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/StructuredList/components/structured-list.scss",
           "selector": ".cds-structured-list--ghost :is(.cds-structured-list__marker, .cds-structured-list__ghost)",
           "property": "background",
           "state": null,
@@ -9646,7 +10726,338 @@
       "figma": {
         "status": "code-only"
       },
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g10'], .cds--g10",
+          "property": "--cds-field-edge-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-30}, #{c.$gray-40})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g10'], .cds--g10",
+          "property": "--cds-field-edge-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-40}, #{c.$gray-50})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g100'], .cds--g100",
+          "property": "--cds-field-edge",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-80}, #{c.$gray-90})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g100'], .cds--g100",
+          "property": "--cds-field-edge-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-70}, #{c.$gray-80})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g100'], .cds--g100",
+          "property": "--cds-field-edge-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$gray-60}, #{c.$gray-70})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": ":root, [data-carbon-theme='white'], [data-carbon-theme='v12-light'], .cds--white, .cds--v12-light",
+          "property": "--cds-field-ai-edge",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-20}, #{c.$blue-30})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g10'], .cds--g10",
+          "property": "--cds-field-ai-fill",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-10}, #{c.$blue-20})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-edge",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-80}, #{c.$blue-90})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-70}, #{c.$blue-80})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-press",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-60}, #{c.$blue-70})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_field-fill.scss",
+          "selector": "[data-carbon-theme='g90'], [data-carbon-theme='g100'], [data-carbon-theme='v12-dark'], .cds--g90, .cds--g100, .cds--v12-dark",
+          "property": "--cds-field-ai-selected",
+          "state": "selected",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{c.$blue-50}, #{c.$blue-60})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/styles/ghost",
@@ -9685,7 +11096,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "radial-gradient( circle farthest-corner at calc(var(--cds-motion-rollover-px, 50%) + #{$bleed-x} + var(--_re)) calc(var(--cds-motion-rollover-py, 50%) + #{$bleed-y} + var(--_re)), transparent calc(var(--_rr) - var(--_rs)), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 15.6%), transparent) calc(var(--_rr) - var(--_rs) * 0.75), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 50%), transparent) calc(var(--_rr) - var(--_rs) * 0.5), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 84.4%), transparent) calc(var(--_rr) - var(--_rs) * 0.25), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 100%), transparent) var(--_rr) ), radial-gradient( circle calc( var(--cds-motion-rollover-glow, 64px) * var(--cds-motion-rollover-grow) + var(--rollover-flat, 0) * 100000px ) at calc(var(--cds-motion-rollover-x, 50%) + #{$bleed-x} + var(--_re)) calc(var(--cds-motion-rollover-y, 50%) + #{$bleed-y} + var(--_re)), color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 100%), transparent) 0%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 84.4%), transparent) 25%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 50%), transparent) 50%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 15.6%), transparent) 75%, transparent 100% ), linear-gradient( var(--rollover-rest, transparent), var(--rollover-rest, transparent) )",
+          "expression": "rollover-press-layer($bleed-x, $bleed-y), radial-gradient( circle calc( var(--cds-motion-rollover-glow, 64px) * var(--cds-motion-rollover-grow) + var(--rollover-flat, 0) * 100000px ) at calc(var(--cds-motion-rollover-x, 50%) + #{$bleed-x} + var(--_re)) calc(var(--cds-motion-rollover-y, 50%) + #{$bleed-y} + var(--_re)), color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 100%), transparent) 0%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 84.4%), transparent) 25%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 50%), transparent) 50%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 15.6%), transparent) 75%, transparent 100% ), linear-gradient( var(--rollover-rest, transparent), var(--rollover-rest, transparent) )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -10677,14 +12088,10 @@
       "title": "V12/Tearsheet",
       "stories": [
         "v12-tearsheet--default",
-        "v12-tearsheet--with-influencer",
+        "v12-tearsheet--variants",
         "v12-tearsheet--header-actions",
-        "v12-tearsheet--passive",
         "v12-tearsheet--stacked",
-        "v12-tearsheet--narrow",
-        "v12-tearsheet--lower",
-        "v12-tearsheet--long-content",
-        "v12-tearsheet--backdrop"
+        "v12-tearsheet--long-content"
       ],
       "docs": "v12-tearsheet--overview",
       "props": {
@@ -10789,6 +12196,7 @@
         "v12-textarea--validation",
         "v12-textarea--scrolling",
         "v12-textarea--ai-fill",
+        "v12-textarea--ai-fill-look",
         "v12-textarea--skeleton"
       ],
       "docs": "v12-textarea--overview",
@@ -10930,7 +12338,38 @@
         "proposal: api: textarea-size",
         "proposal: api: variant-prop"
       ],
-      "stateColors": []
+      "stateColors": [
+        {
+          "file": "packages/react/src/v12/components/TextArea/components/text-area.scss",
+          "selector": ".cds-text-area .cds-text-area__field[data-grip='press'] .cds-text-area__grip",
+          "property": "stroke",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix(in srgb, #{theme.$border-strong}, #{theme.$icon-primary})",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        }
+      ]
     },
     {
       "key": "v12/text-input",
@@ -10950,7 +12389,8 @@
         "v12-textinput--password",
         "v12-textinput--multi-field",
         "v12-textinput--loading",
-        "v12-textinput--ai-fill"
+        "v12-textinput--ai-fill",
+        "v12-textinput--status-outline-options"
       ],
       "docs": "v12-textinput--overview",
       "props": {
@@ -11121,7 +12561,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$border-strong} )",
+          "expression": "var( --cds-field-edge-hover, color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong}) )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -11211,7 +12651,7 @@
           "spaces": [
             "srgb"
           ],
-          "expression": "color-mix( in srgb, #{theme.$border-subtle}, #{theme.$border-strong} )",
+          "expression": "var( --cds-field-edge-hover, color-mix(in srgb, #{theme.$border-subtle}, #{theme.$border-strong}) )",
           "values": {
             "white": {
               "pending": "browser-render"
@@ -11825,6 +13265,36 @@
             "srgb"
           ],
           "expression": "color-mix( in srgb, var(--_on-knob) calc(var(--_k) * 100%), var(--_off-knob) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/Toggle/components/toggle.scss",
+          "selector": ".cds-toggle--tonal .cds-toggle__track",
+          "property": "--_on-track",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "oklch( from color-mix( in srgb, #{theme.$layer-selected}, #{theme.$text-primary} var(--cds-toggle-tonal-on-share, 0%) ) l var(--tonal-c, c) var(--tonal-h, h) )",
           "values": {
             "white": {
               "pending": "browser-render"

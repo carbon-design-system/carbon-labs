@@ -42,7 +42,7 @@ import './about-modal.scss';
  *
  * Passive (no buttons): the close button, Escape or a press outside closes
  * it. Its motion is the modal's — the overlay fades, the surface arrives
- * centred from 92% of its box, leaning toward what opened it, and pulls back — and
+ * centered from 92% of its box, leaning toward what opened it, and pulls back — and
  * the tabs' (the marker glides, the panels swap out, then in).
  * ========================================================================== */
 

@@ -30,6 +30,10 @@ decorator (`PageScroller`), so no story shows the native scrollbar. A story that
 brings its own (a page shell's) is the one that shows: the decorator's stands
 down while another is mounted.
 
+A box that scrolls inside the review app is a `<Scroller>`, never a box written
+with `overflow: auto` or `scroll`. `src/__tests__/scroller.test.ts` reads the
+review app's sources and fails, by file and line, on any such box.
+
 A docs page paints its text before its first story mounts, so the preview hides
 the native scrollbar from its first frame (`src/page-scroll.ts`) until a page
 scroller takes over. It lets go at once for an app story, a story that fails or
@@ -62,14 +66,14 @@ Lists the story's component's departures from Carbon, grouped by kind:
 - **Proposals:** each `@carbon-proposal` mark, and each item of the component's
   `proposals/README.md`.
 
-Each mark shows its text and its file and line, from
+Each mark shows its text and its file, from
 `packages/react/src/v12/components/`. A story whose component has none shows "No
 explorations or proposals."
 
 The panel cannot read source files, so it reads `src/explorations.json`, a map
-from story title (`V12/Button`) to marks, each with its kind, file, line and
-text. `scripts/explorations.js` writes it from the components; a story file's
-`V12/` titles are its keys. After a change to a mark, run:
+from story title (`V12/Button`) to marks, each with its kind, file and text.
+`scripts/explorations.js` writes it from the components; a story file's `V12/`
+titles are its keys. After a change to a mark, run:
 
 ```sh
 yarn workspace @carbon-labs/v12-workbench explorations

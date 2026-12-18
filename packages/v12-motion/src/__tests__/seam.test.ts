@@ -95,6 +95,38 @@ describe('@carbon-labs/v12-motion', () => {
     expect(src).not.toMatch(/from '@carbon-labs\/motion-(charts|gpu)/);
   });
 
+  it('re-exports the backdrop, its dim kept until the surface has left (`surfaceExitMs`)', () => {
+    expect(typeof seam.attachBackdrop).toBe('function');
+    const calls: KeyframeAnimationOptions[] = [];
+    const dim = document.createElement('div');
+    document.body.append(dim);
+    dim.animate = ((_: Keyframe[], options: KeyframeAnimationOptions) => {
+      calls.push(options);
+      return { finished: new Promise(() => {}), cancel() {} };
+    }) as unknown as typeof dim.animate;
+    const curve = (name: keyof typeof seam.motionTokens.easing) =>
+      `cubic-bezier(${seam.motionTokens.easing[name].join(', ')})`;
+    const options: seam.BackdropOptions = { surfaceExitMs: 160 };
+    const backdrop: seam.Backdrop = seam.attachBackdrop(dim, options);
+    void backdrop.show();
+    // In on the enter role, whatever the surface's clock.
+    expect(calls[0].duration).toBe(seam.motionTokens.duration['moderate-01']);
+    expect(calls[0].easing).toBe(curve('entrance-productive'));
+    dim.style.opacity = '1';
+    void backdrop.hide();
+    // Out on the exit role (120ms), held to the surface's 160ms exit.
+    expect(seam.motionTokens.duration['fast-02']).toBe(120);
+    expect(calls[1].duration).toBe(160);
+    expect(calls[1].easing).toBe(curve('exit-productive'));
+    backdrop.destroy();
+    dim.remove();
+  });
+
+  it("gives the lane's multi-body cap, on a carbon-motion duration token", () => {
+    expect(seam.MULTI_BODY_CAP).toBe('moderate-02');
+    expect(seam.motionTokens.duration[seam.MULTI_BODY_CAP]).toBe(220);
+  });
+
   it('gives the selection layer whole at its own subpath', async () => {
     const sub = await import('../selection');
     const layer = await import('@carbon-labs/motion-react/motion/selection');

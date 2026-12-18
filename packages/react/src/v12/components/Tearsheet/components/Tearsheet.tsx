@@ -28,19 +28,17 @@ import {
 import {
   DEPTH,
   SNAP,
+  attachBackdrop,
   SNAP_FRAME,
   SNAP_PIN,
-  reducedClock,
   snapAnimations,
   snapClocks,
   snapProfileOn,
-  stepDown,
-  motionTokens,
   usePrefersReducedMotion,
   useSnapSurface,
-  type DurationToken,
   type SnapOrigin,
   type SnapProfile,
+  type Backdrop,
   easingCss,
 } from '@carbon-labs/v12-motion';
 import { themeOf } from '@carbon-labs/v12-motion';
@@ -105,30 +103,36 @@ import './tearsheet.scss';
  *            turned to the bottom) — the height, the axis it enters along,
  *            over the whole total, and the width leading, done at Axial's
  *            share of it (the longer clock in the direction
- *            of entrance); the total from its size on the travel steps, one
- *            step shorter (`tearsheetProfileOn`). Its
+ *            of entrance); the total on the snap's page cap (`page: true`:
+ *            moderate-03 in, however tall the page; `tearsheetProfileOn`). Its
  *            content rides up with it along the height, Axial's long axis
  *            (the profile names no `contentAxis`), from the entrance's first
  *            frame, landing just after its longest axis clock
  *            (the snap entrance's content clock,
  *            `tearsheetContentClock`). The sliver guard both ways (`sliver: true`)
  *   leave    the snap's collapse, its top edge back down to the bottom at
- *            full width, two steps shorter than the entrance; its content
- *            held still, the clip passing over it (`tearsheetExitProfile`).
- *            Square at the bottom on every frame
+ *            full width, on the snap's exit rule: one step faster than the
+ *            entrance (moderate-02 on the page cap); its content held still,
+ *            the clip passing over it (`tearsheetExitProfile`). Square at the
+ *            bottom on every frame
  *   recede   the page behind draws back to depth (`DEPTH.recedeScale`, 98%)
  *            on the sheet's own total, standard-productive (the page moves;
- *            it doesn't arrive or leave); out on the sheet's out total.
- *            Carbon's $overlay and the blur over it are the sheet's presence,
- *            not a move: on its clock, entrance-productive in and
- *            exit-productive out, so they clear as the sheet goes. Reduced:
- *            the dim on the reduced clock, the scale at once
+ *            it doesn't arrive or leave); out on the sheet's out total
+ *   dim      Carbon's $overlay and the blur over it, the shared backdrop
+ *            (`attachBackdrop`): in on the enter role, entrance-productive,
+ *            whatever the sheet's clock; out on the exit role,
+ *            exit-productive, held to the sheet's exit clock
+ *            (`surfaceExitMs`), so the dim clears as the sheet goes, never
+ *            before it. Each turns round from where it is. Reduced: the dim
+ *            on the reduced clock, the blur and the scale at once
  *   stack    a tearsheet opened over another: the one below recedes too —
  *            98% per level about its top, lifted `DEPTH.arrive` (16px) per
- *            level so its top shows above the new one, dimmed by the overlay
- *            — and rounds its bottom corners (`data-receded`), on the arriving
- *            sheet's clock (standard-productive); it comes forward again,
- *            corners square, on the leaving one's. One dim and one page recede
+ *            level so its top shows above the new one — and rounds its bottom
+ *            corners (`data-receded`), on the arriving sheet's clock
+ *            (standard-productive); it comes forward again, corners square, on
+ *            the leaving one's. Its scrim (the overlay's color) is a shared
+ *            backdrop of its own, on the dim's one clock: in on the enter
+ *            role, out held to the sheet's exit clock. One dim and one page recede
  *            for the whole stack, the bottom open sheet's: if it leaves while
  *            one above stays, the next one takes them over at once (nothing
  *            moves) and the leaving one gives them up
@@ -225,6 +229,8 @@ export function tearsheetSnapProfile(): SnapProfile {
     ...SNAP.surface,
     // Joined to the bottom edge: the sliver guard, opaque from 4px tall, so no sliver shows.
     sliver: true,
+    // A page-height surface: the snap caps its clocks, so a tall page doesn't read slow.
+    page: true,
     from: TEARSHEET_MOTION.fromX,
     fromX: TEARSHEET_MOTION.fromX,
     fromY: TEARSHEET_MOTION.fromY,
@@ -236,38 +242,14 @@ export function tearsheetSnapProfile(): SnapProfile {
   };
 }
 
-/** Axial's clocks for `el`, a step shorter in and two shorter out: a sheet the height of the page
- * reads slow on the shared travel steps, its exit most. */
+/** Axial's clocks for `el`, on the snap's page cap (the profile's `page`): moderate-03 in and one
+ * step faster out, however tall the page; each axis by its share. */
 export function tearsheetProfileOn(
   p: SnapProfile,
   el: Element | null,
   origin?: SnapOrigin
 ): SnapProfile {
-  const played = snapProfileOn(p, el, origin);
-  if (
-    played === p ||
-    typeof played.in !== 'string' ||
-    typeof played.out !== 'string'
-  )
-    return p;
-  const ms = (t: DurationToken) => motionTokens.duration[t];
-  const inT = stepDown(played.in);
-  const outT = stepDown(stepDown(played.out));
-  const kIn = ms(inT) / ms(played.in);
-  const kOut = ms(outT) / ms(played.out);
-  const by = (v: SnapProfile['inX'], k: number) =>
-    typeof v === 'number' ? Math.round(v * k * 1000) / 1000 : v;
-  return {
-    ...played,
-    // Resolved here, so the snap plays these clocks as they are.
-    timing: 'own',
-    in: inT,
-    out: outT,
-    inX: by(played.inX, kIn),
-    inY: by(played.inY, kIn),
-    outX: by(played.outX, kOut),
-    outY: by(played.outY, kOut),
-  };
+  return snapProfileOn(p, el, origin);
 }
 
 /**
@@ -278,6 +260,20 @@ export function tearsheetProfileOn(
  */
 export function tearsheetExitProfile(p: SnapProfile): SnapProfile {
   return { ...p, contentOffset: 0 };
+}
+
+/**
+ * The clock the snap plays for `phase`, from the profile as the snap resolves it on `el`
+ * (`snapProfileOn`: its exit rule times the exit one step shorter than the entrance). The page's
+ * recede, the dim and the blur run on this one, so they end on the frame the sheet leaves.
+ */
+export function tearsheetPlayedClock(
+  p: SnapProfile,
+  el: Element | null,
+  origin: SnapOrigin | undefined,
+  phase: 'in' | 'out'
+) {
+  return snapClocks(snapProfileOn(p, el, origin), phase);
 }
 
 /**
@@ -663,58 +659,85 @@ const TearsheetShell = forwardRef<
     }
   };
 
-  /** The dim and blur animations it started, so it reads and stops its own without a style flush. */
-  const dims = useRef(new WeakMap<HTMLElement, Animation>());
-
-  /**
-   * The sheet's whole clock as the snap plays it: `easing` (standard-productive)
-   * for what moves, the page and the stack below; `presence` (entrance-productive
-   * in, exit-productive out) for the dim and the blur.
-   */
+  /** The sheet's whole clock as the snap plays it, and `easing` (standard-productive) for what moves: the page and the stack below. */
   const clock = (phase: 'in' | 'out') => {
-    const p = played();
-    const { ms } = snapClocks(p, phase);
-    const toEasing = (tok: keyof typeof motionTokens.easing) => easingCss(tok);
-    const presenceTok =
-      phase === 'in' ? 'entrance-productive' : 'exit-productive';
+    const { ms } = snapClocks(played(), phase);
     return {
       ms: ms * latest.current.timeScale,
-      easing: toEasing('standard-productive'),
-      presence: toEasing(presenceTok),
+      easing: easingCss('standard-productive'),
     };
   };
 
-  /** The dim and blur (`presence`) and the page's recede (`easing`), the stack's first sheet only, from where they are. */
-  const recedePage = (on: boolean) => {
-    // It handed the base to the sheet above (it left first): that one has the dim and lets the page go.
-    if (!owners.has(token)) return;
-    const { reduced: r, pageScale: s } = latest.current;
-    const c = clock(on ? 'in' : 'out');
+  /** The dim and the blur over the page (the shared backdrop), on the overlay mounted now. */
+  const shade = useRef<{
+    dim: HTMLElement;
+    blur: HTMLElement[];
+    fade: Backdrop;
+  } | null>(null);
+
+  /**
+   * The backdrop on the overlay and blur mounted now, attached again when they
+   * remount. A new one starts at `shown`, or, left out, where each layer is
+   * now (the opacity it was let go at), so a re-attach fades from there.
+   * Its out is held to the sheet's exit clock as the snap plays it, at real
+   * time (`surfaceExitMs`), so the dim never clears before the sheet.
+   */
+  const dimmer = (shown?: boolean): Backdrop | null => {
+    const dim = overlayRef.current;
+    if (!dim) return null;
     const blurs = Array.from(
       rootRef.current?.querySelectorAll<HTMLElement>('.cds-modal__blur') ?? []
     );
-    const els = overlayRef.current ? [overlayRef.current, ...blurs] : blurs;
-    // Every opacity read before any write: a read after a write restyles the page. At rest
-    // (no fade of its own running) the opacity is the one it last wrote, so nothing is read.
-    const from = els.map((el) =>
-      dims.current.get(el)?.playState === 'running'
-        ? parseFloat(getComputedStyle(el).opacity) || 0
-        : parseFloat(el.style.opacity) || 0
-    );
-    els.forEach((el, i) => {
-      dims.current.get(el)?.cancel();
-      el.style.opacity = on ? '1' : '0';
-      if (el === overlayRef.current || c.ms > 0)
-        dims.current.set(
-          el,
-          el.animate([{ opacity: from[i] }, { opacity: on ? 1 : 0 }], {
-            duration: Math.max(1, c.ms * reducedClock(r)),
-            easing: r ? 'linear' : c.presence,
-          })
-        );
+    const b = shade.current;
+    if (
+      b &&
+      b.dim === dim &&
+      b.blur.length === blurs.length &&
+      b.blur.every((el, i) => el === blurs[i])
+    )
+      return b.fade;
+    letGo();
+    const layers = [dim, ...blurs];
+    const at = layers.map((el) => el.style.opacity || '0');
+    const fade = attachBackdrop(dim, {
+      blur: blurs,
+      shown: shown ?? false,
+      timeScale: () => latest.current.timeScale,
+      level: () => (latest.current.reduced ? 'reduced' : 'full'),
+      surfaceExitMs: () => snapClocks(played(), 'out').ms,
     });
+    // Each layer from where it was let go: the next show or hide fades from there.
+    if (shown === undefined)
+      layers.forEach((el, i) => (el.style.opacity = at[i]));
+    shade.current = { dim, blur: blurs, fade };
+    return fade;
+  };
+
+  /** Lets the backdrop go, each layer held where it is (not at its resting opacity), so a re-attach fades on from there. */
+  const letGo = () => {
+    const b = shade.current;
+    if (!b) return;
+    shade.current = null;
+    const layers = [b.dim, ...b.blur];
+    const live = layers.map((el) => getComputedStyle(el).opacity);
+    b.fade.destroy();
+    layers.forEach((el, i) => (el.style.opacity = live[i]));
+  };
+
+  /**
+   * The dim and the blur (the backdrop's roles) and the page's recede (`easing`), the stack's
+   * first sheet only, from where they are. Resolves when the dim and the blur have settled.
+   */
+  const recedePage = (on: boolean): Promise<void> => {
+    // It handed the base to the sheet above (it left first): that one has the dim and lets the page go.
+    if (!owners.has(token)) return Promise.resolve();
+    const { reduced: r, pageScale: s } = latest.current;
+    const c = clock(on ? 'in' : 'out');
+    const fade = dimmer();
+    const settled = (on ? fade?.show() : fade?.hide()) ?? Promise.resolve();
     if (on && s != null && !r) holdPageScale(token, s, r ? 0 : c.ms, c.easing);
     else if (!on) releasePageScale(token, r ? 0 : c.ms, c.easing);
+    return settled;
   };
 
   // Open and close. Reads first (its size, the launcher), then the writes that draw the first
@@ -769,9 +792,11 @@ const TearsheetShell = forwardRef<
       latest.current.launcherButtonRef?.current ?? restoreRef.current;
     if (back?.isConnected && el.contains(document.activeElement)) back.focus();
     leaving.current = true;
+    // It has left once the sheet has closed and the dim has cleared (under reduced motion
+    // the dim's fade outlasts the sheet's): the overlay stays mounted until both have.
     const closing = holding(() => {
-      recedePage(false);
-      return surface.close();
+      const dimmed = recedePage(false);
+      return Promise.all([surface.close(), dimmed]).then(([done]) => done);
     });
     let gone = false;
     void closing.then((done) => {
@@ -800,16 +825,8 @@ const TearsheetShell = forwardRef<
     if (!base || !from) return;
     handed.delete(token);
     const { reduced: r, pageScale: s } = latest.current;
-    for (const el of [
-      overlayRef.current,
-      ...Array.from(
-        rootRef.current?.querySelectorAll<HTMLElement>('.cds-modal__blur') ?? []
-      ),
-    ]) {
-      if (!el) continue;
-      el.getAnimations().forEach((a) => a.cancel());
-      el.style.opacity = '1';
-    }
+    letGo();
+    dimmer(true);
     if (s != null && !r) holdPageScale(token, s, 0, 'linear');
     // The page goes to this sheet's scale (unchanged when it asks the same) on its leaving clock.
     const c = clock('out');
@@ -817,10 +834,38 @@ const TearsheetShell = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base]);
 
+  /** The scrim over it while stacked: a backdrop of its own, on the dim's one clock (`surfaceExitMs`). */
+  const scrimShade = useRef<{ el: HTMLElement; fade: Backdrop } | null>(null);
+  /** The scrim's backdrop, attached on first use (again after a remount) from where the scrim is now. */
+  const scrimFade = (scrim: HTMLElement) => {
+    const b = scrimShade.current;
+    if (b?.el === scrim) return b.fade;
+    const at = scrim.style.opacity || '0';
+    const fade = attachBackdrop(scrim, {
+      timeScale: () => latest.current.timeScale,
+      level: () => (latest.current.reduced ? 'reduced' : 'full'),
+      surfaceExitMs: () => snapClocks(played(), 'out').ms,
+    });
+    scrim.style.opacity = at;
+    scrimShade.current = { el: scrim, fade };
+    return fade;
+  };
+  /** Lets the scrim's backdrop go, the scrim held where it is: its fade and its settle timer stop. */
+  const letScrimGo = () => {
+    const b = scrimShade.current;
+    if (!b) return;
+    scrimShade.current = null;
+    const live = getComputedStyle(b.el).opacity;
+    b.fade.destroy();
+    b.el.style.opacity = live;
+  };
+
   // Unmounted while open or leaving: the stack, the layer, the lock and the page let go.
   useEffect(() => {
     const t = token;
     return () => {
+      letGo();
+      letScrimGo();
       dropSheet(t);
       leaveLayer(t);
       releasePageScale(t, 0, 'linear');
@@ -829,8 +874,9 @@ const TearsheetShell = forwardRef<
     };
   }, [token]);
 
-  /** Stacked: it recedes, rounds its bottom corners and dims on the arriving sheet's clock;
-   * it comes forward on the leaving one's. Reduced: at once. */
+  /** Stacked: it recedes and rounds its bottom corners on the arriving sheet's clock, and its
+   * scrim dims on the backdrop's; it comes forward on the leaving one's. Reduced: at once, the
+   * scrim on the reduced clock. */
   const shownDepth = useRef(0);
   useLayoutEffect(() => {
     const el = surfaceRef.current;
@@ -843,7 +889,6 @@ const TearsheetShell = forwardRef<
     const cs = getComputedStyle(el);
     const scale0 = cs.scale === 'none' ? '1' : cs.scale;
     const lift0 = cs.translate === 'none' ? '0px 0px' : cs.translate;
-    const dim0 = getComputedStyle(scrim).opacity;
     // Receded, the bottom corners round (CSS holds the rest); from where they are, so 1 to 2 doesn't move.
     const frame = el.querySelector<HTMLElement>(
       ':scope > .cds-tearsheet__frame'
@@ -853,12 +898,10 @@ const TearsheetShell = forwardRef<
     el.getAnimations()
       .filter((a) => a.id === 'cds-tearsheet-depth')
       .forEach((a) => a.cancel());
-    scrim.getAnimations().forEach((a) => a.cancel());
     const scale = String(DEPTH.recedeScale ** depth);
     const lift = `0px ${-DEPTH.arrive * depth}px`;
     el.style.scale = depth ? scale : '';
     el.style.translate = depth ? lift : '';
-    scrim.style.opacity = depth ? '1' : '0';
     for (const t of corners)
       t.getAnimations()
         .filter((a) => a.id === 'cds-tearsheet-corners')
@@ -891,10 +934,8 @@ const TearsheetShell = forwardRef<
         }
       );
     }
-    scrim.animate([{ opacity: dim0 }, { opacity: depth ? 1 : 0 }], {
-      duration: Math.max(1, c.ms * reducedClock(r)),
-      easing: r ? 'linear' : c.easing,
-    });
+    const fade = scrimFade(scrim);
+    void (depth ? fade.show() : fade.hide());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [depth]);
 

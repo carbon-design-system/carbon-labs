@@ -37,7 +37,9 @@ import {
   snapAnimations,
   snapAxisClock,
   snapCollapseAxis,
+  snapContentMove,
   snapProfileOn,
+  snapSidePanel,
   stepDown,
   usePrefersReducedMotion,
   useSnapSurface,
@@ -120,9 +122,9 @@ import './side-panel.scss';
  *            it enters by its edge — its width from nothing at that edge,
  *            its full height from the first frame (only its width grows).
  *            Contained (`inset`, or `includeOverlay`, pushing nothing,
- *            `sidePanelScalesIn`): the floating profile below, scaling on
- *            both axes, on Axial's floating rule and its longer content
- *            clock, grown from the attached edge at a height pulled
+ *            `sidePanelScalesIn`): its own profile (`snapSidePanel()`), the
+ *            width and the height both from nothing, on Axial's default
+ *            rule, grown from the attached edge at a height pulled
  *            `SIDE_PANEL_ORIGIN_BIAS` toward the press that opened it (the
  *            middle, after a key).
  *            Floating: Snap's floating surface (`snapFloating()`) from its cause — the press that opened it, else (a
@@ -142,7 +144,9 @@ import './side-panel.scss';
  *            the longest axis clock, one step or 60ms later, whichever is sooner
  *            (`snapEntranceContentMs`: a 300ms width, 360ms; a 400ms width,
  *            460ms), entrance-productive, not the disclosure's
- *            arrival. Shutting it holds still; a turn goes on from where it
+ *            arrival. A contained panel's content starts 16px back and
+ *            plays the clock and curve its own profile gives it
+ *            (`snapContentMove`). Shutting it holds still; a turn goes on from where it
  *            is. The close button holds still in the panel: it takes the
  *            content's move back, on the same clock and curve
  *   out      every frame and every way of closing, by default (`exit`): the
@@ -151,7 +155,8 @@ import './side-panel.scss';
  *            its box is when it closes; floating: the edge nearest its cause,
  *            to Snap's out scale, fading over its last 40ms or 80ms by its
  *            clock, the fade standard), the other axis held, the content held
- *            still. Flush and inset: the sliver guard (`sliver: true`).
+ *            still. Flush by its edge: the sliver guard (`sliver: true`); a
+ *            contained panel has none and fades over its last frames.
  *            `reversed` plays the entrance back: by its edge the entrance
  *            is its width alone, so it is the same collapse, on the whole
  *            out clock; floating, back toward its cause on both axes
@@ -431,8 +436,10 @@ export function sidePanelFloatingProfile(
 }
 
 /** The profile a frame opens on; the snap works its Axial clocks out on the panel (`snapProfileOn`).
- *  By its edge, flush and inset alike (`sidePanelSnapProfile`): from its edge with its full height,
- *  only its width growing, and leaving the same way, both exits; pushing the page, the page reveals it.
+ *  Flush, by its edge (`sidePanelSnapProfile`): from its edge with its full height, only its width
+ *  growing, and leaving the same way, both exits; pushing the page, the page reveals it.
+ *  An inset panel, or a flush one over an overlay (`scaled`), plays its own (`snapSidePanel`): the
+ *  width and the height both from 0, leaving by a collapse of the whole width.
  *  Floating, `el` times it by size: the surface rule over 320px. */
 export function sidePanelProfile(
   frame: SidePanelFrame,
@@ -440,13 +447,14 @@ export function sidePanelProfile(
   el: HTMLElement | null = null,
   scaled = false
 ): SnapProfile {
+  if (scaled && frame !== 'floating') return snapSidePanel();
   return frame === 'floating' || scaled
     ? floatingOrSurface(el, sidePanelFloatingProfile(exit))
     : sidePanelSnapProfile(exit);
 }
 
 /**
- * Whether a panel opens on Axial's floating rule, the height and the width
+ * Whether a panel opens on its own profile, the height and the width
  * scaling together, though it is not a floating panel: a contained one, over
  * the page on its own (`inset`, or `includeOverlay`), with nothing pushed
  * (`slideIn`: the page's move reveals a pushing one). A flush panel with no
@@ -712,7 +720,7 @@ const SidePanelShell = forwardRef<
     const h = el?.offsetHeight ?? 0;
     const g = pushGap() ?? 0;
     const x = atRight(latest.current.placement, el) ? w + g : -g;
-    // Contained (Axial's floating rule): the scale grows from its edge, toward where the press was.
+    // Contained (its own profile): the scale grows from its edge, toward where the press was.
     if (el && sidePanelScalesIn(latest.current)) {
       const cause = pressCause();
       if (!cause) return { x, y: h / 2 };
@@ -763,7 +771,8 @@ const SidePanelShell = forwardRef<
 
   /**
    * The content moves with the opening (the snap entrance's content clock):
-   * it starts 8px back toward where the panel grows from —
+   * it starts 8px (a contained panel: 16px, on its own profile's clock and
+   * curve, `snapContentMove`) back toward where the panel grows from —
    * by its edge, along x (Axial's long axis, the direction of entrance);
    * floating, along y (Snap's content axis), against the height's growth
    * from its origin — and moves into place from the entrance's first frame,
@@ -810,6 +819,12 @@ const SidePanelShell = forwardRef<
       'in'
     );
     const onY = f === 'floating';
+    // The inset panel enters by its edge: its content moves in on the panel's own profile
+    // (distance, clock and curve from `snapSidePanel`); a flush or floating panel keeps the entrance's.
+    const move =
+      !onY && sidePanelScalesIn(latest.current)
+        ? snapContentMove(snapSidePanel(), s, at)
+        : null;
     const back = onY
       ? at.y > s.offsetHeight / 2 + 0.5
         ? 1
@@ -823,12 +838,12 @@ const SidePanelShell = forwardRef<
           ? live.y
           : live.x
         : 0
-      : back * distanceTokens.sm;
+      : back * (move ? move.distance : distanceTokens.sm);
     if (Math.abs(from) < 0.01) return;
     const along = onY ? 'top' : 'left';
     const timing: KeyframeAnimationOptions = {
-      duration: snapEntranceContentMs(ms) * k,
-      easing: snapEaseCss('entrance-productive'),
+      duration: (move ? move.ms : snapEntranceContentMs(ms)) * k,
+      easing: move ? move.easing : snapEaseCss('entrance-productive'),
       fill: 'backwards',
     };
     arrival.current = el.animate(
@@ -852,7 +867,11 @@ const SidePanelShell = forwardRef<
   const widthClock = (phase: 'in' | 'out') => {
     const el = surfaceRef.current;
     const c = snapAxisClock(
-      sidePanelSnapProfile(latest.current.exit),
+      // The panel's own profile where it plays one (an inset or overlaid panel's resize); the
+      // edge profile otherwise, the pushing panel's and the floating panel's resize as before.
+      sidePanelScalesIn(latest.current)
+        ? sidePanelProfile(latest.current.frame, latest.current.exit, el, true)
+        : sidePanelSnapProfile(latest.current.exit),
       el,
       origin(),
       'x',

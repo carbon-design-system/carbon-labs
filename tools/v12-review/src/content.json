@@ -3079,7 +3079,7 @@
       },
       {
         "title": "Motion",
-        "text": "- **Entrance by its edge:** a flush panel with no overlay opens from its edge at\n  full height. Only its width grows. Under 4px wide, it fades with its width, so\n  no sliver shows.\n- **Contained entrance:** an inset panel, or one with an overlay, that pushes\n  nothing scales in on both axes, on the floating rule's clocks (the longer\n  content clock too). The scale grows from the attached edge, on the vertical\n  edge's height pulled halfway toward the press (the middle, after a key).\n- **Floating entrance:** a floating panel scales up from the press, or from its\n  launcher after a key.\n- **Content:** from the first frame, the content moves 8px into place from where\n  the panel grows, landing just after it. The close button holds still.\n- **Exit by its edge:** the far edge pulls back to the attached edge, a step\n  faster, over still content. A reversed exit is the same collapse. A contained\n  panel folds the same way, to the attached edge, and fades at the end.\n- **Floating exit:** it folds toward the edge nearest its cause and fades at the\n  end. A reversed exit scales back toward its cause.\n- **Push:** the page's edge and the panel's edge travel the panel's width plus\n  the gap together, with no jump at either end.\n- **Overlay:** the dim fades in and out from wherever it is.\n- **Condensed title:** once the title scrolls under the top bar, a small title\n  fades in and rises there.\n- **Tooltips:** they wait until the panel lands.\n- **Turn:** reopened as it leaves, everything goes on from where it is."
+        "text": "- **Entrance by its edge:** a flush panel with no overlay opens from its edge at\n  full height. Only its width grows. Under 4px wide, it fades with its width, so\n  no sliver shows.\n- **Contained entrance:** an inset panel, or one with an overlay, that pushes\n  nothing scales in on both axes, from nothing, on its own profile. The scale\n  grows from the attached edge, on the vertical edge's height pulled halfway\n  toward the press (the middle, after a key).\n- **Floating entrance:** a floating panel scales up from the press, or from its\n  launcher after a key.\n- **Content:** from the first frame, the content moves 8px into place from where\n  the panel grows (16px in a contained panel), landing just after it. The close\n  button holds still.\n- **Exit by its edge:** the far edge pulls back to the attached edge, a step\n  faster, over still content. A reversed exit is the same collapse. A contained\n  panel collapses its whole width to the attached edge and fades at the end.\n- **Floating exit:** it folds toward the edge nearest its cause and fades at the\n  end. A reversed exit scales back toward its cause.\n- **Push:** the page's edge and the panel's edge travel the panel's width plus\n  the gap together, with no jump at either end.\n- **Overlay:** the dim fades in and out from wherever it is.\n- **Condensed title:** once the title scrolls under the top bar, a small title\n  fades in and rises there.\n- **Tooltips:** they wait until the panel lands.\n- **Turn:** reopened as it leaves, everything goes on from where it is."
       },
       {
         "title": "Reduced motion",
@@ -3100,7 +3100,7 @@
       ],
       "unit": {
         "files": 3,
-        "cases": 80
+        "cases": 82
       },
       "scenes": 9,
       "a11y": 0,

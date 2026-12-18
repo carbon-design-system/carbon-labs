@@ -6,12 +6,17 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { snapFades, snapSliverTimes } from '@carbon-labs/v12-motion';
+import {
+  snapFades,
+  snapSidePanel,
+  snapSliverTimes,
+} from '@carbon-labs/v12-motion';
 import {
   SIDE_PANEL_MOTION,
   SIDE_PANEL_ORIGIN_BIAS,
   sidePanelProfile,
   sidePanelScalesIn,
+  sidePanelSnapProfile,
 } from '../components/SidePanel';
 
 describe('the side panel’s fades: the sliver guard docked, the presence fade floating', () => {
@@ -78,17 +83,33 @@ describe('a contained panel opens on Axial’s floating rule', () => {
     expect(sidePanelScalesIn({ frame: 'floating' })).toBe(false);
   });
 
-  it('takes the floating profile: the height scales too, the presence fade, no sliver guard', () => {
+  it('plays its own profile: the width and the height both from 0, a collapse out of the whole width', () => {
     for (const frame of ['inset', 'flush'] as const) {
       const scaled = sidePanelProfile(frame, 'collapse', null, true);
-      const floating = sidePanelProfile('floating', 'collapse');
-      expect(scaled).toEqual(floating);
-      expect(scaled.fromY).toBeLessThan(1);
-      expect(scaled.fromX).toBeLessThan(1);
+      expect(scaled).toEqual(snapSidePanel());
+      expect(scaled.fromY).toBe(0);
+      expect(scaled.fromX).toBe(0);
       expect(scaled.sliver).toBeUndefined();
-      // The edge-only panel keeps its full height.
+      // Whatever the exit asked for: the panel's own profile collapses.
+      expect(sidePanelProfile(frame, 'reversed', null, true)).toEqual(
+        snapSidePanel()
+      );
+      // The edge-only panel keeps its full height, on the edge profile as before.
       expect(sidePanelProfile(frame, 'collapse').fromY).toBe(1);
+      expect(sidePanelProfile(frame, 'collapse')).toEqual(
+        sidePanelSnapProfile('collapse')
+      );
     }
+  });
+
+  it('keeps the floating panel on the floating profile, scaled or not', () => {
+    const floating = sidePanelProfile('floating', 'collapse');
+    expect(sidePanelProfile('floating', 'collapse', null, true)).toEqual(
+      floating
+    );
+    expect(floating).not.toEqual(snapSidePanel());
+    expect(floating.fromY).toBeLessThan(1);
+    expect(floating.fromX).toBeLessThan(1);
   });
 
   it('pulls its origin only part of the way toward the press', () => {

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.6.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.5.0...%40carbon-labs%2Fmotion-icons-core%400.6.0) (2026-12-18)
+
+### Features
+
+* **v12-motion:** take the motion level in place of the boolean reduced ([#1593](https://github.com/carbon-design-system/carbon-labs/issues/1593)) ([7f1a349](https://github.com/carbon-design-system/carbon-labs/commit/7f1a34933d663f0733322783ae227b32106b3124))
+
+
 # [0.5.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.4.0...%40carbon-labs%2Fmotion-icons-core%400.5.0) (2026-12-17)
 
 ### Features

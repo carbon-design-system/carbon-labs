@@ -33847,7 +33847,14 @@
         {
           "name": "TooltipMotion",
           "required": [],
-          "props": {}
+          "props": {
+            "children": {
+              "$ref": "#/$defs/node"
+            },
+            "reduced": {
+              "type": "boolean"
+            }
+          }
         }
       ]
     },

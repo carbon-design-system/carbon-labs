@@ -1770,7 +1770,7 @@
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Rollover:** a dimmed glow lights the letters near the pointer, growing as it\n  fades in. A press dims them flatly, and release plays the release circle.\n- **Standalone underline:** fades in on hover and out on leave.\n- **Inline underline:** always on, and takes the glow and press with the\n  letters.\n- **Motion icon:** the icon's hover plays on the link's hover or keyboard focus.\n- **Reduced motion:** the hover still dims and the press still shows; the\n  release and the return are instant. A TooltipMotion `reduced` overrides the\n  provider and the system."
+        "text": "- **Rollover:** a dimmed glow lights the letters near the pointer, growing as it\n  fades in. A press dims them flatly, and release plays the release circle.\n- **Standalone underline:** fades in on hover and out on leave.\n- **Inline underline:** always on, and takes the glow and press with the\n  letters.\n- **Motion icon:** the icon's hover plays on the link's hover or keyboard focus.\n- **Reduced motion:** the hover still dims and the press still shows; the\n  release and the return are instant. A TooltipMotion `level` overrides the\n  provider and the system."
       }
     ],
     "facts": {
@@ -4014,7 +4014,7 @@
       "durations": [],
       "unit": {
         "files": 8,
-        "cases": 38
+        "cases": 42
       },
       "scenes": 0,
       "a11y": 0,

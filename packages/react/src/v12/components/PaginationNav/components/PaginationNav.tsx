@@ -19,7 +19,7 @@ import {
   type ReactNode,
 } from 'react';
 import { type SelectionMoveInfo } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import { CaretLeft, CaretRight } from '@carbon-labs/react-motion-icons';
 import {
   SELECTION_KIT_MOTION,
@@ -372,8 +372,9 @@ export const PaginationNav = forwardRef<HTMLElement, PaginationNavProps>(
     const setNavRef = useMemo(() => mergeRefs<HTMLElement>(navRef, ref), [ref]);
     const listRef = useRef<HTMLUListElement>(null);
     const pageEls = useRef(new Map<number, HTMLButtonElement>());
-    const reduced = usePrefersReducedMotion();
-    const reducedRef = useLatest(reduced);
+    const { level } = useMotionPreference();
+    const reduced = level !== 'full';
+    const levelRef = useLatest(level);
     const pageRef = useLatest(page);
     const mRef = useLatest(m);
     const current = () => pageEls.current.get(pageRef.current) ?? null;
@@ -383,7 +384,7 @@ export const PaginationNav = forwardRef<HTMLElement, PaginationNavProps>(
       rootRef: listRef,
       itemSelector: '.sel__item',
       motion: m,
-      reduced,
+      level,
       onMove,
       getRest: current,
       layoutKey,
@@ -438,7 +439,7 @@ export const PaginationNav = forwardRef<HTMLElement, PaginationNavProps>(
       press: m.pressColor,
       preview: false,
       timeScale: m.timeScale,
-      reduced: reducedRef,
+      level: levelRef,
     });
 
     // A press on a page reaches toward it; the release picks it.

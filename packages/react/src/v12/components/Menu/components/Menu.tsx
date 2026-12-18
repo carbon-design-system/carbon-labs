@@ -38,7 +38,7 @@ import {
   originCause,
   cubicBezier,
 } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference, type MotionLevel } from '@carbon-labs/v12-motion';
 import {
   Checkmark,
   ChevronRight,
@@ -558,7 +558,7 @@ interface MenuCtx {
   /** The surface's classes (`cds-menu--inline` is added per surface). */
   surfaceClasses: string;
   motion: SelectionMotion;
-  reduced: boolean;
+  level: MotionLevel;
   inline: boolean;
   target: Element | null;
   /** What it opens from: a portalled surface carries its brand zone (`KitPortal`). */
@@ -628,7 +628,7 @@ export function Menu({
   const id = idProp ?? `cds-menu-${autoId.replace(/:/g, '')}`;
   // Read again only when the children change: the memos below (and the engine's labels) then hold.
   const rows = useMemo(() => readRows(children, '', 0), [children]);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const elevation = useSurfaceShadow(shadow);
   const corners = menuCorners(cornersProp, useKitDefaults().corners);
   const m: SelectionMotion = {
@@ -755,7 +755,7 @@ export function Menu({
       .filter(Boolean)
       .join(' '),
     motion: m,
-    reduced,
+    level,
     inline,
     target: target ?? (typeof document !== 'undefined' ? document.body : null),
     opener: anchor ?? null,
@@ -1136,7 +1136,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
     rootRef: listRef,
     itemSelector: ROW,
     motion: ctx.motion,
-    reduced: ctx.reduced,
+    level: ctx.level,
     onMove: (info) => {
       // The danger color changes on the glide's own clock.
       listRef.current?.style.setProperty('--cds-menu-glide', `${info.ms}ms`);
@@ -1218,7 +1218,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
   const surface = useSnapSurface(surfaceRef, {
     // Its own snap, as every snap has it (a submenu is its own behavior).
     profile: () => snapProfileFor(depth > 0 ? 'submenu' : 'menu'),
-    reduced: ctx.reduced,
+    level: ctx.level,
     timeScale: ctx.motion.timeScale,
     // The cast shadow lit from above, outside the snap's clip, growing and folding with the frame.
     shadow: ctx.elevation,
@@ -1432,7 +1432,7 @@ function SurfaceBody(p: SurfaceProps & { onExited: () => void }) {
       Math.abs(at.left - left0),
       Math.abs(at.top - top0)
     );
-    if (ctx.reduced || travel < 0.5) return;
+    if (ctx.level !== 'full' || travel < 0.5) return;
     const t = structureTiming(
       rz ? Math.abs(rz.to - rz.from) : travel,
       ctx.motion.timeScale

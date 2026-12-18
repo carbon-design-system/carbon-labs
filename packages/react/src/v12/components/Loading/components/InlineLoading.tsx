@@ -18,7 +18,7 @@ import {
 import {
   CONTENT_SWAP,
   motionTokens,
-  reducedClock,
+  levelClock,
 } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
 import { LOADER_KIT, useKitProps } from '@carbon-labs/react-kit-defaults';
@@ -108,7 +108,8 @@ export function InlineLoading({
   variant: variantProp,
   ...rest
 }: InlineLoadingProps) {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   // KitDefaults: the provider's variant when none is given; every loader is neutral by default.
   const { variant = 'neutral' } = useKitProps(
     { variant: variantProp },
@@ -158,7 +159,7 @@ export function InlineLoading({
     if (!leaving || !el) return;
     const duration = spinnerMs(
       CONTENT_SWAP.out.duration,
-      timeScale * reducedClock(reduced)
+      timeScale * levelClock(level)
     );
     const svg =
       leavingKind === 'pending' && !reduced
@@ -182,7 +183,7 @@ export function InlineLoading({
       live = false;
       anims.forEach((a) => a.cancel());
     };
-  }, [leaving, leavingKind, reduced, timeScale]);
+  }, [leaving, leavingKind, level, timeScale]);
   // Arriving from inactive: a check or an error mark fades in (the spinner draws itself on).
   useLayoutEffect(() => {
     const el = markRef.current;

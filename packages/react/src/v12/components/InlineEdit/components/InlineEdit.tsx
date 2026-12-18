@@ -42,7 +42,7 @@ import {
 } from './engine';
 import './inline-edit.scss';
 import { useFormFieldState } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
 import { inertProps, keepRollover } from '@carbon-labs/react-util';
 
@@ -190,7 +190,15 @@ export function InlineEdit({
   const auto = useId();
   const id = idProp ?? `inline-edit-${auto}`;
   const motion = useFeedbackMotion();
-  const reduced = reducedProp ?? motion.reduced;
+  const level =
+    reducedProp === undefined
+      ? motion.level
+      : reducedProp
+        ? motion.level === 'none'
+          ? 'none'
+          : 'reduced'
+        : 'full';
+  const reduced = level !== 'full';
   const timeScale = timeScaleProp ?? motion.timeScale;
 
   const [own, setOwn] = useState(defaultValue);
@@ -226,7 +234,7 @@ export function InlineEdit({
   const focusTo = useRef<'field' | 'trigger' | null>(null);
   const saveRun = useRef(0);
   // The prop, else the feedback family's, else the provider's, else the OS's.
-  const rolloverReduced = useReducedGetter(reduced);
+  const rolloverLevel = useLevelGetter(level);
 
   // A FormSection's disabled and read-only reach it too.
   const { readOnly, disabled } = useFormFieldState(ownDisabled, ownReadOnly);
@@ -240,9 +248,9 @@ export function InlineEdit({
     return attachRollover(root, {
       selector: '.cds-inline-edit__view',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [editable, timeScale, rolloverReduced]);
+  }, [editable, timeScale, rolloverLevel]);
 
   const show = (next: Face, focus: 'field' | 'trigger') => {
     if (next === face) return;
@@ -406,7 +414,7 @@ export function InlineEdit({
       from: size,
       marks,
       timeScale,
-      reduced,
+      level,
     });
     running.current = run;
     const to = focusTo.current;

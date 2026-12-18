@@ -206,7 +206,8 @@ export function CountPill({
   label,
   className,
 }: CountPillProps) {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const ref = useRef<HTMLSpanElement>(null);
   const figureRef = useRef<HTMLSpanElement>(null);
   const [outgoing, setOutgoing] = useState<Out[]>([]);

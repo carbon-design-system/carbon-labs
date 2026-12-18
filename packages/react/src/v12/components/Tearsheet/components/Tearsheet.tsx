@@ -34,7 +34,7 @@ import {
   snapAnimations,
   snapClocks,
   snapProfileOn,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type SnapOrigin,
   type SnapProfile,
@@ -585,7 +585,7 @@ const TearsheetShell = forwardRef<
   const release = useRef<(() => void) | null>(null);
   const [tips] = useState(createTooltipHold);
   const { blur, scale: pageScale } = resolveBackdrop(backdrop);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const uid = useId().replace(/:/g, '');
   const titleId = `${uid}-title`;
   const depth = useSyncExternalStore(
@@ -594,7 +594,7 @@ const TearsheetShell = forwardRef<
     () => 0
   );
   const latest = useLatest({
-    reduced,
+    level,
     timeScale,
     requestClose,
     onExited,
@@ -626,7 +626,7 @@ const TearsheetShell = forwardRef<
       const p = tearsheetContentClock(played(), surfaceRef.current, origin());
       return leaving.current ? tearsheetExitProfile(p) : p;
     },
-    reduced,
+    level,
     timeScale,
   });
 
@@ -703,7 +703,7 @@ const TearsheetShell = forwardRef<
       blur: blurs,
       shown: shown ?? false,
       timeScale: () => latest.current.timeScale,
-      level: () => (latest.current.reduced ? 'reduced' : 'full'),
+      level: () => latest.current.level,
       surfaceExitMs: () => snapClocks(played(), 'out').ms,
     });
     // Each layer from where it was let go: the next show or hide fades from there.
@@ -731,7 +731,8 @@ const TearsheetShell = forwardRef<
   const recedePage = (on: boolean): Promise<void> => {
     // It handed the base to the sheet above (it left first): that one has the dim and lets the page go.
     if (!owners.has(token)) return Promise.resolve();
-    const { reduced: r, pageScale: s } = latest.current;
+    const { level, pageScale: s } = latest.current;
+    const r = level !== 'full';
     const c = clock(on ? 'in' : 'out');
     const fade = dimmer();
     const settled = (on ? fade?.show() : fade?.hide()) ?? Promise.resolve();
@@ -769,7 +770,7 @@ const TearsheetShell = forwardRef<
         focusInto(el, latest.current.selectorPrimaryFocus, mainRef.current);
       });
       // Tooltips inside wait until the sheet and its content have landed.
-      if (anims.length > 0 && !latest.current.reduced) {
+      if (anims.length > 0 && latest.current.level === 'full') {
         tips.hold();
         let live = true;
         void Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(
@@ -824,7 +825,8 @@ const TearsheetShell = forwardRef<
     const from = handed.get(token);
     if (!base || !from) return;
     handed.delete(token);
-    const { reduced: r, pageScale: s } = latest.current;
+    const { level, pageScale: s } = latest.current;
+    const r = level !== 'full';
     letGo();
     dimmer(true);
     if (s != null && !r) holdPageScale(token, s, 0, 'linear');
@@ -843,7 +845,7 @@ const TearsheetShell = forwardRef<
     const at = scrim.style.opacity || '0';
     const fade = attachBackdrop(scrim, {
       timeScale: () => latest.current.timeScale,
-      level: () => (latest.current.reduced ? 'reduced' : 'full'),
+      level: () => latest.current.level,
       surfaceExitMs: () => snapClocks(played(), 'out').ms,
     });
     scrim.style.opacity = at;
@@ -884,7 +886,8 @@ const TearsheetShell = forwardRef<
     if (!el || !scrim || depth === shownDepth.current) return;
     const deeper = depth > shownDepth.current;
     shownDepth.current = depth;
-    const { reduced: r } = latest.current;
+    const { level } = latest.current;
+    const r = level !== 'full';
     const c = clock(deeper ? 'in' : 'out');
     const cs = getComputedStyle(el);
     const scale0 = cs.scale === 'none' ? '1' : cs.scale;

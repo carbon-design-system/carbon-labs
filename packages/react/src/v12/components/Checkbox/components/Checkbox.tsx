@@ -24,7 +24,7 @@ import { FieldMessage } from '@carbon-labs/react-text-input';
 import { joinHandlers, useDisabledReason } from '@carbon-labs/react-tooltip';
 import './checkbox.scss';
 import { useFormFieldState } from '@carbon-labs/react-util';
-import { assignRef, useReducedGetter } from '@carbon-labs/react-util';
+import { assignRef, useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Checkbox — Carbon v11's Checkbox on the selection family's look, with
@@ -147,7 +147,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       [ref]
     );
     const box = useRef<HTMLSpanElement>(null);
-    const rolloverReduced = useReducedGetter();
+    const rolloverLevel = useLevelGetter();
     const uid = useId();
     const ids = {
       helper: `${id}-helper-${uid}`,
@@ -198,9 +198,9 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         // rest would be the page's gray.
         colors: 'tokens',
         timeScale,
-        reduced: rolloverReduced,
+        level: rolloverLevel,
       });
-    }, [inert, timeScale, rolloverReduced]);
+    }, [inert, timeScale, rolloverLevel]);
 
     return (
       <div

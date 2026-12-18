@@ -268,7 +268,8 @@ export function StatusMark({
   variant = 'neutral',
   className,
 }: StatusMarkProps) {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const markRef = useRef<HTMLSpanElement>(null);
   const iconRef = useRef<MotionIconHandle>(null);
   const coverRef = useRef<SVGPathElement>(null);
@@ -403,7 +404,7 @@ export function StatusMark({
       const severity = severityOf(shown);
       if (severity)
         playCue(mark, severity, {
-          level: reduced ? 'reduced' : 'full',
+          level,
           timeScale,
           landed: false,
         });

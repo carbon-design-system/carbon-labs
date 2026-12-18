@@ -237,7 +237,8 @@ export function ProgressRing({
   const CIRC = drawing.arcCirc;
   const labelId = useId();
   const helperTextId = useId();
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
 
   const isFinished = status === 'finished';
   const isError = status === 'error';

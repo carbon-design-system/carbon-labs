@@ -17,7 +17,7 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { motionTokens, reducedClock } from '@carbon-labs/v12-motion';
+import { levelClock, motionTokens } from '@carbon-labs/v12-motion';
 import {
   CHART_DESIGN,
   SeriesLegend,
@@ -448,7 +448,7 @@ describe('the focus dim', () => {
     const reduced = legendFocusClock('reduced');
     expect(reduced.ms).toBe(
       motionTokens.duration[CHART_DESIGN.motion.reduced.fade] *
-        reducedClock(true)
+        levelClock('reduced')
     );
     expect(reduced.ease(0.25)).toBe(0.25);
     expect(legendFocusClock('none').ms).toBe(0);

@@ -101,7 +101,8 @@ export function StatusIndicator({
   className,
   ...rest
 }: StatusIndicatorProps) {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const slotRef = useRef<HTMLSpanElement>(null);
   // The label shown, and the one leaving (out then in); `swaps` keys the faces.
   const [faces, setFaces] = useState<{
@@ -146,7 +147,7 @@ export function StatusIndicator({
       direction: 1,
       distance: travel,
       timeScale,
-      reduced: false,
+      level: 'full',
     });
     const from = lastWidth.current;
     const to = Math.max(

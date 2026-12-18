@@ -27,7 +27,7 @@ import {
 import {
   motionTokens,
   selectionDuration,
-  usePrefersReducedMotion,
+  useMotionPreference,
   type SelectionMoveInfo,
   easingCss,
 } from '@carbon-labs/v12-motion';
@@ -637,7 +637,8 @@ export function Slider({
     stretch: stretchForLength(length),
     ...motion,
   };
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   /** The track's geometry (`geom`), read once until the next render or resize. */
@@ -668,7 +669,7 @@ export function Slider({
       rootRef: trackRef,
       itemSelector: '.cds-slider__spot--lower',
       motion: m,
-      reduced,
+      level,
       onMove: onGlide,
       getRest: () => spot.lower.current,
       layoutKey,
@@ -677,7 +678,7 @@ export function Slider({
       rootRef: upperRootRef,
       itemSelector: '.cds-slider__spot--upper',
       motion: m,
-      reduced,
+      level,
       onMove: onGlide,
       getRest: () => spot.upper.current,
       layoutKey,
@@ -1505,7 +1506,7 @@ export function Slider({
   const texture = useLatest({
     corners,
     timeScale: m.timeScale,
-    reduced,
+    level,
     hasSpecial: !!stepList && n > 2 && stepList.some((_, i) => isSpecial(i)),
     knob: () => sel.lower.current?.live() ?? null,
     progress: () => shareAt(liveCenter('lower')),
@@ -1531,7 +1532,7 @@ export function Slider({
       behaviors: () => ({ ...DOT_BEHAVIORS, ...dotsRef.current }),
       physics: () => ({ ...DOT_PHYSICS, ...physicsRef.current }),
       timeScale: () => texture.current.timeScale,
-      reduced: () => texture.current.reduced,
+      level: () => texture.current.level,
     });
     // The dots' coming and going, and on top of the field's own twinkle a shimmer of every dot:
     // only while that twinkle runs (it keeps the field's loop going, on screen).
@@ -1539,7 +1540,7 @@ export function Slider({
       source: () => {
         const b = { ...DOT_BEHAVIORS, ...dotsRef.current };
         const t = texture.current;
-        return b.twinkle && b.ramp && t.hasSpecial && !t.reduced
+        return b.twinkle && b.ramp && t.hasSpecial && t.level === 'full'
           ? twinkle.current
           : null;
       },

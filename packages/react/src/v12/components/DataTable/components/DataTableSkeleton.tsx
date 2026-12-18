@@ -552,7 +552,7 @@ export function DataTableReveal({
 }: DataTableRevealProps) {
   // KitDefaults: the provider's size when none is given.
   const size = useDefaultSize(sizeProp, TABLE_SIZES, 'sm');
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
   const { phase, overlayRef, contentRef } = useSkeletonReveal(loading, {
     arrive: 'fade',
     stagger,
@@ -783,7 +783,7 @@ export function DataTableReveal({
   const pageChanged = pageKey !== usePreviousCommit(pageKey);
   const present = useFilterPresence(rootRef, rootRef, elements, {
     timeScale,
-    reduced,
+    level,
     staggerDelay: arrivals.delay,
     listRef: contentRef,
     enabled: reflow && !pageChanged,

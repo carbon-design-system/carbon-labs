@@ -42,7 +42,7 @@ import {
 } from '@carbon-labs/react-motion-icons';
 import { useDirection } from '@carbon-labs/react-selection-kit';
 import './progress-indicator.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * ProgressIndicator: a task's steps on a line, drawn as line tabs.
@@ -150,7 +150,8 @@ export function ProgressStep({
   translateWithId: t = defaultTranslateWithId,
   ...rest
 }: ProgressStepProps) {
-  const { reduced } = useFeedbackMotion();
+  const { level } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const value = iconValueOf({ invalid, current, complete, disabled });
   const clickable = !!onClick && !current && !disabled;
 
@@ -366,12 +367,13 @@ export function ProgressIndicator({
   reach,
   ...rest
 }: ProgressIndicatorProps) {
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const rootRef = useRef<HTMLUListElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const selRef = useRef<Selection | null>(null);
-  const reducedRef = useRef(reduced);
-  const rolloverReduced = useReducedGetter(reduced);
+  const levelRef = useRef(level);
+  const rolloverLevel = useLevelGetter(level);
   const verticalRef = useRef(vertical);
   const placedIndex = useRef<number | null>(null);
   // The direction the marker is placed in: a switch (a `dir` set once the
@@ -380,7 +382,7 @@ export function ProgressIndicator({
   const placedDir = useRef(dir);
   const hasCurrentRef = useRef(true);
   useLayoutEffect(() => {
-    reducedRef.current = reduced;
+    levelRef.current = level;
     verticalRef.current = vertical;
   });
 
@@ -454,7 +456,7 @@ export function ProgressIndicator({
         at == null ||
         index === at ||
         !hasCurrentRef.current ||
-        reducedRef.current
+        levelRef.current !== 'full'
       )
         return;
       cancelAnimationFrame(releaseFrame.current);
@@ -564,7 +566,7 @@ export function ProgressIndicator({
     const sel = attachSelection(root, {
       itemSelector: '.cds-progress-step__button',
       timeScale,
-      reduced: () => reducedRef.current,
+      level: () => levelRef.current,
     });
     selRef.current = sel;
     return () => {
@@ -697,9 +699,9 @@ export function ProgressIndicator({
     return attachRollover(root, {
       selector: '.cds-progress-step__button--clickable',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
 
   const classes = [
     'cds-progress',

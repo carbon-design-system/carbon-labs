@@ -2,7 +2,7 @@
   "schema": "v12-figma/tokens@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.3.2",
+    "carbonMotion": "0.3.3",
     "carbonThemes": "11.83.0"
   },
   "modes": {

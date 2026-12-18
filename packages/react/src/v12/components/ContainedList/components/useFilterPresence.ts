@@ -22,6 +22,7 @@ import {
   motionTokens,
   reflowTiming,
   type LayoutTransaction,
+  type MotionLevel,
   easingCss,
   cubicBezier,
 } from '@carbon-labs/v12-motion';
@@ -203,7 +204,10 @@ export function playOuts({
 export interface FilterPresenceOptions {
   /** Slow motion. Default 1. */
   timeScale?: number;
-  reduced: boolean;
+  /** The motion level. Wins over `reduced`. */
+  level?: MotionLevel;
+  /** Superseded by `level`: true is `reduced`, false is `full`. */
+  reduced?: boolean;
   /**
    * @deprecated Not used: the entering items fade in together, on one clock.
    * Still accepted, and ignored, so a caller that passes it keeps compiling.
@@ -219,8 +223,17 @@ export function useFilterPresence(
   rootRef: RefObject<HTMLElement | null>,
   boxRef: RefObject<HTMLElement | null>,
   target: ReactElement[],
-  { timeScale = 1, reduced, listRef, enabled = true }: FilterPresenceOptions
+  {
+    timeScale = 1,
+    level: levelOption,
+    reduced: reducedOption,
+    listRef,
+    enabled = true,
+  }: FilterPresenceOptions
 ): ReactElement[] {
+  const level: MotionLevel =
+    levelOption ?? (reducedOption ? 'reduced' : 'full');
+  const reduced = level !== 'full';
   const keyOf = (e: ReactElement) => String(e.key);
   const [rendered, setRendered] = useState<ReactElement[]>(target);
   const byKey = new Map(target.map((e) => [keyOf(e), e]));
@@ -229,7 +242,7 @@ export function useFilterPresence(
   const targetSig = target.map(keyOf).join('|');
   const renderedSig = rendered.map(keyOf).join('|');
 
-  const latest = useLatest({ target, timeScale, reduced });
+  const latest = useLatest({ target, timeScale, reduced, level });
   const flip = useRef<{
     at: Map<string, { x: number; y: number }>;
     h: number;
@@ -363,7 +376,7 @@ export function useFilterPresence(
     if (once || !f || !box || !root) {
       return;
     }
-    const { timeScale: ts, reduced: red } = latest.current;
+    const { timeScale: ts, reduced: red, level } = latest.current;
     const k = (red ? CONTENT_SWAP.reducedScale : 1) * ts;
     // Writes, then reads: everything settled, then every box in one layout.
     const list = items();
@@ -416,7 +429,7 @@ export function useFilterPresence(
         ms: t.ms,
         easing: cubicBezier(t.ease),
         reason: 'list-filter',
-        reduced: red,
+        level,
       }
     );
     own.current = transaction;

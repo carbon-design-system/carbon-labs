@@ -12,7 +12,7 @@ import {
   distanceTokens,
   motionTokens,
   playContentSwap,
-  usePrefersReducedMotion,
+  useMotionPreference,
   easingCss,
 } from '@carbon-labs/v12-motion';
 import { inertProps } from '@carbon-labs/react-util';
@@ -84,7 +84,7 @@ export function ModalSwap({
   const shown = useRef(current.id);
   const lastH = useRef<number | null>(null);
   const lastW = useRef<number | null>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
 
   // Its height at rest, kept current (what the next swap glides from).
   useLayoutEffect(() => {
@@ -118,7 +118,7 @@ export function ModalSwap({
       direction: 1,
       distance: distanceTokens.md,
       timeScale,
-      reduced,
+      level,
     });
     el.dataset.swapping = '';
     const settle = () => {
@@ -141,7 +141,7 @@ export function ModalSwap({
     const w1 = el.offsetWidth;
     lastH.current = h1;
     lastW.current = w1;
-    if (reduced) return;
+    if (level !== 'full') return;
     const from: Keyframe = {};
     const to: Keyframe = {};
     if (Math.abs(h1 - h0) >= 0.5) {

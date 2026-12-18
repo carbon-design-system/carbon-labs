@@ -612,7 +612,8 @@ export function Spinner({
   style,
   ...rest
 }: SpinnerProps) {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   // KitDefaults: the provider's variant when none is given; every loader is neutral by default.
   const { variant = 'neutral' } = useKitProps(
     { variant: variantProp },

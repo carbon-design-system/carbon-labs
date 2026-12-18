@@ -17,7 +17,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   motionTokens,
-  reducedClock,
+  levelClock,
   snapClocks,
   type EasingToken,
 } from '@carbon-labs/v12-motion';
@@ -163,7 +163,7 @@ describe('Tearsheet backdrop', () => {
     const dim = overlay();
     const layer = blur();
     expect(fades(dim)[0].options.duration).toBe(
-      motionTokens.duration['moderate-01'] * reducedClock(true)
+      motionTokens.duration['moderate-01'] * levelClock('reduced')
     );
     expect(fades(layer)).toEqual([]);
     expect(layer.style.opacity).toBe('1');

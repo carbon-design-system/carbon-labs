@@ -34,7 +34,7 @@ import {
   type PopoverProps,
 } from '@carbon-labs/react-popover';
 import './toggletip.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -183,7 +183,7 @@ export const ToggletipButton = forwardRef<
   const ctx = useContext(ToggletipContext);
   const own = useRef<HTMLButtonElement | null>(null);
   const buttonRef = useMergedRef<HTMLButtonElement>(own, ref);
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   const classes = [
     'cds-toggletip-button',
     ctx?.open && 'cds-toggletip-button--open',
@@ -199,10 +199,10 @@ export const ToggletipButton = forwardRef<
     if (!el || as) return;
     const detach = attachRollover(el, {
       selector: '.cds-toggletip-button',
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => detach();
-  }, [as, rolloverReduced]);
+  }, [as, rolloverLevel]);
 
   if (as) {
     const As = as;

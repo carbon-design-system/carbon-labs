@@ -30,6 +30,7 @@ import {
   SKELETON_WAVE_ATTR,
   motionTokens,
   type ArrivalGroup,
+  type MotionLevel,
   type SkeletonContrast,
   type SkeletonWaveOptions,
 } from '@carbon-labs/v12-motion';
@@ -83,7 +84,7 @@ export function useSkeletonWaveContext(): WaveContext {
 /** The wave's options at the family's motion settings (slow motion stretches the pulse and the sweep). */
 export function waveOptions(
   timeScale: number,
-  reduced: boolean,
+  level: MotionLevel,
   own: Partial<SkeletonWaveOptions> = {}
 ): SkeletonWaveOptions {
   // The defaults are the wave's pattern token (core SKELETON_WAVE), read when used.
@@ -100,7 +101,7 @@ export function waveOptions(
     periodMs: Math.max(1, periodMs * timeScale),
     sweepPxPerMs: sweepPxPerMs / timeScale,
     entranceMs: Math.max(1, entranceMs * timeScale),
-    reduced: () => reduced,
+    level: () => level,
   };
 }
 
@@ -149,7 +150,7 @@ export function SkeletonWave({
   ...rest
 }: SkeletonWaveProps) {
   const ref = useRef<HTMLElement | null>(null);
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
 
   // `contrast` by value: an inline object is a new one each render.
   const contrastOff = contrast === false;
@@ -162,7 +163,7 @@ export function SkeletonWave({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const options = waveOptions(timeScale, reduced, {
+    const options = waveOptions(timeScale, level, {
       periodMs,
       sweepPxPerMs,
       angleDeg,
@@ -183,7 +184,7 @@ export function SkeletonWave({
     };
   }, [
     timeScale,
-    reduced,
+    level,
     periodMs,
     sweepPxPerMs,
     angleDeg,
@@ -277,13 +278,13 @@ export function useSkeletonBlocks(
   ref: RefObject<HTMLElement | null>,
   shape?: string | number | boolean
 ) {
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    return attachSkeletonFallback(el, waveOptions(timeScale, reduced));
+    return attachSkeletonFallback(el, waveOptions(timeScale, level));
     // `shape`: the element `ref` points at changed (a one-line skeleton became a paragraph).
-  }, [ref, timeScale, reduced, shape]);
+  }, [ref, timeScale, level, shape]);
   // Each skeleton holds its own blocks' pulse off screen, its own wave's or a root's: a long page's
   // blocks below the fold hold while the root's on screen. They come back on the wave's phase.
   useLoopVisibility(ref);

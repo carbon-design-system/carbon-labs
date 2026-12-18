@@ -18,7 +18,7 @@ import {
 import {
   DURATION_FLOOR_MS,
   motionTokens,
-  reducedClock,
+  levelClock,
   type DurationToken,
 } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
@@ -168,7 +168,8 @@ export function Loading({
   ...rest
 }: LoadingProps) {
   void _id;
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   // The gate: with no delay and no minimum (the defaults), `active` as given.
   const { show: active } = useLoadingGate(activeProp, {
     showAfter: delay,
@@ -207,7 +208,7 @@ export function Loading({
   const ms = (token: DurationToken) =>
     Math.max(
       DURATION_FLOOR_MS,
-      motionTokens.duration[token] * timeScale * reducedClock(reduced)
+      motionTokens.duration[token] * timeScale * levelClock(level)
     );
   // The overlay's fades, on the spinner's start and stop clocks (the reduced clock under reduced motion).
   const vars = {

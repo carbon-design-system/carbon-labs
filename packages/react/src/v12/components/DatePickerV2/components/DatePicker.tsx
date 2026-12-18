@@ -35,10 +35,10 @@ import {
   snapAnimations,
   snapProfileFor,
   useSnapSurface,
-  usePrefersReducedMotion,
+  useMotionPreference,
 } from '@carbon-labs/v12-motion';
 import { placeOnAnchor, themeOf } from '@carbon-labs/v12-motion';
-import type { SurfaceShadowOption } from '@carbon-labs/v12-motion';
+import type { MotionLevel, SurfaceShadowOption } from '@carbon-labs/v12-motion';
 import { useSurfaceShadow } from '@carbon-labs/react-kit-defaults';
 import { KitPortal } from '@carbon-labs/react-kit-defaults';
 import { useLatest } from '@carbon-labs/react-selection-kit';
@@ -256,7 +256,7 @@ export const DatePicker = forwardRef<DatePickerHandle, DatePickerProps>(
       [markedDates, dateFormat, loc]
     );
     const calendarId = `${useId()}-calendar`;
-    const reduced = usePrefersReducedMotion();
+    const { level } = useMotionPreference();
 
     const parse = useCallback(
       (text: string): Date | null => {
@@ -809,7 +809,7 @@ export const DatePicker = forwardRef<DatePickerHandle, DatePickerProps>(
         onGridKey={onSurfaceKey}
         focusToken={focusToken}
         timeScale={timeScale}
-        reduced={reduced}
+        level={level}
       />
     ) : null;
 
@@ -872,7 +872,7 @@ export const DatePicker = forwardRef<DatePickerHandle, DatePickerProps>(
             container={appendTo}
             shadow={shadow}
             timeScale={timeScale}
-            reduced={reduced}
+            level={level}
             onSurface={onSurface}
             id={calendarId}
             onKey={onSurfaceKey}>
@@ -895,7 +895,7 @@ interface CalendarSurfaceProps {
   container?: HTMLElement;
   shadow?: SurfaceShadowOption;
   timeScale: number;
-  reduced: boolean;
+  level: MotionLevel;
   /** The surface's node, for the picker's outside-press test. */
   onSurface: (el: HTMLDivElement | null) => void;
   onKey: (e: KeyboardEvent<HTMLElement>) => boolean;
@@ -943,7 +943,7 @@ function SurfaceBody(p: CalendarSurfaceProps & { onExited: () => void }) {
   const elevation = useSurfaceShadow(p.shadow);
   const surface = useSnapSurface(el, {
     profile: () => snapProfileFor('popover'),
-    reduced: p.reduced,
+    level: p.level,
     timeScale: p.timeScale,
     shadow: elevation,
   });

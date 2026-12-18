@@ -26,7 +26,7 @@ import {
   snapFadeFor,
   type CubicBezier,
 } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference, type MotionLevel } from '@carbon-labs/v12-motion';
 import {
   ChevronDownUpToggle,
   Locked,
@@ -44,7 +44,7 @@ import { quietLineSteps } from '@carbon-labs/react-util';
 import { Toggle } from '@carbon-labs/react-toggle';
 import './options-tile.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * OptionsTile — Carbon for IBM Products' OptionsTile, prop for prop, on the
@@ -172,7 +172,8 @@ export function OptionsTile({
   const headingId = `options-tile-heading-${uid}`;
   const bodyId = `options-tile-body-${uid}`;
   const toggleId = `options-tile-toggle-${uid}`;
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const expandable = children != null && children !== false;
 
   // IBM Products': the state starts at `open` and follows it when it
@@ -328,7 +329,7 @@ export function OptionsTile({
 
   // The heading's rollover: the quiet steps inside lines, off the tile's
   // surface, so the divider under an open heading stays a step stronger than its press.
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = headRef.current;
     if (!node || !expandable) return;
@@ -336,9 +337,9 @@ export function OptionsTile({
       selector: '.cds-options-tile__heading',
       steps: quietLineSteps(),
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [expandable, timeScale, rolloverReduced]);
+  }, [expandable, timeScale, rolloverLevel]);
 
   // Shutting with focus inside the body: focus goes to the heading.
   useLayoutEffect(() => {
@@ -401,7 +402,7 @@ export function OptionsTile({
           <span ref={lineContentRef} className="cds-disclosure__content">
             <SwapSlot
               swapKey={shownText ? keyOf(shown.status, shown.text) : 'none'}
-              reduced={reduced}
+              level={level}
               timeScale={scale}
               axis={toggleChanged ? 'x' : 'y'}
               // The side the new words come from, inline: on, the knob went
@@ -601,7 +602,7 @@ interface Shown {
 function SwapSlot({
   swapKey,
   children,
-  reduced,
+  level,
   timeScale,
   axis = 'y',
   direction = 1,
@@ -609,7 +610,7 @@ function SwapSlot({
 }: {
   swapKey: string;
   children: ReactNode;
-  reduced: boolean;
+  level: MotionLevel;
   timeScale: number;
   axis?: 'x' | 'y';
   direction?: number;
@@ -645,7 +646,7 @@ function SwapSlot({
       direction: rtl ? -direction : direction,
       distance,
       timeScale,
-      reduced,
+      level,
     });
     let live = true;
     const done = () => live && setLeaving(null);

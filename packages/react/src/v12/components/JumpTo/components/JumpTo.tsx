@@ -20,7 +20,7 @@ import {
   SNAP_FRAME,
   arrivalRect,
   deriveCastShadowColor,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type SnapProfile,
 } from '@carbon-labs/v12-motion';
@@ -211,7 +211,7 @@ export function JumpTo({
   className,
 }: JumpToProps) {
   const p = JUMP_TO_PRESETS[preset];
-  const systemReduced = usePrefersReducedMotion();
+  const { level: pageLevel } = useMotionPreference();
   const jt = useJumpToEngine({
     container,
     target: target ?? p.target ?? null,
@@ -241,7 +241,14 @@ export function JumpTo({
   const elevation = useSurfaceShadow(shadow);
   const surface = useSnapSurface(ref, {
     profile: () => shrinkSnap(ref.current),
-    reduced: reduced ?? systemReduced,
+    level:
+      reduced === undefined
+        ? pageLevel
+        : reduced
+          ? pageLevel === 'none'
+            ? 'none'
+            : 'reduced'
+          : 'full',
     timeScale,
     shadow: elevation,
     show,

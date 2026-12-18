@@ -240,7 +240,7 @@ export function ForecastPlot({
   const projectionRef = useRef<HTMLDivElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const motionAt = useStatusMotion();
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level: pageLevel, timeScale } = useFeedbackMotion();
   /** The reading the line last ended at; null until the plot has mounted. */
   const shownNow = useRef<number | null>(null);
 
@@ -426,7 +426,7 @@ export function ForecastPlot({
   const cue = (kind: StatusCardKind, mark: HTMLElement | null) => {
     if (motionAt(mark).level !== 'none') {
       playCue(mark, SEVERITY[kind], {
-        level: reduced ? 'reduced' : 'full',
+        level: pageLevel,
         timeScale,
         landed: false,
       });

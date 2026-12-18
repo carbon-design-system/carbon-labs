@@ -29,10 +29,7 @@ import {
   lightnessColors,
   lightnessStep,
 } from '@carbon-labs/v12-motion';
-import {
-  usePrefersReducedMotion,
-  type Selection,
-} from '@carbon-labs/v12-motion';
+import { useMotionPreference, type Selection } from '@carbon-labs/v12-motion';
 import {
   SELECTION_KIT_MOTION,
   useLatest,
@@ -54,7 +51,7 @@ import {
 import type { Frame } from '@carbon-labs/react-props';
 import './structured-list.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * StructuredList — Carbon v11's StructuredListWrapper, Head, Body, Row, Cell
@@ -184,8 +181,8 @@ export function StructuredListWrapper({
   );
   const name = `cds-structured-list-${useId().replace(/:/g, '')}`;
   const rootRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
-  const rolloverReduced = useReducedGetter();
+  const { level } = useMotionPreference();
+  const rolloverLevel = useLevelGetter();
   const m: SelectionMotion = {
     ...SELECTION_KIT_MOTION,
     drag: false,
@@ -207,7 +204,7 @@ export function StructuredListWrapper({
     rootRef,
     itemSelector: ROW,
     motion: m,
-    reduced,
+    level,
     getRest: () => null,
     layoutKey: `${isCondensed}/${isFlush}/${selection}`,
   });
@@ -308,14 +305,14 @@ export function StructuredListWrapper({
       selector: ROW,
       steps,
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       unwatch();
       detach();
       clear();
     };
-  }, [selection, timeScale, rolloverReduced]);
+  }, [selection, timeScale, rolloverLevel]);
 
   // The press reaches the marker toward the pressed row; sliding retargets,
   // off the list cancels; the release commits (the selection kit's gesture,

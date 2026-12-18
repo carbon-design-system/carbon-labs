@@ -13,7 +13,7 @@ import {
   snapProfileFor,
   snapProfileOn,
   useSnapSurface,
-  usePrefersReducedMotion,
+  useMotionPreference,
 } from '@carbon-labs/v12-motion';
 import {
   SURFACE_RULE_OVER_PX,
@@ -89,12 +89,12 @@ function Size({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const [open, setOpen] = useState(false);
   const [timing, setTiming] = useState<Timing | null>(null);
   const surface = useSnapSurface(ref, {
     profile: () => floatingOrSurface(ref.current, snapProfileFor('popover')),
-    reduced,
+    level,
     show: (el) => {
       el.hidden = false;
     },

@@ -110,7 +110,7 @@ export function useSkeletonReveal(
   }: SkeletonRevealOptions = {}
 ): SkeletonRevealState {
   const { group, busy } = useSkeletonWaveContext();
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
   // Loaded at mount is already there: no handoff.
   const [phase, setPhase] = useState<RevealPhase>(
     loading ? 'loading' : 'loaded'
@@ -256,7 +256,7 @@ export function useSkeletonReveal(
       staggerMs: stagger,
       staggerCapMs: staggerCap,
       timeScale,
-      reduced,
+      level,
     });
     handoff.current = h;
     if (phase === 'handoff' && fromStart) onReveal?.();

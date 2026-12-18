@@ -310,7 +310,8 @@ export function ProgressBar({
   );
   const labelId = useId();
   const helperTextId = useId();
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
 
   const isFinished = status === 'finished';
   const isError = status === 'error';

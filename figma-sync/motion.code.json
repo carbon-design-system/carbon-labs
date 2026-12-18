@@ -2,7 +2,7 @@
   "schema": "v12-figma/motion@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.3.2",
+    "carbonMotion": "0.3.3",
     "contract": "docs/v12/motion-contract.md"
   },
   "levels": [
@@ -539,7 +539,8 @@
         "inStartsAt": "fast-02",
         "outEase": "exit-expressive",
         "inEase": "entrance-expressive",
-        "backSinkPx": 16
+        "backSinkPx": 16,
+        "recedePx": 8
       }
     },
     {
@@ -663,7 +664,7 @@
         "glowAt560": 1.6,
         "releaseAt20": 200,
         "releaseAt560": 400,
-        "releaseAt1200": 700
+        "releaseAt1200": 660
       }
     },
     {
@@ -794,12 +795,7 @@
         "toOut": 0.7,
         "in": "fast-01",
         "out": "fast-01",
-        "ease": [
-          0,
-          0,
-          0.2,
-          1
-        ],
+        "ease": "entrance-productive",
         "exitEase": [
           0.4,
           0,
@@ -1204,7 +1200,7 @@
       "name": "surface-contextual",
       "css": "--cds-motion-surface-contextual",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 120,
         "delay": 0,
@@ -1221,7 +1217,7 @@
       "name": "surface-disclosure",
       "css": "--cds-motion-surface-disclosure",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 160,
         "delay": 0,
@@ -1238,7 +1234,7 @@
       "name": "surface-expand",
       "css": "--cds-motion-surface-expand",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 220,
         "delay": 0,
@@ -1255,7 +1251,7 @@
       "name": "surface-invoke",
       "css": "--cds-motion-surface-invoke",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 220,
         "delay": 0,
@@ -1307,15 +1303,75 @@
       "entry": null
     },
     {
-      "name": "reducedClock",
+      "name": "levelAt",
       "kind": "function",
-      "from": "@carbon-labs/motion-react",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "levelClock",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "levelFor",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "levelFrom",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "watchLevel",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "FeedbackMotion",
+      "kind": "component",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "TooltipMotion",
+      "kind": "component",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "animateLayout",
+      "kind": "function",
+      "from": "./reduced-compat",
       "entry": null
     },
     {
       "name": "attachRollover",
       "kind": "function",
-      "from": "@carbon-labs/motion-core",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "beginLayout",
+      "kind": "function",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "useFeedbackMotion",
+      "kind": "hook",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "FeedbackMotionCompat",
+      "kind": "type",
+      "from": "./reduced-compat",
       "entry": null
     },
     {
@@ -1351,12 +1407,6 @@
     {
       "name": "LOADING_MOTION",
       "kind": "constant",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
-      "name": "animateLayout",
-      "kind": "function",
       "from": "@carbon-labs/motion-core",
       "entry": null
     },
@@ -1415,12 +1465,6 @@
       "entry": null
     },
     {
-      "name": "FeedbackMotion",
-      "kind": "component",
-      "from": "@carbon-labs/motion-react/motion",
-      "entry": null
-    },
-    {
       "name": "placement",
       "kind": "namespace",
       "from": "@carbon-labs/motion-react/motion/placement",
@@ -1441,6 +1485,12 @@
     {
       "name": "MotionProvider",
       "kind": "component",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "useMotionPreference",
+      "kind": "hook",
       "from": "@carbon-labs/motion-react",
       "entry": null
     },
@@ -2117,12 +2167,6 @@
       "entry": null
     },
     {
-      "name": "beginLayout",
-      "kind": "function",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
       "name": "followLayout",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -2411,12 +2455,6 @@
       "entry": null
     },
     {
-      "name": "useFeedbackMotion",
-      "kind": "hook",
-      "from": "@carbon-labs/motion-react/motion/FeedbackMotion",
-      "entry": null
-    },
-    {
       "name": "DOT_BEHAVIORS",
       "kind": "constant",
       "from": "@carbon-labs/motion-react/motion/dotField",
@@ -2687,12 +2725,6 @@
       "entry": null
     },
     {
-      "name": "TooltipMotion",
-      "kind": "component",
-      "from": "@carbon-labs/motion-react/motion/useTooltipTrigger",
-      "entry": null
-    },
-    {
       "name": "TooltipMotionContext",
       "kind": "component",
       "from": "@carbon-labs/motion-react/motion/useTooltipTrigger",
@@ -2711,7 +2743,7 @@
       "entry": null
     },
     {
-      "name": "useTooltipReduced",
+      "name": "useTooltipLevel",
       "kind": "hook",
       "from": "@carbon-labs/motion-react/motion/useTooltipTrigger",
       "entry": null

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.46.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.45.0...%40carbon-labs%2Fv12-review%400.46.0) (2026-12-18)
+
+### Features
+
+* **v12-side-panel:** play the inset panel on the side panel snap profile ([#1592](https://github.com/carbon-design-system/carbon-labs/issues/1592)) ([114cb56](https://github.com/carbon-design-system/carbon-labs/commit/114cb564ed129dbf991d91521dfc63193db9b226))
+
+
 # [0.45.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.44.0...%40carbon-labs%2Fv12-review%400.45.0) (2026-12-17)
 
 ### Features

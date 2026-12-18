@@ -2931,38 +2931,36 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/motion-charts@npm:^0.3.0":
-  version: 0.3.2
-  resolution: "@carbon-labs/motion-charts@npm:0.3.2"
+"@carbon-labs/motion-charts@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-charts@npm:0.3.3"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.2"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
   peerDependencies:
     echarts: ~6.1.0
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
     zrender: ~6.1.0
-  checksum: 10c0/cfe0d743da4d65b4570646fb73e0618d7670c1663b98745fa2e10465daa313693c8a9a7b2975d6edee9fa2f9704affff7f79866fea187e0e5ccfd48abfa3590e
+  checksum: 10c0/7a95b32ed5b4a3fde41d82605dc6429b6863dfc01cd960214eeb1b1c97095caeb07a969c3df1c59cc0ea39ca859d5a681d854a15c2c67318c1e97c359be363f1
   languageName: node
   linkType: hard
 
-"@carbon-labs/motion-core@npm:^0.3.0, @carbon-labs/motion-core@npm:^0.3.2":
-  version: 0.3.2
-  resolution: "@carbon-labs/motion-core@npm:0.3.2"
-  dependencies:
-    motion: "npm:^13.0.0"
-  checksum: 10c0/e98ed562c9c2f78c980591a01e68880088b1501c8f3575c7b1e3aa4220a1041c25a165f6f177d08f53c83438190fc903711d6309e2f532e398167b64fffa16ea
+"@carbon-labs/motion-core@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-core@npm:0.3.3"
+  checksum: 10c0/42c318dbc0b72b5bb68134501cda256278b834ae1ca9bb4db9f3d586e3efd5f6c2b76b4cd290dc55e96557593e5b83e0490a7afdb516892383d89bc9b7fb2b60
   languageName: node
   linkType: hard
 
-"@carbon-labs/motion-gpu@npm:^0.3.0":
-  version: 0.3.2
-  resolution: "@carbon-labs/motion-gpu@npm:0.3.2"
+"@carbon-labs/motion-gpu@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-gpu@npm:0.3.3"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.2"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
-  checksum: 10c0/4b8229ea2a74841e4c546350395631030b90c863d7c22ad63cc41d91d4cf4922d68b5f41c3156cfa4ad3bbb550de1185769349ce14e81c650ba1c35c50de87b2
+  checksum: 10c0/9577d9bec77e126d0d6a79eea7f33f5e1932b6d9fe3fd500a39477722d0b7217f635077111af5b435eee1b0fdc82eafc721e66c796d380f526234fee2c4217c0
   languageName: node
   linkType: hard
 
@@ -2970,7 +2968,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/motion-icons-core@workspace:packages/v12-motion-icons-core"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.0"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
     "@carbon/icons": "npm:^11.89.0 || ^12.0.0"
     jsdom: "npm:^26.0.0"
     motion: "npm:^12.0.0 || ^13.0.0"
@@ -2980,15 +2978,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/motion-react@npm:^0.3.0":
-  version: 0.3.2
-  resolution: "@carbon-labs/motion-react@npm:0.3.2"
+"@carbon-labs/motion-react@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-react@npm:0.3.3"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.2"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
-  checksum: 10c0/d52af96fb6cf9e3fe922f637d86a8a73e2624df2bc6986fb83e45b96bff62167739ff3c17b6e690774927e17cba6200664433f2fbe38c992876b4bb1e00fcf7e
+  checksum: 10c0/e4c857c12b80637b486f358f1f062cc03ebe725ba263fe15a6e5baa70c40a95e74cab6290b752024014d7eb66ef1d59c31ed4665fd12e1683db38bb2e4dd61c8
   languageName: node
   linkType: hard
 
@@ -5768,10 +5766,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/v12-motion@workspace:packages/v12-motion"
   dependencies:
-    "@carbon-labs/motion-charts": "npm:^0.3.0"
-    "@carbon-labs/motion-core": "npm:^0.3.0"
-    "@carbon-labs/motion-gpu": "npm:^0.3.0"
-    "@carbon-labs/motion-react": "npm:^0.3.0"
+    "@carbon-labs/motion-charts": "npm:^0.3.3"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
+    "@carbon-labs/motion-gpu": "npm:^0.3.3"
+    "@carbon-labs/motion-react": "npm:^0.3.3"
     "@types/node": "npm:^20.17.10"
     echarts: "npm:~6.1.0"
     esbuild: "npm:^0.25.12"

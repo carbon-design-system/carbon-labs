@@ -18,6 +18,36 @@ import type {
 /** What a value that isn't a finite number is written as. */
 export const NO_VALUE = '\u2013';
 
+// An `Intl` formatter costs far more to make than to use, and a plot writes
+// hundreds of numbers a paint, so each one is made once per locale and
+// options. The options are the key by value: a caller's object is often new
+// every render.
+const FORMATTERS_MAX = 64;
+const X_DEFAULT: Intl.DateTimeFormatOptions = {
+  hour: 'numeric',
+  minute: '2-digit',
+};
+const numberFormatters = new Map<string, Intl.NumberFormat>();
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatterFor<T, O>(
+  cache: Map<string, T>,
+  make: (locale: string | undefined, options: O | undefined) => T,
+  locale: string | undefined,
+  options: O | undefined
+): T {
+  const key = `${locale ?? ''}|${options === undefined ? '' : JSON.stringify(options)}`;
+  let found = cache.get(key);
+  if (!found) {
+    if (cache.size >= FORMATTERS_MAX) {
+      cache.clear();
+    }
+    found = make(locale, options);
+    cache.set(key, found);
+  }
+  return found;
+}
+
 /**
  * A number in a format.
  *
@@ -37,7 +67,12 @@ export function formatChartNumber(
   if (typeof format === 'function') {
     return format(value);
   }
-  return new Intl.NumberFormat(locale, format).format(value);
+  return formatterFor(
+    numberFormatters,
+    (l, o) => new Intl.NumberFormat(l, o),
+    locale,
+    format
+  ).format(value);
 }
 
 /**
@@ -56,9 +91,11 @@ export function formatChartX(x: number, format: ChartFormat = {}): string {
   if (typeof format.x === 'function') {
     return format.x(x);
   }
-  return new Intl.DateTimeFormat(
+  return formatterFor(
+    timeFormatters,
+    (l, o) => new Intl.DateTimeFormat(l, o),
     format.locale,
-    format.x ?? { hour: 'numeric', minute: '2-digit' }
+    format.x ?? X_DEFAULT
   ).format(x);
 }
 
@@ -96,9 +133,12 @@ export function formatDelta(delta: ChartDelta, locale?: string): string {
   if (!Number.isFinite(delta.value)) {
     return NO_VALUE;
   }
-  const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-    Math.abs(delta.value)
-  );
+  const n = formatterFor(
+    numberFormatters,
+    (l, o) => new Intl.NumberFormat(l, o),
+    locale,
+    { maximumFractionDigits: 1 }
+  ).format(Math.abs(delta.value));
   if (!delta.unit) {
     return n;
   }

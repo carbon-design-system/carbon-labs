@@ -442,8 +442,15 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     if (!el) {
       return;
     }
-    const measure = () =>
-      setSize({ width: el.clientWidth, height: el.clientHeight });
+    // The observer reports once on observe, and a plot that did not resize
+    // must not render again.
+    const measure = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      setSize((was) =>
+        was.width === w && was.height === h ? was : { width: w, height: h }
+      );
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') {
       return;

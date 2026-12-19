@@ -370,8 +370,8 @@
         "slow-03"
       ],
       "unit": {
-        "files": 24,
-        "cases": 340
+        "files": 25,
+        "cases": 349
       },
       "scenes": 0,
       "a11y": 0,
@@ -905,8 +905,8 @@
         "fast-02"
       ],
       "unit": {
-        "files": 1,
-        "cases": 5
+        "files": 2,
+        "cases": 7
       },
       "scenes": 1,
       "a11y": 0,
@@ -2334,8 +2334,8 @@
         "slow-03"
       ],
       "unit": {
-        "files": 24,
-        "cases": 340
+        "files": 25,
+        "cases": 349
       },
       "scenes": 0,
       "a11y": 0,

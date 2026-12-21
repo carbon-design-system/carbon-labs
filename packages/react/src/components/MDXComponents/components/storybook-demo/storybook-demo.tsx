@@ -1,5 +1,5 @@
 /*
- * Copyright IBM Corp. 2022, 2025
+ * Copyright IBM Corp. 2022, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -37,7 +37,7 @@ interface StorybookDemoProps {
  * `wide` prop to span the full width, and `tall` for larger components. If you would like
  * to use the theme selector, please use the Carbon React Storybook url,
  * https://react.carbondesignsystem.com/?path=/story/components-button--default&globals=theme:g10
- *  as an example. The `themeSelector` appends `&globals=theme:g10` to the url.
+ *  as an example. The `themeSelector` appends `&globals=theme:g10;backgrounds.value:g10` to the url.
  */
 export const StorybookDemo: MdxComponent<StorybookDemoProps> = ({
   tall,
@@ -94,8 +94,14 @@ export const StorybookDemo: MdxComponent<StorybookDemoProps> = ({
     setVariant(item.selectedItem.variant);
   };
 
-  const iframeUrl =
-    url + '/iframe.html?id=' + variant + '&globals=theme:' + theme;
+  // Carbon's React Storybook (Storybook 9) no longer has a `theme` global: it
+  // reads the theme from the backgrounds global (`backgrounds.value`), whose
+  // option keys are the theme ids. Other Storybooks (Carbon Labs, older
+  // builds) still read `theme`. Send both; Storybook ignores a global it
+  // doesn't declare.
+  const themeGlobals = `theme:${theme};backgrounds.value:${theme}`;
+
+  const iframeUrl = `${url}/iframe.html?id=${variant}&globals=${themeGlobals}`;
 
   // For lazy demos, observe the Link below the iframe — once it enters the
   // viewport the user has scrolled the whole component into view, so it's
@@ -193,7 +199,7 @@ export const StorybookDemo: MdxComponent<StorybookDemoProps> = ({
             available for this component. View the{' '}
             <Link
               ref={linkRef}
-              href={`${url}/?path=/story/${variant}&globals=theme:${theme}`}>
+              href={`${url}/?path=/story/${variant}&globals=${themeGlobals}`}>
               full demo
             </Link>{' '}
             on Storybook for additional information such as its version,

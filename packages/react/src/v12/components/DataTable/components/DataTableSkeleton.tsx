@@ -438,24 +438,36 @@ function useColumnFit(
   useLayoutEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    // A CSS length in px where the table is (rem, calc and the like).
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;visibility:hidden;block-size:0;';
-    frame.append(probe);
-    const px = (length: string) => {
+    // Every CSS length in px where the table is (rem, calc and the like):
+    // all the probes are written first, then read, so the table is laid out
+    // once instead of once a length.
+    const lengths = ['var(--fb-table-reveal-select, 0px)'];
+    for (const c of columns) {
+      if (c.width && !PERCENT.test(c.width)) lengths.push(c.width);
+      lengths.push(minOf(c));
+    }
+    const probes = lengths.map((length) => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;block-size:0;';
       probe.style.inlineSize = length;
-      return parseFloat(getComputedStyle(probe).width) || 0;
-    };
-    const select = px('var(--fb-table-reveal-select, 0px)');
+      return probe;
+    });
+    frame.append(...probes);
+    const measured = probes.map(
+      (p) => parseFloat(getComputedStyle(p).width) || 0
+    );
+    probes.forEach((p) => p.remove());
+    let at = 0;
+    const next = () => measured[at++]!;
+    const select = next();
     const spec: FitColumn[] = columns.map((c) => {
       const pct = c.width?.match(PERCENT);
       return {
         pct: pct ? Number(pct[1]) / 100 : undefined,
-        px: c.width && !pct ? px(c.width) : undefined,
-        min: px(minOf(c)),
+        px: c.width && !pct ? next() : undefined,
+        min: next(),
       };
     });
-    probe.remove();
     fit.current = () => {
       const widths = fitColumns(
         parseFloat(getComputedStyle(frame).width) || 0,

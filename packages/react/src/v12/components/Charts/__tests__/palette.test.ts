@@ -508,3 +508,25 @@ describe('contrast on the v12 page and card', () => {
     }
   });
 });
+
+describe('the series colors are made once', () => {
+  it('gives every call its own list, the same colors', () => {
+    const first = paletteSeries('dark', 5);
+    const again = paletteSeries('dark', 5);
+    expect(again).toEqual(first);
+    expect(again).not.toBe(first);
+    first[0] = 'changed';
+    expect(paletteSeries('dark', 5)[0]).not.toBe('changed');
+  });
+
+  it('keeps each theme, count, status and mark size apart', () => {
+    expect(paletteSeries('light', 3)).not.toEqual(paletteSeries('dark', 3));
+    expect(paletteSeries('dark', 2)).toHaveLength(2);
+    expect(paletteSeries('dark', 12, { showsStatus: true })).not.toEqual(
+      paletteSeries('dark', 12)
+    );
+    expect(paletteSeries('dark', 4, { markPx: 2 })).toEqual(
+      paletteSeriesByMark('dark', 4).small
+    );
+  });
+});

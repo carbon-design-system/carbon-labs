@@ -352,6 +352,9 @@ export function paletteSmallSlot(
   return slot;
 }
 
+/** The series colors made so far, by theme, count, status and mark tier. */
+const seriesColors = new Map<string, string[]>();
+
 /** What the series colors are for. */
 export interface PaletteSeriesOptions {
   /** The chart shows status, so magenta stays out. */
@@ -374,9 +377,18 @@ export function paletteSeries(
   { showsStatus, markPx = 8 }: PaletteSeriesOptions = {}
 ): string[] {
   const small = paletteTierFor(markPx) === '4.5:1';
-  return paletteSlots(theme, count, { showsStatus }).map((slot) =>
-    paletteColor((small ? paletteSmallSlot(slot, theme) : slot).token)
-  );
+  // Pure in these four, and each series' ink is asked for by every plot's
+  // every paint (a color-space round trip and a contrast search a slot), so
+  // the colors are made once. A copy goes out: callers own what they get.
+  const key = `${theme}|${Math.max(0, Math.floor(count))}|${showsStatus ? 1 : 0}|${small ? 1 : 0}`;
+  let colors = seriesColors.get(key);
+  if (!colors) {
+    colors = paletteSlots(theme, count, { showsStatus }).map((slot) =>
+      paletteColor((small ? paletteSmallSlot(slot, theme) : slot).token)
+    );
+    seriesColors.set(key, colors);
+  }
+  return [...colors];
 }
 
 /**

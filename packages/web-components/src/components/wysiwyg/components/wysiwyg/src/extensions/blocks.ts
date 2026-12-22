@@ -6,14 +6,9 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
 import CodeBlock from '@carbon/icons/es/code-block/16.js';
 import Quotes from '@carbon/icons/es/quotes/16.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
-import { cmdButton } from './button-helper.js';
+import { markToggle } from '../core/index.js';
 import TiptapCodeBlock from '@tiptap/extension-code-block';
 import TiptapBlockquote from '@tiptap/extension-blockquote';
 import { Node, mergeAttributes } from '@tiptap/core';
@@ -81,25 +76,26 @@ export const Blocks = Extension.create({
   name: 'blocks',
   /** Adds the code block, blockquote, and cite extensions */
   addExtensions: () => [TiptapCodeBlock, Blockquote, Cite],
-}) as unknown as ExtensionWithToolbar;
 
-/**
- * Renders the blocks toolbar with code block and blockquote controls.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-Blocks.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => html`
-  <div class="${BASE_CLASS}__toolbar-group">
-    ${cmdButton(CodeBlock, editor, 'toggleCodeBlock', toolbarSize, {
-      active: 'codeBlock',
-      tooltip: 'Code Block',
-    })}
-    ${cmdButton(Quotes, editor, 'toggleBlockquote', toolbarSize, {
-      active: 'blockquote',
-      tooltip: 'Blockquote',
-    })}
-  </div>
-`;
+  /** Declares code block and blockquote toggles */
+  addActions() {
+    return [
+      {
+        id: 'core.code-block',
+        group: 'blocks',
+        label: 'Code block',
+        icon: CodeBlock,
+        shortcut: 'Mod-Alt-c',
+        ...markToggle('codeBlock', 'toggleCodeBlock'),
+      },
+      {
+        id: 'core.blockquote',
+        group: 'blocks',
+        label: 'Blockquote',
+        icon: Quotes,
+        shortcut: 'Mod-Shift-b',
+        ...markToggle('blockquote', 'toggleBlockquote'),
+      },
+    ];
+  },
+});

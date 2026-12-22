@@ -51,9 +51,8 @@ class StylePicker extends LitElement {
    * @param {Event} event Event.
    */
   private _handleOutsideClick(event: Event) {
-    const target = event.target as Node | null;
-
-    if (this.open && target && !this.contains(target)) {
+    // The composed path sees through shadow roots, where `target` is the host.
+    if (this.open && !event.composedPath().includes(this)) {
       this.open = false;
     }
   }
@@ -79,6 +78,7 @@ class StylePicker extends LitElement {
    * Disconnected callback lifecycle method.
    */
   disconnectedCallback() {
+    super.disconnectedCallback();
     document.removeEventListener('click', this._handleOutsideClick);
   }
 
@@ -162,6 +162,13 @@ class StylePicker extends LitElement {
    */
   @property({ reflect: true, type: String, attribute: 'align' })
   align = '';
+
+  /**
+   * Flip and shift the popover to keep it in the viewport, as `cds-popover`
+   * does with `autoalign`.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'autoalign' })
+  autoalign = false;
 
   /**
    * Define the picker variant

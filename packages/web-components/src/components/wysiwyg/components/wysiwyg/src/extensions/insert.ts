@@ -6,173 +6,68 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
-import { createRef, ref } from 'lit/directives/ref.js';
 import LinkIcon from '@carbon/icons/es/link/16.js';
 import ImageIcon from '@carbon/icons/es/image/16.js';
-import SaveIcon from '@carbon/icons/es/checkmark/16.js';
-import TrashCanIcon from '@carbon/icons/es/trash-can/16.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import '@carbon/web-components/es/components/popover/index.js';
-import '@carbon/web-components/es/components/text-input/index.js';
-import '@carbon/web-components/es/components/layer/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
-import { iconButton } from './button-helper.js';
-import {
-  setupPopoverContent,
-  togglePopover,
-  closePopover,
-} from './popover-utils.js';
-import '../roving-tabindex.js';
 import { Link } from '@tiptap/extension-link';
 import { Image } from '@tiptap/extension-image';
-
-const styles = `
-  .${BASE_CLASS}__insert-popover-content[open]::part(content) {
-    display: flex;
-    min-inline-size: 20rem;
-  }
-
-  .${BASE_CLASS}__insert-popover-content cds-text-input {
-    --cds-border-strong: transparent;
-    flex: 1;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] {
-    position: relative;
-    display: inline-block;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] img {
-    display: block;
-    block-size: auto;
-    max-inline-size: 100%;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle] {
-    position: absolute;
-    z-index: 10;
-    background: var(--cds-border-interactive, #0f62fe);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-  }
-
-  @media screen and (prefers-reduced-motion: reduce) {
-    .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle] {
-      transition: none;
-    }
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper]:hover [data-resize-handle],
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper]:has(img.ProseMirror-selectednode) [data-resize-handle] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='top'],
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='bottom'] {
-    height: 2px;
-    left: 0;
-    right: 0;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='left'],
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='right'] {
-    width: 2px;
-    top: 0;
-    bottom: 0;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='top-left'],
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='top-right'],
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='bottom-left'],
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='bottom-right'] {
-    width: 8px;
-    height: 8px;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='top'] {
-    top: 0;
-    cursor: n-resize;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='bottom'] {
-    bottom: 0;
-    cursor: s-resize;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='left'] {
-    left: 0;
-    cursor: w-resize;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='right'] {
-    right: 0;
-    cursor: e-resize;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='top-left'] {
-    top: 0;
-    left: 0;
-    cursor: nw-resize;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='top-right'] {
-    top: 0;
-    right: 0;
-    cursor: ne-resize;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='bottom-left'] {
-    bottom: 0;
-    left: 0;
-    cursor: sw-resize;
-  }
-
-  .${BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] [data-resize-handle='bottom-right'] {
-    bottom: 0;
-    right: 0;
-    cursor: se-resize;
-  }
-`;
+import type { ActionContext, ActionDescriptor } from '../core/index.js';
 
 /**
  * Normalizes and validates a user-entered URL.
- * Prepends https:// when no protocol is present.
+ * Prepends https:// when no protocol is present, and requires a host such
+ * as `example.com` or `localhost`.
  * @param {string | undefined} value - Raw input value
  * @returns {string | null} The normalized URL, or null if empty/invalid
  */
 const normalizeUrl = (value?: string): string | null => {
   const trimmed = value?.trim();
-  if (!trimmed) {
+  // Some browsers accept spaces in hosts, so reject them up front.
+  if (!trimmed || /\s/.test(trimmed)) {
     return null;
   }
-  const url = /^https?:\/\//.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const url = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
-    new URL(url);
-    return url;
+    const { hostname } = new URL(url);
+    return hostname === 'localhost' || hostname.includes('.') ? url : null;
   } catch {
     return null;
   }
 };
 
 /**
- * Wraps an apply callback so it runs on Enter.
- * @param {Function} apply - Callback to run
- * @returns {Function} Keydown handler
+ * Applies a URL, or announces that it is invalid.
+ * @param {ActionContext} ctx - Context
+ * @param {unknown} value - Text the user entered
+ * @param {(url: string) => boolean} apply - Applies a valid URL
+ * @returns {boolean} Whether it ran
  */
-const onEnter = (apply: () => void) => (e: KeyboardEvent) => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    apply();
+const withUrl = (
+  { host }: ActionContext,
+  value: unknown,
+  apply: (url: string) => boolean
+): boolean => {
+  const url = normalizeUrl(String(value ?? ''));
+  if (!url) {
+    host.announce(host.localize('core.invalid-url', 'Enter a valid URL'));
+    return false;
   }
+  return apply(url);
 };
 
-export const Insert = Extension.create({
+export interface InsertOptions {
+  /**
+   * Also offer an Image action that inserts an image by URL. The text
+   * toolbar pattern attaches files instead; images in content are always
+   * supported.
+   */
+  image: boolean;
+}
+
+export const Insert = Extension.create<InsertOptions>({
   name: 'insert',
+
+  /** @returns {InsertOptions} Defaults */
+  addOptions: () => ({ image: false }),
   /** Adds the Link and Image extensions */
   addExtensions: () => [
     Link.configure({
@@ -202,130 +97,95 @@ export const Insert = Extension.create({
       },
     } as any),
   ],
-}) as unknown as ExtensionWithToolbar;
 
-/**
- * Renders the insert toolbar with link and image controls.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-Insert.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => {
-  const linkPopover = createRef<any>();
-  const linkInput = createRef<any>();
-  const imagePopover = createRef<any>();
-  const imageInput = createRef<any>();
-
-  /** Sets a link on the current selection from the link input value */
-  const applyLink = () => {
-    const href = normalizeUrl(linkInput.value?.value);
-    if (!href || !editor || editor.state.selection.empty) {
-      return;
+  /** Declares the link action and, if configured, the image action */
+  addActions() {
+    const link: ActionDescriptor = {
+      id: 'core.link',
+      group: 'attachment',
+      order: 20,
+      priority: 20,
+      label: 'Link',
+      icon: LinkIcon,
+      kind: 'input',
+      placeholder: 'Paste link',
+      /**
+       * Links the selection or updates the link at the cursor. An empty
+       * field removes the link.
+       * @param {ActionContext} ctx - Context
+       * @param {unknown} value - URL, or empty to remove the link
+       * @returns {boolean} Whether it ran
+       */
+      run: (ctx: ActionContext, value: unknown) => {
+        const { editor } = ctx;
+        if (!String(value ?? '').trim()) {
+          return (
+            editor.isActive('link') &&
+            editor.chain().focus().extendMarkRange('link').unsetLink().run()
+          );
+        }
+        return withUrl(ctx, value, (href) =>
+          editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
+        );
+      },
+      /**
+       * @param {ActionContext} ctx - Context
+       * @returns {boolean} Whether text is selected or a link is at the cursor
+       */
+      isEnabled: ({ editor }: ActionContext) =>
+        editor.can().setLink({ href: '' }) &&
+        (!editor.state.selection.empty || editor.isActive('link')),
+      /**
+       * @param {ActionContext} ctx - Context
+       * @returns {boolean} Whether a link is at the cursor
+       */
+      isActive: ({ editor }: ActionContext) => editor.isActive('link'),
+      /**
+       * Reopens the field when the user selects the text of a link, so it
+       * can be edited or deleted.
+       * @param {ActionContext} ctx - Context
+       * @returns {boolean} Whether link text is selected
+       */
+      reveal: ({ editor }: ActionContext) =>
+        !editor.state.selection.empty && editor.isActive('link'),
+      /**
+       * @param {ActionContext} ctx - Context
+       * @returns {string} URL of the link at the cursor
+       */
+      value: ({ editor }: ActionContext) =>
+        editor.getAttributes('link').href ?? '',
+    };
+    if (!this.options.image) {
+      return [link];
     }
-    editor.chain().focus().setLink({ href }).run();
-    closePopover(linkPopover);
-  };
-
-  /** Inserts an image from the image input value */
-  const applyImage = () => {
-    const src = normalizeUrl(imageInput.value?.value);
-    if (!src || !editor) {
-      return;
-    }
-    editor.chain().focus().setImage({ src }).run();
-    closePopover(imagePopover);
-  };
-
-  return html`
-    <style>
-      ${styles}
-    </style>
-    <div class="${BASE_CLASS}__toolbar-group">
-      <cds-layer>
-        <cds-popover ${ref(linkPopover)} align="bottom-end" autoalign tabtip>
-          ${iconButton(
-            LinkIcon,
-            () => togglePopover(linkPopover),
-            toolbarSize,
-            {
-              selected: editor?.isActive('link'),
-              disabled:
-                !editor?.can().setLink({ href: '' }) ||
-                editor.state.selection.empty,
-              tooltip: 'Link',
-              caret: true,
-            }
-          )}
-          <cds-popover-content
-            class="${BASE_CLASS}__insert-popover-content"
-            slot="content"
-            ${ref((el: Element | undefined) =>
-              setupPopoverContent(el, 'cds-text-input')
-            )}>
-            <clabs-roving-tabindex>
-              <cds-text-input
-                ${ref(linkInput)}
-                hide-label
-                label="Link"
-                .size=${toolbarSize as any}
-                placeholder="Paste link"
-                .value=${editor?.getAttributes('link').href ?? ''}
-                @keydown=${onEnter(applyLink)}></cds-text-input>
-              ${iconButton(SaveIcon, applyLink, toolbarSize, {
-                tooltip: 'Insert',
-              })}
-              ${iconButton(
-                TrashCanIcon,
-                () => {
-                  if (editor?.isActive('link')) {
-                    editor
-                      .chain()
-                      .focus()
-                      .extendMarkRange('link')
-                      .unsetLink()
-                      .run();
-                    closePopover(linkPopover);
-                  }
-                },
-                toolbarSize,
-                { tooltip: 'Delete', kind: 'danger-ghost' }
-              )}
-            </clabs-roving-tabindex>
-          </cds-popover-content>
-        </cds-popover>
-        <cds-popover ${ref(imagePopover)} align="bottom-end" autoalign tabtip>
-          ${iconButton(
-            ImageIcon,
-            () => togglePopover(imagePopover),
-            toolbarSize,
-            {
-              tooltip: 'Image',
-              caret: true,
-            }
-          )}
-          <cds-popover-content
-            class="${BASE_CLASS}__insert-popover-content"
-            slot="content"
-            ${ref((el: Element | undefined) =>
-              setupPopoverContent(el, 'cds-text-input')
-            )}>
-            <clabs-roving-tabindex>
-              <cds-text-input
-                ${ref(imageInput)}
-                hide-label
-                label="Image"
-                .size=${toolbarSize as any}
-                placeholder="Paste image URL"
-                @keydown=${onEnter(applyImage)}></cds-text-input>
-              ${iconButton(SaveIcon, applyImage, toolbarSize, {
-                tooltip: 'Insert',
-              })}
-            </clabs-roving-tabindex>
-          </cds-popover-content>
-        </cds-popover>
-      </cds-layer>
-    </div>
-  `;
-};
+    return [
+      link,
+      {
+        id: 'core.image',
+        group: 'attachment',
+        order: 30,
+        priority: 10,
+        label: 'Image',
+        icon: ImageIcon,
+        kind: 'input',
+        placeholder: 'Paste image URL',
+        /**
+         * Inserts an image at the cursor.
+         * @param {ActionContext} ctx - Context
+         * @param {unknown} value - Image URL
+         * @returns {boolean} Whether it ran
+         */
+        run: (ctx: ActionContext, value: unknown) =>
+          withUrl(ctx, value, (src) =>
+            ctx.editor.chain().focus().setImage({ src }).run()
+          ),
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether an image fits at the cursor
+         */
+        isEnabled: ({ editor }: ActionContext) =>
+          editor.can().setImage({ src: 'https://example.com' }),
+      },
+    ];
+  },
+});

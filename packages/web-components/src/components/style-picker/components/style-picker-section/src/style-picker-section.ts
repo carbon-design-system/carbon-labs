@@ -123,9 +123,7 @@ class StylePickerSection extends HostListenerMixin(LitElement) {
       return;
     }
 
-    const currentIndex = options.findIndex(
-      (el) => el === document.activeElement
-    );
+    const currentIndex = options.findIndex((el) => el.matches(':focus'));
     let nextIndex = currentIndex;
 
     switch (event.key) {

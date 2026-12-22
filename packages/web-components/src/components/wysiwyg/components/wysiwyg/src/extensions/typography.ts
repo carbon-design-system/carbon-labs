@@ -5,12 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import HeadingIcon from '@carbon/icons/es/heading/16.js';
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
-import '@carbon/web-components/es/components/dropdown/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
+import type { ActionContext } from '../core/index.js';
 import Heading from '@tiptap/extension-heading';
 import HardBreak from '@tiptap/extension-hard-break';
 import HorizontalRule from '@tiptap/extension-horizontal-rule';
@@ -25,17 +22,6 @@ const TYPOGRAPHY_OPTIONS = [
   { value: 'h6', label: 'Heading 6' },
 ];
 
-const styles = `
-  .${BASE_CLASS}__toolbar-group--typography {
-    flex: 1;
-  }
-  
-  .${BASE_CLASS}__toolbar-group--typography cds-dropdown {
-    inline-size: 100%;
-    --cds-border-strong: transparent;
-  }
-`;
-
 export const Typography = Extension.create({
   name: 'typography',
   /**
@@ -49,54 +35,43 @@ export const Typography = Extension.create({
     HardBreak,
     HorizontalRule,
   ],
-}) as unknown as ExtensionWithToolbar;
 
-/**
- * Renders the typography toolbar with level dropdown.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-Typography.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => {
-  const currentLevel = [1, 2, 3, 4, 5, 6].find((level) =>
-    editor?.isActive('heading', { level })
-  );
-
-  return html`
-    <style>
-      ${styles}
-    </style>
-    <div
-      class="${BASE_CLASS}__toolbar-group ${BASE_CLASS}__toolbar-group--typography">
-      <cds-dropdown
-        label="Typography"
-        hide-label
-        title-text="Select typography level"
-        .size=${toolbarSize as any}
-        .value=${currentLevel ? `h${currentLevel}` : 'p'}
-        @cds-dropdown-selected=${(e: CustomEvent) => {
-          const value = e.detail.item.value;
-          if (value === 'p') {
-            editor?.chain().focus().setParagraph().run();
-          } else {
-            const level = parseInt(value.replace('h', ''), 10);
-            editor
-              ?.chain()
-              .focus()
-              .setHeading({ level: level as any })
-              .run();
-          }
-        }}>
-        ${TYPOGRAPHY_OPTIONS.map(
-          (option) => html`
-            <cds-dropdown-item value=${option.value}>
-              ${option.label}
-            </cds-dropdown-item>
-          `
-        )}
-      </cds-dropdown>
-    </div>
-  `;
-};
+  /** Declares the text style select */
+  addActions() {
+    return [
+      {
+        id: 'core.text-style',
+        group: 'typography',
+        priority: 30,
+        label: 'Text style',
+        kind: 'select' as const,
+        icon: HeadingIcon,
+        options: TYPOGRAPHY_OPTIONS,
+        /**
+         * Sets the block type.
+         * @param {ActionContext} ctx - Context
+         * @param {unknown} value - `p` or `h1`–`h6`
+         * @returns {boolean} Whether it ran
+         */
+        run: ({ editor }: ActionContext, value: unknown) =>
+          value === 'p'
+            ? editor.chain().focus().setParagraph().run()
+            : editor
+                .chain()
+                .focus()
+                .setHeading({ level: Number(String(value).slice(1)) as any })
+                .run(),
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {string} Current block type
+         */
+        value: ({ editor }: ActionContext) => {
+          const level = [1, 2, 3, 4, 5, 6].find((l) =>
+            editor.isActive('heading', { level: l })
+          );
+          return level ? `h${level}` : 'p';
+        },
+      },
+    ];
+  },
+});

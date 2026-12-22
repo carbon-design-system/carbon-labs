@@ -63,7 +63,7 @@ that is implemented.
 ### HTML
 
 ```html
-<clabs-wysiwyg id="editor" toolbar-size="md" content="<p>Start typing...</p>">
+<clabs-wysiwyg id="editor" toolbar-size="md" value="<p>Start typing...</p>">
 </clabs-wysiwyg>
 
 <script type="module">
@@ -73,8 +73,8 @@ that is implemented.
   editor.extensions = [TextFormatting, Typography, Lists, History];
 
   // Listen for content changes
-  editor.addEventListener('content-change', (e) => {
-    console.log('HTML:', e.detail);
+  editor.addEventListener('clabs-wysiwyg-change', (e) => {
+    console.log('HTML:', e.detail.html);
   });
 </script>
 ```
@@ -150,7 +150,7 @@ specific features and toolbar controls.
         <code>TextColor</code>
       </td>
       <td>Text colors and highlights</td>
-      <td>Carbon token colors, highlighting, semantic marks</td>
+      <td>Text color and highlight pickers of Carbon tokens</td>
     </tr>
     <tr>
       <td>8</td>
@@ -192,6 +192,25 @@ specific features and toolbar controls.
       <td>Clipboard operations</td>
       <td>Copy, cut, and paste controls</td>
     </tr>
+    <tr>
+      <td>13</td>
+      <td>
+        <code>TypeSize</code>
+      </td>
+      <td>Font size</td>
+      <td>Size dropdown, 12 to 32</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>
+        <code>Attachment</code>
+      </td>
+      <td>File attachments</td>
+      <td>
+        Attach button and drag-and-drop; files listed below the text, with{' '}
+        <code>clabs-wysiwyg-attachments-change</code>
+      </td>
+    </tr>
   </tbody>
 </table>
 
@@ -206,6 +225,130 @@ editor.extensions = [
   // Add more as needed
 ];
 ```
+
+## Styling
+
+The editor is themed by Carbon: wrap it in a Carbon theme (for example
+`<div class="cds--g100">` with `@carbon/styles`) and its toolbar, menus and text
+follow. Everything else goes through parts and custom properties.
+
+<table>
+  <thead>
+    <tr>
+      <th>Hook</th>
+      <th>What it styles</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>::part(container)</code>
+      </td>
+      <td>The outer border box</td>
+    </tr>
+    <tr>
+      <td>
+        <code>::part(toolbar)</code>
+      </td>
+      <td>The toolbar, e.g. to make it sticky</td>
+    </tr>
+    <tr>
+      <td>
+        <code>::part(editor)</code>
+      </td>
+      <td>The editing region</td>
+    </tr>
+    <tr>
+      <td>
+        <code>::part(footer)</code>
+      </td>
+      <td>Below the editing region: attached files</td>
+    </tr>
+    <tr>
+      <td>
+        <code>--clabs-wysiwyg-min-height</code>
+      </td>
+      <td>
+        Minimum height of the editing region (default <code>10rem</code>)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>--clabs-wysiwyg-max-height</code>
+      </td>
+      <td>Height at which the editing region scrolls (default none)</td>
+    </tr>
+    <tr>
+      <td>
+        <code>--clabs-wysiwyg-editor-padding</code>
+      </td>
+      <td>
+        Padding of the editing region (default <code>1rem</code>)
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```css
+clabs-wysiwyg {
+  --clabs-wysiwyg-max-height: 30rem;
+}
+
+clabs-wysiwyg::part(toolbar) {
+  position: sticky;
+  inset-block-start: 0;
+}
+```
+
+The editor grows with its content. Give the element a height, such as
+`block-size: 100%`, and the editing region fills it and scrolls instead.
+`toolbar-size` (`sm`, `md`, `lg`) sizes every control and menu.
+
+## Custom extensions
+
+Extensions are
+[tiptap extensions](https://tiptap.dev/docs/editor/extensions/custom-extensions).
+To add controls, declare them as actions with `addActions()`; the editor renders
+them as buttons, toggles, menus or dropdowns, keeps their state up to date and
+moves them into the More menu when space runs out.
+
+```javascript
+import { Extension } from '@tiptap/core';
+import Time from '@carbon/icons/es/time/16.js';
+
+const Timestamp = Extension.create({
+  name: 'timestamp',
+  addActions: () => [
+    {
+      id: 'acme.timestamp', // unique, namespaced
+      group: 'timestamp', // toolbar group; dividers separate groups
+      label: 'Insert timestamp', // English; override with `labels`
+      icon: Time,
+      run: ({ editor }) =>
+        editor.chain().focus().insertContent(new Date().toLocaleString()).run(),
+      isEnabled: ({ editor }) => editor.isEditable,
+    },
+  ],
+});
+
+editor.extensions = [...myExtensions, Timestamp];
+```
+
+1. Give each action a unique `id`, a `group`, a `label` and a Carbon `icon`.
+2. Pick a `kind`: `button` (default), `toggle`, `menu` (with `children`),
+   `select` (with `options`), `danger`, `input` or `custom`.
+3. Compute state with `isEnabled`, `isActive` and `value`; for a tiptap command
+   or mark, `fromCommand` and `markToggle` build them for you.
+4. Put it elsewhere with `surfaces`: `footer`, or `context:table` for the
+   table's right-click menu.
+5. Change a built-in action with `Extension.extend` and `this.parent()`.
+
+The README lists every field. See them working in the Customizations stories:
+
+- **Custom toolbar:** a Print button that prints the document.
+- **HTML source view:** a toggle that edits the document as HTML.
+- **AI powered editing:** a menu that rewrites the selection asynchronously.
+- **With Markdown:** Markdown input and output through `@tiptap/markdown`.
 
 ## Keyboard Shortcuts
 

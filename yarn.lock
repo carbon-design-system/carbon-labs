@@ -6072,8 +6072,10 @@ __metadata:
   dependencies:
     "@babel/runtime": "npm:^7.23.2"
     "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/wc-style-picker": "workspace:^"
     "@carbon/element-styles": "npm:^0.4.0"
     "@carbon/web-components": "npm:^2.40.0"
+    "@remcovaes/web-test-runner-vite-plugin": "npm:^1.3.0"
     "@tiptap/core": "npm:3.31.4"
     "@tiptap/extension-blockquote": "npm:3.31.4"
     "@tiptap/extension-bold": "npm:3.31.4"
@@ -6107,6 +6109,7 @@ __metadata:
     "@tiptap/extension-underline": "npm:3.31.4"
     "@tiptap/markdown": "npm:3.31.4"
     "@tiptap/pm": "npm:3.31.4"
+    "@web/test-runner": "npm:^0.20.2"
   languageName: unknown
   linkType: soft
 

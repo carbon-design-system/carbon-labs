@@ -26,14 +26,14 @@ export default {
       options: ['sm', 'md', 'lg'],
       description: 'Toolbar button size',
     },
-    content: {
+    value: {
       control: 'text',
-      description: 'Initial content of the editor',
+      description: 'Editor content as HTML',
     },
   },
   args: {
     toolbarSize: 'md',
-    content: `<p>This editor includes the Markdown extension with live synchronization. Edit the content in the editor to see the Markdown update automatically, or edit the Markdown textarea to update the editor.</p>
+    value: `<p>This editor includes the Markdown extension with live synchronization. Edit the content in the editor to see the Markdown update automatically, or edit the Markdown textarea to update the editor.</p>
 <h3 style="text-align: left;">Markdown Limitations</h3>
 <ul>
   <li>
@@ -164,10 +164,10 @@ export const WithMarkdown = {
       <clabs-wysiwyg
         id="markdown-wysiwyg"
         .extensions=${extensionsWithMarkdown}
-        .content=${args.content}
+        .value=${args.value}
         toolbar-size=${args.toolbarSize}
-        @content-change=${(e) => {
-          console.log('content-change', e);
+        @clabs-wysiwyg-change=${(e) => {
+          console.log('clabs-wysiwyg-change', e.detail);
         }}>
       </clabs-wysiwyg>
 

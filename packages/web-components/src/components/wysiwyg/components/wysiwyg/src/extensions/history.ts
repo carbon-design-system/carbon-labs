@@ -6,14 +6,9 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
 import Undo from '@carbon/icons/es/undo/16.js';
 import Redo from '@carbon/icons/es/redo/16.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
-import { cmdButton } from './button-helper.js';
+import { fromCommand } from '../core/index.js';
 import { history, undo, redo } from '@tiptap/pm/history';
 
 export const History = Extension.create({
@@ -51,19 +46,30 @@ export const History = Extension.create({
       'Shift-Mod-z': () => (this.editor.commands as any).redo(),
     };
   },
-}) as unknown as ExtensionWithToolbar;
 
-/**
- * Renders the history toolbar with undo and redo controls.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-History.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => html`
-  <div class="${BASE_CLASS}__toolbar-group">
-    ${cmdButton(Undo, editor, 'undo', toolbarSize, { tooltip: 'Undo' })}
-    ${cmdButton(Redo, editor, 'redo', toolbarSize, { tooltip: 'Redo' })}
-  </div>
-`;
+  /** Declares undo and redo actions */
+  addActions() {
+    return [
+      {
+        id: 'core.undo',
+        group: 'actions',
+        category: 'history',
+        order: 10,
+        label: 'Undo',
+        icon: Undo,
+        shortcut: 'Mod-z',
+        ...fromCommand('undo'),
+      },
+      {
+        id: 'core.redo',
+        group: 'actions',
+        category: 'history',
+        order: 20,
+        label: 'Redo',
+        icon: Redo,
+        shortcut: 'Mod-Shift-z',
+        ...fromCommand('redo'),
+      },
+    ];
+  },
+});

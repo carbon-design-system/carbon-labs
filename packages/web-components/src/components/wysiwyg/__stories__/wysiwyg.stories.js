@@ -25,20 +25,39 @@ export default {
       options: ['sm', 'md', 'lg'],
       description: 'Toolbar button size',
     },
-    content: {
+    value: {
       control: 'text',
-      description: 'Initial content of the editor',
+      description: 'Editor content as HTML',
+    },
+    readonly: {
+      control: 'boolean',
+      description: 'Hides the toolbar and prevents editing',
+    },
+    disabled: {
+      control: 'boolean',
+      description: 'Prevents editing and interaction',
+    },
+    placeholder: {
+      control: 'text',
+      description: 'Shown while the document is empty',
     },
   },
   args: {
     toolbarSize: 'md',
-    content: demoContent,
+    value: demoContent,
+    readonly: false,
+    disabled: false,
+    placeholder: 'Start writing…',
   },
   decorators: [
     (story) => html`
       <style>
         #main-content {
           block-size: 100dvh;
+        }
+        /* Fill the viewport; without a height the editor grows with content. */
+        clabs-wysiwyg {
+          block-size: 100%;
         }
       </style>
       ${story()}
@@ -47,11 +66,17 @@ export default {
 };
 
 /**
- * Default story with all extensions enabled and comprehensive demo content
+ * Logs host events.
+ * @param {CustomEvent} e - Event
+ */
+const log = (e) => console.log(e.type, e.detail);
+
+/**
+ * Every extension and every optional control.
  */
 export const Default = {
   /**
-   * Render the WYSIWYG editor with all extensions
+   * Render the WYSIWYG editor with every extension
    * @param {object} args - Story arguments
    * @returns {TemplateResult} Template result
    */
@@ -59,9 +84,13 @@ export const Default = {
     return html`
       <clabs-wysiwyg
         .extensions=${allExtensions}
-        .content=${args.content}
-        @content-change=${(e) => {
-          console.log('content-change', e);
+        @clabs-wysiwyg-attachments-change=${log}
+        .value=${args.value}
+        ?readonly=${args.readonly}
+        ?disabled=${args.disabled}
+        placeholder=${args.placeholder}
+        @clabs-wysiwyg-change=${(e) => {
+          console.log('clabs-wysiwyg-change', e.detail);
         }}
         toolbar-size=${args.toolbarSize}>
       </clabs-wysiwyg>
@@ -78,21 +107,15 @@ export const NoToolbar = {
    * @param {object} args - Story arguments
    * @returns {TemplateResult} Template result
    */
-  render: (args) => {
-    // Strip toolbarRender from extensions to hide toolbar
-    const extensionsForEditor = allExtensions.map(
-      ({ toolbarRender: _toolbarRender, ...extension }) => extension
-    );
-
-    return html`
-      <clabs-wysiwyg
-        .extensions=${extensionsForEditor}
-        .content=${args.content}
-        @content-change=${(e) => {
-          console.log('content-change', e);
-        }}
-        toolbar-size=${args.toolbarSize}>
-      </clabs-wysiwyg>
-    `;
-  },
+  render: (args) => html`
+    <clabs-wysiwyg
+      .extensions=${allExtensions}
+      .toolbar=${[]}
+      .value=${args.value}
+      @clabs-wysiwyg-change=${(e) => {
+        console.log('clabs-wysiwyg-change', e.detail);
+      }}
+      toolbar-size=${args.toolbarSize}>
+    </clabs-wysiwyg>
+  `,
 };

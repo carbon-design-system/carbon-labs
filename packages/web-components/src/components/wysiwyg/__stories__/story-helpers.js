@@ -17,23 +17,29 @@ import { History } from '../components/wysiwyg/src/extensions/history.js';
 import { Blocks } from '../components/wysiwyg/src/extensions/blocks.js';
 import { Insert } from '../components/wysiwyg/src/extensions/insert.js';
 import { Typeface } from '../components/wysiwyg/src/extensions/typeface.js';
+import { TypeSize } from '../components/wysiwyg/src/extensions/type-size.js';
 import { Clipboard } from '../components/wysiwyg/src/extensions/clipboard.js';
+import { Attachment } from '../components/wysiwyg/src/extensions/attachment.js';
 
 /**
- * All available extensions for the WYSIWYG editor.
- * @type {Array<import('../components/wysiwyg/wysiwyg').ExtensionWithToolbar>}
+ * Every extension and every optional control.
+ * @type {Array<import('@tiptap/core').AnyExtension>}
  */
 export const allExtensions = /** @type {any} */ ([
   History,
   Clipboard,
   Typeface,
-  TextFormatting,
-  TextColor,
-  Insert,
-  Blocks,
+  TypeSize,
+  TextFormatting.configure({
+    marks: ['bold', 'italic', 'underline', 'strike', 'code'],
+  }),
+  TextColor.configure({ highlight: true }),
   Typography,
-  Lists,
   Alignment,
+  Lists,
+  Blocks,
+  Attachment,
+  Insert.configure({ image: true }),
   Tables,
   Search,
 ]);
@@ -74,114 +80,13 @@ export const processWithAI = async (text) => {
 };
 
 /**
- * Context menu styles for table operations
- *
- * TODO: remove once https://github.com/carbon-design-system/carbon/pull/22392 gets merged
- */
-export const contextMenuStyles = `
-  .context-menu {
-    position: fixed;
-    background: var(--cds-layer);
-    border: 1px solid var(--cds-border-subtle);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    padding: 4px 0;
-    max-width: 160px;
-    z-index: 9999;
-    display: none;
-  }
-  .context-menu.open {
-    display: block;
-  }
-  .context-menu button {
-    width: 100%;
-    padding: 8px 16px;
-    border: none;
-    background: transparent;
-    color: var(--cds-text-primary);
-    text-align: left;
-    cursor: pointer;
-  }
-  .context-menu button:hover:not(:disabled) {
-    background: var(--cds-layer-hover);
-  }
-  .context-menu button:active {
-    outline: 2px solid var(--cds-focus);
-    outline-offset: -2px;
-  }
-  .context-menu button:disabled {
-    color: var(--cds-text-disabled);
-  }
-  .context-menu button[data-delete]:hover:not(:disabled) {
-    background: var(--cds-button-danger-primary, #da1e28);
-    color: var(--cds-text-on-color, #ffffff);
-  }
-  .context-menu button[data-delete]:active:not(:disabled) {
-    background: var(--cds-button-danger-active, #750e13);
-    color: var(--cds-text-on-color, #ffffff);
-  }
-  .context-menu hr {
-    margin: 4px 0;
-    border: none;
-    border-top: 1px solid var(--cds-border-subtle);
-  }
-`;
-
-/**
- * Create context menu manager for table operations
- * @param {object} editor - Editor instance
- * @param {HTMLElement} menu - Menu element
- * @returns {object} Menu manager with showMenu and runAction methods
- */
-export const createContextMenuManager = (editor, menu) => {
-  /**
-   * Show context menu at position
-   * @param {number} x - X coordinate
-   * @param {number} y - Y coordinate
-   */
-  const showMenu = (x, y) => {
-    if (!menu || !editor) {
-      return;
-    }
-
-    menu.style.left = `${x}px`;
-    menu.style.top = `${y}px`;
-    menu.classList.add('open');
-
-    const merge = menu.querySelector('[data-action="merge"]');
-    const split = menu.querySelector('[data-action="split"]');
-    const divider = menu.querySelector('[data-divider]');
-
-    const canMerge = editor.can().mergeCells();
-    const canSplit = editor.can().splitCell();
-
-    merge.style.display = canMerge ? '' : 'none';
-    split.style.display = canSplit ? '' : 'none';
-    divider.style.display = canMerge || canSplit ? '' : 'none';
-  };
-
-  /**
-   * Run table action
-   * @param {Event} e - Event
-   * @param {string} action - Action name
-   */
-  const runAction = (e, action) => {
-    e.stopPropagation();
-    menu?.classList.remove('open');
-    setTimeout(() => editor?.chain().focus()[action]().run(), 0);
-  };
-
-  return { showMenu, runAction };
-};
-
-/**
  * Custom toolbar demo content
  */
 export const customToolbarContent = `
-  <h2>Custom Toolbar Rendering</h2>
-  <p>Any toolbar item can be intercepted to render custom elements and functionality that matter to your products.</p>
-  <p>This example demonstrates overriding the <code>toolbarRender</code> method for the tables extension. The default table button is replaced with a custom implementation that adds a right-click context menu for table operations.</p>
-  <h3>Try It Out</h3>
-  <p>Right-click on any table cell while the text cursor is inside the table below to see the custom context menu in action:</p>
+  <h2>Custom toolbar</h2>
+  <p>An extension adds its own controls by declaring actions. This one adds <strong>Print</strong>, at the end of the toolbar: it prints only the document, styled as it looks here, not the page around it.</p>
+  <h3>Try it</h3>
+  <p>Press the printer button, or move it into the More menu by making the window narrower.</p>
   <table>
     <tbody>
       <tr>
@@ -194,20 +99,13 @@ export const customToolbarContent = `
         <td><p>Cell 2</p></td>
         <td><p>Cell 3</p></td>
       </tr>
-      <tr>
-        <td><p>Cell 4</p></td>
-        <td><p>Cell 5</p></td>
-        <td><p>Cell 6</p></td>
-      </tr>
     </tbody>
   </table>
-  <h3>Customization Possibilities</h3>
+  <h3>Other ideas</h3>
   <ul>
-    <li><strong>Custom color pickers and icons:</strong> Don't like the limited set of colors? Extend it with a <code>style picker</code> that matches your requirement. Add carbon icon libraries or pictogram sets specific to your domain.</li>
-    <li><strong>Inline context menus:</strong> Want to open context menus inline instead of in the toolbar? DIY with custom event handlers.</li>
-    <li><strong>AI-powered selection refactoring:</strong> Hook selection actions to your own backend, process selected text, and asynchronously update the selection with the result.</li>
-    <li><strong>Product-specific tools:</strong> Integrate specialized formatting tools, templates, or workflows unique to your application.</li>
-    <li><strong>Endless possibilities:</strong> Customizations are bounded only by imagination. See also: <a target="_blank" rel="noopener noreferrer" href="https://tiptap.dev/docs/examples">Examples</a></li>
+    <li><strong>Product-specific tools:</strong> templates, mentions or workflows unique to your application.</li>
+    <li><strong>AI-powered rewriting:</strong> send the selection to your backend and replace it with the result.</li>
+    <li><strong>More:</strong> see the <a target="_blank" rel="noopener noreferrer" href="https://tiptap.dev/docs/examples">tiptap examples</a>.</li>
   </ul>
 `;
 

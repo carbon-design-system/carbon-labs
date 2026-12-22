@@ -30,6 +30,7 @@ export const blockClass = `${clabsPrefix}--style-picker`;
 export const stylePickerTemplate = (customElementClass) => {
   const {
     align,
+    autoalign,
     open,
     heading,
     isLoading,
@@ -43,8 +44,14 @@ export const stylePickerTemplate = (customElementClass) => {
     emptyStateSubtitle,
   } = customElementClass;
 
-  return html`<cds-popover ?open=${open} align=${align}>
-    <slot name="trigger"></slot>
+  // Autoaligned content is positioned `fixed`; Carbon's drop-shadow filter
+  // would make the popover its containing block, which Safari then misplaces.
+  return html`<cds-popover
+    ?open=${open}
+    align=${align}
+    ?autoalign=${autoalign}
+    .dropShadow=${!autoalign}>
+    <span class=${`${blockClass}__trigger`}><slot name="trigger"></slot></span>
     <cds-popover-content>
       <div class=${`${blockClass}__content`}>
         <div class=${`${blockClass}__header`}>

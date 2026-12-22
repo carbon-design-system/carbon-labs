@@ -6,9 +6,6 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
-import { createRef, ref } from 'lit/directives/ref.js';
 import Table from '@carbon/icons/es/table/16.js';
 import TableAdd from '@carbon/icons/es/table--add/16.js';
 import TableSplit from '@carbon/icons/es/table--split/16.js';
@@ -17,25 +14,92 @@ import TrashCan from '@carbon/icons/es/trash-can/16.js';
 import RowDelete from '@carbon/icons/es/row--delete/16.js';
 import ColumnInsert from '@carbon/icons/es/column--insert/16.js';
 import ColumnDelete from '@carbon/icons/es/column--delete/16.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import '@carbon/web-components/es/components/popover/index.js';
-import '@carbon/web-components/es/components/layer/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
-import { setupPopoverContent, togglePopover } from './popover-utils.js';
-import { cmdButton, iconButton } from './button-helper.js';
-import '../roving-tabindex.js';
 import { Table as TiptapTable } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { TableHeader } from '@tiptap/extension-table-header';
+import { fromCommand } from '../core/index.js';
+import type { ActionContext, ActionDescriptor } from '../core/index.js';
 
-const styles = `
-  .${BASE_CLASS}__toolbar-group--table[open]::part(content) {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-  }
-`;
+/**
+ * Operations offered while the selection is in a table, by category:
+ * columns, rows, cells, then deleting the whole table.
+ */
+const TABLE_ACTIONS: Array<{
+  id: string;
+  category: string;
+  icon: unknown;
+  command: string;
+  label: string;
+  danger?: boolean;
+}> = [
+  {
+    id: 'add-column-before',
+    category: 'columns',
+    icon: ColumnInsert,
+    command: 'addColumnBefore',
+    label: 'Add column before',
+  },
+  {
+    id: 'add-column-after',
+    category: 'columns',
+    icon: ColumnInsert,
+    command: 'addColumnAfter',
+    label: 'Add column after',
+  },
+  {
+    id: 'delete-column',
+    category: 'columns',
+    icon: ColumnDelete,
+    command: 'deleteColumn',
+    label: 'Delete column',
+    danger: true,
+  },
+  {
+    id: 'add-row-before',
+    category: 'rows',
+    icon: RowInsert,
+    command: 'addRowBefore',
+    label: 'Add row before',
+  },
+  {
+    id: 'add-row-after',
+    category: 'rows',
+    icon: RowInsert,
+    command: 'addRowAfter',
+    label: 'Add row after',
+  },
+  {
+    id: 'delete-row',
+    category: 'rows',
+    icon: RowDelete,
+    command: 'deleteRow',
+    label: 'Delete row',
+    danger: true,
+  },
+  {
+    id: 'merge-cells',
+    category: 'cells',
+    icon: TableSplit,
+    command: 'mergeCells',
+    label: 'Merge cells',
+  },
+  {
+    id: 'split-cell',
+    category: 'cells',
+    icon: TableSplit,
+    command: 'splitCell',
+    label: 'Split cell',
+  },
+  {
+    id: 'delete-table',
+    category: 'delete',
+    icon: TrashCan,
+    command: 'deleteTable',
+    label: 'Delete table',
+    danger: true,
+  },
+];
 
 export const Tables = Extension.create({
   name: 'tables',
@@ -51,83 +115,83 @@ export const Tables = Extension.create({
     TableHeader,
     TableCell,
   ],
-}) as unknown as ExtensionWithToolbar;
 
-const TABLE_ACTIONS = [
-  [ColumnInsert, 'addColumnBefore', 'Add Column Before', 'ghost'],
-  [ColumnInsert, 'addColumnAfter', 'Add Column After', 'ghost'],
-  [ColumnDelete, 'deleteColumn', 'Delete Column', 'danger-ghost'],
-  [TableSplit, 'mergeCells', 'Merge Cells', 'ghost'],
-  [RowInsert, 'addRowBefore', 'Add Row Before', 'ghost'],
-  [RowInsert, 'addRowAfter', 'Add Row After', 'ghost'],
-  [RowDelete, 'deleteRow', 'Delete Row', 'danger-ghost'],
-  [TableSplit, 'splitCell', 'Split Cell', 'ghost'],
-] as const;
-
-/**
- * Renders the tables toolbar with table manipulation controls.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-Tables.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => {
-  const popover = createRef<any>();
-  /** Close popover */
-  const close = () => popover.value?.toggleAttribute('open', false);
-  /** Insert a 3x3 table with header row, replacing any selection */
-  const insertTable = () => {
-    editor
-      ?.chain()
-      .focus()
-      .deleteSelection()
-      .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-      .run();
-    close();
-  };
-  return html`
-    <style>
-      ${styles}
-    </style>
-    <div class="${BASE_CLASS}__toolbar-group">
-      <cds-layer>
-        ${editor?.isActive('table')
-          ? html`
-              <cds-popover ${ref(popover)} align="bottom-end" tabtip autoalign>
-                ${iconButton(Table, () => togglePopover(popover), toolbarSize, {
-                  tooltip: 'Table',
-                  caret: true,
-                })}
-                <cds-popover-content
-                  class="${BASE_CLASS}__toolbar-group--table"
-                  slot="content"
-                  ${ref(setupPopoverContent)}>
-                  <clabs-roving-tabindex>
-                    ${TABLE_ACTIONS.map(([icon, cmd, tooltip, kind]) =>
-                      cmdButton(icon, editor, cmd, toolbarSize, {
-                        tooltip,
-                        kind,
-                        onDone: close,
-                      })
-                    )}
-                    ${iconButton(TableAdd, insertTable, toolbarSize, {
-                      tooltip: 'Insert Table',
-                      kind: 'ghost',
-                    })}
-                    ${cmdButton(TrashCan, editor, 'deleteTable', toolbarSize, {
-                      tooltip: 'Delete Table',
-                      kind: 'danger-ghost',
-                      onDone: close,
-                    })}
-                  </clabs-roving-tabindex>
-                </cds-popover-content>
-              </cds-popover>
-            `
-          : iconButton(TableAdd, insertTable, toolbarSize, {
-              tooltip: 'Insert Table',
-            })}
-      </cds-layer>
-    </div>
-  `;
-};
+  /** Declares insert table and the table menu */
+  addActions() {
+    return [
+      {
+        id: 'core.insert-table',
+        // Sits with the other inserts (link, image, attachment).
+        group: 'attachment',
+        category: 'table',
+        order: 40,
+        label: 'Insert table',
+        icon: TableAdd,
+        /**
+         * Inserts a 3×3 table with a header row, replacing any selection,
+         * with a paragraph after it so the cursor can always leave it.
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether it ran
+         */
+        run: ({ editor }: ActionContext) =>
+          editor
+            .chain()
+            .focus()
+            .deleteSelection()
+            .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+            .command(({ tr, state }) => {
+              const { $from } = tr.selection;
+              for (let depth = $from.depth; depth > 0; depth--) {
+                if ($from.node(depth).type.name === 'table') {
+                  const after = $from.after(depth);
+                  if (!tr.doc.nodeAt(after)?.isTextblock) {
+                    // After the cursor, so it stays in the first cell.
+                    tr.insert(after, state.schema.nodes.paragraph.create());
+                  }
+                  break;
+                }
+              }
+              return true;
+            })
+            .run(),
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether a table fits at the selection
+         */
+        isEnabled: ({ editor }: ActionContext) =>
+          editor.can().insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+      },
+      {
+        id: 'core.table',
+        group: 'table',
+        label: 'Table',
+        icon: Table,
+        kind: 'menu' as const,
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether the selection is in a table
+         */
+        isEnabled: ({ editor }: ActionContext) => editor.isActive('table'),
+        children: TABLE_ACTIONS.map(
+          ({
+            id,
+            category,
+            icon,
+            command,
+            label,
+            danger,
+          }): ActionDescriptor => ({
+            id: `core.${id}`,
+            category,
+            label,
+            icon,
+            kind: danger ? 'danger' : 'button',
+            // Also in the menu opened by a right-click in a table.
+            surfaces: ['context:table'],
+            ...fromCommand(command),
+          })
+        ),
+      },
+    ];
+  },
+});

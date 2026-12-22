@@ -6,63 +6,103 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
-import { createRef, ref } from 'lit/directives/ref.js';
 import TextColorIcon from '@carbon/icons/es/text--color/16.js';
 import TextHighlight16 from '@carbon/icons/es/text--highlight/16.js';
 import Subtract from '@carbon/icons/es/subtract/16.js';
 import Add from '@carbon/icons/es/add/16.js';
-import '@carbon/web-components/es/components/button/index.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import '@carbon/web-components/es/components/popover/index.js';
-import '@carbon/web-components/es/components/layer/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
-import { cmdButton, iconButton } from './button-helper.js';
-import {
-  setupPopoverContent,
-  togglePopover,
-  closePopover,
-} from './popover-utils.js';
-import '../roving-tabindex.js';
 import { Color } from '@tiptap/extension-color';
 import { Highlight } from '@tiptap/extension-highlight';
+import { markToggle } from '../core/index.js';
+import type {
+  ActionContext,
+  ActionDescriptor,
+  ActionState,
+} from '../core/index.js';
 
-const colors = [
-  'text-primary',
-  'text-secondary',
-  'text-placeholder',
-  'link-primary',
-  'support-info',
-  'support-success',
-  'support-error',
-  'support-warning',
-  'support-caution-major',
-];
+/** Carbon tokens offered as text colors, with English labels. */
+const COLORS = [
+  ['text-primary', 'Primary'],
+  ['text-secondary', 'Secondary'],
+  ['text-placeholder', 'Placeholder'],
+  ['link-primary', 'Link'],
+  ['support-info', 'Info'],
+  ['support-success', 'Success'],
+  ['support-error', 'Error'],
+  ['support-warning', 'Warning'],
+  ['support-caution-major', 'Caution'],
+] as const;
 
-const styles = `
-  .${BASE_CLASS}__text-color-boxes {
-    display: flex;
-    flex-wrap: wrap;
-    max-inline-size: calc(var(--cds-spacing-07) * 3 + 2 * var(--cds-spacing-01));
-    gap: var(--cds-spacing-01);
-    padding: var(--cds-spacing-01);
-  }
+/** Color values that are safe to place in an SVG `style` attribute. */
+const SAFE_COLOR = /^[\w\s#(),.%-]+$/;
 
-  .${BASE_CLASS}__text-color[open]::part(content), .${BASE_CLASS}__highlight[open]::part(content) {
-    display: flex;
-  }
-  
-  .${BASE_CLASS}__text-color-box {
-    inline-size: var(--cds-spacing-07);
-    block-size: var(--cds-spacing-07);
-    cursor: pointer;
-  }
-`;
+/**
+ * @param {unknown} color - CSS color
+ * @returns {string} The color, or `currentColor` if it isn't a plain value
+ */
+const safeColor = (color: unknown): string =>
+  typeof color === 'string' && SAFE_COLOR.test(color) ? color : 'currentColor';
 
-export const TextColor = Extension.create({
+/**
+ * Text color icon with its bar filled in the given color.
+ * @param {ActionState} state - Menu state; `value` is the current color
+ * @returns {unknown} Icon descriptor
+ */
+const colorIcon = (state: ActionState) => ({
+  ...TextColorIcon,
+  content: TextColorIcon.content.map((item: any, i: number) =>
+    i === TextColorIcon.content.length - 1 && state.enabled
+      ? {
+          ...item,
+          attrs: { ...item.attrs, style: `fill: ${safeColor(state.value)}` },
+        }
+      : item
+  ),
+});
+
+/**
+ * Square swatch icon in a Carbon color token, with a checkmark while the
+ * color is applied, as in Carbon's text toolbar.
+ * @param {string} token - Token name, e.g. `support-error`
+ * @param {boolean} [checked] - Whether to show the checkmark
+ * @returns {unknown} Icon descriptor
+ */
+const swatchIcon = (token: string) => ({
+  elem: 'svg',
+  attrs: {
+    xmlns: 'http://www.w3.org/2000/svg',
+    viewBox: '0 0 16 16',
+    width: 16,
+    height: 16,
+  },
+  content: [
+    {
+      elem: 'rect',
+      attrs: {
+        x: 1,
+        y: 1,
+        width: 14,
+        height: 14,
+        style: `fill: var(--cds-${token})`,
+      },
+    },
+  ],
+  name: `swatch--${token}`,
+  size: 16,
+});
+
+export interface TextColorOptions {
+  /**
+   * Also offer a Highlight menu (mark, deletion, insertion). The text
+   * toolbar pattern shows Text color only.
+   */
+  highlight: boolean;
+}
+
+export const TextColor = Extension.create<TextColorOptions>({
   name: 'textColor',
+
+  /** @returns {TextColorOptions} Defaults */
+  addOptions: () => ({ highlight: false }),
   /**
    * Adds the text color and highlight extensions.
    * Note: TextStyle is provided by the Typeface extension to avoid duplication.
@@ -74,116 +114,87 @@ export const TextColor = Extension.create({
       multicolor: false,
     }),
   ],
-}) as unknown as ExtensionWithToolbar;
 
-/**
- * Renders the text color toolbar with color picker and text decoration controls.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-TextColor.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => {
-  const colorPopover = createRef<any>();
-  const highlightPopover = createRef<any>();
-  /** Closes the highlight popover */
-  const closeHighlight = () => closePopover(highlightPopover);
-  const color =
-    editor?.getAttributes('textStyle')?.color || 'var(--cds-text-primary)';
-  const disabled = !editor?.can().setColor('#000000');
-  const icon = disabled
-    ? TextColorIcon
-    : {
-        ...TextColorIcon,
-        content: TextColorIcon.content.map((item: any, i: number) =>
-          i === TextColorIcon.content.length - 1
-            ? { ...item, attrs: { ...item.attrs, fill: color } }
-            : item
-        ),
-      };
-
-  return html`
-    <style>
-      ${styles}
-    </style>
-    <div class="${BASE_CLASS}__toolbar-group">
-      <cds-layer>
-        <cds-popover ${ref(colorPopover)} tabtip align="bottom-end" autoalign>
-          ${iconButton(icon, () => togglePopover(colorPopover), toolbarSize, {
-            disabled,
-            tooltip: 'Text Color',
-            caret: true,
-            iconTabIndex: '-1',
-          })}
-          <cds-popover-content slot="content" class="${BASE_CLASS}__text-color">
-            <div class="${BASE_CLASS}__text-color-boxes">
-              ${colors.map(
-                (color) => html`
-                  <div
-                    class="${BASE_CLASS}__text-color-box"
-                    style="background-color: var(--cds-${color})"
-                    title="${color}"
-                    @click=${() => {
-                      editor
-                        ?.chain()
-                        .focus()
-                        .setColor(`var(--cds-${color})`)
-                        .run();
-                      closePopover(colorPopover);
-                    }}></div>
-                `
-              )}
-            </div>
-          </cds-popover-content>
-        </cds-popover>
-        <cds-popover
-          ${ref(highlightPopover)}
-          tabtip
-          align="bottom-end"
-          autoalign>
-          ${iconButton(
-            TextHighlight16,
-            () => togglePopover(highlightPopover),
-            toolbarSize,
-            {
-              disabled: !editor?.can().toggleHighlight(),
-              tooltip: 'Highlight',
-              caret: true,
-            }
-          )}
-          <cds-popover-content
-            slot="content"
-            ${ref(setupPopoverContent)}
-            class="${BASE_CLASS}__highlight">
-            <clabs-roving-tabindex>
-              ${cmdButton(
-                TextHighlight16,
-                editor,
-                'toggleHighlight',
-                toolbarSize,
-                {
-                  active: 'highlight',
-                  tooltip: 'Mark',
-                  onDone: closeHighlight,
-                }
-              )}
-              ${cmdButton(Subtract, editor, 'toggleMark', toolbarSize, {
-                args: ['deleteMark'],
-                active: 'deleteMark',
-                tooltip: 'Delete',
-                onDone: closeHighlight,
-              })}
-              ${cmdButton(Add, editor, 'toggleMark', toolbarSize, {
-                args: ['insertMark'],
-                active: 'insertMark',
-                tooltip: 'Insert',
-                onDone: closeHighlight,
-              })}
-            </clabs-roving-tabindex>
-          </cds-popover-content>
-        </cds-popover>
-      </cds-layer>
-    </div>
-  `;
-};
+  /** Declares the text color menu and, if configured, the highlight menu */
+  addActions() {
+    const actions: ActionDescriptor[] = [
+      {
+        id: 'core.text-color',
+        group: 'formatting',
+        category: 'color',
+        priority: 20,
+        order: 80,
+        label: 'Text color',
+        kind: 'menu' as const,
+        presentation: 'picker' as const,
+        icon: colorIcon,
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether a color can be set
+         */
+        isEnabled: ({ editor }: ActionContext) =>
+          editor.can().setColor('#000000'),
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {string} Color at the selection
+         */
+        value: ({ editor }: ActionContext) =>
+          editor.getAttributes('textStyle')?.color || 'var(--cds-text-primary)',
+        children: COLORS.map(([token, label]) => ({
+          id: `core.text-color-${token}`,
+          label,
+          icon: swatchIcon(token),
+          color: `var(--cds-${token})`,
+          ...markToggle(
+            { color: `var(--cds-${token})` },
+            'setColor',
+            `var(--cds-${token})`
+          ),
+        })),
+      },
+    ];
+    if (!this.options.highlight) {
+      return actions;
+    }
+    return [
+      ...actions,
+      {
+        id: 'core.highlight',
+        group: 'formatting',
+        category: 'color',
+        priority: 10,
+        order: 90,
+        label: 'Highlight',
+        kind: 'menu' as const,
+        icon: TextHighlight16,
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether a highlight can be set
+         */
+        isEnabled: ({ editor }: ActionContext) =>
+          editor.can().toggleHighlight(),
+        children: [
+          {
+            id: 'core.mark',
+            label: 'Mark',
+            icon: TextHighlight16,
+            shortcut: 'Mod-Shift-h',
+            ...markToggle('highlight', 'toggleHighlight'),
+          },
+          {
+            id: 'core.deletion',
+            label: 'Deletion',
+            icon: Subtract,
+            ...markToggle('deleteMark', 'toggleMark', 'deleteMark'),
+          },
+          {
+            id: 'core.insertion',
+            label: 'Insertion',
+            icon: Add,
+            ...markToggle('insertMark', 'toggleMark', 'insertMark'),
+          },
+        ],
+      },
+    ];
+  },
+});

@@ -6,75 +6,34 @@
  */
 
 import { Extension, Mark } from '@tiptap/core';
+import SearchIcon from '@carbon/icons/es/search/16.js';
 import type { Editor } from '@tiptap/core';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { html } from 'lit';
-import { ref } from 'lit/directives/ref.js';
-import '@carbon/web-components/es/components/search/index.js';
-import '@carbon/web-components/es/components/tag/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type {
-  EditorComponent,
-  ExtensionWithToolbar,
-  ToolbarSize,
-} from '../types.js';
+import type { ActionContext } from '../core/index.js';
+import type { SearchValue } from '../ui/search.js';
+import '../ui/search.js';
 
-interface SearchState {
-  searchTerm: string;
-  currentSearchTerm: string;
-  matchCount: number;
-  searchInputElement: any;
+/** Search state, kept in the ProseMirror state so every view agrees. */
+interface SearchState extends SearchValue {
+  decorations: DecorationSet;
 }
 
-const EMPTY_SEARCH_STATE: SearchState = {
-  searchTerm: '',
-  currentSearchTerm: '',
-  matchCount: 0,
-  searchInputElement: null,
+/** Transaction meta that changes the search. */
+interface SearchMeta {
+  term?: string;
+  focus?: boolean;
+}
+
+const EMPTY: SearchState = {
+  term: '',
+  count: 0,
+  focus: 0,
+  decorations: DecorationSet.empty,
 };
 
-const editorSearchState = new WeakMap<Editor, SearchState>();
-
-/**
- * Gets (or lazily creates) the search state for an editor.
- * @param {Editor} editor - Editor instance
- * @returns {SearchState} The search state
- */
-const getState = (editor: Editor): SearchState => {
-  let state = editorSearchState.get(editor);
-  if (!state) {
-    state = { ...EMPTY_SEARCH_STATE };
-    editorSearchState.set(editor, state);
-  }
-  return state;
-};
-
-const searchToolbarStyles = `
-  .${BASE_CLASS}__toolbar-group--search {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    position: relative;
-  }
-  .${BASE_CLASS}__search {
-    --cds-border-strong: transparent;
-    min-inline-size: 12rem;
-  }
-  .${BASE_CLASS}__search--count {
-    position: absolute;
-    inset-inline-end: var(--cds-spacing-05);
-    inset-block-end: 0;
-    transform: translateY(var(--cds-spacing-07));
-    z-index: 99;
-  }
-`;
-
-const searchOutlineStyles = `
-  :host([expandable]:focus-within) .cds--search-magnifier {
-    outline-offset: -2px;
-  }
-`;
+export const searchPluginKey = new PluginKey<SearchState>('search');
 
 const SearchHighlight = Mark.create({
   name: 'searchHighlight',
@@ -89,193 +48,180 @@ const SearchHighlight = Mark.create({
   },
 });
 
-const searchPluginKey = new PluginKey('search');
+/**
+ * Finds case-insensitive matches of a term.
+ * @param {ProseMirrorNode} doc - Document
+ * @param {string} term - Search term
+ * @returns {Pick<SearchState, 'count' | 'decorations'>} Matches
+ */
+const find = (
+  doc: ProseMirrorNode,
+  term: string
+): Pick<SearchState, 'count' | 'decorations'> => {
+  if (!term) {
+    return { count: 0, decorations: DecorationSet.empty };
+  }
+  const regex = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  const decorations: Decoration[] = [];
+  doc.descendants((node, pos) => {
+    if (!node.isText || !node.text) {
+      return;
+    }
+    regex.lastIndex = 0;
+    let match;
+    while ((match = regex.exec(node.text))) {
+      decorations.push(
+        Decoration.inline(
+          pos + match.index,
+          pos + match.index + match[0].length,
+          { class: 'search-highlight' }
+        )
+      );
+    }
+  });
+  return {
+    count: decorations.length,
+    decorations: DecorationSet.create(doc, decorations),
+  };
+};
 
 /**
- * Creates search plugin
- * @param {Editor} editor - Editor instance
+ * Creates the search plugin. Its state is replaced only when the search or
+ * its matches change, so the search field re-renders only then.
+ * @returns {Plugin} Plugin
  */
-const createSearchPlugin = (editor: Editor) =>
-  new Plugin({
+const createSearchPlugin = () =>
+  new Plugin<SearchState>({
     key: searchPluginKey,
     state: {
-      /** Initialize decorations */
-      init: () => DecorationSet.empty,
+      /** @returns {SearchState} Empty search */
+      init: () => EMPTY,
       /**
-       * Apply transaction
+       * Applies a search change, or finds matches again after an edit.
        * @param {any} tr - Transaction
-       * @param {DecorationSet} oldState - Old state
+       * @param {SearchState} prev - Previous state
+       * @returns {SearchState} Next state
        */
-      apply: (tr, oldState) => oldState.map(tr.mapping, tr.doc),
+      apply: (tr, prev) => {
+        const meta = tr.getMeta(searchPluginKey) as SearchMeta | undefined;
+        if (meta) {
+          const term = meta.term ?? prev.term;
+          return {
+            term,
+            focus: meta.focus ? prev.focus + 1 : prev.focus,
+            ...(term === prev.term && !tr.docChanged
+              ? { count: prev.count, decorations: prev.decorations }
+              : find(tr.doc, term)),
+          };
+        }
+        if (tr.docChanged && prev.term) {
+          return { ...prev, ...find(tr.doc, prev.term) };
+        }
+        return prev;
+      },
     },
     props: {
-      decorations({ doc }) {
-        const state = getState(editor);
-
-        if (!state.currentSearchTerm) {
-          state.matchCount = 0;
-          return DecorationSet.empty;
-        }
-
-        const decorations: Decoration[] = [];
-        const regex = new RegExp(
-          state.currentSearchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-          'gi'
-        );
-        let count = 0;
-
-        doc.descendants((node, pos) => {
-          if (!node.isText || !node.text) {
-            return;
-          }
-          regex.lastIndex = 0;
-          let match;
-          while ((match = regex.exec(node.text))) {
-            decorations.push(
-              Decoration.inline(
-                pos + match.index,
-                pos + match.index + match[0].length,
-                {
-                  class: 'search-highlight',
-                }
-              )
-            );
-            count++;
-          }
-        });
-
-        state.matchCount = count;
-        return DecorationSet.create(doc, decorations);
-      },
+      /**
+       * @param {any} state - Editor state
+       * @returns {DecorationSet} Match highlights
+       */
+      decorations: (state) => searchPluginKey.getState(state)?.decorations,
     },
   });
 
+/**
+ * Scrolls the first match into view.
+ * @param {Editor} editor - Editor
+ */
+const revealFirstMatch = (editor: Editor) => {
+  const [first] =
+    searchPluginKey.getState(editor.state)?.decorations.find() ?? [];
+  if (!first) {
+    return;
+  }
+  const { node } = editor.view.domAtPos(first.from);
+  const element = node instanceof Element ? node : node.parentElement;
+  element?.scrollIntoView({ block: 'nearest' });
+};
+
+/**
+ * Highlights matches of a term as the user types, with a match count.
+ * Mod-f moves focus to the search field and searches for the selected text.
+ */
 export const Search = Extension.create({
   name: 'search',
   /** Add extensions */
   addExtensions: () => [SearchHighlight],
   addProseMirrorPlugins() {
-    return [createSearchPlugin(this.editor)];
-  },
-  onDestroy() {
-    editorSearchState.delete(this.editor);
+    return [createSearchPlugin()];
   },
   addKeyboardShortcuts() {
     return {
-      /** Focus search on Mod-f */
+      /**
+       * Focuses the search field, searching for the selection if any.
+       * Falls through to the browser's find when no field is visible.
+       * @returns {boolean} Whether the shortcut was handled
+       */
       'Mod-f': () => {
-        const { state } = this.editor;
+        const { view, state } = this.editor;
+        const root = view.dom.getRootNode() as ParentNode;
+        const field = root.querySelector?.<HTMLElement>('clabs-wysiwyg-search');
+        if (!field?.offsetParent) {
+          return false;
+        }
         const { from, to } = state.selection;
-        const selectedText = state.doc.textBetween(from, to, ' ');
-        const s = getState(this.editor);
-        if (!s.searchInputElement) {
-          return true;
+        const selected = state.doc.textBetween(from, to, ' ');
+        const meta: SearchMeta = { focus: true };
+        if (selected) {
+          meta.term = selected;
         }
-        if (selectedText) {
-          s.searchInputElement.value =
-            s.searchTerm =
-            s.currentSearchTerm =
-              selectedText;
-          s.searchInputElement.dispatchEvent(
-            new Event('input', { bubbles: true })
-          );
-        }
-        s.searchInputElement.focus();
+        view.dispatch(state.tr.setMeta(searchPluginKey, meta));
         return true;
       },
     };
   },
-}) as unknown as ExtensionWithToolbar;
 
-/**
- * Render search toolbar
- * @param {Editor | null} editor - Editor instance
- * @param {ToolbarSize} toolbarSize - Toolbar size
- */
-Search.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => {
-  if (!editor) {
-    return html``;
-  }
-
-  const state = getState(editor);
-  const component = (editor as any).component as EditorComponent | undefined;
-
-  /**
-   * Applies a new search term and re-renders the editor and toolbar
-   * @param {string} term - Search term
-   */
-  const setTerm = (term: string) => {
-    state.searchTerm = state.currentSearchTerm = term;
-    editor.view.updateState(editor.view.state);
-    component?.requestUpdate?.();
-  };
-
-  /**
-   * Handle search input
-   * @param {Event} e - Input event
-   */
-  const handleSearchInput = (e: Event) => {
-    setTerm((e.target as any).value);
-    const highlight = component?.shadowRoot?.querySelector('.search-highlight');
-    highlight &&
-      requestAnimationFrame(() => highlight.scrollIntoView({ block: 'start' }));
-  };
-
-  /**
-   * Handle clear
-   * @param {CustomEvent} e - Clear event
-   */
-  const handleClear = (e: CustomEvent) => {
-    if (e.detail.value === '') {
-      setTerm('');
-    }
-  };
-
-  /**
-   * Handle search ref
-   * @param {Element | undefined} el - Search element
-   */
-  const handleSearchRef = (el: Element | undefined) => {
-    if (!el) {
-      return;
-    }
-    state.searchInputElement = el;
-    const { shadowRoot } = el;
-    if (shadowRoot && !shadowRoot.querySelector('style[data-search-outline]')) {
-      const style = document.createElement('style');
-      style.setAttribute('data-search-outline', '');
-      style.textContent = searchOutlineStyles;
-      shadowRoot.appendChild(style);
-    }
-  };
-
-  return html`
-    <style>
-      ${searchToolbarStyles}
-    </style>
-    <div
-      class="${BASE_CLASS}__toolbar-group ${BASE_CLASS}__toolbar-group--search">
-      <cds-search
-        ${ref(handleSearchRef)}
-        class="${BASE_CLASS}__search"
-        size=${toolbarSize as any}
-        placeholder="Search"
-        label-text="Search"
-        close-button-label-text="Clear search input"
-        .value=${state.searchTerm}
-        @input=${handleSearchInput}
-        @cds-search-input=${handleClear}>
-      </cds-search>
-      ${state.searchTerm
-        ? html`
-            <cds-tag class="${BASE_CLASS}__search--count" type="high-contrast">
-              ${state.matchCount}
-            </cds-tag>
-          `
-        : ''}
-    </div>
-  `;
-};
+  /** Declares the search field */
+  addActions() {
+    return [
+      {
+        id: 'core.search',
+        group: 'search',
+        collapse: false,
+        label: 'Search',
+        icon: SearchIcon,
+        kind: 'custom' as const,
+        element: 'clabs-wysiwyg-search',
+        shortcut: 'Mod-f',
+        /**
+         * Searches for a term and announces the match count.
+         * @param {ActionContext} ctx - Context
+         * @param {unknown} value - Search term
+         * @returns {boolean} Whether it ran
+         */
+        run: ({ editor, host }: ActionContext, value: unknown) => {
+          const term = String(value ?? '');
+          editor.view.dispatch(
+            editor.state.tr.setMeta(searchPluginKey, { term })
+          );
+          const count = searchPluginKey.getState(editor.state)?.count ?? 0;
+          if (term) {
+            revealFirstMatch(editor);
+            host.announce(
+              host
+                .localize('core.search-results', '{count} matches')
+                .replace('{count}', String(count))
+            );
+          }
+          return true;
+        },
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {SearchState} Current search; a new object only on change
+         */
+        value: ({ editor }: ActionContext) =>
+          searchPluginKey.getState(editor.state) ?? EMPTY,
+      },
+    ];
+  },
+});

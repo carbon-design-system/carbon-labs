@@ -6,43 +6,24 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
-import { createRef, ref } from 'lit/directives/ref.js';
 import TextAlignLeft from '@carbon/icons/es/text--align--left/16.js';
 import TextAlignCenter from '@carbon/icons/es/text--align--center/16.js';
 import TextAlignRight from '@carbon/icons/es/text--align--right/16.js';
 import TextAlignJustify from '@carbon/icons/es/text--align--justify/16.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import '@carbon/web-components/es/components/popover/index.js';
-import '@carbon/web-components/es/components/layer/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
-import { cmdButton, iconButton } from './button-helper.js';
-import {
-  setupPopoverContent,
-  togglePopover,
-  closePopover,
-} from './popover-utils.js';
-import '../roving-tabindex.js';
 import TextAlign from '@tiptap/extension-text-align';
-
-const styles = `
-  .${BASE_CLASS}__alignment-popover-content[open]::part(content) {
-    display: flex;
-  }
-`;
+import { markToggle } from '../core/index.js';
+import type { ActionContext, ActionState } from '../core/index.js';
 
 const ALIGNMENTS = [
-  ['left', TextAlignLeft, 'Align Left'],
-  ['center', TextAlignCenter, 'Align Center'],
-  ['right', TextAlignRight, 'Align Right'],
-  ['justify', TextAlignJustify, 'Justify'],
+  ['left', TextAlignLeft, 'Align left', 'Mod-Shift-l'],
+  ['center', TextAlignCenter, 'Align center', 'Mod-Shift-e'],
+  ['right', TextAlignRight, 'Align right', 'Mod-Shift-r'],
+  ['justify', TextAlignJustify, 'Justify', 'Mod-Shift-j'],
 ] as const;
 
 /**
  * Alignment extension for text alignment controls (left, center, right, justify).
- * Provides a toolbar with a popover containing alignment options.
+ * Declares a menu whose icon shows the current alignment.
  */
 export const Alignment = Extension.create({
   name: 'alignment',
@@ -54,59 +35,47 @@ export const Alignment = Extension.create({
       defaultAlignment: 'left',
     }),
   ],
-}) as unknown as ExtensionWithToolbar;
 
-/**
- * Renders the alignment toolbar with popover controls.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-Alignment.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => {
-  const popover = createRef<any>();
-  /** Close popover and re-render toolbar to reflect the new alignment */
-  const onDone = () => {
-    closePopover(popover);
-    (editor as any)?.component?.requestUpdate?.();
-  };
-
-  const [, icon] =
-    ALIGNMENTS.find(([alignment]) =>
-      editor?.isActive({ textAlign: alignment })
-    ) ?? ALIGNMENTS[0];
-
-  return html`
-    <style>
-      ${styles}
-    </style>
-    <div class="${BASE_CLASS}__toolbar-group">
-      <cds-layer>
-        <cds-popover ${ref(popover)} tabtip align="bottom" autoalign>
-          ${iconButton(icon, () => togglePopover(popover), toolbarSize, {
-            disabled: !editor?.can().setTextAlign('left'),
-            tooltip: 'Text Alignment',
-            caret: true,
-            iconTabIndex: '-1',
-          })}
-          <cds-popover-content
-            slot="content"
-            class="${BASE_CLASS}__alignment-popover-content"
-            ${ref(setupPopoverContent)}>
-            <clabs-roving-tabindex>
-              ${ALIGNMENTS.map(([alignment, icon, tooltip]) =>
-                cmdButton(icon, editor, 'setTextAlign', toolbarSize, {
-                  args: [alignment],
-                  active: { textAlign: alignment },
-                  tooltip,
-                  onDone,
-                })
-              )}
-            </clabs-roving-tabindex>
-          </cds-popover-content>
-        </cds-popover>
-      </cds-layer>
-    </div>
-  `;
-};
+  /** Declares the alignment menu */
+  addActions() {
+    return [
+      {
+        id: 'core.align',
+        group: 'paragraph',
+        order: 10,
+        priority: 20,
+        label: 'Alignment',
+        kind: 'menu' as const,
+        presentation: 'picker' as const,
+        /**
+         * @param {ActionState} state - Menu state
+         * @returns {unknown} Icon of the current alignment
+         */
+        icon: (state: ActionState) =>
+          (ALIGNMENTS.find(([alignment]) => alignment === state.value) ??
+            ALIGNMENTS[0])[1],
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether the selection can be aligned
+         */
+        isEnabled: ({ editor }: ActionContext) =>
+          editor.can().setTextAlign('left'),
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {string} Alignment at the selection
+         */
+        value: ({ editor }: ActionContext) =>
+          ALIGNMENTS.find(([alignment]) =>
+            editor.isActive({ textAlign: alignment })
+          )?.[0] ?? 'left',
+        children: ALIGNMENTS.map(([alignment, icon, label, shortcut]) => ({
+          id: `core.align-${alignment}`,
+          label,
+          icon,
+          shortcut,
+          ...markToggle({ textAlign: alignment }, 'setTextAlign', alignment),
+        })),
+      },
+    ];
+  },
+});

@@ -8,95 +8,72 @@
  */
 
 import { html } from 'lit';
+import { Extension } from '@tiptap/core';
+import Printer from '@carbon/icons/es/printer/16.js';
 import '../components/wysiwyg/wysiwyg';
-import {
-  allExtensions,
-  contextMenuStyles,
-  createContextMenuManager,
-  customToolbarContent,
-} from './story-helpers.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
-import Table from '@carbon/icons/es/table/16.js';
+import { allExtensions, customToolbarContent } from './story-helpers.js';
 import { BASE_CLASS } from '../components/wysiwyg/src/constants.js';
 
-// Get the base tables extension
-const baseTablesExtension = allExtensions.find((ext) => ext.name === 'tables');
-
 /**
- * Custom table toolbar extension with context menu
- * @type {object}
+ * Prints a snapshot of the document as it looks in the editor: its theme
+ * tokens and the editor's styles, in a hidden frame, so only the document
+ * prints. `getHTML()` alone would lose the styling.
+ * @param {import('@tiptap/core').Editor} editor - Editor
  */
-const CustomTable = {
-  ...baseTablesExtension,
-  /**
-   * Custom toolbar render for tables
-   * @param {object} ed - Editor instance
-   * @param {string} size - Button size
-   * @returns {TemplateResult} Template
-   */
-  toolbarRender: (ed, size = 'md') => {
-    CustomTable.editor = ed;
-
-    return html`
-      <div class="${BASE_CLASS}__toolbar-group">
-        <cds-icon-button
-          kind="secondary"
-          .size=${size}
-          ?disabled=${!ed?.can().insertTable()}
-          @click=${() =>
-            ed
-              ?.chain()
-              .focus()
-              .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-              .run()}>
-          ${iconLoader(Table, { slot: 'icon' })}
-          <span slot="tooltip-content">Insert Table</span>
-        </cds-icon-button>
-      </div>
-    `;
-  },
+const printDocument = (editor) => {
+  const source = editor.view.dom;
+  const frame = document.createElement('iframe');
+  frame.style.cssText =
+    'position: fixed; inline-size: 0; block-size: 0; border: 0';
+  document.body.append(frame);
+  const { contentDocument: doc, contentWindow: win } = frame;
+  const computed = getComputedStyle(source);
+  const tokens = [...computed]
+    .filter((name) => name.startsWith('--'))
+    .map((name) => `${name}: ${computed.getPropertyValue(name)}`);
+  const rules = [...(source.getRootNode().adoptedStyleSheets ?? [])].flatMap(
+    (sheet) => [...sheet.cssRules].map((rule) => rule.cssText)
+  );
+  doc.head.innerHTML = `<style>
+    :root { ${tokens.join('; ')} }
+    body { margin: 0; font-family: ${computed.fontFamily}; color: var(--cds-text-primary); }
+    .ProseMirror { overflow: visible !important; block-size: auto !important; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    ${rules.join('\n')}
+  </style>`;
+  doc.body.className = `${BASE_CLASS}__editor`;
+  doc.body.append(source.cloneNode(true));
+  win.addEventListener('afterprint', () => frame.remove());
+  win.print();
 };
 
 /**
- * Render context menu template
- * @param {Function} runAction - Action handler
- * @returns {TemplateResult} Template
- *
- * TODO: replace with menu once https://github.com/carbon-design-system/carbon/pull/22392 gets merged
+ * A custom extension: declares a Print action. The toolbar places it, gives
+ * it a tooltip and moves it into the More menu when space runs out.
  */
-const renderContextMenu = (runAction) => html`
-  <div class="context-menu">
-    <button @click=${(e) => runAction(e, 'addRowBefore')}>
-      Add Row Before
-    </button>
-    <button @click=${(e) => runAction(e, 'addRowAfter')}>Add Row After</button>
-    <button data-delete @click=${(e) => runAction(e, 'deleteRow')}>
-      Delete Row
-    </button>
-    <hr />
-    <button @click=${(e) => runAction(e, 'addColumnBefore')}>
-      Add Column Before
-    </button>
-    <button @click=${(e) => runAction(e, 'addColumnAfter')}>
-      Add Column After
-    </button>
-    <button data-delete @click=${(e) => runAction(e, 'deleteColumn')}>
-      Delete Column
-    </button>
-    <hr data-divider />
-    <button data-action="merge" @click=${(e) => runAction(e, 'mergeCells')}>
-      Merge Cells
-    </button>
-    <button data-action="split" @click=${(e) => runAction(e, 'splitCell')}>
-      Split Cell
-    </button>
-    <hr data-divider />
-    <button data-delete @click=${(e) => runAction(e, 'deleteTable')}>
-      Delete Table
-    </button>
-  </div>
-`;
+const Print = Extension.create({
+  name: 'print',
+  /** @returns {Array<object>} Actions */
+  addActions() {
+    return [
+      {
+        id: 'example.print',
+        group: 'print',
+        label: 'Print',
+        icon: Printer,
+        /**
+         * @param {object} ctx - Action context
+         * @param {object} ctx.editor - Editor
+         * @returns {boolean} Whether it ran
+         */
+        run: ({ editor }) => {
+          printDocument(editor);
+          return true;
+        },
+      },
+    ];
+  },
+});
 
 export default {
   title: 'Components/Wysiwyg/Customizations',
@@ -108,14 +85,14 @@ export default {
       options: ['sm', 'md', 'lg'],
       description: 'Toolbar button size',
     },
-    content: {
+    value: {
       control: 'text',
-      description: 'Initial content of the editor',
+      description: 'Editor content as HTML',
     },
   },
   args: {
     toolbarSize: 'md',
-    content: customToolbarContent,
+    value: customToolbarContent,
   },
   decorators: [
     (story) => html`
@@ -123,70 +100,26 @@ export default {
         #main-content {
           block-size: 100dvh;
         }
-        ${contextMenuStyles}
+        /* Fill the viewport; without a height the editor grows with content. */
+        clabs-wysiwyg {
+          block-size: 100%;
+        }
       </style>
       ${story()}
     `,
   ],
 };
 
-export const CustomTableToolbar = {
+export const CustomToolbar = {
   /**
    * Render story
    * @param {object} args - Story args
    * @returns {TemplateResult} Template
    */
-  render: (args) => {
-    // Create extensions with custom table toolbar
-    const extensions = allExtensions.map((ext) =>
-      ext.name === 'tables' ? CustomTable : ext
-    );
-
-    // Setup context menu after render
-    requestAnimationFrame(() => {
-      const menu = document.querySelector('.context-menu');
-      const wysiwyg = document.querySelector('clabs-wysiwyg');
-      const editorEl = wysiwyg?.shadowRoot?.querySelector('.ProseMirror');
-
-      if (
-        !editorEl ||
-        !menu ||
-        !CustomTable.editor ||
-        editorEl.dataset.contextMenu
-      ) {
-        return;
-      }
-
-      editorEl.dataset.contextMenu = 'initialized';
-      const menuManager = createContextMenuManager(CustomTable.editor, menu);
-
-      // Handle right-click on tables
-      editorEl.addEventListener('contextmenu', (evt) => {
-        if (!evt.target.closest('table')) {
-          return;
-        }
-        evt.preventDefault();
-        menuManager.showMenu(evt.pageX, evt.pageY);
-      });
-
-      // Close menu on click outside
-      document.addEventListener('click', () => menu.classList.remove('open'));
-
-      // Store for context menu buttons
-      CustomTable.menuManager = menuManager;
-    });
-
-    return html`
-      <clabs-wysiwyg
-        .extensions=${extensions}
-        .content=${args.content}
-        @content-change=${(e) => {
-          console.log('content-change', e);
-        }}
-        toolbar-size=${args.toolbarSize}></clabs-wysiwyg>
-      ${renderContextMenu((e, action) =>
-        CustomTable.menuManager?.runAction(e, action)
-      )}
-    `;
-  },
+  render: (args) => html`
+    <clabs-wysiwyg
+      .extensions=${[...allExtensions, Print]}
+      .value=${args.value}
+      toolbar-size=${args.toolbarSize}></clabs-wysiwyg>
+  `,
 };

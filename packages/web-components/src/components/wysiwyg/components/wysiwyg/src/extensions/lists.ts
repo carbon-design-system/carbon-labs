@@ -6,47 +6,80 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
-import { html } from 'lit';
 import ListBulleted from '@carbon/icons/es/list--bulleted/16.js';
 import ListNumbered from '@carbon/icons/es/list--numbered/16.js';
 import ListChecked from '@carbon/icons/es/list--checked/16.js';
 import IndentLess from '@carbon/icons/es/text--indent--less/16.js';
 import IndentMore from '@carbon/icons/es/text--indent--more/16.js';
-import '@carbon/web-components/es/components/icon-button/index.js';
-import { BASE_CLASS } from '../constants.js';
-import type { ExtensionWithToolbar, ToolbarSize } from '../types.js';
-import { cmdButton } from './button-helper.js';
 import BulletList from '@tiptap/extension-bullet-list';
 import OrderedList from '@tiptap/extension-ordered-list';
 import ListItem from '@tiptap/extension-list-item';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
+import { markToggle } from '../core/index.js';
+import type {
+  ActionContext,
+  ActionDescriptor,
+  ActionState,
+} from '../core/index.js';
 
-const styles = `
-  .${BASE_CLASS}__editor .ProseMirror {
-    ul[data-type='taskList'] {
-      list-style: none;
-      padding-inline-start: 0;
-    }
+/** Node type, action id, label, icon, shortcut and toggle command of each list. */
+const LIST_TYPES = [
+  [
+    'bulletList',
+    'core.bullet-list',
+    'Bulleted list',
+    ListBulleted,
+    'Mod-Shift-8',
+    'toggleBulletList',
+  ],
+  [
+    'taskList',
+    'core.checked-list',
+    'Checked list',
+    ListChecked,
+    'Mod-Shift-9',
+    'toggleTaskList',
+  ],
+  [
+    'orderedList',
+    'core.ordered-list',
+    'Numbered list',
+    ListNumbered,
+    'Mod-Shift-7',
+    'toggleOrderedList',
+  ],
+] as const;
 
-    ul[data-type='taskList'] li {
-      display: flex;
-      align-items: flex-start;
-      margin-inline-start: 0;
-      padding-inline-start: 0;
-    }
-    
-    ul[data-type='taskList'] li p {
-      margin-block: 2px;
-    }
-
-    ul[data-type='taskList'] li[data-checked='true'] > div {
-      color: var(--cds-text-secondary, #525252);
-      text-decoration: line-through;
-    }
-  }
-`;
+/**
+ * Builds an indent action for whichever list item type is at the selection.
+ * @param {'sinkListItem' | 'liftListItem'} command - Indent or outdent
+ * @returns {Pick<ActionDescriptor, 'run' | 'isEnabled'>} Handlers
+ */
+const indent = (
+  command: 'sinkListItem' | 'liftListItem'
+): Pick<ActionDescriptor, 'run' | 'isEnabled'> => {
+  /**
+   * @param {ActionContext} ctx - Context
+   * @returns {string} Item type at the selection
+   */
+  const item = ({ editor }: ActionContext) =>
+    editor.isActive('taskItem') ? 'taskItem' : 'listItem';
+  return {
+    /**
+     * Indents or outdents the list item.
+     * @param {ActionContext} ctx - Context
+     * @returns {boolean} Whether it ran
+     */
+    run: (ctx: ActionContext) =>
+      ctx.editor.chain().focus()[command](item(ctx)).run(),
+    /**
+     * @param {ActionContext} ctx - Context
+     * @returns {boolean} Whether the item can move
+     */
+    isEnabled: (ctx: ActionContext) => ctx.editor.can()[command](item(ctx)),
+  };
+};
 
 export const Lists = Extension.create({
   name: 'lists',
@@ -60,37 +93,79 @@ export const Lists = Extension.create({
       nested: true,
     }),
   ],
-}) as unknown as ExtensionWithToolbar;
 
-const BUTTONS = [
-  [ListBulleted, 'toggleBulletList', 'bulletList', 'Bullet List'],
-  [ListNumbered, 'toggleOrderedList', 'orderedList', 'Numbered List'],
-  [ListChecked, 'toggleTaskList', 'taskList', 'Task List'],
-] as const;
-
-/**
- * Renders the lists toolbar with list type and indentation controls.
- * @param {Editor | null} editor - The TipTap editor instance
- * @param {ToolbarSize} toolbarSize - Size of the toolbar buttons
- */
-Lists.toolbarRender = (
-  editor: Editor | null,
-  toolbarSize: ToolbarSize = 'md'
-) => html`
-  <style>
-    ${styles}
-  </style>
-  <div class="${BASE_CLASS}__toolbar-group">
-    ${BUTTONS.map(([icon, cmd, active, tooltip]) =>
-      cmdButton(icon, editor, cmd, toolbarSize, { active, tooltip })
-    )}
-    ${cmdButton(IndentLess, editor, 'liftListItem', toolbarSize, {
-      args: ['listItem'],
-      tooltip: 'Indent Less',
-    })}
-    ${cmdButton(IndentMore, editor, 'sinkListItem', toolbarSize, {
-      args: ['listItem'],
-      tooltip: 'Indent More',
-    })}
-  </div>
-`;
+  /** Declares the List menu: list types, then indentation */
+  addActions() {
+    return [
+      {
+        id: 'core.list',
+        group: 'paragraph',
+        order: 20,
+        priority: 10,
+        label: 'List',
+        kind: 'menu' as const,
+        /**
+         * @param {ActionState} state - Menu state
+         * @returns {unknown} Icon of the list at the selection
+         */
+        icon: (state: ActionState) =>
+          (LIST_TYPES.find(([type]) => type === state.value) ??
+            LIST_TYPES[0])[3],
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether the selection can become or is a list
+         */
+        isEnabled: ({ editor }: ActionContext) =>
+          editor.can().toggleBulletList() ||
+          LIST_TYPES.some(([type]) => editor.isActive(type)),
+        /**
+         * @param {ActionContext} ctx - Context
+         * @returns {boolean} Whether the selection is in a list
+         */
+        isActive: ({ editor }: ActionContext) =>
+          LIST_TYPES.some(([type]) => editor.isActive(type)),
+        /**
+         * The innermost list type at the selection.
+         * @param {ActionContext} ctx - Context
+         * @returns {string} List node type, or `''` outside lists
+         */
+        value: ({ editor }: ActionContext) => {
+          const { $from } = editor.state.selection;
+          for (let depth = $from.depth; depth > 0; depth--) {
+            const name = $from.node(depth).type.name;
+            if (LIST_TYPES.some(([type]) => type === name)) {
+              return name;
+            }
+          }
+          return '';
+        },
+        children: [
+          ...LIST_TYPES.map(([type, id, label, icon, shortcut, command]) => ({
+            id,
+            category: 'list',
+            label,
+            icon,
+            shortcut,
+            ...markToggle(type, command),
+          })),
+          {
+            id: 'core.indent',
+            category: 'indent',
+            label: 'Indent more',
+            icon: IndentMore,
+            shortcut: 'Tab',
+            ...indent('sinkListItem'),
+          },
+          {
+            id: 'core.outdent',
+            category: 'indent',
+            label: 'Indent less',
+            icon: IndentLess,
+            shortcut: 'Shift-Tab',
+            ...indent('liftListItem'),
+          },
+        ],
+      },
+    ];
+  },
+});

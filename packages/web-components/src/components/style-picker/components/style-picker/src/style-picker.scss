@@ -20,6 +20,17 @@ $block-class: #{$clabs-prefix}--style-picker;
   @include emit-layout-tokens();
 }
 
+// An element, not a bare slot, so autoalign can measure the trigger.
+.#{$block-class}__trigger {
+  display: inline-block;
+}
+
+// A box shadow in place of the drop-shadow filter `autoalign` turns off.
+:host(#{$clabs-prefix}-style-picker[autoalign])
+  cds-popover-content::part(content) {
+  box-shadow: 0 2px 6px 0 $shadow;
+}
+
 // 12rem
 $spacing-12-rem: $spacing-13 + $spacing-07;
 // 13.5rem

@@ -10,7 +10,7 @@
 /* eslint-disable jsdoc/require-jsdoc */
 
 import { LitElement, css, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement } from 'lit/decorators.js';
 
 const SELECTORS = [
   'cds-icon-button',
@@ -20,6 +20,34 @@ const SELECTORS = [
   'cds-search',
 ].join(',');
 
+/**
+ * Whether an arrow key would only move the caret within a text field. At the
+ * start (Left) or end (Right) of the text, with nothing selected, it moves to
+ * the next control instead, so keyboard users never get stuck in a field.
+ * @param {HTMLElement} origin - Element the key went to
+ * @param {string} key - Key
+ * @returns {boolean} Whether the field keeps the key
+ */
+const fieldKeepsKey = (origin: HTMLElement, key: string): boolean => {
+  if (!origin.matches('input, textarea, [contenteditable="true"]')) {
+    return false;
+  }
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') {
+    // Home, End, Up and Down move the caret.
+    return true;
+  }
+  const field = origin as HTMLInputElement;
+  if (field.selectionStart === null || field.selectionEnd === null) {
+    return true;
+  }
+  if (field.selectionStart !== field.selectionEnd) {
+    return true;
+  }
+  return key === 'ArrowLeft'
+    ? field.selectionStart > 0
+    : field.selectionEnd < field.value.length;
+};
+
 @customElement('clabs-roving-tabindex')
 export class ClabsRovingTabindex extends LitElement {
   static styles = css`
@@ -28,7 +56,7 @@ export class ClabsRovingTabindex extends LitElement {
     }
   `;
 
-  @state()
+  /** Index of the item that holds the tab stop. */
   private activeIndex = -1;
 
   private observer?: MutationObserver;
@@ -129,6 +157,22 @@ export class ClabsRovingTabindex extends LitElement {
   }
 
   private handleKeyDown = (event: KeyboardEvent) => {
+    const path = event.composedPath();
+    // Popovers and nested groups (e.g. a link field) handle their own keys.
+    for (const node of path) {
+      if (node === this) {
+        break;
+      }
+      const tag = (node as Element).tagName;
+      if (tag === 'CDS-POPOVER-CONTENT' || tag === 'CLABS-ROVING-TABINDEX') {
+        return;
+      }
+    }
+    // Text fields keep keys that move the caret.
+    const origin = path[0] as HTMLElement | undefined;
+    if (origin?.matches && fieldKeepsKey(origin, event.key)) {
+      return;
+    }
     switch (event.key) {
       case 'ArrowRight':
         event.preventDefault();

@@ -14,9 +14,14 @@
 $prefix: 'clabs';
 $BASE_CLASS: #{$prefix}-wysiwyg;
 
+// Public custom properties:
+//   --clabs-wysiwyg-min-height      minimum height of the editing region
+//   --clabs-wysiwyg-max-height      height at which the editing region scrolls
+//   --clabs-wysiwyg-editor-padding  padding of the editing region
+// The editor grows with its content. When the host is given a height, the
+// editing region fills it and scrolls instead.
 :host(#{$BASE_CLASS}) {
   display: block;
-  block-size: 100%;
 }
 
 .#{$BASE_CLASS}__container {
@@ -29,32 +34,249 @@ $BASE_CLASS: #{$prefix}-wysiwyg;
 }
 
 .#{$BASE_CLASS}__editor {
-  display: contents;
-  background-color: theme.$layer;
-  block-size: 100%;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
 }
 
 .#{$BASE_CLASS}__editor .ProseMirror {
   // Include Carbon element styles for typography and content
   @include elements.styles;
 
+  position: relative;
   overflow: auto;
-  padding: spacing.$spacing-05;
-  block-size: 100%;
+  flex: 1 1 auto;
+  padding: var(--clabs-wysiwyg-editor-padding, #{spacing.$spacing-05});
   color: theme.$text-primary;
+  max-block-size: var(--clabs-wysiwyg-max-height, none);
+  min-block-size: var(--clabs-wysiwyg-min-height, 10rem);
   outline: none;
   scroll-behavior: smooth;
   white-space: pre-wrap;
+
+  &:focus-visible {
+    outline: 2px solid theme.$focus;
+    outline-offset: -2px;
+  }
+
+  // Content starts at the top of the editing region.
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  &[data-empty][data-placeholder]::before {
+    position: absolute;
+    color: theme.$text-placeholder;
+    content: attr(data-placeholder);
+    inset-block-start: var(
+      --clabs-wysiwyg-editor-padding,
+      #{spacing.$spacing-05}
+    );
+    inset-inline-start: var(
+      --clabs-wysiwyg-editor-padding,
+      #{spacing.$spacing-05}
+    );
+    pointer-events: none;
+  }
+}
+
+:host([readonly]) .#{$BASE_CLASS}__container,
+:host([readonly]) .#{$BASE_CLASS}__editor {
+  background-color: transparent;
+}
+
+:host([disabled]) .#{$BASE_CLASS}__container {
+  cursor: not-allowed;
+}
+
+:host([disabled]) .#{$BASE_CLASS}__toolbar {
+  opacity: 0.5;
+}
+
+:host([disabled]) .#{$BASE_CLASS}__editor .ProseMirror {
+  color: theme.$text-disabled;
 }
 
 .#{$BASE_CLASS}__toolbar {
+  position: relative;
   display: flex;
+  // Never shrinks: the editing region scrolls instead.
+  flex: none;
   flex-wrap: wrap;
   background-color: theme.$layer;
   box-shadow: inset 0 -1px 0 0 theme.$border-subtle;
   margin-block-start: -1px;
   margin-inline-start: -1px;
   padding-block-start: 1px;
+}
+
+// Up to `rows` rows; actions that don't fit move into the More menu, so
+// groups keep their natural width to be measured.
+.#{$BASE_CLASS}__toolbar[data-collapsing] {
+  flex-wrap: wrap;
+  // No overflow clipping: measuring moves actions that don't fit into the
+  // More menu, and popovers such as the color picker must reach past the
+  // toolbar's edge.
+
+  .#{$BASE_CLASS}__toolbar-group {
+    flex: none;
+  }
+
+  // Groups with dropdowns grow into the row's free space, like search.
+  .#{$BASE_CLASS}__toolbar-group:has(.#{$BASE_CLASS}__select) {
+    flex: 1 1 auto;
+  }
+}
+
+// Observed for the toolbar's width; has no height of its own.
+.#{$BASE_CLASS}__toolbar-sizer {
+  position: absolute;
+  block-size: 0;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.#{$BASE_CLASS}__toolbar-more {
+  margin-inline-start: auto;
+}
+
+// Actions render their controls directly into the group.
+#{$prefix}-wysiwyg-action {
+  display: contents;
+}
+
+.#{$BASE_CLASS}__select {
+  --cds-border-strong: transparent;
+
+  // Grows into the row's free space; the toolbar measures the minimum.
+  flex: 1 0 auto;
+  inline-size: 10rem;
+  min-inline-size: 10rem;
+}
+
+[data-action='core.type-size'] .#{$BASE_CLASS}__select {
+  inline-size: 7rem;
+  min-inline-size: 7rem;
+}
+
+// A divider within a group, where the category changes and around dropdowns.
+#{$prefix}-wysiwyg-action[data-separated] > :first-child {
+  border-inline-start: 1px solid theme.$border-subtle;
+}
+
+// Menus render a Carbon menu next to their trigger.
+#{$prefix}-wysiwyg-menu {
+  display: contents;
+}
+
+#{$prefix}-wysiwyg-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+}
+
+// The search field always shows. Its group is flexible: the toolbar measures
+// it at its minimum width and it grows into the free space. Listed for both
+// layouts to win over the single-row rule that stops groups growing.
+.#{$BASE_CLASS}__toolbar
+  .#{$BASE_CLASS}__toolbar-group:has(
+    > #{$prefix}-wysiwyg-action > #{$prefix}-wysiwyg-search
+  ),
+.#{$BASE_CLASS}__toolbar[data-collapsing]
+  .#{$BASE_CLASS}__toolbar-group:has(
+    > #{$prefix}-wysiwyg-action > #{$prefix}-wysiwyg-search
+  ) {
+  // Wraps at its minimum width, as the toolbar measures it.
+  flex: 1 1 10rem;
+  min-inline-size: 10rem;
+}
+
+.#{$BASE_CLASS}__search {
+  --cds-border-strong: transparent;
+
+  inline-size: 100%;
+}
+
+// Keep typed text clear of the match count and close button.
+#{$prefix}-wysiwyg-search[counting] .#{$BASE_CLASS}__search::part(input) {
+  padding-inline-end: 6.5rem;
+}
+
+#{$prefix}-wysiwyg-search[counting][size='sm']
+  .#{$BASE_CLASS}__search::part(input) {
+  padding-inline-end: 6rem;
+}
+
+#{$prefix}-wysiwyg-search[counting][size='lg']
+  .#{$BASE_CLASS}__search::part(input) {
+  padding-inline-end: 7rem;
+}
+
+// The match count sits inside the search bar, before its close button.
+.#{$BASE_CLASS}__search-count {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  inset-inline-end: 2.5rem;
+  transform: translateY(-50%);
+}
+
+#{$prefix}-wysiwyg-search[size='sm'] .#{$BASE_CLASS}__search-count {
+  inset-inline-end: 2rem;
+}
+
+#{$prefix}-wysiwyg-search[size='lg'] .#{$BASE_CLASS}__search-count {
+  inset-inline-end: 3rem;
+}
+
+// Fields of `input` actions, and controls opened from the overflow menu.
+.#{$BASE_CLASS}__popover[open]::part(content) {
+  display: flex;
+  // A box shadow, as on Carbon menus, instead of the popover's drop-shadow
+  // filter: a filter makes the popover the containing block of its fixed
+  // content, and Safari then places autoaligned content off by the
+  // popover's offset from the viewport, past the screen edge.
+  box-shadow: 0 2px 6px 0 theme.$shadow;
+  min-inline-size: 20rem;
+}
+
+.#{$BASE_CLASS}__popover cds-text-input,
+.#{$BASE_CLASS}__popover #{$prefix}-wysiwyg-search {
+  --cds-border-strong: transparent;
+
+  flex: 1;
+  inline-size: auto;
+}
+
+// Attached files, at the bottom left of the editing region.
+.#{$BASE_CLASS}__footer {
+  flex: none;
+  padding: 0 var(--clabs-wysiwyg-editor-padding, #{spacing.$spacing-05});
+}
+
+.#{$BASE_CLASS}__attachments {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  gap: spacing.$spacing-03;
+  list-style: none;
+  max-inline-size: 20rem;
+  padding-block-end: spacing.$spacing-05;
+}
+
+.#{$BASE_CLASS}__live {
+  position: absolute;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  block-size: 1px;
+  clip: rect(0, 0, 0, 0);
+  inline-size: 1px;
+  white-space: nowrap;
 }
 
 .#{$BASE_CLASS}__toolbar-group {
@@ -88,6 +310,124 @@ $BASE_CLASS: #{$prefix}-wysiwyg;
       transparent 50%,
       theme.$icon-disabled 50%
     );
+  }
+}
+
+// Task lists
+.#{$BASE_CLASS}__editor .ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-inline-start: 0;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  li p {
+    margin-block: 2px;
+  }
+
+  li[data-checked='true'] > div {
+    color: theme.$text-secondary;
+    text-decoration: line-through;
+  }
+}
+
+// Resizable images
+.#{$BASE_CLASS}__editor .ProseMirror [data-resize-wrapper] {
+  position: relative;
+  display: inline-block;
+
+  img {
+    display: block;
+    block-size: auto;
+    max-inline-size: 100%;
+  }
+
+  [data-resize-handle] {
+    position: absolute;
+    z-index: 10;
+    background: theme.$border-interactive;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity motion.$duration-fast-02;
+
+    @media screen and (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &:hover [data-resize-handle],
+  &:has(img.ProseMirror-selectednode) [data-resize-handle] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-resize-handle='top'],
+  [data-resize-handle='bottom'] {
+    block-size: 2px;
+    inset-inline: 0;
+  }
+
+  [data-resize-handle='left'],
+  [data-resize-handle='right'] {
+    block-size: auto;
+    inline-size: 2px;
+    inset-block: 0;
+  }
+
+  [data-resize-handle='top-left'],
+  [data-resize-handle='top-right'],
+  [data-resize-handle='bottom-left'],
+  [data-resize-handle='bottom-right'] {
+    block-size: 8px;
+    inline-size: 8px;
+  }
+
+  [data-resize-handle='top'] {
+    cursor: n-resize;
+    inset-block-start: 0;
+  }
+
+  [data-resize-handle='bottom'] {
+    cursor: s-resize;
+    inset-block-end: 0;
+  }
+
+  [data-resize-handle='left'] {
+    cursor: w-resize;
+    inset-inline-start: 0;
+  }
+
+  [data-resize-handle='right'] {
+    cursor: e-resize;
+    inset-inline-end: 0;
+  }
+
+  [data-resize-handle='top-left'] {
+    cursor: nw-resize;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  [data-resize-handle='top-right'] {
+    cursor: ne-resize;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+
+  [data-resize-handle='bottom-left'] {
+    cursor: sw-resize;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+  }
+
+  [data-resize-handle='bottom-right'] {
+    cursor: se-resize;
+    inset-block-end: 0;
+    inset-inline-end: 0;
   }
 }
 

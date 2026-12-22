@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.276.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.275.0...%40carbon-labs%2Freact%400.276.0) (2026-12-21)
+
+### Bug Fixes
+
+* **storybook-demo:** send backgrounds global for Carbon Storybook 9 ([#1595](https://github.com/carbon-design-system/carbon-labs/issues/1595)) ([add541d](https://github.com/carbon-design-system/carbon-labs/commit/add541dfaaa75b86cdd117d2f2d349d187108c4b))
+
+
 # [0.275.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.274.0...%40carbon-labs%2Freact%400.275.0) (2026-12-18)
 
 ### Features

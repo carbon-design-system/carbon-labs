@@ -1,1 +1,0 @@
-export{t as MDXProvider}from"./lib-DhBCMATc.js";

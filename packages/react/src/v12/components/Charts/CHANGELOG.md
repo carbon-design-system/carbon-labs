@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.17.0...%40carbon-labs%2Freact-charts%400.18.0) (2026-12-22)
+
+### Performance Improvements
+
+* **v12:** make Intl formatters and series palettes once, and measure DataTable columns in one layout ([#1594](https://github.com/carbon-design-system/carbon-labs/issues/1594)) ([57b9e66](https://github.com/carbon-design-system/carbon-labs/commit/57b9e66810065e88d9de7338bf5849f064dc737b))
+
+
 # [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-charts%400.16.0...%40carbon-labs%2Freact-charts%400.17.0) (2026-12-18)
 
 ### Features

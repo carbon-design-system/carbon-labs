@@ -22,9 +22,9 @@ The corner ladder, and the radius of a part inside a rounded box.
 | `$full`                 | `999px`                           | a circle on a square, a pill on a wider box                                |
 | `inner($outer, $inset)` | `max(0px, calc($outer - $inset))` | an inner part's radius, never below 0                                      |
 
-- Use `$full` for a pill, never a fixed half height. The hover grows the box by
-  1px and the press shrinks it, and only a radius past half of every size keeps
-  the shape.
+- Use `$full` for a pill, never a fixed half height. The press shrinks the box
+  by 1px and an opted-in hover growth enlarges it, and only a radius past half
+  of every size keeps the shape.
 - Pass lengths with units to `inner()`; `calc()` does not take a bare `0`.
 
 ```scss

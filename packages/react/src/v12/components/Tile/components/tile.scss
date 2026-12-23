@@ -76,6 +76,17 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
   }
 }
 
+/* ExpandableTile: motion-core runs no press on it (`press: false`), so it never
+   marks a press dragged off (`data-rollover-slid`). Off the pointer, then, it is
+   at rest: dragged off, or pressed from a key. A press held under the pointer
+   pushes in, as on every tile. As specific as the rollover's own `:active`
+   rules, and after them. */
+.cds-kit-tile.cds-kit-tile--expandable:active:not(:hover):not(
+    [data-rollover-slid]
+  ):not([data-rollover-off])::before {
+  --_re: 0px;
+}
+
 .cds-kit-tile__content {
   min-inline-size: 0;
 }

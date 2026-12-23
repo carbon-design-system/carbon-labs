@@ -298,8 +298,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 3,
-        "cases": 33
+        "files": 4,
+        "cases": 35
       },
       "scenes": 0,
       "a11y": 0,
@@ -3687,7 +3687,7 @@
       },
       {
         "title": "Motion",
-        "text": "- **Hover:** a tint fades in behind the content. A tile holding a control shows\n  an inset ring instead.\n- **Press:** the pressed color shows at once, and the surface insets. An\n  expandable tile insets with no pressed color.\n- **Controls inside:** a control placed in the content owns its own hover and\n  press, and its click never acts on the tile. The tile's own checkbox, radio or\n  toggle keeps the tile's hover.\n- **Corner icon:** the clickable tile's arrow plays on hover and focus.\n- **Selection:** a ring in the selection color appears at once.\n- **Fold:** an expandable tile opens and shuts with the shared disclosure. Its\n  content drops in as it opens."
+        "text": "- **Hover:** a tint fades in behind the content. A tile holding a control shows\n  an inset ring instead.\n- **Press:** the pressed color shows at once, and the surface insets. An\n  expandable tile insets under the pointer, with no pressed color; from a key it\n  stays at rest.\n- **Controls inside:** a control placed in the content owns its own hover and\n  press, and its click never acts on the tile. The tile's own checkbox, radio or\n  toggle keeps the tile's hover.\n- **Corner icon:** the clickable tile's arrow plays on hover and focus.\n- **Selection:** a ring in the selection color appears at once.\n- **Fold:** an expandable tile opens and shuts with the shared disclosure. Its\n  content drops in as it opens."
       },
       {
         "title": "Reduced motion",
@@ -3701,8 +3701,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 1,
-        "cases": 5
+        "files": 2,
+        "cases": 9
       },
       "scenes": 0,
       "a11y": 0,

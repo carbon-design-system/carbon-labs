@@ -401,7 +401,8 @@ const GOO_AA = 0.3;
 /**
  * Two pills are filtered (the goo) only this close, gap px: `GOO_NEAR` blurs plus `GOO_SLACK`
  * (about 26px at md). The goo joins them from about twice the blur apart; the slack covers the
- * hover's growth, the merge and the lean, which move their edges without a value change.
+ * press, an opted-in hover growth, the merge and the lean, which move their edges without a
+ * value change.
  */
 const GOO_NEAR = 6;
 const GOO_SLACK = 8;

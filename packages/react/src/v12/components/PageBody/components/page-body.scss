@@ -1,0 +1,55 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+/* PageBody (PageBody.tsx). The gutter and the gap are `--cds-page-gutter` and
+   `--cds-page-gap` where they are set, else the values here, by the shell's
+   size class and the density; a prop wins over both. */
+
+.cds-page-body {
+  --_page-gutter: var(--cds-page-gutter, 2rem);
+  --_page-gap: var(--cds-page-gap, 1.5rem);
+
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: var(--_page-gap) var(--_page-gutter) 4rem;
+  gap: var(--_page-gap);
+  min-inline-size: 0;
+}
+
+.cds-page-body[data-density='compact'] {
+  --_page-gap: var(--cds-page-gap, 1rem);
+}
+
+.cds-page-body[data-density='spacious'] {
+  --_page-gap: var(--cds-page-gap, 2rem);
+}
+
+/* A compact shell (or the body's own size class): after the density's, so it wins. */
+[data-size-class='compact'] .cds-page-body,
+.cds-page-body[data-size-class='compact'] {
+  --_page-gutter: var(--cds-page-gutter, 1rem);
+  --_page-gap: var(--cds-page-gap, 1rem);
+}
+
+/* The props, last: they win over the size class, the density and the properties.
+   Twice the class, so they also win over the size class's rule above. */
+.cds-page-body.cds-page-body[data-gap='compact'] {
+  --_page-gap: 1rem;
+}
+
+.cds-page-body.cds-page-body[data-gap='default'] {
+  --_page-gap: 1.5rem;
+}
+
+.cds-page-body.cds-page-body[data-gap='spacious'] {
+  --_page-gap: 2rem;
+}
+
+.cds-page-body.cds-page-body[data-inset='flush'] {
+  --_page-gutter: 0px;
+}

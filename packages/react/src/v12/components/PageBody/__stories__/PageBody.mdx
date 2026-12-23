@@ -1,0 +1,44 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as PageBodyStories from './PageBody.stories.tsx';
+
+<Meta of={PageBodyStories} />
+
+# PageBody
+
+The body under a page header: the page's gutter at its sides, and its sections a
+gap apart.
+
+```tsx
+<PageHeader title="Deployments" />
+<PageBody>
+  <CardGrid></CardGrid>
+  <DataTable … />
+</PageBody>
+```
+
+<Canvas of={PageBodyStories.Default} />
+
+<Canvas of={PageBodyStories.Flush} />
+
+## Layout
+
+- **Gutter:** 32px at each side, 16px in a compact shell
+  (`data-size-class='compact'` on the body or round it). `inset="flush"` has
+  none, for a body in a box that has its own.
+- **Gap:** between sections and above the first: 24px; 16px compact, 32px
+  spacious. `gap` sets it, else the density (`KitDefaults density`). A compact
+  shell is 16px whatever the density, unless `gap` says otherwise.
+- **Under the last section:** 64px.
+
+| Custom property     | Sets                     | Default                |
+| ------------------- | ------------------------ | ---------------------- |
+| `--cds-page-gutter` | The inset at the sides   | `2rem`, compact `1rem` |
+| `--cds-page-gap`    | The space between blocks | `1.5rem`, by density   |
+
+## Motion
+
+None: it is layout.
+
+## Props
+
+<ArgTypes of={PageBodyStories} />

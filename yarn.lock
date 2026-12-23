@@ -4463,6 +4463,24 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@carbon-labs/react-page-body@workspace:packages/react/src/v12/components/PageBody":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-page-body@workspace:packages/react/src/v12/components/PageBody"
+  dependencies:
+    "@carbon-labs/react-kit-defaults": "workspace:*"
+    "@carbon-labs/react-page-header": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon/react": "npm:^1.118.0"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+  peerDependencies:
+    react: ^18.2.0 || ^19.0.0
+  languageName: unknown
+  linkType: soft
+
 "@carbon-labs/react-page-header@workspace:*, @carbon-labs/react-page-header@workspace:packages/react/src/v12/components/PageHeader":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-page-header@workspace:packages/react/src/v12/components/PageHeader"

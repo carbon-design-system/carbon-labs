@@ -1180,6 +1180,21 @@
       }
     },
     {
+      "id": "labs/page-body",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/PageBody",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/page-body",
+        "status": "unmapped"
+      }
+    },
+    {
       "id": "labs/reasoning-trace",
       "kind": "component",
       "path": "packages/react/src/v12/components/ReasoningTrace",

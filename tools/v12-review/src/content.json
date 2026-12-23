@@ -2053,7 +2053,7 @@
     "sections": [
       {
         "title": "Parts",
-        "text": "- `ToastStack` is the one place toasts live. `useToasts` shows and closes them\n  from anywhere inside it.\n- By default, errors and actionable notifications are inverse; the rest are\n  outlined.\n- `StaticNotification` is the callout's deprecated name."
+        "text": "- `ToastStack` is the one place toasts live. `useToasts` shows and closes them\n  from anywhere inside it.\n- By default, errors and actionable notifications are inverse; the rest are\n  outlined.\n- On the v12 themes, a link on an inverse notification takes the inverse link\n  colors.\n- `StaticNotification` is the callout's deprecated name."
       },
       {
         "title": "Motion",
@@ -2086,8 +2086,8 @@
         "moderate-02"
       ],
       "unit": {
-        "files": 1,
-        "cases": 24
+        "files": 2,
+        "cases": 26
       },
       "scenes": 1,
       "a11y": 0,

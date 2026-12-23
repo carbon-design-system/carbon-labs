@@ -93,6 +93,8 @@
  * control is disabled, `aria-disabled` or read-only: the state is the
  * control's, and the surface, which has no role, carries no ARIA of its own. */
 
+@use 'ground';
+
 /* STATE COLORS. motion-core takes a control's hover, press and selected
  * colors from the color system when it sets them (`--rollover-state-hover`,
  * `-press`, `-selected`), as they are; any not set it derives, as above.
@@ -756,6 +758,22 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
 
   @media (prefers-reduced-motion: reduce) {
     transition-duration: var(--cds-motion-duration-floor);
+  }
+}
+
+/* Which link colors apply, by the nearest theme scope: `--_link-v12` is `0%`
+ * under a v12 one and unset under a v11 one, inherited from it, so a mix that
+ * reads it is valid on the v12 themes only, with or without the page's grounds
+ * sheet (styles/_grounds.scss). The rules are page-wide, at no specificity. */
+@mixin link-theme-scopes {
+  @at-root {
+    :where(#{ground.$v11-scopes}) {
+      --_link-v12: initial;
+    }
+
+    :where(#{ground.$v12-scopes}) {
+      --_link-v12: 0%;
+    }
   }
 }
 

@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 924
+    "pending": 942
   },
   "items": [
     {
@@ -6366,6 +6366,96 @@
             "srgb"
           ],
           "expression": "color-mix(in srgb, #{theme.$text-inverse} 72%, transparent)",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/Notification/components/notification.scss",
+          "selector": ".fb-n &.fb--inverse > *",
+          "property": "--_inverse",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, transparent var(--_link-v12), #{theme.$link-inverse} )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/Notification/components/notification.scss",
+          "selector": ".fb-n &.fb--inverse > *",
+          "property": "--_inverse-hover",
+          "state": "hover",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, transparent var(--_link-v12), #{theme.$link-inverse-hover} )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/react/src/v12/components/Notification/components/notification.scss",
+          "selector": ".fb-n &.fb--inverse > *",
+          "property": "--_inverse-visited",
+          "state": null,
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, transparent var(--_link-v12), #{theme.$link-inverse-visited} )",
           "values": {
             "white": {
               "pending": "browser-render"

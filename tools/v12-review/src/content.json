@@ -818,7 +818,7 @@
     "sections": [
       {
         "title": "Layout",
-        "text": "- The bar's edges line up with the rows' own inset. `inset=\"flush\"` puts it\n  across its container instead, for a padded card or a toolbar row.\n- `actions` sit at the bar's end, after what it says, and go to a line of their\n  own where the row is too narrow, from the start edge. They are held while it\n  folds away, as its content is.\n- What's in it steps up one layer.\n- Filled and outlined controls in it step their corners down from the bar's.\n  Ghost controls hover full round.\n\n| Custom property                     | Sets                                                            | Default      |\n| ----------------------------------- | --------------------------------------------------------------- | ------------ |\n| `--cds-contextual-bar-top`          | The header's height; inline and overlay bars stick 8px below it | `3rem`       |\n| `--cds-contextual-bar-inset-inline` | The bar's inset from its container's sides                      | `spacing-05` |\n| `--cds-contextual-bar-line`         | The toolbar row's height, which a toolbar bar centers on        | `3rem`       |"
+        "text": "- The bar's edges line up with the rows' own inset. `inset=\"flush\"` puts it\n  across its container instead, for a padded card or a toolbar row.\n- `actions` sit at the bar's end, after what it says, and go to a line of their\n  own where the row is too narrow, from the start edge. They are held while it\n  folds away, as its content is.\n- What's in it steps up one layer.\n- Filled and outlined controls in it step their corners down from the bar's.\n  Ghost controls hover full round.\n- On an inverse bar with a status, links read in the bar's text color. On the\n  v12 themes, hover and keyboard focus underline the text button and thicken an\n  inline link's underline.\n\n| Custom property                     | Sets                                                            | Default      |\n| ----------------------------------- | --------------------------------------------------------------- | ------------ |\n| `--cds-contextual-bar-top`          | The header's height; inline and overlay bars stick 8px below it | `3rem`       |\n| `--cds-contextual-bar-inset-inline` | The bar's inset from its container's sides                      | `spacing-05` |\n| `--cds-contextual-bar-line`         | The toolbar row's height, which a toolbar bar centers on        | `3rem`       |"
       },
       {
         "title": "Motion",
@@ -842,12 +842,13 @@
       "durations": [
         "fast-00",
         "fast-01",
+        "fast-02",
         "moderate-01",
         "moderate-02"
       ],
       "unit": {
-        "files": 11,
-        "cases": 42
+        "files": 12,
+        "cases": 45
       },
       "scenes": 2,
       "a11y": 0,
@@ -1783,7 +1784,7 @@
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Rollover:** a dimmed glow lights the letters near the pointer, growing as it\n  fades in. A press dims them flatly, and release plays the release circle.\n- **Standalone underline:** fades in on hover and out on leave.\n- **Inline underline:** always on, and takes the glow and press with the\n  letters.\n- **Motion icon:** the icon's hover plays on the link's hover or keyboard focus.\n- **Reduced motion:** the hover still dims and the press still shows; the\n  release and the return are instant. A TooltipMotion `level` overrides the\n  provider and the system."
+        "text": "- **Rollover:** a glow lights the letters near the pointer, growing as it fades\n  in: `link-primary-hover` on the v12 themes, a dimmed blue on v11's. A press\n  takes them one step further, flatly, and release plays the release circle.\n- **Standalone underline:** fades in on hover and out on leave.\n- **Inline underline:** always on, and takes the glow and press with the\n  letters.\n- **Motion icon:** the icon's hover plays on the link's hover or keyboard focus.\n- **Reduced motion:** the hover and press colors still show; the release and the\n  return are instant. A TooltipMotion `level` overrides the provider and the\n  system."
       }
     ],
     "facts": {

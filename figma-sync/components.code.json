@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 942
+    "pending": 960
   },
   "items": [
     {
@@ -11288,6 +11288,96 @@
             "srgb"
           ],
           "expression": "radial-gradient( circle farthest-corner at var(--cds-motion-rollover-px, 50%) var(--cds-motion-rollover-py, 50%), transparent calc(var(--_rr) - var(--_rs)), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 15.6%), transparent) calc(var(--_rr) - var(--_rs) * 0.75), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 50%), transparent) calc(var(--_rr) - var(--_rs) * 0.5), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 84.4%), transparent) calc(var(--_rr) - var(--_rs) * 0.25), color-mix(in srgb, var(--_rc) calc(var(--_rp) * 100%), transparent) var(--_rr) ), radial-gradient( circle calc( var(--cds-motion-rollover-glow, 64px) * var(--cds-motion-rollover-grow) + var(--rollover-flat, 0) * 100000px ) at var(--cds-motion-rollover-x, 50%) var(--cds-motion-rollover-y, 50%), color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 100%), transparent) 0%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 84.4%), transparent) 25%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 50%), transparent) 50%, color-mix(in srgb, var(--_rhc) calc(var(--_rh) * 15.6%), transparent) 75%, transparent 100% ), linear-gradient(var(--rollover-rest), var(--rollover-rest))",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_rollover.scss",
+          "selector": "@mixin rollover-link($underline: none, $rest: image) &",
+          "property": "--_lh",
+          "state": "rest",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, transparent var(--_link-v12), var(--rollover-hover) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_rollover.scss",
+          "selector": "@mixin rollover-link($underline: none, $rest: image) &",
+          "property": "--_lp",
+          "state": "rest",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, transparent var(--_link-v12), var( --rollover-press, var(--cds-motion-rollover-color, var(--rollover-hover)) ) )",
+          "values": {
+            "white": {
+              "pending": "browser-render"
+            },
+            "g10": {
+              "pending": "browser-render"
+            },
+            "g90": {
+              "pending": "browser-render"
+            },
+            "g100": {
+              "pending": "browser-render"
+            },
+            "v12-light": {
+              "pending": "browser-render"
+            },
+            "v12-dark": {
+              "pending": "browser-render"
+            }
+          }
+        },
+        {
+          "file": "packages/v12-styles/src/styles/_rollover.scss",
+          "selector": "@mixin rollover-link($underline: none, $rest: image) &:where(:not([style*='--cds-motion-rollover-press-color']))",
+          "property": "--_lp",
+          "state": "press",
+          "spaces": [
+            "srgb"
+          ],
+          "expression": "color-mix( in srgb, transparent var(--_link-v12), var( --cds-motion-rollover-press-color, var( --rollover-press, var(--cds-motion-rollover-color, var(--rollover-hover)) ) ) )",
           "values": {
             "white": {
               "pending": "browser-render"

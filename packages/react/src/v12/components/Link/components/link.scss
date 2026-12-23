@@ -24,8 +24,8 @@
 
   vertical-align: baseline;
 
-  /* The ring in the link's rest color, not the dimmed hover color that
-     focus shows in the letters (as the Button's text kind). */
+  /* The ring in the link's rest color, not the hover color that focus
+     shows in the letters (as the Button's text kind). */
   &:focus {
     outline: none;
   }

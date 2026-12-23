@@ -11,6 +11,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
 @use '@carbon-labs/v12-styles/scss/state';
+@use '@carbon-labs/v12-styles/scss/rollover' as rollover;
 
 /* ContextualBar — `ContextualBar.tsx`. The dock: sticky under the header,
    8px clear of it and of its container's edge, the bar floating on the
@@ -516,6 +517,46 @@ $kinds: (
   inset-inline-start: 0;
   pointer-events: none;
   translate: 0 -50%;
+}
+
+/* A status on inverse: what's in it hovers and presses in the bar's own text
+   color (ContextualBar.tsx, `tone`: the link blue doesn't hold on the fill),
+   so on the v12 themes an underline says it: the text button takes the
+   standalone link's, and an inline link's, there at rest, thickens. */
+.cds-contextual-bar__bar[data-inverse][data-kind]:is(
+    .cds--v12-light,
+    .cds--v12-dark
+  ) {
+  $engaged: ':is(:hover#{rollover.$rollover-moved}, :focus-visible, :active:not([data-rollover-slid])):not(:disabled, [aria-disabled="true"])';
+
+  .cds-text-btn::after {
+    position: absolute;
+    background: currentColor;
+    block-size: 1px;
+    content: '';
+    inset: auto 0 1px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--cds-motion-duration-fast-01)
+      var(--cds-motion-easing-standard-productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: var(--cds-motion-duration-floor);
+    }
+  }
+
+  .cds-text-btn#{$engaged}::after {
+    opacity: 1;
+    transition-duration: var(--cds-motion-duration-fast-02);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: var(--cds-motion-duration-floor);
+    }
+  }
+
+  .cds-link--inline#{$engaged} {
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* A status's outline is 2px, twice the neutral hairline. */

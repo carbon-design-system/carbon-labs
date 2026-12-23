@@ -1261,7 +1261,7 @@ export function Slider({
     trackRef.current!.dataset.active = h;
     // Any press steps the fill (`fillStyle`).
     trackRef.current!.dataset.pressed = '';
-    // A press on the knob: under the pointer it returns from the hover's growth to rest; a touch insets it.
+    // A press on the knob insets it (the stylesheet reads which kind of press it was).
     if (onKnob)
       trackRef.current!.dataset[h === 'lower' ? 'pressLower' : 'pressUpper'] =
         e.pointerType === 'touch' ? 'inset' : 'pointer';

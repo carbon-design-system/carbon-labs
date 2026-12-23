@@ -70,11 +70,12 @@ import { useLevelGetter } from '@carbon-labs/react-util';
  *                                to read stays open (v11's mode for tiles
  *                                with interactive content)
  *            Either way: the tiles' quiet rollover behind the content, its
- *            hover only (one quiet step: no press or release over a
- *            surface that grows), controls inside answer
- *            their own hover and presses (the tile at rest over them; its
- *            toggle is its own, `data-rollover-own`), and a drag that
- *            selects text isn't a click
+ *            hover (one quiet step) and the 1px press, with no pressed
+ *            color or release circle over a surface that changes size;
+ *            controls inside answer their own hover and presses (the tile
+ *            at rest over them; its toggle is its own,
+ *            `data-rollover-own`), and a drag that selects text isn't a
+ *            click
  *   motion   the kit's disclosure (`../disclosure`, the one implementation
  *            of the expanding standards, shared with the Accordion and the
  *            data table's rows): the fold pushes what's

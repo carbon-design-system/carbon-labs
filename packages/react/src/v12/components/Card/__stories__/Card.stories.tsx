@@ -140,7 +140,7 @@ export const Default = {
   ),
 };
 
-/** With `onClick` the card is a control: one tab stop, Enter or Space clicks it. The hover is painted behind the content and the surface grows 1px; a press insets it 1px. */
+/** With `onClick` the card is a control: one tab stop, Enter or Space clicks it. The hover is painted behind the content, with no growth; a press insets the surface 1px. */
 export const Clickable = {
   render: function ClickableStory() {
     const [clicks, setClicks] = useState(0);

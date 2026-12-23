@@ -80,7 +80,7 @@ describe('the range strip’s ends', () => {
     expect(hit.cursor).toBe('ew-resize');
   });
 
-  it('grow 1px a side on hover, return to rest under a pointer, go 1px in under a key or a touch', () => {
+  it('do not grow on hover, and go 1px in under a pointer, a key or a touch', () => {
     const both = (state: string, value: string) =>
       `${TRACK}[data-${state}-start=${value}] ${HANDLE}[data-edge=start]::before, ${TRACK}[data-${state}-end=${value}] ${HANDLE}[data-edge=end]::before`;
     const grow = rule(
@@ -89,8 +89,8 @@ describe('the range strip’s ends', () => {
       '@media (hover: hover)'
     );
     expect(grow['--cds-area-range-press']).toBe('var(--_grow)');
-    expect(rule(css, TRACK)['--_grow']).toBe('-1px');
-    expect(rule(css, TRACK)['--_pressed']).toBe('0px');
+    expect(rule(css, TRACK)['--_grow']).toBe('0px');
+    expect(rule(css, TRACK)['--_pressed']).toBe('1px');
     expect(rule(css, both('press', 'pointer'))['--cds-area-range-press']).toBe(
       'var(--_pressed)'
     );

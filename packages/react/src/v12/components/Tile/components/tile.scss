@@ -76,22 +76,6 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
   }
 }
 
-/* ExpandableTile: the hover only, one quiet step (ExpandableTile.tsx: no
-   press on a surface that grows or shrinks as it's clicked). A press keeps
-   the surface as it is: grown under the pointer, at rest from a key. As
-   specific as the rollover's own `:active` rules, and after them. */
-.cds-kit-tile.cds-kit-tile--expandable:hover:active:not(
-    [data-rollover-slid]
-  )::before {
-  --_re: var(--rollover-expand, 1px);
-}
-
-.cds-kit-tile.cds-kit-tile--expandable:active:not(:hover):not(
-    [data-rollover-slid]
-  ):not([data-rollover-off])::before {
-  --_re: 0px;
-}
-
 .cds-kit-tile__content {
   min-inline-size: 0;
 }

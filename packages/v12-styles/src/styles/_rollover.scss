@@ -23,7 +23,7 @@
  *                       surface's edge, 1px over the stroke and 1px outside
  *                       it (the Checkbox's and RadioButton's error and
  *                       warning). It is painted by the surface,
- *                       so it grows on hover and returns on press with it,
+ *                       so it grows (where opted in) and presses with it,
  *                       at the same thickness, instead of the hover's fill
  *                       growing over a ring drawn on the control. ONE shape
  *                       (an outline, 1px in): a 1px ring outside the 1px
@@ -48,14 +48,14 @@
  *                       shape (its corners follow). The rest color and the
  *                       stroke stay full size. Inherited, so it can be set
  *                       on a container for everything in it.
- *   --rollover-expand   default 1px (0 = off): on hover the
+ *   --rollover-expand   default 0px (no growth). An opt-in: on hover the
  *                       whole surface (rest, stroke, glow) grows that far past
- *                       every edge — the mirror of the press's 1px shrink. The
- *                       press still insets from the REST edge. Inherited.
- *                       A control that should not grow sets 0px.
- *                       Set it on the element itself, unlayered: a container's
- *                       value loses to the element's own declaration, and a
- *                       layered rule loses to an unlayered `:where()` one.
+ *                       every edge, and a press returns it to rest. Inherited,
+ *                       but a control that sets its own 0px (Button, the
+ *                       icon-button family and others) takes it only on the
+ *                       element itself, unlayered: a container's value loses
+ *                       to the element's declaration, and a layered rule loses
+ *                       to its unlayered `:where()`.
  *   --rollover-size-exclusive  1 (default) = hover expand OR press shrink:
  *                       with an expand, the press returns the surface to its
  *                       rest size instead of shrinking it. 0 = both.
@@ -195,18 +195,14 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   $press-inset: 1px,
   $control: null
 ) {
-  /* The hover expand defaults to the press inset's size (1px) — and to 0 with it, so rows built flush stay flush. */
-  $hover-expand: 1px;
+  /* No growth on hover unless `--rollover-expand` asks for it. */
+  $hover-expand: 0px;
   // Off through its control (`$control`): a selector-list entry beside
   // `[aria-disabled='true']`, in `:where()` so no rule weighs more.
   $off: '';
   @if $control {
     $off: ', :where(:has(#{$control}:is(:disabled, [aria-disabled="true"], [aria-readonly="true"])))';
   }
-  @if $press-inset == 0 or $press-inset == 0px {
-    $hover-expand: 0px;
-  }
-
   @if $positioned {
     position: relative;
   }
@@ -366,8 +362,9 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
      off it, a few px (`data-rollover-off`), is still pressed. */
   @if $press-inset != 0 and $press-inset != 0px {
     /* Exclusive (`--rollover-size-exclusive: 1`, the default): a control
-       that grows on hover doesn't also shrink on press — the press returns
-       it to its rest size. Without a hover expand, the press shrinks. */
+       opted in to grow on hover doesn't also shrink on press — the press
+       returns it to its rest size. Without a hover expand, the press
+       shrinks. */
     &:active:not(:disabled):not([aria-disabled='true']#{$off}):not(
         [data-rollover-slid]
       )#{$pseudo} {

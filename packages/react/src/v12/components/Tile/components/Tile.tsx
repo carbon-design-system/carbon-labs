@@ -40,8 +40,8 @@ import { useLevelGetter } from '@carbon-labs/react-util';
  *             a text tile's rollover is painted BEHIND the content, the
  *             quiet matched-lightness steps of its fill (`hoverSteps`:
  *             half the house step on the light themes, the whole step
- *             on the dark, where a smaller one reads faint), growing 1px
- *             and pressing 1px in; a tile holding controls or a checkbox
+ *             on the dark, where a smaller one reads faint), no growth on
+ *             hover, pressing 1px in; a tile holding controls or a checkbox
  *             hovers with a 1px `$border-strong-01` ring and keeps its fill,
  *             no growth, and presses as a text tile does
  *   selected  a steady 2px ring in the selection color
@@ -107,8 +107,8 @@ export const tileSteps = (hoverSteps: TileHoverSteps) =>
 
 /**
  * The rollover on a tile or card, unless disabled. `press: false` for a
- * surface that changes size when clicked (ExpandableTile): the hover only,
- * no pressed color or release circle over a growing surface.
+ * surface that changes size when clicked (ExpandableTile): no pressed color
+ * or release circle over a growing surface.
  */
 export function useTileRollover(
   ref: React.RefObject<HTMLElement | null>,

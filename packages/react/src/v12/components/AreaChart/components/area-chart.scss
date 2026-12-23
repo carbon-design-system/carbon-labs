@@ -137,10 +137,9 @@
 }
 
 /* An end of the range is the Slider's thumb (slider.scss): a vertical pill, 9
-   by 16px, a 1px stroke in the knob's color round the card's surface. The
-   hover grows it 1px a side; a pointer's press returns it to rest (half a
-   pixel would put the stroke's edges on half pixels and blur it); a key or a
-   touch insets it 1px. RangeBrush.tsx writes `data-hover` (the hit area's:
+   by 16px, a 1px stroke in the knob's color round the card's surface. No
+   growth on hover; a press (pointer, key or touch) insets it 1px a side, a
+   whole pixel, so the stroke's edges land as they do at rest. RangeBrush.tsx writes `data-hover` (the hit area's:
    so the hover and the press agree on which end a pointer between two would
    take), `data-press-start|end` and `data-input` on the strip. */
 
@@ -156,8 +155,8 @@
   --_knob: #{theme.$layer-selected-inverse};
   --_surface: var(--cds-area-range-surface, #{theme.$layer});
   --_ring: 1px;
-  --_grow: -1px;
-  --_pressed: 0px;
+  --_grow: 0px;
+  --_pressed: 1px;
 
   &[data-press-start],
   &[data-press-end] {
@@ -234,7 +233,7 @@
   box-shadow: 0 0 0 2px var(--_surface);
 }
 
-/* Reduced and none: the growth lands at once (`data-level`, RangeBrush.tsx,
+/* Reduced and none: the size change lands at once (`data-level`, RangeBrush.tsx,
    from the page's motion level or the system's setting). */
 .cds-area-chart__range-track:not([data-level='full'])
   .cds-area-chart__range-handle::before {

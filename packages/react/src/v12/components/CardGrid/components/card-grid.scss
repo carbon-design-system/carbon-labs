@@ -1,0 +1,108 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/spacing' as *;
+
+/* CardGrid (CardGrid.tsx): cards in columns, every card as tall as its row.
+
+   Before the grid is measured (rendered on a server, or where it cannot be
+   measured) the columns are the CSS's own: as many of at least
+   `--cds-card-grid-min` as fit, the cards stretching to fill the row. Once
+   measured, CardGrid.tsx writes the count it chose (`data-columns`,
+   `--cds-card-grid-columns`) and the columns are that many equal ones.
+   Rows are equal because each row is the height of its tallest card and the
+   cards stretch to it. */
+.cds-card-grid {
+  --cds-card-grid-gap: #{$spacing-05};
+
+  display: grid;
+  align-items: stretch;
+  gap: var(--cds-card-grid-gap);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--cds-card-grid-min, 20rem)), 1fr)
+  );
+  min-inline-size: 0;
+
+  /* A card never widens its column. */
+  > * {
+    min-inline-size: 0;
+  }
+}
+
+/* A chart card's theme zone (`theme`) and its skeleton (`state="loading"`) are
+   elements with no box of their own (`display: contents`): the card inside is
+   what the grid lays out, so a rule on a child also reaches through one of
+   them, or both. */
+$wrapper: ':is(.cds-chart-card-zone, .fb-skeleton-of)';
+$paths: ('', '#{$wrapper} > ', '#{$wrapper} > #{$wrapper} > ');
+
+/* A `hidden` card takes no place: a card's own `display` would show it. */
+.cds-card-grid > [hidden],
+.cds-card-grid > #{$wrapper} > [hidden],
+.cds-card-grid > #{$wrapper} > #{$wrapper} > [hidden] {
+  display: none;
+}
+
+.cds-card-grid > #{$wrapper} > *,
+.cds-card-grid > #{$wrapper} > #{$wrapper} > * {
+  min-inline-size: 0;
+}
+
+.cds-card-grid[data-columns] {
+  grid-template-columns: repeat(var(--cds-card-grid-columns), minmax(0, 1fr));
+}
+
+/* The gap steps. */
+$steps: (
+  '01': $spacing-01,
+  '02': $spacing-02,
+  '03': $spacing-03,
+  '04': $spacing-04,
+  '06': $spacing-06,
+  '07': $spacing-07,
+  '08': $spacing-08,
+  '09': $spacing-09,
+);
+
+@each $step, $size in $steps {
+  .cds-card-grid--gap-#{$step} {
+    --cds-card-grid-gap: #{$size};
+  }
+}
+
+/* A card that takes more than one column (`data-span`), once the columns are
+   set; a grid with fewer columns than the card asks for gives it the row. */
+@each $path in $paths {
+  @for $span from 2 through 6 {
+    .cds-card-grid[data-columns] > #{$path}[data-span='#{$span}'] {
+      grid-column: span $span;
+    }
+  }
+
+  @for $columns from 1 through 5 {
+    @for $span from ($columns + 1) through 6 {
+      .cds-card-grid[data-columns='#{$columns}']
+        > #{$path}[data-span='#{$span}'] {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
+
+/* At two columns an odd count leaves one card for the last row: it takes
+   the row (`data-span-last` on the grid and `data-card-grid-last` on its last
+   child that is shown, both written by CardGrid.tsx), never one narrow card by
+   itself. */
+.cds-card-grid[data-span-last] > [data-card-grid-last],
+.cds-card-grid[data-span-last] > #{$wrapper}[data-card-grid-last] > *,
+.cds-card-grid[data-span-last]
+  > #{$wrapper}[data-card-grid-last]
+  > #{$wrapper}
+  > * {
+  grid-column: 1 / -1;
+}

@@ -1000,6 +1000,21 @@
       }
     },
     {
+      "id": "labs/card-grid",
+      "kind": "component",
+      "path": "packages/react/src/v12/components/CardGrid",
+      "labsStatus": "draft",
+      "publishable": false,
+      "motion": [],
+      "source": {
+        "repo": "carbon-labs"
+      },
+      "figma": {
+        "key": "v12/labs/card-grid",
+        "status": "unmapped"
+      }
+    },
+    {
       "id": "labs/chat-input",
       "kind": "component",
       "path": "packages/react/src/v12/components/ChatInput",

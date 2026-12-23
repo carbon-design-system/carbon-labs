@@ -88,8 +88,10 @@
       "status": "draft",
       "docs": "v12-barchart--overview",
       "firstSentence": "Bars on the chart family's card: measured up to now, projected after it.",
-      "summary": "Bars on the chart family's card: measured up to now, projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points. A point with `basis: 'projected'` is projected; `now` is the last measured x. Give `categories` when x is an index into them; otherwise x is a time, written through `format.x`. - **Projected:** a textured bar to its value by default. With `projection=\"range\"` it is its likely range (`low` to `high`), and the measured values are pills at their level. - **Rule and reference:** the rule between measured and projected says `labels.now`. A `reference` is a labeled value across the plot, as round dots. - **Negative values:** a bar below zero grows down from the baseline, and the value axis reaches below zero. Stacks assume values of one sign. - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's names, a span of values, the legend's name), each English by default. - **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a single series in that status color; neutral by default. Say the status in the card's text too: color is never the only signal.",
+      "summary": "Bars on the chart family's card: measured up to now, projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points. A point with `basis: 'projected'` is projected; `now` is the last measured x. Give `categories` when x is an index into them; otherwise x is a time, written through `format.x`. - **Projected:** a textured bar to its value by default. With `projection=\"range\"` it is its likely range (`low` to `high`), and the measured values are pills at their level. - **Rule and reference:** the rule between measured and projected says `labels.now`. A `reference` is a labeled value across the plot, as round dots. - **Negative values:** a bar below zero grows down from the baseline, and the value axis reaches below zero. Stacks assume values of one sign. - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's names, a span of values, the legend's name), each English by default. - **Color:** bars are neutral by default, and color appears for a status only. A status is what the data says, never read from a rise or a fall.",
       "sections": [
+        "Status",
+        "Category hues",
         "Layouts",
         "Many series",
         "Motion",
@@ -158,6 +160,7 @@
         "Color",
         "Data",
         "Sizes",
+        "Width",
         "Demo data",
         "Motion",
         "Reduced motion"
@@ -1345,6 +1348,7 @@
       "summary": "A card for one reading: its health, how fresh it is, where the value stands against its limits, and where it is heading. It is built on the chart family's `ChartCard`, so the title, the metric and its delta, the buttons, the overflow menu, the sizes and the loading, empty and error states are that card's. It loads no chart runtime. - **Freshness:** a pill at the header's end, after the overflow menu (the card's `headerActions`): `live`, `stale`, `failed` or `paused`, each with its own mark, and the reading's age after the word. With `onAction` the pill is a button that pauses, resumes or retries. - **Readings:** the receipt strip, one bar per reading in kept slots, so a new reading never moves the others. A reading that is due and has not arrived is a dashed outline at the last value's height: the value holds, and the gap reads as a gap, not as zero. - **Meter:** the value on a track against a target and a threshold. A target is an objective; passing it is not an alarm. A threshold is a boundary; the track past it is the warning band: after it for a limit, before it for a floor. - **Forecast:** where the value is heading. With `forecast.points`, the forecast plot; without, a row under the status line: the projection's standing as a mark, a label, and when it gets there. ### Past the threshold Coloring what is past a threshold is opt-in; without it the bars stay in the card's ink. - **Meter:** set `meter.thresholdSide`, `above` for a limit or `below` for a floor, and a value past `meter.threshold` draws in the warning color. The threshold's line and label say where the boundary is, and the meter's text names it. - **Readings:** set `readings.threshold` on the readings' scale, and `readings.thresholdSide` (default `above`), and each reading past it draws in the warning color. A dashed line across the strip marks the threshold in a v12 theme, and the strip's text adds the count, as in \"12 readings, the last 71.8; 2 past the threshold\", so the color is never the only signal. - **On a danger card:** with `status.kind` `danger` the card carries `cds-status-card--danger`, and what is past the threshold takes the card's danger color, like its status mark. In forced colors a past bar is drawn in `Highlight` with an outline.",
       "sections": [
         "The forecast plot",
+        "Width",
         "A group",
         "Motion",
         "Reduced motion",

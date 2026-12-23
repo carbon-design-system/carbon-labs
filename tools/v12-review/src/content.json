@@ -96,19 +96,31 @@
   },
   "V12/AppShell": {
     "title": "AppShell",
-    "summary": "The frame an app sits in: a header, a nav, the page, and an optional side panel.\n`AppShell` takes the header, the nav (a SideNav) and a `panel`; the page is its\nchildren.\n\nThe shell sizes itself from its own width, not the window's:\n\n| Size class | Width          | Nav                           | Panel            |\n| ---------- | -------------- | ----------------------------- | ---------------- |\n| Compact    | under 672px    | overlay, from the menu button | full-width sheet |\n| Medium     | 672 to 1055px  | rail of icons                 | covers the page  |\n| Expanded   | 1056 to 1311px | column                        | pushes the page  |\n| Large      | 1312px and up  | column                        | pushes the page  |\n\n- `scope=\"page\"` fixes the header and scrolls the page with the window;\n  `scope=\"container\"` fills its container.\n- `frame=\"inset\"` puts the page on a rounded workspace, and\n  `headerPlacement=\"nav\"` puts the header at the top of the nav column.\n- The header and nav are ghost by default, on chrome that is dark in every theme\n  (`chromeTheme`). The page follows the theme; `mainTheme` gives it one of its\n  own, and `inverse` is the opposite of the theme's.\n- `Header` is the 48px global header, `NavOverlay` the overlay nav alone, and\n  `Region` one area of a screen, with its surface, corners and scroll.",
+    "summary": "The frame an app sits in: a global header, a side nav, the page and an optional\nside panel. It sizes itself from its own width, so the nav and the panel change\nshape with the space.",
     "sections": [
+      {
+        "title": "Size classes",
+        "text": "| Size class | Width          | Nav                           | Panel            |\n| ---------- | -------------- | ----------------------------- | ---------------- |\n| Compact    | under 672px    | overlay, from the menu button | full-width sheet |\n| Medium     | 672 to 1055px  | rail of icons                 | covers the page  |\n| Expanded   | 1056 to 1311px | column                        | pushes the page  |\n| Large      | 1312px and up  | column                        | pushes the page  |"
+      },
       {
         "title": "Chrome",
         "text": "The header bar, the nav and the frame round an inset workspace are the chrome,\nand the workspace is the canvas. In a theme of its own (`chromeTheme` dark, the\ndefault, light or inverse) the chrome keeps its own fills. In the page's theme\n(`chromeTheme=\"page\"`) in v12 light and dark, the chrome is the quiet step off\nthe page's ground and the canvas is the ground, so on the v12 page base (#f9fafd\non light, #0a0b0d on dark) the header and the rail each stand 1.14:1 off the\ncanvas. The header keeps its hairline, 1.27:1 off the chrome. A flush layout's\nrail gets the same line at its canvas edge; an inset layout's rail does not,\nsince the canvas is rounded and has no line on its other sides, so the fill\nalone is the seam. What is raised in an inset workspace (a card, a tile, a\nraised region) is the page's raised surface, the one a flush main's cards have,\nso both layouts share one ladder.\n\nOver an inset workspace the band from the window's top to the workspace is the\nbar and the gutter under it (3rem and 16px). The bar keeps its 3rem, and so do\nits parts (the home link and the IconButtons at the bar's full height, their\nhover and focus ring the same size), but they stand half the gutter lower, so\nthe name is centered in the whole band rather than the bar alone. A flush\nworkspace at compact sits on the bar and does not move them; neither does a\nheader in the nav column."
       },
       {
+        "title": "Parts",
+        "text": "- `Header` is the 48px global header.\n- `NavOverlay` is the overlay nav on its own.\n- `Region` is one area of a screen, with its surface, corners and scroll.\n- The nav column sets `--cds-nav-fold`, from 0 open to 1 folded, so its content\n  can move with the fold."
+      },
+      {
+        "title": "Opening a side panel",
+        "text": "Where the panel pushes the page, the page is laid out at a new width, so what is\nabove the row a person pressed restacks. The shell keeps that row where it was,\nas the panel opens and as it closes, at every motion level. This needs nothing\nfrom the app. With no press to go by (a panel opened by the app), it keeps what\nis at the top of the view. A wheel, a touch, a press, a key or any other scroll\nends the hold, so it never moves a person who is moving.\n\nA row in a list that scrolls by itself is kept too, the page scrolling with the\nlist; a sticky or fixed list is held only against its own scroll. A smooth\nscroll of your own runs on when you start it in an effect, once the panel is\nopen or closed. One started in the press's own handler, before the page has\nchanged, is stopped.\n\n`panelPush` says how a pushing panel makes its room:\n\n- `reveal` (default): the panel is revealed as the page moves aside, and what\n  restacked slides to its new place.\n- `held`: the panel plays its own opening, and the page, laid out once at its\n  final width, holds still while its edge moves with the panel's. Where the page\n  would keep less than 20rem, the panel lies over it.\n\nNeither makes room where the size class's panel is over the page or a sheet. To\npush at medium too:\n\n```jsx\n<AppShell\n  panelPush=\"held\"\n  layout={{ medium: { panel: 'push' } }}\n  panel={<SidePanel open={open} onRequestClose={close} />}>\n```"
+      },
+      {
         "title": "Motion",
-        "text": "Most of the motion is the parts' own: the rail's fold is the SideNav's, and the\noverlay nav and the panel move as side panels.\n\n- **Fold:** with `foldTo=\"hide\"`, the column's width moves to a 56px strip and\n  back in one motion, and main follows its edge. The content holds its open\n  width while the edge passes over it, and the strip swaps in when it lands. The\n  clock is the step for the width's travel, on entrance-productive; shrinking,\n  one step faster, on exit-productive. Pressed mid-fold, it turns round from the\n  width drawn. The strip is the toggle with an equal inset either side, up to\n  the workspace; `foldToggle=\"header\"` puts the toggle at the column's top,\n  above what the strip shows. The column carries the fold's progress as\n  `--cds-nav-fold`, 0 open to 1 folded, on the same clock, so what is in it can\n  move with the fold. `foldTo=\"overlay\"` folds the column away and opens the nav\n  from the menu button.\n- **Overlay nav:** at compact, the nav is a SidePanel at the start, under the\n  header. It snaps in timed by its width, leaves a step shorter, and its content\n  rides the opening. The dim fades on the side panel's overlay clocks.\n- **Panel push:** at expanded and large, the panel is SidePanel's `slideIn`:\n  main makes room on the panel's clock.\n- **Class edge:** crossing a size class edge while the panel is open re-places\n  it at once. It is the same panel, with no second entrance, its content and\n  focus kept. Main's room is given or taken at once.\n- **Menu button:** while the overlay is open, the header's menu button is its\n  Close. The Menu icon match-cuts to Close, and the button's name changes with\n  it.\n- **Home link:** the product name has the family's rollover, a glow inset 4px\n  from the bar."
+        "text": "Most of the motion belongs to the parts: SideNav for the rail, SidePanel for the\noverlay nav and the panel.\n\n- **Rail fold:** the column follows the SideNav's fold, and the page follows the\n  column. The fold toggle stays in place.\n- **Hide fold:** the column narrows to a strip holding the toggle, and the page\n  follows its edge. Pressed mid-fold, it turns back from where it is.\n- **Float:** the rail floats open over the page and its pin docks it, with the\n  SideNav's motion.\n- **Overlay nav:** at compact, the nav slides in from the start, under the\n  header, over a dimmed page.\n- **Panel push:** at expanded and large, the panel slides in and the page makes\n  room on the same clock. Held, the page's edge moves on the panel's width clock\n  and curve.\n- **Size class change:** crossing a size edge with the panel open moves it at\n  once, keeping its content and focus.\n- **Menu button:** while the overlay is open, the menu button is its Close. The\n  Menu icon turns into Close, and the button's name changes with it.\n- **Home link:** the product name glows on hover."
       },
       {
         "title": "Reduced motion",
-        "text": "The hide fold moves at once. The overlay nav and its dim fade on the reduced\nclock. Main makes room for the panel at once. The menu icon changes at once. A\nclass edge is at once either way."
+        "text": "Folds, the panel push and the menu icon change at once. The overlay nav, its dim\nand a floating rail's labels fade."
       }
     ],
     "facts": {
@@ -117,12 +129,13 @@
         "Hover intent",
         "Soft edge",
         "Relayout",
+        "Snap",
         "Rollover"
       ],
       "durations": [],
       "unit": {
-        "files": 5,
-        "cases": 44
+        "files": 10,
+        "cases": 102
       },
       "scenes": 0,
       "a11y": 0,
@@ -2211,11 +2224,15 @@
   },
   "V12/PageHeader": {
     "title": "PageHeader",
-    "summary": "The top of a page: a breadcrumb, a title, a subtitle, `children`, tags, page\nactions, an action bar and tabs (`navigation`). It sticks to the top of its\nscroll container, `pageHeaderOffset` below it. Past 16px of scroll it collapses\nto one 48px row of the breadcrumb, the title, the page actions and the action\nbar, then the tabs. Back at the top it expands. `collapseHeader` holds it\ncollapsed, and `hasCollapseHeaderToggle` adds a button for it. Its layout\nfollows its own width, not the window's. Below 672px the page actions go under\nthe title, and the collapsed row has no breadcrumb. Each row is split 60/40\nbetween the title or breadcrumb and the actions from 672px up, and 75/25 below.\nPage actions given as descriptions fold as a set into a \"Page actions\" menu\nbutton when they don't fit; a node of your own stays as it is. The action bar\ngives its trailing items to an overflow menu. The title truncates on one line,\nwith its full text in a tooltip. Its controls sit one size down from the density\naround it. `frame=\"flush\"`, the default, is the quiet surface and its hairline;\n`ghost` paints the ground it sits on, with no hairline. `corners=\"rounded\"`\nrounds it in the page or in a card.",
+    "summary": "The top of a page: a breadcrumb, a title and subtitle, page actions, an action\nbar and tabs. It sticks as the page scrolls, collapses to one compact row, and\nexpands again at the top.",
     "sections": [
       {
+        "title": "Layout",
+        "text": "- Past 16px of scroll it collapses to one row: the breadcrumb, the title, the\n  page actions and the action bar, then the tabs.\n- Its layout follows its own width. Below 672px the page actions go under the\n  title, and the collapsed row has no breadcrumb.\n- At rest, before a `PageBody`, with no breadcrumb, action bar, tabs or\n  `toolbar`, a title and subtitle are 76px tall. A title alone is 56px, a title\n  with tags and no subtitle 84px, and a subtitle that wraps to two lines makes\n  it 96px. Below 672px the page actions take their own row, so a title and\n  subtitle with actions are 124px.\n- Page actions given as descriptions fold into a \"Page actions\" menu when they\n  don't fit. The action bar's trailing items go to an overflow menu. In the\n  collapsed row the two share 40% of the width (25% below 672px). With a\n  `toolbar` they have what the breadcrumb and 8rem of title leave, so they fold\n  only when there isn't room; a long title truncates first.\n- The title truncates on one line, with its full text in a tooltip.\n- `toolbar` holds the page's tools (filters, a view switch) in the actions'\n  region, before the page actions, its controls at `toolbarSize`: `sm` 32px by\n  default, or `xs` 24px, set through `KitDefaults controlSize`. A control's own\n  `size` wins, and what takes no size from `KitDefaults` keeps its own. It moves\n  as one box, never folds into a menu, and wraps where its column is too narrow.\n  An overlay declared inside it (a menu, popover or modal) gets the size too,\n  unless it sets a density of its own; declare one outside to keep its sizes.\n- With a `toolbar`, from 672px up the title takes its own width, up to its\n  share, and the actions' region the rest, so the toolbar wraps only when the\n  title leaves it too little. Below that, the actions and the toolbar sit under\n  the subtitle, in the Tab order too, the toolbar on a line of its own where\n  they don't fit together. Collapsed, the toolbar is hidden and the header is\n  one row, with the page actions in it: scroll back to the top to reach the\n  toolbar. While the keyboard's focus is in the toolbar (a text field's focus\n  counts, however it was reached), or a menu, popover or dialog opened from it\n  is open, it stays, on a row under the title, until the focus leaves it. A\n  button or switch that was only tapped or clicked doesn't hold it: the focus is\n  taken off it as the row goes."
+      },
+      {
         "title": "Motion",
-        "text": "- **Collapse and expand:** one layout transaction. The header's height leads,\n  and the breadcrumb and the tabs move from where they were to where they land,\n  on its clock. The clock is the step for the farthest travel, one step faster\n  collapsing, on standard-productive.\n- **Title swap:** the title doesn't travel. Two copies swap in place, out then\n  in. Collapsing, the large title rolls up a line and away through a soft edge,\n  then the compact one rolls up into place from a line below, landing with the\n  header. Expanding is the mirror. The breadcrumb's last slash comes and goes on\n  the same beats.\n- **Details:** the subtitle, `children` and the tags fade in place on the\n  title's beats, out collapsing and in expanding. The edge that moves with the\n  header cuts them where it ends.\n- **The jump:** every button that changes place jumps: into or out of a menu\n  button, between its rows and the collapsed row, and on a resize. Copies of the\n  leaving buttons shrink out 4px, opaque, over the first third of the clock.\n  Then the arriving ones grow in from 4px small over the rest. In a collapse or\n  expand the clock is the move's; on a resize it is fast-01. A button within 4px\n  of its old place stays put.\n- **Ghost hairline:** with `frame=\"ghost\"`, the collapsed row's hairline fades\n  in on fast-00 as the compact title lands, and out as the large one starts\n  back.\n- **Soft edge:** content scrolling under the header leaves into a soft edge at\n  its bottom, which grows over the first 16px of content under it.\n- **The room it keeps:** collapsing on the scroll, it keeps the room it gives up\n  as a margin below, moving with its height. Nothing below moves, the page's\n  height doesn't change, and a short page collapses too. A collapse from\n  `collapseHeader` or the toggle keeps no room: the content follows the header.\n- **No fade:** with `motion={{ fade: false }}`, the titles roll through a hard\n  edge, the edge over the details is hard, and the slash comes and goes on its\n  beats with no fade.\n- **Interruption:** a turn mid-move goes on from where everything is. An edge\n  the scroll crosses mid-move is answered when the move lands. A resize across\n  672px changes the layout at once.\n- **A jump's scroll:** when JumpTo's glide carries the scroll across an edge,\n  the collapse or expand is part of the jump. It runs on what is left of the\n  glide's clock, so both land together. An edge crossed as the glide lands, such\n  as the top on Back to top, lands at once, with no motion after the jump.\n- `timeScale` multiplies the clock."
+        "text": "- **Collapse and expand:** the height leads, and the breadcrumb and the tabs\n  move to their new places with it.\n- **Title swap:** the large title shrinks slightly and goes, then the compact\n  one rolls up into place; expanding runs the other way. The details fade on the\n  same beats.\n- **The jump:** a button that changes place shrinks out, then grows in where it\n  lands.\n- **Soft edge:** content scrolling under the header fades into a soft edge, or\n  meets the tabs' line.\n- **The room it keeps:** collapsing on the scroll, it keeps the room it gives\n  up, so nothing below moves. A collapse from `collapseHeader` or the toggle\n  keeps none.\n- **With JumpTo:** a jump's glide that crosses an edge carries the collapse or\n  expand, and both land together.\n- `motion={{ fade: false }}` makes every edge hard; `timeScale` multiplies the\n  clock."
       },
       {
         "title": "Reduced motion",
@@ -2231,8 +2248,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 3,
-        "cases": 25
+        "files": 9,
+        "cases": 107
       },
       "scenes": 0,
       "a11y": 0,
@@ -3040,15 +3057,23 @@
   },
   "V12/SideNav": {
     "title": "SideNav",
-    "summary": "The app's page navigation, on the selection family's look and motion. It is a\n`<nav>` of real links, not a tablist: each `SideNavLink` is an `<a href>`, or a\nrouter link through `as`, and the current page is `aria-current=\"page\"`.\n`SideNavGroup` is a collapsible group of links under a header. A group opens\nwhen you go to one of its pages and never shuts on its own. With `collapsed`,\n`defaultCollapsed` or `collapsible`, and an icon on every top-level row, the nav\nfolds to a rail of icons. In an AppShell the shell draws the fold toggle;\nelsewhere it sits at the nav's foot. `filter` pins a field at the top that\nnarrows the nav to the matching links; in a ghost nav the field is ghost too,\nand hovers as a row does. Every link and group header is a tab stop.",
+    "summary": "The app's page navigation: links in collapsible groups, which can fold to a rail\nof icons. A selector glides to the current page.",
     "sections": [
       {
+        "title": "Structure",
+        "text": "- It is a `<nav>` of real links, not a tablist. Every link and group header is a\n  tab stop.\n- `SideNavLink` is an `<a href>`, or a router link through `as`. The current\n  page has `aria-current=\"page\"`.\n- `SideNavGroup` is a collapsible group under a header. It opens when one of its\n  pages becomes current.\n- `SideNavButton` is a row that acts instead of navigating. It never takes the\n  selector. With `aria-haspopup`, it shows a chevron.\n- `filter` adds a field that narrows the nav to matching links."
+      },
+      {
+        "title": "Rail",
+        "text": "- `collapsed`, `defaultCollapsed` or `collapsible` fold the nav to icons. Every\n  top-level row needs one.\n- In the rail, a group's header opens the nav on that group. With\n  `railGroups=\"flyout\"`, it opens a menu of the group's pages.\n- With `pinnable`, the rail floats open on a pointer rest or keyboard focus. It\n  folds when both leave, or on Escape.\n- The pin docks the floating panel, which pushes the page. Unpinned from the\n  keyboard, it floats, so focus stays on the pin.\n- AppShell's `foldTo=\"float\"` sets this up.\n- `--sidenav-gutter`, set by what holds the nav, widens the rail and panel on\n  each side.\n\nDifferences from Carbon's UI shell:\n\n- The product mark and global actions sit in the nav's head, not a header bar.\n- The profile, help and assistant sit at the nav's foot.\n- The rail opens after a short pointer rest, not on contact.\n- A pin docks the panel, in place of the header's menu button."
+      },
+      {
         "title": "Motion",
-        "text": "- **Glide:** within a group, the selector glides to the new page on the kit's\n  timing by travel, its leading edge ahead. A press reaches toward the pressed\n  link; slide to another link to retarget, or off to cancel. There is no drag.\n- **Jump:** between groups, by default, the old selector shrinks 2px on every\n  side, opaque, and is gone. Then the new one comes in at the new link from 2px\n  in on every side, growing to full. The whole jump runs on fast-01: a third for\n  the out, on exit-productive, and two thirds for the in, on entrance-snap. The\n  hover on the new row shrinks with the old selector.\n- **Landing:** a clicked row keeps its hover round the selector until the\n  selector lands on it.\n- **Pass:** with `crossGroup=\"glide\"`, the selector glides between groups too.\n  It is clear over each group header it passes, soft at the edges.\n- **Group:** opening and shutting is the shared disclosure: the step for the\n  travel, a shut one step faster. The links wait 8px above and come down over\n  fast-02 once the body is half open. They hold still on the way out.\n- **Group bar:** when the group holding the current page is shut, the selector\n  leaves and a 2px bar marks the group's header. It comes in from half height,\n  opaque, on entrance-productive over fast-02. It goes back to 70% on\n  exit-productive over fast-01, fading as it ends.\n- **Arrival:** when the selector has nowhere to come from, as on a row that an\n  opening group reveals, it grows from 4px smaller, opaque, over fast-02 on\n  entrance-snap.\n- **Rail:** folding and unfolding is one motion. The width moves on\n  standard-productive, its duration from the distance, a fold one step faster.\n  The content holds still while the moving edge clips it under a soft edge.\n  Unfolding, the labels slide in from the icon gap on a clock one step longer\n  than the width's. Open groups fold on the same clock.\n- **Overlay:** with `expandOnHover`, the rail expands over the page after the\n  pointer rests on it for 250ms, and folds again when it leaves.\n- **Ghost container:** with `frame=\"ghost\"`, an open group is a container that\n  grows out of its header's hover on the group's clock. Shutting, it shrinks\n  back to the row, then fades over fast-01. With `shadow`, it casts the cast\n  shadow, lit from the pointer. The shadow fades in as the container grows and\n  out as it shrinks.\n- **Still:** with `still`, or while there is a filter query, groups open and\n  shut at once, and the selector arrives and leaves at once. A move to a new\n  page still glides.\n- **First paint:** no motion. The groups that hold the current page mount open."
+        "text": "- **Glide:** within a group, the selector glides to the new page. A press\n  reaches toward the link.\n- **Jump:** between groups, the old selector shrinks away and the new one grows\n  in. With `crossGroup=\"glide\"`, it glides instead.\n- **Group:** a group opens and shuts with the shared disclosure, and its links\n  drop in.\n- **Group bar:** a shut group holding the current page shows a bar on its\n  header.\n- **Arrival:** with nowhere to come from, the selector grows in place.\n- **Rail:** the width folds and unfolds, clipping the content. The labels slide\n  in after.\n- **Overlay:** with `expandOnHover`, the rail expands over the page after a\n  pointer rest.\n- **Float and pin:** the floating panel grows from the rail as its fill darkens.\n  Pinned, the page moves aside with it.\n- **Ghost:** with `frame=\"ghost\"`, an open group is a container grown from its\n  header's hover. With `shadow`, it casts a shadow lit from the pointer.\n- **Still:** with `still`, or during a filter query, groups and the selector\n  change at once.\n- **First paint:** no motion."
       },
       {
         "title": "Reduced motion",
-        "text": "Within a group, the selector fades in at the new page while it fades out at the\nold one, at half the duration. A jump puts the selector at the new page at once.\nA group opens or shuts at once, and its links fade in on the reduced clock. The\nbar and the ghost container change at once. The rail's width changes at once and\nits labels only fade: out before a fold, in after an unfold."
+        "text": "- Within a group, the selector crossfades. Between groups, it moves at once.\n- Groups, the bar, the ghost container and the pin change at once. A group's\n  links fade in.\n- The rail's width changes at once, and its labels fade."
       }
     ],
     "facts": {
@@ -3071,8 +3096,8 @@
         "slow-01"
       ],
       "unit": {
-        "files": 4,
-        "cases": 19
+        "files": 7,
+        "cases": 37
       },
       "scenes": 0,
       "a11y": 0,
@@ -3113,8 +3138,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 3,
-        "cases": 82
+        "files": 4,
+        "cases": 85
       },
       "scenes": 9,
       "a11y": 0,

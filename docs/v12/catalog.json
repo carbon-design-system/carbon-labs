@@ -500,6 +500,7 @@
             },
             "foldTo": {
               "enum": [
+                "float",
                 "hide",
                 "overlay",
                 "rail"
@@ -603,6 +604,13 @@
             "panel": {
               "$ref": "#/$defs/node",
               "description": "A SidePanel. The shell sets where it goes (`scope`, `slideIn`, `includeOverlay`); its `open` is the caller's."
+            },
+            "panelPush": {
+              "enum": [
+                "held",
+                "reveal"
+              ],
+              "description": "A pushing panel's room: `reveal` (default) or `held`."
             },
             "scope": {
               "enum": [
@@ -742,6 +750,10 @@
             "product": {
               "$ref": "#/$defs/node",
               "description": "A product after the name, in semibold."
+            },
+            "search": {
+              "$ref": "#/$defs/node",
+              "description": "The search action, kept in the header's own row: the first action in a"
             },
             "theme": {
               "enum": [
@@ -24020,7 +24032,7 @@
                 "rounded",
                 "square"
               ],
-              "description": "`square` (attached to the shell's edge) or `rounded`: 8px in the page, a Region's inner radius in one, `--cds-page-header-radius` in your own. Default the provi"
+              "description": "`square` (attached to the shell's edge) or `rounded`: 8px in the page, a Region's inner radius in one, `--cds-page-header-radius` in your own. The top corners o"
             },
             "disableBreadcrumbScroll": {
               "type": "boolean"
@@ -24129,6 +24141,17 @@
             },
             "title": {
               "unchecked": "string | PageHeaderTitleObject | undefined"
+            },
+            "toolbar": {
+              "$ref": "#/$defs/node",
+              "description": "The page's tools (filters, a view switch), in the actions' region before the page actions."
+            },
+            "toolbarSize": {
+              "enum": [
+                "sm",
+                "xs"
+              ],
+              "description": "The size of the controls in `toolbar`: `sm` 32px (default) or `xs` 24px. A control's own `size` wins."
             },
             "withoutBackground": {
               "type": "boolean",
@@ -27575,6 +27598,10 @@
             "aria-label"
           ],
           "props": {
+            "actions": {
+              "$ref": "#/$defs/node",
+              "description": "`pinnable`: controls past the mark (search, notifications), shown while the nav is open; the pin follows them."
+            },
             "aria-describedby": {
               "type": "string",
               "description": "Identifies the element (or elements) that describes the object."
@@ -27586,6 +27613,10 @@
             "aria-labelledby": {
               "type": "string",
               "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "bottom": {
+              "$ref": "#/$defs/node",
+              "description": "Rows held at the panel's foot, below the scrolling list: `SideNavButton`s"
             },
             "children": {
               "$ref": "#/$defs/node",
@@ -27637,6 +27668,10 @@
             "id": {
               "type": "string"
             },
+            "mark": {
+              "$ref": "#/$defs/node",
+              "description": "`pinnable`: the product's mark, at the head's start in the icon column, in every state."
+            },
             "motion": {
               "type": "object",
               "unchecked": "Partial<SelectionMotion>",
@@ -27667,6 +27702,17 @@
             },
             "onSubmit": {
               "$ref": "#/$defs/event"
+            },
+            "pinnable": {
+              "type": "boolean",
+              "description": "The rail floats open over the page, on a darker fill, while the pointer"
+            },
+            "railGroups": {
+              "enum": [
+                "expand",
+                "flyout"
+              ],
+              "description": "In the rail, what a group's header does: `expand` (default) opens the"
             },
             "shadow": {
               "anyOf": [
@@ -27712,6 +27758,53 @@
                 "tonal"
               ],
               "description": "`inverse` (default) / `tonal` / `outlined`: the kit's selector styles; `hero` the brand blue, for a nav that is the page's one emphasized control."
+            }
+          }
+        },
+        {
+          "name": "SideNavButton",
+          "required": [],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "children": {
+              "$ref": "#/$defs/node",
+              "description": "The label: in the rail, the row's name for assistive tech and its tooltip."
+            },
+            "id": {
+              "type": "string"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "renderIcon": {
+              "unchecked": "ElementType | undefined",
+              "description": "An icon before the label (a motion icon, or an avatar), 16px, in the icon column."
             }
           }
         },

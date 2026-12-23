@@ -31,7 +31,7 @@
     },
     "resolvedFrom": "figma-sync/state-colors.resolved.json",
     "resolved": 0,
-    "pending": 960
+    "pending": 954
   },
   "items": [
     {
@@ -300,6 +300,7 @@
       "title": "V12/AppShell",
       "stories": [
         "v12-appshell--try-it",
+        "v12-appshell--reference-layout",
         "v12-appshell--default",
         "v12-appshell--workspace",
         "v12-appshell--inverse-workspace",
@@ -366,7 +367,8 @@
           "values": [
             "rail",
             "overlay",
-            "hide"
+            "hide",
+            "float"
           ]
         },
         "sizeClass": {
@@ -409,14 +411,18 @@
         "overlay-nav",
         "panel-push",
         "class-edge",
-        "menu-button"
+        "menu-button",
+        "float",
+        "pin"
       ],
       "reduced": {
         "fold": "at-once",
         "overlay-nav": "shorter-clock",
         "panel-push": "at-once",
         "class-edge": "at-once",
-        "menu-button": "at-once"
+        "menu-button": "at-once",
+        "float": "shorter-clock",
+        "pin": "at-once"
       },
       "departures": [
         "explore: corners-prop",
@@ -7164,6 +7170,7 @@
       "title": "V12/PageHeader",
       "stories": [
         "v12-pageheader--default",
+        "v12-pageheader--with-toolbar",
         "v12-pageheader--with-jump-to",
         "v12-pageheader--ghost",
         "v12-pageheader--collapse-toggle",
@@ -7187,6 +7194,13 @@
             "rounded"
           ],
           "surface": true
+        },
+        "toolbarSize": {
+          "figma": "VARIANT",
+          "values": [
+            "xs",
+            "sm"
+          ]
         },
         "children": {
           "figma": "SLOT"
@@ -7214,7 +7228,8 @@
         "pageHeaderOffset",
         "scrollContainer",
         "tags",
-        "timeScale"
+        "timeScale",
+        "toolbar"
       ],
       "state": [
         "expanded",
@@ -9413,36 +9428,6 @@
         "proposal: token: surface-rule"
       ],
       "stateColors": [
-        {
-          "file": "packages/react/src/v12/components/SideNav/components/side-nav-filter.scss",
-          "selector": ".sidenav--ghost .sidenav__filter .cds-text-input__field",
-          "property": "--rollover-hover",
-          "state": "hover",
-          "spaces": [
-            "srgb"
-          ],
-          "expression": "color-mix(in srgb, currentColor 10%, transparent)",
-          "values": {
-            "white": {
-              "pending": "browser-render"
-            },
-            "g10": {
-              "pending": "browser-render"
-            },
-            "g90": {
-              "pending": "browser-render"
-            },
-            "g100": {
-              "pending": "browser-render"
-            },
-            "v12-light": {
-              "pending": "browser-render"
-            },
-            "v12-dark": {
-              "pending": "browser-render"
-            }
-          }
-        },
         {
           "file": "packages/react/src/v12/components/SideNav/components/side-nav.scss",
           "selector": ".sidenav--ghost .sidenav__group-bg",

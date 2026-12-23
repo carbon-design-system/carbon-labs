@@ -20,17 +20,17 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/AppShell/components/AppShell.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/AppShell/components/Header.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/AppShell/components/Region.tsx",
-      "text": "region-surface — A `Region` names the colour an area stands on (`surface`: page, quiet or raised, with its `outline`), and that sets the default frame of what is inside. TBD"
+      "text": "region-surface — A `Region` names the color an area stands on (`surface`: page, quiet or raised, with its `outline`), and that sets the default frame of what is inside. TBD"
     },
     {
       "kind": "explore",
@@ -929,7 +929,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/PageHeader/components/PageHeader.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     }
   ],
   "V12/Pagination": [
@@ -1129,12 +1129,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/SideNav/components/SideNav.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     },
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/SideNav/components/SideNav.tsx",
-      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD"
+      "text": "api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD"
     },
     {
       "kind": "proposal",
@@ -1149,12 +1149,12 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/SideNav/components/side-nav.scss",
-      "text": "token: hero-color — The hero tokens: brand colour for a line, a fill, a hover, an ink on a page and on a fill. replaces: `$border-interactive` / `$interactive`, `$button-primary`, `-hover`, `-active`, `$link-primary`, `$link-inverse`. TBD"
+      "text": "token: hero-color — The hero tokens: brand color for a line, a fill, a hover, an ink on a page and on a fill. replaces: `$border-interactive` / `$interactive`, `$button-primary`, `-hover`, `-active`, `$link-primary`, `$link-inverse`. TBD"
     },
     {
       "kind": "explore",
       "file": "packages/react/src/v12/components/SideNav/components/side-nav.scss",
-      "text": "cast-shadow — An opt-in shadow drawn in layers whose colour is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD"
+      "text": "cast-shadow — An opt-in shadow drawn in layers whose color is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD"
     }
   ],
   "V12/SidePanel": [

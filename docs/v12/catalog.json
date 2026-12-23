@@ -1107,6 +1107,13 @@
               "unchecked": "readonly ChartSeries[]",
               "description": "One area per series, over time: x is a time in ms. A series is measured"
             },
+            "seriesColors": {
+              "enum": [
+                "category",
+                "neutral"
+              ],
+              "description": "What tells the series apart. Default `neutral`, so color is for status."
+            },
             "size": {
               "enum": [
                 "lg",
@@ -12484,6 +12491,13 @@
               "type": "array",
               "unchecked": "readonly ChartSeries[]",
               "description": "One area per series, over time: x is a time in ms. A series is measured"
+            },
+            "seriesColors": {
+              "enum": [
+                "category",
+                "neutral"
+              ],
+              "description": "What tells the series apart. Default `neutral`, so color is for status."
             },
             "size": {
               "enum": [

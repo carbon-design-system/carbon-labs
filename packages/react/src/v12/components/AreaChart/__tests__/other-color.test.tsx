@@ -23,6 +23,8 @@ import {
 import { getInstanceByDom } from 'echarts/core';
 import type { ChartSeries } from '@carbon-labs/react-charts';
 import {
+  PALETTE_NEUTRALS,
+  paletteColor,
   paletteOther,
   paletteSeriesByMark,
   chartKeyColor,
@@ -167,6 +169,27 @@ describe.each(['light', 'dark'] as const)(
       expect(tipKey(neutral, tip)).toBe(paletteOther(tip));
       expect(keyOf('Other (3)')).toContain(neutral);
       expect(keyOf('Region B')).not.toContain(neutral);
+    });
+
+    it('keys two gray lines in the tooltip theme’s neutrals', () => {
+      render(
+        <div className={`cds--v12-${theme}`}>
+          <div data-motion-level="none">
+            <AreaChart
+              {...propsOf()}
+              series={more(area.sizes.sm.data.series, 2)}
+            />
+          </div>
+        </div>
+      );
+      act(() => screen.getAllByRole('option')[0].focus());
+      const strokes = [
+        ...document.querySelectorAll('.cds-chart-hover__key line'),
+      ].map((l) => tipKey(l.getAttribute('stroke'), tip));
+      const small = PALETTE_NEUTRALS[tip].small;
+      expect(strokes).toEqual(
+        [small[0], small[small.length - 1]].map(paletteColor)
+      );
     });
   }
 );

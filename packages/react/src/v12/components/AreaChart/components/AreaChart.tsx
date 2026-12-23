@@ -32,7 +32,7 @@ import { cx } from '@carbon-labs/react-util';
 import { AreaPlot } from './AreaPlot';
 import type { MarkHoverHandler } from './hover';
 import { dataStep } from './axis';
-import { areaModel, clampRange, plottedSeries } from './model';
+import { areaModel, clampRange, inLook, plottedSeries } from './model';
 import { RangeBrush } from './RangeBrush';
 import { useSameData } from './shared/stable';
 import { labelInset } from './option';
@@ -51,8 +51,10 @@ import './area-chart.scss';
  *   range      `range` holds the span in view; without it the chart holds
  *              its own from `defaultRange`; `rangeSelector` (off by default)
  *              adds the strip that changes it and calls `onRangeChange`
- *   fill       `wash` (default): each line over a wash of its hue;
+ *   fill       `wash` (default): each line over a wash of its color;
  *              `none`: the lines alone (`LineChart` is this)
+ *   color      `seriesColors`: neutral shades for one or two series (default),
+ *              or the palette's hues
  *   legend     `chips` (default with more than one series): a chip per
  *              series shows or hides it, and pointing at one dims the rest;
  *              `none` leaves it out
@@ -94,6 +96,7 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
       format,
       legend: legendMode,
       fill,
+      seriesColors,
       otherValue,
       labels,
       label,
@@ -139,9 +142,17 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
       onFrame: () => paint.current(),
     });
     const [theme, setTheme] = useState<ChartTheme>('light');
+    // A v11 theme: the series keep their hues.
+    const [classic, setClassic] = useState(false);
     const items = keyed
       ? series.map((s, i) => {
-          const ink = seriesInk(theme, series.length, i, !!s.grouped);
+          const ink = seriesInk(
+            theme,
+            series.length,
+            i,
+            !!s.grouped,
+            classic || seriesColors === 'category'
+          );
           return {
             id: s.id,
             label: s.label,
@@ -154,7 +165,14 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
 
     // The model, built once for the plot and the range selector: a new one
     // only when the data or the hidden series change.
-    const data = useSameData({ series, now, regions, domain, ticks });
+    const data = useSameData({
+      series,
+      now,
+      regions,
+      domain,
+      ticks,
+      seriesColors,
+    });
     const hiddenKey = keyed ? [...legend.hidden].sort().join('\n') : '';
     const model = useMemo(
       () => areaModel(data, keyed ? legend.hidden : undefined),
@@ -191,7 +209,7 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
             <div className="cds-area-chart__below">
               {brush ? (
                 <RangeBrush
-                  model={model}
+                  model={inLook(model, classic)}
                   view={view}
                   onChange={changeRange}
                   theme={theme}
@@ -220,7 +238,10 @@ export const AreaChartStory = forwardRef<HTMLDivElement, AreaChartStoryProps>(
           inset={inset}
           fill={fill}
           legend={keyed ? legend : undefined}
-          onTheme={setTheme}
+          onTheme={(next, v11) => {
+            setTheme(next);
+            setClassic(v11);
+          }}
           onMarkHover={onMarkHover}
           onLegendFrame={(repaint) => {
             paint.current = repaint;

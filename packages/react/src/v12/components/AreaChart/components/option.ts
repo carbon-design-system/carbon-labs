@@ -45,7 +45,7 @@ import {
   type AreaLine,
   type AreaModel,
 } from './model';
-import { PROJECTED_ALPHA, WASH_ALPHA, seriesInk } from './text';
+import { PROJECTED_ALPHA, WASH_ALPHA, neutralLines, seriesInk } from './text';
 import type { AreaFill } from './types';
 import {
   dotCascade,
@@ -445,6 +445,22 @@ export function areaOption(
           : null;
       })
       .filter(Boolean);
+    // Under gray fills a gray band is faint, so its two ends are ruled.
+    const ends = neutralLines(model)
+      ? bands.flatMap((band) => {
+          const { x, y, width, height } = band!.shape;
+          return [x, x + width].map((at) => ({
+            type: 'line',
+            shape: { x1: crisp(at), y1: y, x2: crisp(at), y2: y + height },
+            style: {
+              stroke: roleColor(skin, CHART_DESIGN.color.rule),
+              lineWidth: 1,
+            },
+            transition: ['shape'],
+            updateAnimation: travel,
+          }));
+        })
+      : [];
     const lines = [model.domain[0], ...model.ticks].map((v) => {
       const y = crisp(s.y(v));
       return {
@@ -455,7 +471,7 @@ export function areaOption(
         updateAnimation: travel,
       };
     });
-    return { type: 'group', children: [...bands, ...lines] };
+    return { type: 'group', children: [...bands, ...lines, ...ends] };
   };
 
   /**
@@ -532,7 +548,13 @@ export function areaOption(
       return null;
     }
     const s = scaleOf(api);
-    const ink = seriesInk(theme, count, line.index, !!line.grouped);
+    const ink = seriesInk(
+      theme,
+      count,
+      line.index,
+      !!line.grouped,
+      model.category
+    );
     const rest = toPx(line.measured, s);
     const right = s.box.x + s.box.w;
     const top = lineTop(rest, s.box.x, Math.min(s.xNow, right), s.box.y);
@@ -553,7 +575,13 @@ export function areaOption(
       return null;
     }
     const s = scaleOf(api);
-    const ink = seriesInk(theme, count, line.index, !!line.grouped);
+    const ink = seriesInk(
+      theme,
+      count,
+      line.index,
+      !!line.grouped,
+      model.category
+    );
     const rest = toPx(line.measured, s);
     const rise = riseAt(plan, s.box, entranceAt(), places[params.dataIndex]);
     const edge = edgeOf(params.dataIndex, line, s, rise);
@@ -610,7 +638,13 @@ export function areaOption(
       return null;
     }
     const s = scaleOf(api);
-    const ink = seriesInk(theme, count, line.index, !!line.grouped);
+    const ink = seriesInk(
+      theme,
+      count,
+      line.index,
+      !!line.grouped,
+      model.category
+    );
     const rest = toPx(line.projected, s);
     const t = entranceAt();
     const place = places[params.dataIndex];

@@ -15,10 +15,14 @@ states) are `ChartCard`'s; the data props draw the plot.
 - **Data:** `series` holds the points, x a time in ms; `now` is the last
   measured time. Between two points the value is read on the line that joins
   them.
-- **Measured:** a line over a wash of its hue that fades toward the baseline.
-- **Projected:** a dotted line in the series' own color over a solid of its hue
-  at a low alpha, down to the baseline. Where projected areas overlap, the fills
-  show through each other, so many series stay apart.
+- **Color:** one or two series are neutral by default, so color is left for
+  status. Three series or more take the palette's hues, so their lines stay
+  apart where they cross. `seriesColors="category"` asks for the hues. A v11
+  theme (white, g10, g90, g100) keeps the hues for any count.
+- **Measured:** a line over a wash of its color that fades toward the baseline.
+- **Projected:** a dotted line in the series' own color over a solid of it at a
+  low alpha, down to the baseline. Where projected areas overlap, the fills show
+  through each other, so many series stay apart.
 - **Fill:** `fill="none"` draws the lines alone: no wash under the measured line
   and no solid under the projected one. The entrance, the projection's dots, the
   legend and the hover are as they are with the wash; its keys are lines. The

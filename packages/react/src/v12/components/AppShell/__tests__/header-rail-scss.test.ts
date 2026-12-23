@@ -96,6 +96,28 @@ describe('the header in the nav column', () => {
     expect(settled).toContain('var(--cds-motion-reduce-allow-spatial, 1)');
   });
 
+  it('keeps the frame’s mat to 8px of the nav column, right to left too', () => {
+    const at = (dir: string) =>
+      rule(
+        `.cds-app-shell--page[data-main-frame=inset]>.cds-app-shell__body>.cds-app-shell__main-col[data-beside-nav]${dir}::before`
+      );
+    // Top, right, bottom, left: the narrow reach is on the nav's side.
+    expect(at('')).toContain(
+      'inset(calc(-1 * 1rem) calc(-1 * 1rem) calc(-1 * 1rem) calc(-1 * 0.5rem))'
+    );
+    expect(at(':dir(rtl)')).toContain(
+      'inset(calc(-1 * 1rem) calc(-1 * 0.5rem) calc(-1 * 1rem) calc(-1 * 1rem))'
+    );
+  });
+
+  it('stops the words short of the mat while the column folds', () => {
+    expect(
+      rule(`${railed} .cds-app-header--in-nav .cds-app-header__home`)
+    ).toContain(
+      'padding-inline-end:max(0px,0.5rem - var(--cds-nav-line-start))'
+    );
+  });
+
   it('puts the search out of reach on a rail, and out of the logo’s way', () => {
     const search = rule(
       `${railed} .cds-app-header--in-nav>.cds-app-header__search`

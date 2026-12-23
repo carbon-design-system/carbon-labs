@@ -513,6 +513,10 @@ $_fold-toggle: $spacing-09;
   .cds-app-header--in-nav .cds-app-header__home {
     /* A circle on the icon line at rest; wider only while the column is. */
     max-inline-size: calc(100% - var(--cds-nav-line-start));
+    /* The circle reaches nearer the edge than the home link does off a rail,
+       and this holds as the column folds: the words still stop short of an
+       inset frame's mat. */
+    padding-inline-end: max(0px, #{$spacing-03} - var(--cds-nav-line-start));
     /* The 20px logo at the center of the circle. */
     padding-inline-start: calc(#{$_fold-toggle} / 2 - 10px);
   }
@@ -1086,6 +1090,19 @@ $_fold-toggle: $spacing-09;
       inset(
         calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
           calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+      )
+    );
+  }
+
+  /* Right to left the nav is at the other side, so the narrow reach is too. */
+  &[data-main-frame='inset']
+    > .cds-app-shell__body
+    > .cds-app-shell__main-col[data-beside-nav]:dir(rtl)::before {
+    clip-path: var(
+      --cds-app-shell-mat-clip,
+      inset(
+        calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+          calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
       )
     );
   }

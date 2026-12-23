@@ -187,6 +187,7 @@ export const StatusCard = forwardRef<HTMLDivElement, StatusCardProps>(
           'cds-status-card',
           parts.length === 0 && 'cds-status-card--plain',
           !status && 'cds-status-card--stamp',
+          status?.kind === 'danger' && 'cds-status-card--danger',
           className
         )}
         style={

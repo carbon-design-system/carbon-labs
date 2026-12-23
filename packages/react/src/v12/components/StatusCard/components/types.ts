@@ -36,6 +36,9 @@ export interface StatusCardFreshness {
   actionLabel?: string;
 }
 
+/** Which way a threshold is passed: past a limit (`above`) or under a floor (`below`). */
+export type StatusCardThresholdSide = 'above' | 'below';
+
 /** The value against a target and a threshold, on one track. */
 export interface StatusCardMeter {
   value: number;
@@ -45,8 +48,14 @@ export interface StatusCardMeter {
   max?: number;
   /** An objective: passing it is not an alarm. */
   target?: ChartReference;
-  /** A boundary: passing it changes the status. The track past it is the warning band. */
+  /** A boundary: passing it changes the status. The track past it is the warning band: after it for a limit, before it for a floor. */
   threshold?: ChartReference;
+  /**
+   * Which way the threshold is passed: `above` (a limit) or `below` (a floor).
+   * Set, the value past the threshold draws in the warning color; unset, the
+   * band is after the threshold and the bar stays in the ink.
+   */
+  thresholdSide?: StatusCardThresholdSide;
   /** The meter's name. Default the card's title. */
   label?: string;
 }
@@ -60,6 +69,10 @@ export interface StatusCardReadings {
   max?: number;
   /** Readings due and not received, after the last one: a dashed outline at the held value. */
   overdue?: number;
+  /** A boundary on the readings' scale: a reading past it draws in the warning color. */
+  threshold?: number;
+  /** Which way the threshold is passed. Default `above`. */
+  thresholdSide?: StatusCardThresholdSide;
   /** The caption under the first slot. */
   startLabel?: string;
   /** The caption under the last slot. */

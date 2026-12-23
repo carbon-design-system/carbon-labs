@@ -80,7 +80,7 @@ export function FreshnessPill({
     return attachRollover(zone, {
       selector: '.cds-status-card__pill--control',
       timeScale,
-      level,
+      level: () => level(zone),
     });
   }, [control, timeScale, level]);
 

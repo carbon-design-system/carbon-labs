@@ -23,7 +23,11 @@ import type { StatusCardReadings } from './types';
  * either direction. The slots are kept, so a new reading never moves the
  * others.
  *
- *   received  a solid bar from the floor, in the measured ink
+ *   received  a solid bar from the floor, in the measured ink; past the
+ *             readings' threshold (`threshold`, `thresholdSide`), in the
+ *             warning color
+ *   threshold a dashed line across the strip at the boundary's height, so
+ *             color is never the only signal
  *   overdue   a reading due and not received: a dashed outline at the last
  *             value's height. The value holds; the gap reads as a gap, not
  *             as zero
@@ -49,6 +53,10 @@ export function readingsText(
   format: ChartFormat = {}
 ): string {
   const { values, overdue = 0 } = readings;
+  const pastCount =
+    readings.threshold == null
+      ? 0
+      : values.filter((v) => isPast(readings, v)).length;
   if (values.length === 0) {
     return overdue > 0 ? `No readings; ${overdue} overdue` : 'No readings';
   }
@@ -58,7 +66,16 @@ export function readingsText(
     format.locale
   );
   const count = values.length === 1 ? '1 reading' : `${values.length} readings`;
-  return `${count}, the last ${last}${overdue > 0 ? `; ${overdue} overdue` : ''}`;
+  return `${count}, the last ${last}${pastCount > 0 ? `; ${pastCount} past the threshold` : ''}${overdue > 0 ? `; ${overdue} overdue` : ''}`;
+}
+
+/** Whether a reading is past the readings' threshold, on its side. */
+function isPast(readings: StatusCardReadings, v: number): boolean {
+  const { threshold } = readings;
+  if (threshold == null) {
+    return false;
+  }
+  return readings.thresholdSide === 'below' ? v < threshold : v > threshold;
 }
 
 /** The recent readings as bars in kept slots. */
@@ -69,7 +86,8 @@ export function ReceiptStrip({
   readings: StatusCardReadings;
   format?: ChartFormat;
 }) {
-  const { values, overdue = 0, startLabel, endLabel } = readings;
+  const { values, overdue = 0, startLabel, endLabel, threshold } = readings;
+  const past = (v: number) => threshold != null && isPast(readings, v);
   const slots = Math.max(readings.slots ?? 0, values.length + overdue);
   const max = readings.max ?? Math.max(0, ...values);
   const slotsRef = useRef<HTMLDivElement>(null);
@@ -174,10 +192,18 @@ export function ReceiptStrip({
             />
             <div
               className="cds-status-card__strip-bar"
+              data-past={i < values.length && past(values[i]) ? '' : undefined}
               style={{ blockSize: `${h * 100}%` }}
             />
           </div>
         ))}
+        {/* The boundary, drawn: a bar past it shows so by its height too. */}
+        {threshold != null && threshold >= 0 && threshold <= max && max > 0 ? (
+          <span
+            className="cds-status-card__strip-threshold"
+            style={{ insetBlockEnd: `${frac(threshold) * 100}%` }}
+          />
+        ) : null}
       </div>
       {startLabel != null || endLabel != null ? (
         <div className="cds-status-card__strip-axis" aria-hidden="true">

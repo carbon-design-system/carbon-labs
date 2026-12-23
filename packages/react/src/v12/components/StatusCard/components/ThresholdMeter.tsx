@@ -7,7 +7,7 @@
 
 /** @jsxRuntime automatic */
 
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { formatChartNumber, type ChartFormat } from '@carbon-labs/react-charts';
 import { play, travelMs, useStatusMotion } from './motion';
 import type { StatusCardMeter } from './types';
@@ -20,6 +20,8 @@ import type { StatusCardMeter } from './types';
  *   target     an objective: a line in the text's ink, its label before it
  *   threshold  a boundary: a line in the warning color with its edge, its
  *              label under it; the track past it is the warning band, dashed
+ *              (past a limit, the track after it; under a floor, the track
+ *              before it). A value past it draws in the warning color
  *   a11y       `role="meter"` with its value, start and end; its value text
  *              names the target and the threshold
  *   motion     a new value moves the bar from the width on screen, on the
@@ -60,6 +62,11 @@ export function ThresholdMeter({
   name: string;
 }) {
   const { value, min = 0, max = 100, target, threshold } = meter;
+  const floor = meter.thresholdSide === 'below';
+  const past =
+    threshold != null &&
+    meter.thresholdSide != null &&
+    (floor ? value < threshold.value : value > threshold.value);
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
@@ -107,6 +114,8 @@ export function ThresholdMeter({
   }, [at, motionAt]);
 
   const x = (v: number) => `${frac(v) * 100}%`;
+  // A mark's place on the track, 0 to 1, for the label beside it (status-card.scss).
+  const at01 = (v: number) => ({ '--_at': frac(v) }) as CSSProperties;
   return (
     <div
       className="cds-status-card__meter"
@@ -123,25 +132,44 @@ export function ThresholdMeter({
         {target ? (
           <span
             className="cds-status-card__meter-label cds-status-card__meter-label--target"
-            style={{ insetInlineEnd: `calc(100% - ${x(target.value)})` }}>
+            style={{
+              insetInlineEnd: `calc(100% - ${x(target.value)})`,
+              ...at01(target.value),
+            }}>
             {target.label}
           </span>
         ) : null}
         {threshold ? (
           <span
             className="cds-status-card__meter-label cds-status-card__meter-label--threshold"
-            style={{ insetInlineStart: x(threshold.value) }}>
+            style={{
+              insetInlineStart: x(threshold.value),
+              ...at01(threshold.value),
+            }}>
             {threshold.label}
           </span>
         ) : null}
         <div
           className="cds-status-card__meter-line"
-          style={{ inlineSize: threshold ? x(threshold.value) : '100%' }}
+          style={
+            !threshold
+              ? { inlineSize: '100%' }
+              : floor
+                ? { insetInlineStart: x(threshold.value), insetInlineEnd: 0 }
+                : { inlineSize: x(threshold.value) }
+          }
         />
         {threshold ? (
           <div
             className="cds-status-card__meter-band"
-            style={{ insetInlineStart: x(threshold.value) }}
+            style={
+              floor
+                ? {
+                    insetInlineStart: 0,
+                    insetInlineEnd: `calc(100% - ${x(threshold.value)})`,
+                  }
+                : { insetInlineStart: x(threshold.value) }
+            }
           />
         ) : null}
         <div
@@ -151,6 +179,7 @@ export function ThresholdMeter({
         <div
           ref={barRef}
           className="cds-status-card__meter-bar"
+          data-past={past ? '' : undefined}
           style={{ inlineSize: x(value) }}
         />
         {target ? (

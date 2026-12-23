@@ -55,3 +55,36 @@ describe('the card’s focus colors', () => {
     expect(JSON.stringify(css)).not.toContain('--cds-focus');
   });
 });
+
+// Past the threshold is the warning (or danger) color; in forced colors that
+// color is gone, so a past bar is drawn in Highlight with an outline.
+describe('a bar past its threshold, in forced colors', () => {
+  const forced = (selector: string) => {
+    const decl: Record<string, string> = {};
+    for (const b of css) {
+      if (b.query === FORCED && b.selector.split(', ').includes(selector)) {
+        Object.assign(decl, b.decl);
+      }
+    }
+    return decl;
+  };
+
+  it.each([
+    '.cds-status-card__strip-bar[data-past]',
+    '.cds-status-card__meter-bar[data-past]',
+  ])('%s is Highlight inside a CanvasText outline', (selector) => {
+    const decl = forced(selector);
+    expect(decl.background).toBe('Highlight');
+    expect(decl.outline).toBe('2px solid CanvasText');
+    expect(decl['outline-offset']).toBe('-2px');
+  });
+
+  it('stays Highlight on a danger card', () => {
+    for (const bar of ['strip-bar', 'meter-bar']) {
+      const decl = forced(
+        `.cds-status-card--danger .cds-status-card__${bar}[data-past]`
+      );
+      expect(decl.background).toBe('Highlight');
+    }
+  });
+});

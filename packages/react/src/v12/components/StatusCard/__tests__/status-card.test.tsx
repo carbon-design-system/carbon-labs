@@ -8,6 +8,8 @@
 // @vitest-environment jsdom
 
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   act,
   cleanup,
@@ -163,6 +165,118 @@ describe('StatusCard: roles and names', () => {
     expect(
       screen.getByRole('meter', { name: 'Errors against the limit' })
     ).toBeTruthy();
+  });
+
+  it('draws a value past a floor, and readings under it, in the warning color', () => {
+    const { container } = render(
+      <StatusCard
+        {...GOOD}
+        meter={{
+          value: 85,
+          threshold: { value: 90, label: 'Floor' },
+          thresholdSide: 'below',
+        }}
+        readings={{
+          values: [100, 95, 85, 90],
+          threshold: 90,
+          thresholdSide: 'below',
+        }}
+      />
+    );
+    const past = [
+      ...container.querySelectorAll('.cds-status-card__strip-bar'),
+    ].map((b) => b.hasAttribute('data-past'));
+    expect(past).toEqual([false, false, true, false]);
+    const bar = container.querySelector(
+      '.cds-status-card__meter-bar:not(.cds-status-card__meter-bar--ghost)'
+    )!;
+    expect(bar.hasAttribute('data-past')).toBe(true);
+    // Under a floor, the warning band is the track before it.
+    const band = container.querySelector<HTMLElement>(
+      '.cds-status-card__meter-band'
+    )!;
+    expect(band.style.insetInlineStart).toBe('0');
+    expect(band.style.insetInlineEnd).toBe('calc(100% - 90%)');
+  });
+
+  it('draws the threshold on the strip, so color is not the only cue', () => {
+    const { container } = render(
+      <StatusCard {...GOOD} readings={{ values: [40, 100], threshold: 75 }} />
+    );
+    const lines = [
+      ...container.querySelectorAll<HTMLElement>(
+        '.cds-status-card__strip-threshold'
+      ),
+    ];
+    expect(lines).toHaveLength(1);
+    expect(lines[0].style.insetBlockEnd).toBe('75%');
+  });
+
+  it("keeps a limit's band after it, and a value at it in the ink", () => {
+    const { container } = render(
+      <StatusCard
+        {...GOOD}
+        meter={{ value: 85, threshold: { value: 85, label: 'Limit' } }}
+      />
+    );
+    const band = container.querySelector<HTMLElement>(
+      '.cds-status-card__meter-band'
+    )!;
+    expect(band.style.insetInlineStart).toBe('85%');
+    expect(
+      container.querySelector('.cds-status-card__meter-bar[data-past]')
+    ).toBeNull();
+  });
+
+  it('keeps a meter past its limit in the ink unless a side is set', () => {
+    const { container } = render(
+      <StatusCard
+        {...GOOD}
+        meter={{ value: 95, threshold: { value: 90, label: 'Limit' } }}
+      />
+    );
+    expect(
+      container.querySelector('.cds-status-card__meter-bar[data-past]')
+    ).toBeNull();
+  });
+
+  it('colors a meter past its limit once a side is set', () => {
+    const { container } = render(
+      <StatusCard
+        {...GOOD}
+        meter={{
+          value: 95,
+          threshold: { value: 90, label: 'Limit' },
+          thresholdSide: 'above',
+        }}
+      />
+    );
+    expect(
+      container.querySelector('.cds-status-card__meter-bar[data-past]')
+    ).not.toBeNull();
+  });
+
+  it("marks a danger card so a past bar takes the card's danger color", () => {
+    const { container } = render(
+      <StatusCard
+        {...GOOD}
+        status={{ kind: 'danger', label: 'Critical' }}
+        meter={{
+          value: 95,
+          threshold: { value: 90, label: 'Limit' },
+          thresholdSide: 'above',
+        }}
+      />
+    );
+    const card = container.querySelector('.cds-status-card')!;
+    expect(card.classList.contains('cds-status-card--danger')).toBe(true);
+    const scss = readFileSync(
+      resolve(__dirname, '../components/status-card.scss'),
+      'utf8'
+    );
+    expect(scss).toMatch(
+      /\.cds-status-card--danger\s*\{[^}]*\[data-past\][\s\S]*?background: var\(--cds-status-card-danger\)/
+    );
   });
 
   it('summarizes the strip as text', () => {
@@ -539,6 +653,15 @@ describe('StatusCard: its words and clocks', () => {
       'No readings; 2 overdue'
     );
     expect(readingsText({ values: [4] }, format)).toBe('1 reading, the last 4');
+    expect(readingsText({ values: [4, 9, 12], threshold: 8 }, format)).toBe(
+      '3 readings, the last 12; 2 past the threshold'
+    );
+    expect(
+      readingsText(
+        { values: [4, 9, 12], threshold: 8, thresholdSide: 'below' },
+        format
+      )
+    ).toBe('3 readings, the last 12; 1 past the threshold');
     expect(freshnessText({ state: 'paused' })).toBe('Paused');
     expect(freshnessText({ state: 'live', label: 'Streaming' })).toBe(
       'Streaming'

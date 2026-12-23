@@ -26,10 +26,29 @@ loads no chart runtime.
   as a gap, not as zero.
 - **Meter:** the value on a track against a target and a threshold. A target is
   an objective; passing it is not an alarm. A threshold is a boundary; the track
-  past it is the warning band.
+  past it is the warning band: after it for a limit, before it for a floor.
 - **Forecast:** where the value is heading. With `forecast.points`, the forecast
   plot; without, a row under the status line: the projection's standing as a
   mark, a label, and when it gets there.
+
+### Past the threshold
+
+Coloring what is past a threshold is opt-in; without it the bars stay in the
+card's ink.
+
+- **Meter:** set `meter.thresholdSide`, `above` for a limit or `below` for a
+  floor, and a value past `meter.threshold` draws in the warning color. The
+  threshold's line and label say where the boundary is, and the meter's text
+  names it.
+- **Readings:** set `readings.threshold` on the readings' scale, and
+  `readings.thresholdSide` (default `above`), and each reading past it draws in
+  the warning color. A dashed line across the strip marks the threshold in a v12
+  theme, and the strip's text adds the count, as in "12 readings, the last 71.8;
+  2 past the threshold", so the color is never the only signal.
+- **On a danger card:** with `status.kind` `danger` the card carries
+  `cds-status-card--danger`, and what is past the threshold takes the card's
+  danger color, like its status mark. In forced colors a past bar is drawn in
+  `Highlight` with an outline.
 
 <Canvas of={StatusCardStories.Stale} />
 

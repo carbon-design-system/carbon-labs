@@ -683,6 +683,159 @@ const toggle = [
   },
 ];
 
+/** Wheel steps small enough to pass through the collapse edge a few px at a time. */
+const SLOW_DOWN = Array(30).fill(4);
+const SLOW_UP = Array(36).fill(-4);
+
+/**
+ * A page header scrolled slowly through its collapse and back: the scroll
+ * never turns back, the header changes once each way, and the rows below move
+ * with the scroll only.
+ */
+const headerScroll = (id, host, variant, scroller) => ({
+  id: `page-header/${id}`,
+  component: 'PageHeader',
+  host,
+  args: { subject: 'page-header', variant },
+  themes: ['v12-light', 'v12-dark'],
+  ...(scroller ? { scroller } : {}),
+  track: {
+    collapsed: '.cds-page-header--collapsed',
+    row: '[data-scene-row]',
+    ...(scroller ? { sc: scroller } : {}),
+  },
+  actions: ['down', 'up'].map((name) => ({
+    do: 'wheel',
+    name,
+    ...(scroller ? { over: 'sc' } : {}),
+    steps: name === 'down' ? SLOW_DOWN : SLOW_UP,
+    every: 40,
+  })),
+  checks: [
+    ['scrollOneWay', { during: ['down'], sign: 1 }],
+    ['scrollOneWay', { during: ['up'], sign: -1 }],
+    ['flips', { el: 'collapsed', during: ['down', 'up'] }],
+    ['continuous', { el: 'row', edge: 'top', maxStep: 0, withScroll: true }],
+    ['noLongFrames', { maxMs: 120 }],
+  ],
+});
+
+/**
+ * Scrolled well past its header, something above what's in view changes
+ * height, or the page narrows: the row the person is on holds its place.
+ * With `refit`, the header also crosses its compact width each way.
+ */
+const headerPlace = (
+  id,
+  host,
+  args,
+  { scroller, y, actions, refit, known }
+) => ({
+  id: `page-header/${id}`,
+  component: 'PageHeader',
+  host,
+  args: { subject: 'page-header', ...args },
+  themes: ['v12-light', 'v12-dark'],
+  ...(scroller ? { scroller } : {}),
+  ...(known ? { known } : {}),
+  setup: [{ do: 'scrollTo', ...(scroller ? { scroller } : {}), y }],
+  track: {
+    row: { sel: '[data-scene-row]', nth: 20 },
+    ...(refit
+      ? { compact: '.cds-page-header[data-size-class="compact"]' }
+      : {}),
+  },
+  actions: actions.map(([name, open]) => ({
+    do: 'set',
+    name,
+    state: { open },
+  })),
+  checks: [
+    ['holdsPlace', { el: 'row' }],
+    ...(refit
+      ? [['flips', { el: 'compact', during: actions.map(([name]) => name) }]]
+      : []),
+  ],
+});
+
+const GROW = [
+  ['grow', true],
+  ['shrink', false],
+];
+const CLOSE_OPEN = [
+  ['close', false],
+  ['open', true],
+];
+const SC = '.cds-scroller__viewport';
+
+const pageHeader = [
+  headerScroll('scroll-window', 'page-scroll', ''),
+  headerScroll('scroll-scroller', 'in-scroller', '', SC),
+  headerScroll('short-window', 'page-scroll', 'short'),
+  headerScroll('short-scroller', 'in-scroller', 'short', SC),
+  // Just past the edge, the toggle expands and collapses it: the content
+  // follows the header, and the scroll stays where it is.
+  {
+    id: 'page-header/toggle-while-scrolled',
+    component: 'PageHeader',
+    host: 'page-scroll',
+    args: { subject: 'page-header' },
+    themes: ['v12-light', 'v12-dark'],
+    setup: [{ do: 'scrollTo', y: 40 }],
+    track: {
+      collapsed: '.cds-page-header--collapsed',
+      header: '.cds-page-header',
+    },
+    actions: ['expand', 'collapse', 'again'].map((name) => ({
+      do: 'click',
+      name,
+      target: '.cds-page-header__grid [data-ph-item="toggle"]',
+    })),
+    checks: [
+      ['scrollOneWay', { during: ['expand', 'collapse', 'again'], sign: 0 }],
+      ['flips', { el: 'collapsed', during: ['expand', 'collapse', 'again'] }],
+    ],
+  },
+  headerPlace(
+    'place-window',
+    'page-scroll',
+    { variant: 'above' },
+    { y: 900, actions: GROW }
+  ),
+  headerPlace(
+    'place-scroller',
+    'in-scroller',
+    { variant: 'above' },
+    { scroller: SC, y: 900, actions: GROW }
+  ),
+  // A column beside the page closes: the page widens, its cards restack above
+  // the view and the header refits.
+  headerPlace(
+    'place-aside',
+    'page-scroll',
+    { variant: 'aside', open: true },
+    { y: 3600, actions: CLOSE_OPEN, refit: true }
+  ),
+  // The same, with the header's height changing as it refits.
+  headerPlace(
+    'place-aside-toolbar',
+    'page-scroll',
+    { variant: 'aside-toolbar', open: true },
+    { y: 3600, actions: CLOSE_OPEN, refit: true }
+  ),
+  headerPlace(
+    'place-shell-panel',
+    'inset-shell',
+    { variant: 'panel', open: true },
+    {
+      y: 1900,
+      actions: CLOSE_OPEN,
+      known:
+        'the shell’s side panel moves the page’s margin, and a margin change above what is in view turns the browser’s scroll anchoring off',
+    }
+  ),
+];
+
 /** Every scenario. */
 export const SCENARIOS = [
   ...contextualBar,
@@ -695,6 +848,7 @@ export const SCENARIOS = [
   ...toasts,
   ...dataTable,
   ...toggle,
+  ...pageHeader,
 ];
 
 /**

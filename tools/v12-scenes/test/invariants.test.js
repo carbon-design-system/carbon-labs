@@ -18,6 +18,9 @@ import {
   outlierShare,
   physicalEdge,
   reducedPath,
+  scrollOneWay,
+  flips,
+  holdsPlace,
   settleFrame,
   staysInside,
   still,
@@ -522,6 +525,53 @@ describe('reducedPath, paired with the full run', () => {
     expect(reducedPath(r, { el: 'panel' })).toEqual([]);
     r.fullClocks = { open: 200 };
     expect(reducedPath(r, { el: 'panel' })).toHaveLength(1);
+  });
+});
+
+describe('scrollOneWay', () => {
+  const scrolls = (ys) => {
+    const run = runOf(ys.map(() => ({})));
+    ys.forEach((y, i) => {
+      run.samples[i].scroll = { x: 0, y };
+    });
+    run.marks = [{ name: 'down', frame: 0 }];
+    return run;
+  };
+
+  it('fails a scroll that turns back, or moves when it must not', () => {
+    const o = { during: ['down'], sign: 1 };
+    expect(scrollOneWay(scrolls([0, 4, 4, 8]), o)).toEqual([]);
+    expect(scrollOneWay(scrolls([0, 20, 8, 24]), o)).toHaveLength(1);
+    expect(
+      scrollOneWay(scrolls([40, 40, 0]), { during: ['down'], sign: 0 })
+    ).toHaveLength(1);
+  });
+});
+
+describe('flips', () => {
+  it('counts each coming and going in an action', () => {
+    const there = box(0, 0, 10, 10);
+    const run = runOf([null, there, there].map((a) => ({ a })));
+    run.marks = [{ name: 'down', frame: 0 }];
+    expect(flips(run, { el: 'a', during: ['down'] })).toEqual([]);
+    const loop = runOf([null, there, null, there].map((a) => ({ a })));
+    loop.marks = run.marks;
+    expect(flips(loop, { el: 'a', during: ['down'] })[0].detail).toContain(
+      '3 times'
+    );
+  });
+});
+
+describe('holdsPlace', () => {
+  it('fails a drift that adds up, frame to frame within tolerance', () => {
+    const run = runOf([0, 0.8, 1.6].map((y) => ({ a: box(0, y, 10, 10) })));
+    expect(holdsPlace(run, { el: 'a' })).toHaveLength(1);
+    expect(holdsPlace(run, { el: 'a', tol: 2 })).toEqual([]);
+  });
+
+  it('fails a box that leaves the page', () => {
+    const run = runOf([{ a: box(0, 0, 10, 10) }, { a: null }]);
+    expect(holdsPlace(run, { el: 'a' })[0].detail).toBe('a left the page');
   });
 });
 

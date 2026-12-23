@@ -49,6 +49,7 @@ import {
   TrashCan,
 } from '@carbon-labs/react-motion-icons';
 import { ToastStack, useToasts } from '@carbon-labs/react-notification';
+import { PageHeader } from '@carbon-labs/react-page-header';
 import { Popover, PopoverContent } from '@carbon-labs/react-popover';
 import { SidePanel } from '@carbon-labs/react-side-panel';
 import type {
@@ -82,6 +83,7 @@ export const SUBJECTS = [
   'toasts',
   'data-table',
   'toggle',
+  'page-header',
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
@@ -96,7 +98,14 @@ export interface SceneArgs {
   placement: string;
   /** Where the subject's trigger sits on its row: `start` or `end`. */
   at: 'start' | 'end';
-  /** A table's kind: `select` (its contextual bar) or `expand` (expandable rows). */
+  /**
+   * A table's kind: `select` (its contextual bar) or `expand` (expandable rows).
+   * A page header's page: `short` (it barely scrolls), `above` (a block above
+   * the rows that the scene grows), `panel` (cards that restack as a shell's
+   * side panel opens and closes), `aside` (the same cards, as a column beside
+   * the page closes and opens) or `aside-toolbar` (with a toolbar, whose row
+   * the header gives up or takes as it refits); anything else, a long list.
+   */
   variant: string;
   /** Open from the first frame. */
   open: boolean;
@@ -448,6 +457,126 @@ function SceneTable({ variant }: { variant: string }) {
   );
 }
 
+const CRUMBS = [
+  { key: 'projects', href: '#projects', label: 'Projects' },
+  { key: 'atlas', href: '#atlas', label: 'Atlas' },
+];
+const ACTIONS = [
+  { key: 'deploy', label: 'Deploy' },
+  { key: 'duplicate', label: 'Duplicate', variant: 'outlined' as const },
+  { key: 'archive', label: 'Archive', variant: 'outlined' as const },
+];
+const BAR = [
+  { key: 'share', renderIcon: Share, iconDescription: 'Share' },
+  { key: 'download', renderIcon: Download, iconDescription: 'Download' },
+  { key: 'edit', renderIcon: Edit, iconDescription: 'Edit' },
+];
+const box: CSSProperties = {
+  boxSizing: 'border-box',
+  border: '1px solid var(--cds-border-subtle-01, #e0e0e0)',
+};
+
+/** How far a `short` page scrolls, px. */
+const SHORT_SCROLL = 40;
+
+/** A filler that leaves the page only just scrolling, as it is at first. */
+function ShortPage() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    const viewport = el.closest('.cds-scroller__viewport');
+    const view = viewport ?? document.documentElement;
+    const top = viewport ? viewport.getBoundingClientRect().top : 0;
+    // The host's padding below the page (Scenes.stories.tsx).
+    const after = viewport ? 16 : 32;
+    const room =
+      view.clientHeight - (el.getBoundingClientRect().top - top) - after;
+    el.style.blockSize = `${room + SHORT_SCROLL}px`;
+  }, []);
+  return <div ref={ref} data-scene-row="" style={box} />;
+}
+
+/** A page header over its page, which the scroll collapses it on. */
+function ScenePageHeader({
+  state,
+  variant,
+}: {
+  state: SceneState;
+  variant: string;
+}) {
+  const aside = variant.startsWith('aside');
+  const cards = aside || variant === 'panel';
+  const page = (
+    <>
+      <PageHeader
+        title="Orders service"
+        breadcrumbs={CRUMBS}
+        subtitle="What it runs, who owns it and what changed last."
+        pageActions={ACTIONS}
+        actionBarItems={BAR}
+        toolbar={
+          variant === 'aside-toolbar' ? (
+            <Button frame="ghost">Last 30 days</Button>
+          ) : undefined
+        }
+        hasCollapseHeaderToggle
+      />
+      {/* Its own block: no margin in it collapses with the header's. */}
+      <div style={{ display: 'flow-root' }}>
+        {variant === 'short' ? (
+          <ShortPage />
+        ) : (
+          <>
+            {variant === 'above' && (
+              <div
+                style={{ ...box, blockSize: state.open ? 360 : 120 }}
+                data-scene-above=""
+              />
+            )}
+            {cards && (
+              <div
+                style={{
+                  display: 'grid',
+                  gap: 16,
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                }}>
+                {Array.from({ length: 24 }, (_, i) => (
+                  <div key={i} style={{ ...box, blockSize: 96 }} />
+                ))}
+              </div>
+            )}
+            {/* Rows of one size: no width re-wraps them, so only what is above moves them. */}
+            {Array.from({ length: 60 }, (_, i) => (
+              <div
+                key={i}
+                style={{
+                  ...box,
+                  blockSize: 40,
+                  marginBlockStart: 8,
+                  maxInlineSize: '20rem',
+                  paddingInline: 8,
+                }}
+                data-scene-row="">
+                Order {i + 1}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </>
+  );
+  if (!aside) {
+    return page;
+  }
+  // A panel of the page's own: the column beside it takes the room it leaves.
+  return (
+    <div style={{ display: 'flex' }}>
+      <div style={{ flex: 1, minInlineSize: 0 }}>{page}</div>
+      {state.open && <div style={{ ...box, flex: 'none', inlineSize: 300 }} />}
+    </div>
+  );
+}
+
 /**
  * A subject's parts for its host.
  *
@@ -585,6 +714,24 @@ export function partsOf(
           />
         ),
       };
+    case 'page-header': {
+      const lead = <ScenePageHeader state={state} variant={args.variant} />;
+      return {
+        content: false,
+        lead,
+        panel:
+          shell && args.variant === 'panel' ? (
+            <SidePanel
+              open={state.open}
+              title="Filter results"
+              size={(state.size || 'md') as SidePanelSize}
+              onRequestClose={close}
+              closeIconDescription="Close">
+              <Body />
+            </SidePanel>
+          ) : undefined,
+      };
+    }
     default:
       return { content: true, lead: null };
   }

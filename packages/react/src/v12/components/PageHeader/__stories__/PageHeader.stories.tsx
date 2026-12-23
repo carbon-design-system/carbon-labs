@@ -22,6 +22,7 @@ import {
   Settings,
   Share,
 } from '@carbon-labs/react-motion-icons';
+import { Scroller } from '@carbon-labs/react-scroller';
 import { PageHeader, PAGE_HEADER_FRAMES } from '../index';
 import type {
   PageHeaderActionBarItem,
@@ -88,8 +89,6 @@ const controls = {
 const text = { margin: 0, maxInlineSize: '40rem' };
 /** The scroll container the header sticks to and collapses with. */
 const scroller = {
-  position: 'relative' as const,
-  overflowY: 'auto' as const,
   boxSizing: 'border-box' as const,
   blockSize: 520,
   border: '1px solid var(--cds-border-subtle-01, #c6c6c6)',
@@ -100,7 +99,7 @@ const card = {
   border: '1px solid var(--cds-border-subtle-01, #e0e0e0)',
   borderRadius: 8,
 };
-const tabList = { display: 'flex', gap: 0, overflowX: 'auto' as const };
+const tabList = { display: 'flex', gap: 0 };
 const tab = {
   padding: '12px 16px',
   border: 0,
@@ -153,19 +152,21 @@ function StoryTabs({
   onSelect: (tab: string) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Sections" style={tabList}>
-      {TABS.map((t) => (
-        <button
-          key={t}
-          type="button"
-          role="tab"
-          aria-selected={t === selected}
-          style={t === selected ? tabSelected : tab}
-          onClick={() => onSelect(t)}>
-          {t}
-        </button>
-      ))}
-    </div>
+    <Scroller axis="x" focusable={false}>
+      <div role="tablist" aria-label="Sections" style={tabList}>
+        {TABS.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={t === selected}
+            style={t === selected ? tabSelected : tab}
+            onClick={() => onSelect(t)}>
+            {t}
+          </button>
+        ))}
+      </div>
+    </Scroller>
   );
 }
 
@@ -197,12 +198,12 @@ function ScrollingPage({
 }) {
   const [section, setSection] = useState(TABS[0] ?? '');
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <div style={{ ...scroller, inlineSize: width }}>
+    <Scroller axis="x">
+      <Scroller style={{ ...scroller, inlineSize: width }}>
         {header(<StoryTabs selected={section} onSelect={setSection} />)}
         <PageBody section={section} />
-      </div>
-    </div>
+      </Scroller>
+    </Scroller>
   );
 }
 
@@ -235,7 +236,7 @@ export const WithJumpTo = {
     const box = useRef<HTMLDivElement>(null);
     return (
       <div style={{ position: 'relative' }}>
-        <div ref={box} style={scroller}>
+        <Scroller viewportRef={box} style={scroller}>
           <PageHeader
             title="Quarterly review"
             subtitle="Results and notes for the current quarter."
@@ -245,7 +246,7 @@ export const WithJumpTo = {
           />
           <PageBody section="Summary" />
           <PageBody section="Results" />
-        </div>
+        </Scroller>
         <JumpTo container={box} preset="top" />
       </div>
     );

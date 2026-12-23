@@ -23,6 +23,7 @@ import {
   ToolbarButton,
   ToolbarDivider,
 } from '@carbon-labs/react-toolbar';
+import { Scroller } from '@carbon-labs/react-scroller';
 import { Search } from '@carbon-labs/react-search';
 import { Select, SelectItem } from '@carbon-labs/react-select';
 import { TextInput } from '@carbon-labs/react-text-input';
@@ -114,11 +115,9 @@ const controls = {
   alignItems: 'center',
 };
 const text = { margin: 0, maxInlineSize: '40rem' };
-/** A scrolling list with no global header above it: the dock sticks at its top. */
+/** A list in the kit's Scroller, with no global header above it: the dock sticks at its top. */
 const scroller = {
   ['--cds-contextual-bar-top' as string]: '0px',
-  position: 'relative' as const,
-  overflowY: 'auto' as const,
   blockSize: 360,
   border: '1px solid var(--cds-border-subtle-01, #c6c6c6)',
 };
@@ -289,7 +288,7 @@ export const Default = {
     const inToolbar = args.placement === 'toolbar';
     return (
       <div style={stage}>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ToolbarFields>{inToolbar ? bar : null}</ToolbarFields>
           {inToolbar ? null : bar}
           <Rows
@@ -297,7 +296,7 @@ export const Default = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },
@@ -313,7 +312,7 @@ export const Inline = {
           Scroll down, then select a row: the bar grows from the edge nearer the
           press.
         </p>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ContextualBar label="Selection" open={selected.size > 0}>
             <SelectionActions count={selected.size} onClear={clear} />
           </ContextualBar>
@@ -322,7 +321,7 @@ export const Inline = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },
@@ -334,7 +333,7 @@ export const Overlay = {
     const { selected, toggle, clear } = useSelection();
     return (
       <div style={stage}>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ContextualBar
             label="Selection"
             placement="overlay"
@@ -346,7 +345,7 @@ export const Overlay = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },
@@ -358,7 +357,7 @@ export const Toolbar = {
     const { selected, toggle, clear } = useSelection();
     return (
       <div style={stage}>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ToolbarFields>
             <ContextualBar
               label="Selection"
@@ -372,7 +371,7 @@ export const Toolbar = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },

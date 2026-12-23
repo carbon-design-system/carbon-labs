@@ -1,0 +1,165 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// @vitest-environment jsdom
+/** @jsxRuntime automatic */
+
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../../../vitest.setup';
+import { setReducedMotion } from '../../../vitest.dom';
+import { SideNav, SideNavButton, SideNavLink } from '../components/SideNav';
+
+/** A rail needs an icon on every top-level row. */
+const Icon = () => <svg aria-hidden="true" />;
+
+setReducedMotion(true);
+
+function pinnable(filter?: { onEscape: () => void }) {
+  const { container, rerender } = render(nav(filter));
+  const nav0 = container.querySelector<HTMLElement>('nav')!;
+  const pin = () => screen.getByRole('button', { name: /navigation/ });
+  const float = () => {
+    fireEvent.pointerEnter(nav0, { pointerType: 'mouse' });
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+  };
+  return {
+    nav: nav0,
+    pin,
+    float,
+    setFilter: (f?: { onEscape: () => void }) => rerender(nav(f)),
+  };
+}
+
+function nav(filter?: { onEscape: () => void }) {
+  return (
+    <SideNav
+      aria-label="Main"
+      pinnable
+      defaultCollapsed
+      filter={filter && { labelText: 'Search pages', ...filter }}
+      mark={<a href="#home">Home</a>}
+      actions={<button type="button">Search</button>}
+      bottom={
+        <>
+          <SideNavButton renderIcon={Icon}>Help</SideNavButton>
+          <SideNavButton
+            renderIcon={Icon}
+            aria-haspopup="menu"
+            aria-expanded={false}>
+            Profile
+          </SideNavButton>
+        </>
+      }>
+      <SideNavLink href="#a" current renderIcon={Icon}>
+        Overview
+      </SideNavLink>
+      <SideNavLink href="#b" renderIcon={Icon}>
+        Projects
+      </SideNavLink>
+    </SideNav>
+  );
+}
+
+describe('SideNav pinnable', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is a rail with its mark, its bottom group and no toggle at its foot', () => {
+    const { nav } = pinnable();
+    expect(nav.hasAttribute('data-pinnable')).toBe(true);
+    expect(nav.hasAttribute('data-floating')).toBe(false);
+    expect(nav.querySelector('.sidenav__mark a')).not.toBeNull();
+    expect(
+      nav.querySelectorAll('.sidenav__bottom .sidenav__button')
+    ).toHaveLength(2);
+    expect(nav.querySelector('.sidenav__foot > .sidenav__toggle')).toBeNull();
+    // The actions and the pin are out of reach in the rail.
+    expect(nav.querySelector('.sidenav__actions')!.hasAttribute('inert')).toBe(
+      true
+    );
+  });
+
+  it('floats open after the pointer rests on it, and Escape folds it', () => {
+    const { nav, float } = pinnable();
+    float();
+    expect(nav.hasAttribute('data-floating')).toBe(true);
+    expect(nav.querySelector('.sidenav__actions')!.hasAttribute('inert')).toBe(
+      false
+    );
+    const row = screen.getByRole('link', { name: 'Projects' });
+    fireEvent.keyDown(row, { key: 'Escape' });
+    expect(nav.hasAttribute('data-floating')).toBe(false);
+  });
+
+  it('pins open and folds back from the pointer', () => {
+    const { nav, pin, float } = pinnable();
+    float();
+    expect(pin().getAttribute('aria-label')).toBe('Pin navigation');
+    fireEvent.click(pin(), { detail: 1 });
+    expect(nav.hasAttribute('data-floating')).toBe(false);
+    expect(pin().getAttribute('aria-expanded')).toBe('true');
+    expect(pin().getAttribute('aria-label')).toBe('Collapse navigation');
+    fireEvent.click(pin(), { detail: 1 });
+    expect(pin().getAttribute('aria-expanded')).toBe('false');
+    expect(nav.hasAttribute('data-floating')).toBe(false);
+  });
+
+  it('unpinned from a key, floats on with focus kept on the pin', () => {
+    const { nav, pin, float } = pinnable();
+    float();
+    fireEvent.click(pin(), { detail: 0 });
+    expect(pin().getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(pin(), { detail: 0 });
+    expect(pin().getAttribute('aria-expanded')).toBe('false');
+    expect(nav.hasAttribute('data-floating')).toBe(true);
+  });
+
+  it('unpinned from the pointer, focus on the pin goes to the current row', () => {
+    const { pin, float } = pinnable();
+    float();
+    fireEvent.click(pin(), { detail: 1 });
+    pin().focus();
+    fireEvent.click(pin(), { detail: 1 });
+    expect(document.activeElement).toBe(
+      screen.getByRole('link', { name: 'Overview' })
+    );
+  });
+
+  it("Escape in the filter is the filter's: the panel stays open", () => {
+    const onEscape = vi.fn();
+    const { nav, float } = pinnable({ onEscape });
+    float();
+    const field = screen.getByRole('searchbox', { name: 'Search pages' });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(onEscape).toHaveBeenCalledTimes(1);
+    expect(nav.hasAttribute('data-floating')).toBe(true);
+  });
+
+  it('the filter coming and going keeps every row (focus on one stays)', () => {
+    const { setFilter } = pinnable();
+    const row = screen.getByRole('link', { name: 'Projects' });
+    setFilter({ onEscape: () => {} });
+    expect(screen.getByRole('link', { name: 'Projects' })).toBe(row);
+    setFilter(undefined);
+    expect(screen.getByRole('link', { name: 'Projects' })).toBe(row);
+  });
+
+  it('a bottom row with a popup shows a chevron and never takes the selector', () => {
+    const { nav } = pinnable();
+    const profile = screen.getByRole('button', { name: 'Profile' });
+    expect(profile.querySelector('.sidenav__chevron')).not.toBeNull();
+    expect(profile.hasAttribute('data-selected')).toBe(false);
+    expect(nav.querySelector('[aria-current="page"]')).not.toBeNull();
+  });
+});

@@ -9,6 +9,7 @@ export {
   SideNav,
   SideNavLink,
   SideNavGroup,
+  SideNavButton,
   SIDE_NAV_MOTION,
 } from './components/SideNav';
 export {
@@ -21,6 +22,7 @@ export type {
   SideNavProps,
   SideNavLinkProps,
   SideNavGroupProps,
+  SideNavButtonProps,
   SideNavMotion,
   SideNavSize,
   SideNavVariant,

@@ -8,7 +8,6 @@
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
-@use '@carbon-labs/v12-styles/scss/rollover' as *;
 
 /* SideNav's filter (`filter`, filter.tsx): the field is the top of the nav's
  * panel, the track's first child, and it sticks to the top of whatever
@@ -26,7 +25,7 @@
  *
  * It sticks at the top of the scroller's content box, below its padding. A
  * scroller with padding sets it as `--sidenav-filter-band` (default 0): the
- * band above the field, painted the page's colour (`--sel-ghost-page`, else
+ * band above the field, painted the page's color (`--sel-ghost-page`, else
  * `$background`), so the rows don't show through it as they scroll up. */
 
 .sidenav__filter {
@@ -66,7 +65,6 @@
 
 .sidenav--container .sidenav__filter {
   padding: $spacing-03 $spacing-03 0;
-  box-shadow: inset -1px 0 0 var(--sidenav-rule);
 }
 
 .sidenav--ghost .sidenav__filter {
@@ -77,25 +75,9 @@
   --cds-field-fill: #{theme.$field};
 }
 
-/* A ghost nav's field is ghost (no fill or hairline at rest) and hovers as
-   its rows do: the rows' rollover (`.sel__item`'s, selection-kit.scss), its
-   matched-lightness tint solved off the page as theirs is (SideNav.tsx), on
-   their corner, with no hover hairline. Focused, the focus edge shows and the
-   tint goes, so what's typed reads on the page. */
-.sidenav--ghost .sidenav__filter .cds-text-input__field {
-  @include rollover($press-inset: 0px);
-  --rollover-hover: color-mix(in srgb, currentColor 10%, transparent);
-}
-
-.sidenav--ghost
-  .sidenav__filter
-  .cds-text-input__field:not([data-focus]):hover::after {
-  --tf-edge: transparent;
-}
-
-.sidenav--ghost .sidenav__filter .cds-text-input__field[data-focus]::before {
-  --cds-motion-rollover-hover: 0;
-}
+/* A ghost nav's field is Search's ghost frame (filter.tsx passes the nav's
+   frame): no fill or hairline at rest, and it hovers as the rows do, by the
+   rollover's tint off the page with no hover hairline (Search's own). */
 
 /* The field's corner is the rows' inner corner (the track's less its inset),
    not Search's own 8px; full and square are Search's own. */

@@ -250,7 +250,7 @@ function Page({
 /**
  * The nav in a full-height frame. Choose a page: within a group the selector
  * glides; to another group it jumps. Fold it to a rail with the button or the
- * toggle at its foot; in the rail a group opens a flyout.
+ * toggle at its foot; in the rail a group opens the nav, that group open.
  */
 export const Default = {
   args: {
@@ -385,7 +385,7 @@ export const CrossGroup = {
   },
 };
 
-/** The rail: icons only, each row's label in a tooltip. A group opens a flyout menu of its pages. With `expandOnHover`, resting the pointer on the rail expands it over the page. */
+/** The rail: icons only, each row's label in a tooltip. A group opens the nav with that group open (`railGroups="flyout"`: a menu of its pages). With `expandOnHover`, resting the pointer on the rail expands it over the page. */
 export const Rail = {
   render: function RailStory() {
     const [current, setCurrent] = useState('billing');

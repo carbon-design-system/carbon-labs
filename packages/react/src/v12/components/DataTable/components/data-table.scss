@@ -812,6 +812,29 @@ $_out: var(--cds-motion-duration-fast-01)
   align-items: center;
 }
 
+/* v11's danger kinds keep their red on the bar's buttons (batch.tsx):
+   `danger` filled, as v11 fills it; the outline and ghost kinds in the label
+   and icon, toned on hover and press. */
+.cds-icon-btn.cds-toolbar__ctl.cds-data-table__batch-action--danger:not(
+    .cds-icon-btn--disabled
+  ) {
+  --rollover-rest: var(--cds-button-danger-primary, #da1e28);
+  --rollover-hover: var(--cds-button-danger-hover, #b81921);
+
+  color: var(--cds-text-on-color, #ffffff);
+
+  /* The ring inside its edge, a rim of the fill round it. */
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+.cds-icon-btn.cds-toolbar__ctl.cds-data-table__batch-action--danger-ink:not(
+    .cds-icon-btn--disabled
+  ) {
+  @include rollover-tone(var(--cds-button-danger-secondary, #da1e28));
+}
+
 /* A danger action's description (batch.tsx): read out, never seen. */
 .cds-data-table__assistive {
   @include visually-hidden;

@@ -894,7 +894,7 @@
     "sections": [
       {
         "title": "Parts",
-        "text": "- **Scrolling:** `Table` sits in the kit's Scroller. Cells kept on one line may\n  wrap before the table scrolls.\n- **Selection:** `TableSelectRow` and `TableSelectAll` use the kit's Checkbox.\n  Select-all is checked when every selectable row in view is selected, and mixed\n  when some are.\n- **Sorting and expanding:** a sortable `TableHeader` draws one motion icon for\n  its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.\n- **Batch actions:** `TableBatchActions` is the kit's ContextualBar, laid over\n  the toolbar row while rows are selected. Its `TableBatchAction`s are ghost\n  toolbar buttons before Cancel. In an `xs` table, two short actions such as\n  Start and Stop fit beside the count when the table is at least 350px wide; in\n  a narrower one use the default row size.\n- **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is\n  a table whose body loads."
+        "text": "- **Scrolling:** `Table` sits in the kit's Scroller. Cells kept on one line may\n  wrap before the table scrolls.\n- **Selection:** `TableSelectRow` and `TableSelectAll` use the kit's Checkbox.\n  Select-all is checked when every selectable row in view is selected, and mixed\n  when some are.\n- **Sorting and expanding:** a sortable `TableHeader` draws one motion icon for\n  its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.\n- **Batch actions:** `TableBatchActions` is the kit's ContextualBar, laid over\n  the toolbar row while rows are selected. Its `TableBatchAction`s are ghost\n  toolbar buttons before Cancel. In an `xs` table, two short actions such as\n  Start and Stop fit beside the count when the table is at least 350px wide; in\n  a narrower one use the default row size.\n- **Batch action props:** a `TableBatchAction` with a danger `kind` is red.\n  `size`, the other `kind`s and Button's tooltip props are accepted and have no\n  effect: the bar's toolbar sets each button's size and tooltip.\n- **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is\n  a table whose body loads."
       },
       {
         "title": "Motion",
@@ -918,8 +918,8 @@
         "fast-02"
       ],
       "unit": {
-        "files": 5,
-        "cases": 47
+        "files": 6,
+        "cases": 50
       },
       "scenes": 1,
       "a11y": 0,

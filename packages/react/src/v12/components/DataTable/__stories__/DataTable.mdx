@@ -22,6 +22,9 @@ selected and expanded, and a wide table scrolls in place.
   toolbar buttons before Cancel. In an `xs` table, two short actions such as
   Start and Stop fit beside the count when the table is at least 350px wide; in
   a narrower one use the default row size.
+- **Batch action props:** a `TableBatchAction` with a danger `kind` is red.
+  `size`, the other `kind`s and Button's tooltip props are accepted and have no
+  effect: the bar's toolbar sets each button's size and tooltip.
 - **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is
   a table whose body loads.
 

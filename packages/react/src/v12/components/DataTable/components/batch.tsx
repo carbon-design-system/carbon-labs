@@ -237,7 +237,14 @@ export const TableBatchActions = forwardRef<
 });
 TableBatchActions.displayName = 'TableBatchActions';
 
-/** v11's props: its own, and any button attribute or handler for the element. */
+/**
+ * v11's props: its own, and any button attribute or handler for the element.
+ * A danger `kind` keeps its red. `size`, the other `kind`s and Button's tooltip
+ * props (`autoAlign`, `closeOnActivation`, `defaultOpen`, `enterDelayMs`,
+ * `leaveDelayMs`, `tooltipAlignment`, `tooltipDropShadow`,
+ * `tooltipHighContrast`, `tooltipPosition`) are accepted and have no effect:
+ * the bar's toolbar sets each button's size and tooltip.
+ */
 export interface TableBatchActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The action's text: its label beside the icon (v11's), and its name. */
   children?: ReactNode;
@@ -263,6 +270,14 @@ export interface TableBatchActionProps extends ButtonHTMLAttributes<HTMLButtonEl
 
 /** The `kind`s v11's Button reads a `dangerDescription` out for. */
 const DANGER_KINDS = ['danger', 'danger--tertiary', 'danger--ghost'];
+
+/** The class that keeps a danger `kind` red on the bar (data-table.scss). */
+const DANGER_CLASSES: Record<string, string> = {
+  danger: 'cds-data-table__batch-action--danger',
+  'danger--primary': 'cds-data-table__batch-action--danger',
+  'danger--tertiary': 'cds-data-table__batch-action--danger-ink',
+  'danger--ghost': 'cds-data-table__batch-action--danger-ink',
+};
 
 /**
  * v11's Button props for its look and its tooltip. The bar's toolbar sets both,
@@ -346,6 +361,10 @@ export const TableBatchAction = forwardRef<
   return (
     <ToolbarButton
       {...rest}
+      className={
+        [rest.className, DANGER_CLASSES[kind]].filter(Boolean).join(' ') ||
+        undefined
+      }
       aria-pressed={pressed}
       {...(danger && !link ? { 'aria-describedby': dangerId } : null)}
       assistiveContent={

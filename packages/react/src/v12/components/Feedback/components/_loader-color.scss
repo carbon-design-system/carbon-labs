@@ -8,11 +8,11 @@
 @use '@carbon/react/scss/colors' as c;
 @use '@carbon-labs/v12-styles/scss/brand';
 
-/* The loaders' colours: one system for the Spinner, the ProgressRing and the
+/* The loaders' colors: one system for the Spinner, the ProgressRing and the
    ProgressBar, matching the progress bar's values: a colorable version and
    a neutral one.
 
-     neutral   the arc or fill in the host's colour (`$icon-primary`
+     neutral   the arc or fill in the host's color (`$icon-primary`
                standalone)
      hero      the arc or fill in `--cds-hero-loader`: the kit's brand
                (styles/_brand.scss), IBM blue unless a brand zone says
@@ -47,7 +47,7 @@
 .cds--white,
 [data-carbon-theme='v12-light'],
 .cds--v12-light {
-  // @carbon-explore loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand colour only when asked, so waiting never competes with the action. TBD
+  // @carbon-explore loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand color only when asked, so waiting never competes with the action. TBD
   --cds-loader-neutral-base: #{c.$gray-20-hover};
   --cds-loader-neutral-glint: #{c.$white};
 }

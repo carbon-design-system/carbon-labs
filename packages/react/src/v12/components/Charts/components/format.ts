@@ -15,23 +15,64 @@ import type {
   ChartNumberFormat,
 } from './types';
 
+/** What a value that isn't a finite number is written as. */
+export const NO_VALUE = '\u2013';
+
+// An `Intl` formatter costs far more to make than to use, and a plot writes
+// hundreds of numbers a paint, so each one is made once per locale and
+// options. The options are the key by value: a caller's object is often new
+// every render.
+const FORMATTERS_MAX = 64;
+const X_DEFAULT: Intl.DateTimeFormatOptions = {
+  hour: 'numeric',
+  minute: '2-digit',
+};
+const numberFormatters = new Map<string, Intl.NumberFormat>();
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatterFor<T, O>(
+  cache: Map<string, T>,
+  make: (locale: string | undefined, options: O | undefined) => T,
+  locale: string | undefined,
+  options: O | undefined
+): T {
+  const key = `${locale ?? ''}|${options === undefined ? '' : JSON.stringify(options)}`;
+  let found = cache.get(key);
+  if (!found) {
+    if (cache.size >= FORMATTERS_MAX) {
+      cache.clear();
+    }
+    found = make(locale, options);
+    cache.set(key, found);
+  }
+  return found;
+}
+
 /**
  * A number in a format.
  *
  * @param value The number.
  * @param format The format: `Intl.NumberFormat` options or a function.
  * @param locale The locale.
- * @returns The text.
+ * @returns The text; an en dash for a value that isn't a finite number.
  */
 export function formatChartNumber(
   value: number,
   format?: ChartNumberFormat,
   locale?: string
 ): string {
+  if (!Number.isFinite(value)) {
+    return NO_VALUE;
+  }
   if (typeof format === 'function') {
     return format(value);
   }
-  return new Intl.NumberFormat(locale, format).format(value);
+  return formatterFor(
+    numberFormatters,
+    (l, o) => new Intl.NumberFormat(l, o),
+    locale,
+    format
+  ).format(value);
 }
 
 /**
@@ -40,15 +81,21 @@ export function formatChartNumber(
  *
  * @param x The position.
  * @param format The chart's format.
- * @returns The text.
+ * @returns The text; an en dash for a position that isn't a finite number
+ *   (a time of NaN would throw).
  */
 export function formatChartX(x: number, format: ChartFormat = {}): string {
+  if (!Number.isFinite(x)) {
+    return NO_VALUE;
+  }
   if (typeof format.x === 'function') {
     return format.x(x);
   }
-  return new Intl.DateTimeFormat(
+  return formatterFor(
+    timeFormatters,
+    (l, o) => new Intl.DateTimeFormat(l, o),
     format.locale,
-    format.x ?? { hour: 'numeric', minute: '2-digit' }
+    format.x ?? X_DEFAULT
   ).format(x);
 }
 
@@ -79,12 +126,19 @@ export function formatMetric(
  *
  * @param delta The change.
  * @param locale The locale.
- * @returns The text, with its unit.
+ * @returns The text, with its unit; an en dash for a change that isn't a
+ *   finite number.
  */
 export function formatDelta(delta: ChartDelta, locale?: string): string {
-  const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-    Math.abs(delta.value)
-  );
+  if (!Number.isFinite(delta.value)) {
+    return NO_VALUE;
+  }
+  const n = formatterFor(
+    numberFormatters,
+    (l, o) => new Intl.NumberFormat(l, o),
+    locale,
+    { maximumFractionDigits: 1 }
+  ).format(Math.abs(delta.value));
   if (!delta.unit) {
     return n;
   }

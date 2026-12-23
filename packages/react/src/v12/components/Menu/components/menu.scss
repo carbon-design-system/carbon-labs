@@ -12,6 +12,7 @@
 @use '@carbon-labs/v12-styles/scss/surface';
 @use '@carbon-labs/v12-styles/scss/corners';
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
+@use '@carbon-labs/v12-styles/scss/ink';
 
 /* Menu — what the selection kit doesn't already draw.
  *
@@ -35,6 +36,9 @@ $ease: var(--cds-motion-easing-standard-productive);
 /* ── the surface ─────────────────────────────────────────────────────── */
 
 .cds-menu {
+  /* The frame's hairline, drawn inside its box. */
+  --cds-menu-hairline: 1px;
+
   /* Placed by the component (client px, whole device px). */
   position: fixed;
   z-index: 9000;
@@ -69,7 +73,7 @@ $ease: var(--cds-motion-easing-standard-productive);
   border-radius: corners.$in;
   background: var(--cds-surface, #{theme.$layer});
   // @carbon-explore floating-hairline — A floating surface (a menu, a popover, a modal, a panel) stands on its fill and a 1px hairline, with no cast shadow unless one is asked for. TBD
-  box-shadow: inset 0 0 0 1px
+  box-shadow: inset 0 0 0 var(--cds-menu-hairline)
     var(--cds-surface-divider, #{theme.$border-subtle-01});
   inset: 0;
 }
@@ -90,6 +94,14 @@ $ease: var(--cds-motion-easing-standard-productive);
   border-radius: calc(var(--cds-menu-h) / 2);
 }
 
+/* Text-to-icon gaps are measured ink to ink: each glyph's ink inset (its
+   share of the box, v12-styles' _ink.scss) comes off the gap between the
+   boxes. `--cds-menu-icon` is the rows' icon size, 20px at lg and 16px
+   otherwise (`iconSizeFor`, the field's `--tf-icon`). */
+.cds-menu {
+  --cds-menu-icon: 16px;
+}
+
 .cds-menu--xs {
   --cds-menu-h: 24px;
 }
@@ -104,6 +116,7 @@ $ease: var(--cds-motion-easing-standard-productive);
 
 .cds-menu--lg {
   --cds-menu-h: 48px;
+  --cds-menu-icon: 20px;
 }
 
 /* ── the list: a vertical highlight track ────────────────────────────── */
@@ -127,7 +140,11 @@ $ease: var(--cds-motion-easing-standard-productive);
      inside. The first ink is whatever leads the
      row (the check or radio column, the icon, the label); the last, the
      shortcut, the trailing check or the submenu chevron. */
-  --cds-menu-pad: calc(var(--sel-field-pad) - var(--sel-inset));
+  --cds-menu-pad: calc(var(--sel-field-pad) - var(--cds-menu-edge));
+  /* How far the rows sit in from the frame's edge: the track's inset, plus the
+     hairline when the frame has one, so the marker's gap to the hairline is
+     the track's inset, the same as its gap to a divider or the next row. */
+  --cds-menu-edge: var(--sel-inset);
 
   display: flex;
   background: none;
@@ -135,19 +152,19 @@ $ease: var(--cds-motion-easing-standard-productive);
   outline: none;
 }
 
+/* An outlined menu (the default): the rows clear the hairline as well. Their
+   corners stay concentric with the frame's inner edge. */
+.cds-menu:not(.cds-menu--no-outline) .cds-menu__list.sel {
+  --cds-menu-edge: calc(var(--sel-inset) + var(--cds-menu-hairline));
+  --sel-radius: #{corners.inner(var(--sel-track-radius), var(--cds-menu-edge))};
+
+  padding: var(--cds-menu-edge);
+}
+
 /* A pill menu: the pill rule, half the control's height from the frame
    (12 · 16 · 20 · 24px), the frame's own curve. */
 .cds-menu--full .cds-menu__list.sel {
-  --cds-menu-pad: calc(var(--sel-h) / 2 - var(--sel-inset));
-}
-
-/* A pill listbox (opened from a pill field): the rows' first ink tracks the
-   field's value — both sit half the field's height from the edge. The field's
-   pill inset is --tf-h / 2 (no track-inset subtraction); since the field and
-   its listbox share the same size, --sel-h = --tf-h here, so the inset is
-   simply --sel-h / 2. */
-.cds-menu--full.cds-listbox .cds-menu__list.sel {
-  --cds-menu-pad: calc(var(--sel-h) / 2);
+  --cds-menu-pad: calc(var(--sel-h) / 2 - var(--cds-menu-edge));
 }
 
 .cds-menu .cds-menu__list.sel--inverse {
@@ -218,7 +235,7 @@ $ease: var(--cds-motion-easing-standard-productive);
 
 /* The hit area bridges the gaps between rows and the track's inset. */
 .cds-menu .cds-menu__list.sel .sel__item::after {
-  inset: calc(-0.5 * var(--sel-gap)) calc(-1 * var(--sel-inset));
+  inset: calc(-0.5 * var(--sel-gap)) calc(-1 * var(--cds-menu-edge));
 }
 
 /* Keyboard focus: the highlight IS the focused row, so the ring is the
@@ -292,8 +309,8 @@ $ease: var(--cds-motion-easing-standard-productive);
   inline-size: var(--sel-icon);
 }
 
-/* The chosen value's mark, at the row's start: the check's colour (above),
-   the marker's label colour where the marker covers it. */
+/* The chosen value's mark, at the row's start: the check's color (above),
+   the marker's label color where the marker covers it. */
 .cds-menu .cds-menu__mark {
   color: var(--cds-menu-check);
 }
@@ -333,7 +350,7 @@ $ease: var(--cds-motion-easing-standard-productive);
    column, above). */
 .cds-menu .sel__accessory.cds-menu__check {
   color: var(--cds-menu-check);
-  margin-inline-end: -2px;
+  margin-inline-end: calc(-1 * var(--cds-menu-icon) * var(--cds-ink-check));
 }
 
 .cds-menu .sel__face--on .sel__accessory.cds-menu__check {
@@ -356,7 +373,7 @@ $ease: var(--cds-motion-easing-standard-productive);
   user-select: none;
 }
 
-/* A group's divider: the surface's own line, the outline's colour
+/* A group's divider: the surface's own line, the outline's color
    (`--cds-surface-divider`), edge to edge, so it meets the outline as one
    line. Carbon draws a layer's edge and the dividers on it in one token
    (`$border-subtle` on `$layer`; v11's `.cds--menu-item-divider`); the kit's
@@ -364,16 +381,21 @@ $ease: var(--cds-motion-easing-standard-productive);
 .cds-menu__divider {
   flex: none;
   background: var(--cds-surface-divider, #{theme.$border-subtle-01});
-  block-size: 1px;
-  margin-inline: calc(-1 * var(--sel-inset));
+  block-size: var(--cds-menu-hairline);
+  margin-inline: calc(-1 * var(--cds-menu-edge));
 }
 
 /* ── the trigger: OverflowMenu ───────────────────────────────────────── */
 
 /* (MenuButton is on the button shell: ../button/button-shell.scss.) The
-   family's buttons with the rollover, in Carbon's sizes. Size: the HOVER
-   EXPANSION (the mixin's default, a per-element choice) — a freestanding
-   trigger grows 1px toward the pointer and a press returns it to rest. */
+   family's buttons with the rollover, in Carbon's sizes. Size: no growth on
+   hover by default, as Button's; a press insets 1px from rest. Growth is an
+   opt-in: set `--rollover-expand` on the trigger. At no specificity, so any
+   unlayered rule on the element that sets it (or an inline style) wins, whatever its order. */
+:where(.cds-menu-trigger) {
+  --rollover-expand: 0px;
+}
+
 .cds-menu-trigger {
   /* The painted surface sits `--cds-trigger-inset` inside the box (a
      negative bleed): the kit's inset for the icon trigger (below). */
@@ -446,8 +468,9 @@ $ease: var(--cds-motion-easing-standard-productive);
 }
 
 .cds-menu-trigger--full {
-  /* 999px, not half the height: the hover grows 1px, and a radius pinned to
-     the rest height would flatten the grown circle's sides. */
+  /* 999px, not half the height: an opted-in hover growth would otherwise
+     flatten the grown circle's sides, with a radius pinned to the rest
+     height. */
   --cds-trigger-radius: #{corners.$full};
 }
 
@@ -490,5 +513,14 @@ $ease: var(--cds-motion-easing-standard-productive);
 
   &.cds-menu-trigger--sm {
     --cds-trigger-inset: 3px;
+  }
+}
+
+/* Forced colors drops box-shadow, so the frame's hairline is drawn as an outline
+   (inside the box, so nothing moves). An unoutlined menu keeps none. */
+@media (forced-colors: active) {
+  .cds-menu:not(.cds-menu--no-outline) .cds-menu__frame {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }

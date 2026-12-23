@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Button } from '@carbon-labs/react-button';
+import { ThemeZone } from '@carbon-labs/react-theme-zone';
 import { ExpandableSearch, Search, SearchSkeleton } from '../index';
 import type { SearchProps, SearchSize } from '../index';
 import mdx from './Search.mdx';
@@ -146,6 +147,37 @@ export const States = {
       <Search id="search-ghost" labelText="Ghost search" frame="ghost" />
       <Search id="search-hero" labelText="Hero search" variant="hero" />
       <Search id="search-full" labelText="Search, full" corners="full" />
+    </div>
+  ),
+};
+
+const ghostZone: CSSProperties = {
+  display: 'grid',
+  gap: 24,
+  padding: 24,
+  background: 'var(--cds-background)',
+};
+
+/** The ghost frame, as the side nav's filter field: no fill or hairline at rest; hovered, the rollover's tint off what it stands on, with no hairline; focused, the focus edge and no tint. In light and dark, beside the inset frame. */
+export const Ghost = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 320px)' }}>
+      {(['light', 'dark'] as const).map((theme) => (
+        <ThemeZone key={theme} theme={theme} style={ghostZone}>
+          <Search
+            id={`search-ghost-${theme}`}
+            labelText="Ghost search"
+            frame="ghost"
+          />
+          <Search
+            id={`search-ghost-value-${theme}`}
+            labelText="Ghost search with a value"
+            frame="ghost"
+            defaultValue="quarterly report"
+          />
+          <Search id={`search-inset-${theme}`} labelText="Inset search" />
+        </ThemeZone>
+      ))}
     </div>
   ),
 };

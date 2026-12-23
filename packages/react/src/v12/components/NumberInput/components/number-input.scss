@@ -25,12 +25,12 @@
 }
 
 /* The field's hover, press and release are the text input's, one ladder for
-   every field (text-input.scss): a press steps the outline to `$border-strong`
-   at the same 1px. */
+   every field (text-input.scss): a press steps the outline to its press step
+   (`--cds-field-edge-press`) at the same 1px. */
 
 /* The steppers sit inside the field as the password toggle does
    (text-input.scss): circles the kit's track inset from the top and bottom,
-   each centred on its glyph, the last glyph on the field's inset from the
+   each centered on its glyph, the last glyph on the field's inset from the
    end, the first the field's gap from the text. The two circles are the
    track inset apart at their nearest, as far as each is from the field's
    top and bottom: they never touch, and only one shows at a time. */
@@ -112,6 +112,72 @@
   &[data-on] {
     visibility: visible;
   }
+}
+
+/* The digits' window (RollText's, the line and its room) takes a soft edge
+   top and bottom: the soft-edge token, less where the window is too short to
+   fit it round the figures, so a rolling digit fades as it leaves the line
+   instead of sliding to a hard clip at full contrast. */
+.cds-number-input__roll .cds-roll__win,
+.cds-number-input__reel {
+  --nb-soft: min(
+    var(--cds-motion-soft-edge, 16px),
+    calc((1lh + 2 * var(--roll-room) - 1cap) / 2)
+  );
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000000 var(--nb-soft),
+    #000000 calc(100% - var(--nb-soft)),
+    transparent
+  );
+}
+
+/* A held run's last digit (HeldReel.tsx): one strip of figures a pitch apart
+   (the line and a quarter, RollText's), in the roll's window, centered on the
+   figures' ink rather than the line (the figures sit `--nb-ink` below its
+   middle), so a blurred figure fades evenly top and bottom. */
+.cds-number-input__reel {
+  --roll-room: 0.2em;
+  --nb-ink: 0.05em;
+
+  position: relative;
+  display: inline-block;
+  box-sizing: content-box;
+  clip-path: inset(0);
+  margin-block: calc(var(--nb-ink) - var(--roll-room))
+    calc(-1 * var(--roll-room) - var(--nb-ink));
+  padding-block: calc(var(--roll-room) - var(--nb-ink))
+    calc(var(--roll-room) + var(--nb-ink));
+  vertical-align: baseline;
+}
+
+.cds-number-input__reel-strip {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.cds-number-input__reel-figure {
+  display: block;
+
+  &[data-near] {
+    position: absolute;
+    inset-inline-start: 0;
+  }
+
+  &[data-near='before'] {
+    inset-block-start: calc(-1.25 * 1lh);
+  }
+
+  &[data-near='after'] {
+    inset-block-start: calc(1.25 * 1lh);
+  }
+}
+
+.cds-number-input__reel-filter {
+  position: absolute;
 }
 
 .cds-number-input[data-rolling] .cds-number-input__input {

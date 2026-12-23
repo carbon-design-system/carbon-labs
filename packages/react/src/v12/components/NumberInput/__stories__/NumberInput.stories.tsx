@@ -35,6 +35,7 @@ export default {
         'rollover',
         'tooltip',
         'ai-fill',
+        'repeat-on-hold',
       ],
       reduced: {
         roll: 'at-once',
@@ -46,6 +47,7 @@ export default {
         rollover: 'at-once',
         tooltip: 'at-once',
         'ai-fill': 'at-once',
+        'repeat-on-hold': 'at-once',
       },
       states: ['rest', 'invalid', 'warn', 'disabled', 'readOnly'],
     },
@@ -65,6 +67,7 @@ export default {
       options: ['suggested', 'filled', 'edited'],
     },
     timeScale: { control: { type: 'range', min: 0.1, max: 4, step: 0.1 } },
+    repeatOnHold: { control: 'boolean' },
     label: { control: 'text' },
     helperText: { control: 'text' },
     invalidText: { control: 'text' },
@@ -215,6 +218,24 @@ export const Stepping = {
       </div>
     );
   },
+};
+
+/** `repeatOnHold`: hold − or +, or ↑ / ↓ in the field. It steps at once, then after a pause rolls on as one smooth acceleration, the rolls running into each other. It stops at 0 and 500. */
+export const RepeatOnHold = {
+  args: {
+    id: 'number-input-repeat',
+    label: 'Batch size',
+    helperText: 'Hold − or + to keep stepping',
+    defaultValue: 120,
+    min: 0,
+    max: 500,
+    repeatOnHold: true,
+  },
+  render: (args: NumberInputProps) => (
+    <div style={form}>
+      <NumberInput {...args} />
+    </div>
+  ),
 };
 
 /** A range: type 150 and the error waits for a pause in typing or for blur. Fix it and the error leaves on that keystroke. A step stops at the bound. */

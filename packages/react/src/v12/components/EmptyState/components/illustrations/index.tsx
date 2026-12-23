@@ -24,14 +24,14 @@ import {
  * isometric construction (illustrations/tiles.tsx). Rules:
  *
  *   line      one weight, no fills; lines behind a shape are removed
- *   stage     every kind on the same plinth, its top's centre at (40, 53)
+ *   stage     every kind on the same plinth, its top's center at (40, 53)
  *   accent    one role, on the one part the state is about
  *
- * Inline SVG, coloured by empty-state.scss from the theme's tokens.
+ * Inline SVG, colored by empty-state.scss from the theme's tokens.
  * Decorative: `aria-hidden`, no name of its own. No motion.
  * ========================================================================== */
 
-/** The ground point: the plinth top's centre. */
+/** The ground point: the plinth top's center. */
 const iso = isoAt(40, 53);
 
 const C = 'cds-empty-state-art';
@@ -225,7 +225,7 @@ function unauthorized(): Layer[] {
 
 /* ── notifications: a bell, on the notification icon's proportions ───────── */
 function notifications(): Layer[] {
-  // The icon's 32-unit grid, its centre lines, scaled 1.5 and hung over the plinth.
+  // The icon's 32-unit grid, its center lines, scaled 1.5 and hung over the plinth.
   const k = 1.5;
   const at = (x: number, y: number): Pt => [40 + (x - 16) * k, 6.5 + y * k];
   const dome = ring(
@@ -295,7 +295,7 @@ export type EmptyStateArtKind = keyof typeof ART;
 
 const drawArt = (kind: EmptyStateArtKind) => ART[kind]();
 
-/** A kind's illustration: an inline SVG of lines, coloured by the theme's tokens, decorative. */
+/** A kind's illustration: an inline SVG of lines, colored by the theme's tokens, decorative. */
 export function EmptyStateArt({
   kind,
   className,

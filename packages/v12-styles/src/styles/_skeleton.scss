@@ -10,11 +10,11 @@
 /* The skeleton block — motion-core's `attachSkeletonWave`, painted.
  *
  * Ported from the design lead's SkeletonLayout (Motion-Components): Carbon's skeleton
- * colour at a low, pulsing opacity, with an AI-tinted variant. The fill is on
+ * color at a low, pulsing opacity, with an AI-tinted variant. The fill is on
  * `::before`, whose opacity the wave pulses; the block's own opacity is its
  * entrance. Both are motion-core's to drive — this only paints.
  *
- *   --skeleton-fill     the fill colour (default Carbon's skeleton element)
+ *   --skeleton-fill     the fill color (default Carbon's skeleton element)
  *   --skeleton-peak     the pulse's peak opacity
  *   --skeleton-trough   the pulse's trough opacity
  *

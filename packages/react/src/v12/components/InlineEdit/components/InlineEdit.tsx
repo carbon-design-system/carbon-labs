@@ -42,9 +42,9 @@ import {
 } from './engine';
 import './inline-edit.scss';
 import { useFormFieldState } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
-import { inertProps } from '@carbon-labs/react-util';
+import { inertProps, keepRollover } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * InlineEdit: a value shown as text that turns into its field in place.
@@ -190,7 +190,15 @@ export function InlineEdit({
   const auto = useId();
   const id = idProp ?? `inline-edit-${auto}`;
   const motion = useFeedbackMotion();
-  const reduced = reducedProp ?? motion.reduced;
+  const level =
+    reducedProp === undefined
+      ? motion.level
+      : reducedProp
+        ? motion.level === 'none'
+          ? 'none'
+          : 'reduced'
+        : 'full';
+  const reduced = level !== 'full';
   const timeScale = timeScaleProp ?? motion.timeScale;
 
   const [own, setOwn] = useState(defaultValue);
@@ -226,7 +234,7 @@ export function InlineEdit({
   const focusTo = useRef<'field' | 'trigger' | null>(null);
   const saveRun = useRef(0);
   // The prop, else the feedback family's, else the provider's, else the OS's.
-  const rolloverReduced = useReducedGetter(reduced);
+  const rolloverLevel = useLevelGetter(level);
 
   // A FormSection's disabled and read-only reach it too.
   const { readOnly, disabled } = useFormFieldState(ownDisabled, ownReadOnly);
@@ -240,9 +248,9 @@ export function InlineEdit({
     return attachRollover(root, {
       selector: '.cds-inline-edit__view',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [editable, timeScale, rolloverReduced]);
+  }, [editable, timeScale, rolloverLevel]);
 
   const show = (next: Face, focus: 'field' | 'trigger') => {
     if (next === face) return;
@@ -391,6 +399,8 @@ export function InlineEdit({
     if (outEl) {
       outEl.style.inlineSize = `${size.w}px`;
       outEl.style.blockSize = `${size.h}px`;
+      // The pressed save or cancel keeps its hover as its face fades, on the face's clock.
+      keepRollover(outEl);
     }
     const incoming =
       current.querySelector<HTMLElement>('[data-swap-in]') ?? current;
@@ -404,7 +414,7 @@ export function InlineEdit({
       from: size,
       marks,
       timeScale,
-      reduced,
+      level,
     });
     running.current = run;
     const to = focusTo.current;
@@ -606,7 +616,16 @@ export function InlineEdit({
           }>
           {field}
         </div>
-        <span className="cds-inline-edit__actions">
+        {/* A pointer press on Save or Cancel leaves focus in the field, so
+            the field keeps its editing look until the save or the cancel
+            (the press's release) changes it; a key still reaches them. */}
+        <span
+          className="cds-inline-edit__actions"
+          onMouseDown={(e) => {
+            if (e.button === 0) {
+              e.preventDefault();
+            }
+          }}>
           <span className="cds-inline-edit__action" data-swap-mark="">
             <IconButton
               label={saveLabel}

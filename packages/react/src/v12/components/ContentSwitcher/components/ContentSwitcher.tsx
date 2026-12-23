@@ -24,7 +24,7 @@ import {
   type ReactNode,
 } from 'react';
 import { SNAP_FRAME, type SelectionMoveInfo } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import {
   SELECTION_KIT_MOTION,
   SelectionFaces,
@@ -49,6 +49,7 @@ import {
   type SelectionStyleProps,
   type TooltipController,
   useSelectionLoading,
+  useTipTheme,
   skeletonRowProps,
   rowStructureProps,
   SelectionSkeletonFace,
@@ -495,8 +496,8 @@ export function ContentSwitcher({
   );
   // `skeletonIcon` with no labels: icon-only placeholders.
   const skeletonIconOnly = skeletonIcon && skeletonLabels.length === 0;
-  const reduced = usePrefersReducedMotion();
-  const reducedRef = useLatest(reduced);
+  const { level } = useMotionPreference();
+  const levelRef = useLatest(level);
   const mRef = useLatest(m);
   const selectedRef = useLatest(selected);
   const itemsRef = useLatest(items);
@@ -509,7 +510,7 @@ export function ContentSwitcher({
     rootRef,
     itemSelector: ITEM,
     motion: m,
-    reduced,
+    level,
     onMove,
     getRest: () => itemRefs.current[selectedRef.current] ?? null,
     layoutKey,
@@ -539,7 +540,7 @@ export function ContentSwitcher({
   const hold = useLandingHold({
     root: () => rootRef.current,
     sel: () => selRef.current,
-    reduced: () => reducedRef.current,
+    reduced: () => levelRef.current !== 'full',
   });
   const commit = useCallback(
     (index: number, key?: string, how: LandingHold = 'hover-focus') => {
@@ -568,7 +569,7 @@ export function ContentSwitcher({
     press: m.pressColor,
     preview: style.preview,
     timeScale: m.timeScale,
-    reduced: reducedRef,
+    level: levelRef,
   });
 
   const { onPointerDown: gestureDown, gesture } = useSelectionGesture({
@@ -612,18 +613,20 @@ export function ContentSwitcher({
   /* ── the tooltip (icon switches) ─────────────────────────────────────── */
 
   const tipElRef = useRef<HTMLDivElement>(null);
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(() => tipElRef.current);
   const tipRef = useRef<TooltipController | null>(null);
   useEffect(() => {
     if (!tipElRef.current) return;
     const t = createTooltip(tipElRef.current, {
-      reduced: () => reducedRef.current,
+      level: () => levelRef.current,
     });
     tipRef.current = t;
     return () => {
       t.destroy();
       tipRef.current = null;
     };
-  }, [reducedRef]);
+  }, [levelRef]);
   // Slow motion reaches the tooltip too.
   useEffect(() => {
     tipRef.current?.configure({ timeScale: m.timeScale });

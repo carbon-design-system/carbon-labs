@@ -26,7 +26,7 @@ import {
 import {
   DURATION_FLOOR_MS,
   LOADING_MOTION,
-  reducedClock,
+  levelClock,
   staggerSteps,
   useStagger,
 } from '@carbon-labs/v12-motion';
@@ -128,7 +128,7 @@ export function arrowDraw(unit: number, timeScale = 1): ArrowDraw {
 /** The reduced entrance: one fade, by the fade standard on the reduced clock, ms. */
 export function reducedFade(timeScale = 1): number {
   const clock = motionTokens.duration['fast-02'] * timeScale;
-  const r = Math.max(DURATION_FLOOR_MS, clock * reducedClock(true));
+  const r = Math.max(DURATION_FLOOR_MS, clock * levelClock('reduced'));
   return Math.min(
     motionTokens.duration[snapFadeFor(r / timeScale)] * timeScale,
     r
@@ -205,7 +205,8 @@ export const FullPageError = forwardRef(function FullPageError(
   }: FullPageErrorProps,
   ref: Ref<HTMLDivElement>
 ) {
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const rootRef = useRef<HTMLDivElement | null>(null);
   const played = useRef(false);
   // The illustration's loops (none yet) hold still while nobody can see them.

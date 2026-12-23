@@ -17,3 +17,21 @@ export function inertProps(on: boolean | undefined): { inert?: boolean } {
   }
   return { inert: (BOOLEAN_INERT ? true : '') as boolean };
 }
+
+/**
+ * Content leaving under the pointer (made inert or `pointer-events: none` as
+ * it fades) loses its `:hover`, so a control's hover there would go out on
+ * its own clock, ahead of the content it sits in: the pressed or hovered
+ * control's hover would vanish under the pointer while its content still
+ * shows. Call this as the content starts leaving: the controls in it that
+ * show a hover or a press keep their hover (`data-rollover-keep`, the
+ * rollover's), so it leaves with the content, on the content's clock.
+ * Returns a cleanup for content that stays mounted.
+ */
+export function keepRollover(content: Element | null | undefined): () => void {
+  const kept = content
+    ? [...content.querySelectorAll<HTMLElement>(':hover, [data-rollover-held]')]
+    : [];
+  kept.forEach((el) => el.setAttribute('data-rollover-keep', ''));
+  return () => kept.forEach((el) => el.removeAttribute('data-rollover-keep'));
+}

@@ -32,6 +32,17 @@
  * or limit, fails. The check counts bytes only; time budgets are the nightly
  * tier's, where times warn.
  *
+ * A package whose folder holds a second public entry that the main one does
+ * not reach (the charts' `plot` entry, which the families import) can have a
+ * row for it, `<Folder>:<name>`, measured as its own row is (ECharts left
+ * out) and held to a limit the same way a runtime row is:
+ *
+ *   "labs": { "size": { "entries": { "plot": { "entry": "plot.ts", "limitKb": 18 } } } }
+ *
+ * `entry` is relative to the folder; the name cannot be `runtime` (that row is
+ * the runtime's); `limitKb` is gzipped: the baseline plus
+ * the 1 KB growth a row may take, rounded up to a whole KB.
+ *
  *   node tools/check-size.js            compare with the baseline
  *   node tools/check-size.js --write    measure and rewrite the baseline
  */
@@ -89,7 +100,7 @@ const stubStyles = {
  * family, its declared runtime.
  *
  * @param {string} root The carbon-labs checkout.
- * @returns {{ folder: string, entry: string, runtime?: { entry?: string, limitKb?: number } }[]}
+ * @returns {{ folder: string, entry: string, runtime?: { entry?: string, limitKb?: number }, entries: Record<string, { entry?: string, limitKb?: number }> }[]}
  *   The packages, by folder.
  */
 export function components(root) {
@@ -107,6 +118,12 @@ export function components(root) {
         fs.readFileSync(path.join(at, 'package.json'), 'utf8')
       );
       const runtime = pkg.labs?.size?.runtime;
+      const entries = Object.fromEntries(
+        Object.entries(pkg.labs?.size?.entries ?? {}).map(([name, row]) => [
+          name,
+          { ...row, entry: row.entry && path.join(at, row.entry) },
+        ])
+      );
       return {
         folder,
         entry: entry && path.join(at, entry),
@@ -114,6 +131,7 @@ export function components(root) {
           ...runtime,
           entry: runtime.entry && path.join(at, runtime.entry),
         },
+        entries,
       };
     })
     .filter((c) => c.entry);
@@ -166,21 +184,46 @@ export async function measure(root, entry, { runtime = false } = {}) {
 }
 
 /**
- * Measures every row: each component's own code, and each chart family's
- * runtime.
+ * Measures every row: each component's own code, each chart family's
+ * runtime and each extra entry a package declares.
  *
  * @param {string} root The carbon-labs checkout.
  * @returns {Promise<{ sizes: Record<string, { raw: number, gzip: number }>, limits: Record<string, number>, errors: string[] }>}
- *   The sizes by row, each runtime row's limit in bytes gzipped, and the
- *   runtime rows that can't be measured or carry no ECharts.
+ *   The sizes by row, each limited row's limit in bytes gzipped, and the
+ *   rows that can't be measured (a runtime row that carries no ECharts, an
+ *   entry that names no file or limit).
  */
 export async function measureAll(root) {
   const sizes = {};
   const limits = {};
   const errors = [];
-  for (const { folder, entry, runtime } of components(root)) {
+  for (const { folder, entry, runtime, entries } of components(root)) {
     const own = await measure(root, entry);
     sizes[folder] = { raw: own.raw, gzip: own.gzip };
+    for (const [name, extra] of Object.entries(entries)) {
+      const row = `${folder}:${name}`;
+      if (`:${name}` === RUNTIME_ROW) {
+        errors.push(
+          `${row}: labs.size.entries.${name} collides with the runtime row; declare the runtime under labs.size.runtime and name this entry something else.`
+        );
+        continue;
+      }
+      if (!extra.entry || !fs.existsSync(extra.entry)) {
+        errors.push(
+          `${row}: labs.size.entries.${name}.entry names no file in the folder.`
+        );
+        continue;
+      }
+      if (!(typeof extra.limitKb === 'number' && extra.limitKb > 0)) {
+        errors.push(
+          `${row}: labs.size.entries.${name}.limitKb is not a number of KB.`
+        );
+        continue;
+      }
+      const measured = await measure(root, extra.entry);
+      sizes[row] = { raw: measured.raw, gzip: measured.gzip };
+      limits[row] = Math.round(extra.limitKb * 1024);
+    }
     if (!runtime) {
       continue;
     }
@@ -250,7 +293,8 @@ export function compare(sizes, baseline, limits = {}) {
       const line =
         `${row}: ${kb(before.gzip)} -> ${kb(now.gzip)} gzip ` +
         `(+${kb(grew)}, +${((grew / before.gzip) * 100).toFixed(1)}%)`;
-      // A runtime row answers to its limit; growth under it only warns.
+      // A row with a limit (a runtime or an extra entry) answers to it;
+      // growth under it only warns.
       (limit === undefined ? failures : warnings).push(line);
     }
   }
@@ -259,7 +303,9 @@ export function compare(sizes, baseline, limits = {}) {
       notes.push(
         row.endsWith(RUNTIME_ROW)
           ? `${row}: in the baseline but the family declares no runtime.`
-          : `${row}: in the baseline but no longer a package.`
+          : row.includes(':')
+            ? `${row}: in the baseline but the package declares no such entry.`
+            : `${row}: in the baseline but no longer a package.`
       );
     }
   }
@@ -296,13 +342,13 @@ async function main() {
   if (failures.length > 0) {
     console.error(
       `\nThese rows grew by more than ${MAX_GROWTH_RATIO * 100}% or ` +
-        `${MAX_GROWTH_BYTES / 1024} KB gzipped, or passed their runtime limit:\n`
+        `${MAX_GROWTH_BYTES / 1024} KB gzipped, or passed their limit:\n`
     );
     failures.forEach((line) => console.error(`  ${line}`));
     console.error(
       '\nIf the growth is intended, run `yarn size:update` and commit ' +
-        `${BASELINE} with the change; a runtime limit moves only in the ` +
-        "family's package.json."
+        `${BASELINE} with the change; a row's limit moves only in the ` +
+        "package's package.json."
     );
     process.exit(1);
   }

@@ -10,7 +10,7 @@
 @use '@carbon/react/scss/colors' as c;
 @use '@carbon/react/scss/theme';
 
-/* The hero colour: one brand setting for the kit, wherever there is a
+/* The hero color: one brand setting for the kit, wherever there is a
    selector or fill. A component's `variant="hero"` reads these tokens; the
    brand picks the hue they come from. IBM blue by default, and then every token but the
    loader's is the Carbon token it replaces, value for value:
@@ -42,8 +42,8 @@
 
    The pressed step, the focus ring on the fill and the date picker's range
    band are mixed from these by the components, so they follow too. Focus
-   rings elsewhere, links and the status colours are Carbon's meaning
-   colours, not hero: they stay. A loader's base under hero is the neutral
+   rings elsewhere, links and the status colors are Carbon's meaning
+   colors, not hero: they stay. A loader's base under hero is the neutral
    gray under every brand, the loaders' own
    `--cds-loader-neutral-base` (feedback/_loader-color.scss).
 
@@ -73,10 +73,10 @@
    with a theme scope inside the inner one: the later hue in the list below
    wins there. Thin for now.) */
 
-/* The hues a brand can be (quoted: an unquoted name is a CSS colour, which
+/* The hues a brand can be (quoted: an unquoted name is a CSS color, which
    Sass can rewrite, magenta to fuchsia), each with its Carbon grades and its
    60's hover step, which `c.$colors` doesn't carry. Carbon's tag hues, less
-   the grays (the gray is neutral) and the status colours: red, yellow and green
+   the grays (the gray is neutral) and the status colors: red, yellow and green
    keep their meaning, so a red brand can't be read as danger. */
 $hues: (
   'blue': (
@@ -128,7 +128,7 @@ $theme-scopes: (
 
 /* The tokens for one hue: the theme's steps through its `--cds-hue-*`, the fill's as they are. */
 @mixin brand($hue, $tones) {
-  // @carbon-proposal token: hero-color — The hero tokens give the brand colour for a line, a fill and its hover and press, and an ink on a page and on a fill; with no brand set, each is its Carbon token. replaces: `$border-interactive`, `$interactive`, `$button-primary` and its hover and active, `$link-primary`, `$link-inverse`. TBD
+  // @carbon-proposal token: hero-color — The hero tokens give the brand color for a line, a fill and its hover and press, and an ink on a page and on a fill; with no brand set, each is its Carbon token. replaces: `$border-interactive`, `$interactive`, `$button-primary` and its hover and active, `$link-primary`, `$link-inverse`. TBD
   --cds-hero: var(--cds-hue-#{$hue});
   --cds-hero-loader: var(--cds-hue-#{$hue}-loader);
   --cds-hero-ink: var(--cds-hue-#{$hue}-ink);
@@ -169,7 +169,7 @@ $theme-scopes: (
 
 /* A brand zone, and any theme scope inside it. */
 @each $hue, $tones in $hues {
-  // @carbon-explore brand-hue — A brand zone turns every hero colour into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD
+  // @carbon-explore brand-hue — A brand zone turns every hero color into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand. TBD
   [data-cds-brand='#{$hue}'],
   [data-cds-brand='#{$hue}']
     :is(

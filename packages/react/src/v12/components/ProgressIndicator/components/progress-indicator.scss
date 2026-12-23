@@ -11,6 +11,7 @@
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/hold-weight' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/corners';
 
 /* ProgressIndicator (ProgressIndicator.tsx). v11's layout: each step a
@@ -55,6 +56,8 @@ $bar: 2px;
 
 .cds-progress-step {
   --_line: var(--cds-surface-rule, #{theme.$border-subtle});
+  /* In the v12 themes the line step off the ground the step sits on. */
+  @include ground.paint(--_line, ground.step(line), null);
   --_icon: var(--cds-hero, #{theme.$interactive});
   /* The label's colors, as line tabs' (`--sel-off`, `--sel-on`) and its
      second line's (`--sel-quiet`, `--sel-quiet-hover`, `--sel-on-quiet`). */

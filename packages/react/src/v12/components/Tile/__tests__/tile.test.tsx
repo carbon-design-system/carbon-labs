@@ -24,11 +24,11 @@ import {
 import { tileSteps } from '../components/Tile';
 
 describe('Tile family', () => {
-  it('steps a quiet hover half the house step on light themes and three quarters on dark', () => {
+  it('steps a quiet hover half the house step on light themes and the whole step on dark', () => {
     expect(tileSteps('quiet')).toEqual({
       ...LIGHTNESS_STEPS,
       hoverLight: LIGHTNESS_STEPS.hoverLight / 2,
-      hoverDark: (LIGHTNESS_STEPS.hoverDark * 3) / 4,
+      hoverDark: LIGHTNESS_STEPS.hoverDark,
     });
     expect(tileSteps('standard')).toBeUndefined();
   });
@@ -109,12 +109,19 @@ describe('Tile family', () => {
     expect(mark![1]).toContain('class="cds-radio__dot"');
   });
 
-  it("keeps a disabled radio tile's mark from hovering", () => {
+  it("keeps a disabled radio tile's mark from hovering, through its radio", () => {
     const html = renderToStaticMarkup(
       <RadioTile id="r3" name="group" value="c" disabled>
         Choice
       </RadioTile>
     );
-    expect(html).toMatch(/cds-kit-tile__radio"[^>]*aria-disabled="true"/);
+    // The radio carries the state (the rollover reads it from there); the
+    // mark, which has no role, carries no ARIA.
+    const mark = html.match(/<span class="[^"]*cds-kit-tile__radio"[^>]*>/);
+    expect(mark![0]).not.toContain('aria-disabled');
+    expect(mark![0]).toContain('data-disabled="true"');
+    expect(html).toMatch(
+      /<input[^>]*class="cds-radio__input[^"]*"[^>]*disabled=""/
+    );
   });
 });

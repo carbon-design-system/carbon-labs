@@ -7,6 +7,8 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  bandOf,
+  checksOf,
   controlsOf,
   fileOf,
   firstSentence,
@@ -17,8 +19,12 @@ import {
   savedPicks,
   slugOf,
   storyTitle,
+  captionOf,
+  filtersOf,
+  motionLineOf,
   tagsOf,
 } from '../model';
+import type { Facts, PageText } from '../model';
 
 describe('slugs and routes', () => {
   it('slugs a story title', () => {
@@ -166,21 +172,214 @@ describe('what the stories carry', () => {
 });
 
 describe('the tags on a card', () => {
-  it('names what the component has, in order', () => {
-    const section = (title: string) => ({ title, text: 'x' });
-    expect(
-      tagsOf({
-        title: 'X',
-        summary: '',
-        sections: [
-          section('Reduced motion'),
-          section('Keyboard'),
-          section('Motion'),
-        ],
-        facts: { tests: true, status: 'draft' },
+  const page = (facts: Partial<Facts>): PageText => ({
+    title: 'X',
+    summary: '',
+    sections: [],
+    facts: {
+      status: 'draft',
+      blocks: [],
+      durations: [],
+      unit: { files: 0, cases: 0 },
+      scenes: 0,
+      a11y: 0,
+      reduced: null,
+      ...facts,
+    },
+  });
+  const texts = (t: ReturnType<typeof tagsOf>) => t.map((x) => x.text);
+
+  it('names the blocks, the duration band, what checks it and the reduced path, in order', () => {
+    const tags = tagsOf(
+      page({
+        blocks: ['Hover intent', 'Rollover'],
+        durations: ['fast-01', 'fast-02', 'moderate-01'],
+        unit: { files: 2, cases: 17 },
+        scenes: 1,
+        a11y: 1,
+        reduced: 'at-once',
       })
-    ).toEqual(['Motion', 'Reduced motion', 'Accessibility', 'Tests']);
+    );
+    expect(texts(tags)).toEqual([
+      'Hover intent',
+      'Rollover',
+      'fast-01 to moderate-01',
+      '17 tests · 1 scene · axe',
+      '+1',
+    ]);
+    expect(tags.map((t) => [t.kind, t.type])).toEqual([
+      ['block', 'purple'],
+      ['block', 'purple'],
+      ['speed', 'cyan'],
+      ['checks', 'green'],
+      ['more', 'outline'],
+    ]);
+    expect(tags[4].title).toBe('Reduced motion: at once');
+  });
+
+  it('says so when nothing checks a component, and names a lone token', () => {
+    expect(
+      tagsOf(page({ blocks: ['Selection'], durations: ['fast-02'] })).map(
+        (t) => [t.text, t.type]
+      )
+    ).toEqual([
+      ['Selection', 'purple'],
+      ['fast-02', 'cyan'],
+      ['No tests', 'outline'],
+    ]);
+  });
+
+  it('never says draft, which every component is, but a status past it', () => {
+    expect(texts(tagsOf(page({ status: 'draft' })))).toEqual(['No tests']);
+    expect(texts(tagsOf(page({ status: 'preview' })))).toEqual([
+      'No tests',
+      'preview',
+    ]);
+  });
+
+  it('keeps to four tags and two blocks, and counts the rest', () => {
+    const tags = tagsOf(
+      page({
+        blocks: ['A', 'B', 'C', 'D'],
+        durations: ['fast-01'],
+        unit: { files: 1, cases: 3 },
+        reduced: 'mixed',
+      })
+    );
+    expect(texts(tags)).toEqual(['A', 'B', 'fast-01', '3 tests', '+3']);
+    const more = tags[tags.length - 1];
+    expect(more.kind).toBe('more');
+    expect(more.title).toBe(
+      'Reduced motion: at once and on a shorter clock, C, D'
+    );
+  });
+
+  it('keeps green for the checks: the reduced path has a hue of its own', () => {
+    const wordsOf = (reduced: Facts['reduced']) =>
+      tagsOf(page({ reduced })).find((t) => t.kind === 'reduced');
+    expect(wordsOf('at-once')).toMatchObject({
+      text: 'Reduced: at once',
+      type: 'magenta',
+      title: 'Reduced motion: at once',
+    });
+    expect(wordsOf('shorter-clock')).toMatchObject({
+      text: 'Reduced: shorter clock',
+      type: 'magenta',
+    });
+    expect(wordsOf('mixed')).toMatchObject({
+      text: 'Reduced: both',
+      type: 'magenta',
+      title: 'Reduced motion: at once and on a shorter clock',
+    });
+    const all = tagsOf(
+      page({
+        blocks: ['A'],
+        durations: ['fast-01'],
+        unit: { files: 1, cases: 3 },
+        reduced: 'at-once',
+      })
+    );
+    expect(all.filter((t) => t.type === 'green').map((t) => t.kind)).toEqual([
+      'checks',
+    ]);
+  });
+
+  it('has none for a component with no facts', () => {
     expect(tagsOf({ title: 'X', summary: '', sections: [] })).toEqual([]);
     expect(tagsOf(undefined)).toEqual([]);
+  });
+
+  it('reads a band and the checks in words', () => {
+    expect(bandOf([])).toBe('');
+    expect(bandOf(['fast-01'])).toBe('fast-01');
+    expect(bandOf(['fast-01', 'moderate-02', 'slow-01'])).toBe(
+      'fast-01 to slow-01'
+    );
+    expect(
+      checksOf({
+        ...(page({}).facts as Facts),
+        unit: { files: 1, cases: 1 },
+        scenes: 2,
+      })
+    ).toBe('1 test · 2 scenes');
+  });
+});
+
+describe('the motion line', () => {
+  const facts = (f: Partial<Facts>): PageText => ({
+    title: 'X',
+    summary: '',
+    sections: [],
+    facts: {
+      status: null,
+      blocks: [],
+      durations: [],
+      unit: { files: 0, cases: 0 },
+      scenes: 0,
+      a11y: 0,
+      reduced: null,
+      ...f,
+    },
+  });
+
+  it('says the blocks, the band and the reduced path in one line', () => {
+    expect(
+      motionLineOf(
+        facts({
+          blocks: ['Hover intent', 'Rollover'],
+          durations: ['fast-01', 'moderate-01'],
+          reduced: 'shorter-clock',
+        })
+      )
+    ).toBe(
+      'Hover intent, Rollover · fast-01 to moderate-01 · Reduced motion: on a shorter clock'
+    );
+  });
+
+  it('says so where there is no motion, and nothing where there are no facts', () => {
+    expect(motionLineOf(facts({}))).toBe('No motion of its own.');
+    expect(motionLineOf(undefined)).toBe('');
+  });
+});
+
+describe('the home page filters', () => {
+  it('are the blocks and the reduced path, as the card words them', () => {
+    const text: PageText = {
+      title: 'X',
+      summary: '',
+      sections: [],
+      facts: {
+        status: null,
+        blocks: ['Rollover', 'Snap', 'Feedback'],
+        durations: ['fast-01'],
+        unit: { files: 1, cases: 4 },
+        scenes: 0,
+        a11y: 0,
+        reduced: 'at-once',
+      },
+    };
+    expect(filtersOf(text)).toEqual([
+      'Rollover',
+      'Snap',
+      'Feedback',
+      'Reduced: at once',
+    ]);
+    expect(filtersOf(undefined)).toEqual([]);
+  });
+});
+
+describe("a story's caption", () => {
+  it('is the first sentence, the rest to open', () => {
+    expect(captionOf('')).toEqual({ line: '', more: '' });
+    expect(captionOf('One line only.')).toEqual({
+      line: 'One line only.',
+      more: '',
+    });
+    expect(
+      captionOf('Watch the fill. It moves on press.\n\nSecond paragraph.')
+    ).toEqual({
+      line: 'Watch the fill.',
+      more: 'It moves on press.\n\nSecond paragraph.',
+    });
   });
 });

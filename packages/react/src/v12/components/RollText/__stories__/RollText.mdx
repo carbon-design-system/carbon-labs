@@ -5,14 +5,31 @@ import * as RollTextStories from './RollText.stories.tsx';
 
 # RollText
 
-A short text that rolls to its next value, like a counter: only the characters
-that change move. For a value that steps through a list, such as a slider's
-step, a status word or a count's label.
-
-The rules for when to use it are below; the mechanics (what stays, what rolls,
-the clip, the blur) are in the header of `RollText.tsx`.
+A short text that rolls to its next value like a counter, moving only the
+characters that change. It suits a value that steps through a list, such as a
+slider's step, a status word or a count's label.
 
 <Canvas of={RollTextStories.Default} />
+
+## Motion
+
+- **Roll:** only the characters that change move, each part in a window of its
+  own. A rise rolls up, or left when `horizontal`, and a fall the other way.
+- **Whole text:** a swapped word, a negation or a new `tone` rolls the whole
+  text. So does any change that leaves under half of it.
+- **Blur:** a light blur follows the roll along its axis.
+- **Interrupt:** a new value mid-roll carries on from where the text is.
+- **`continuous`:** a run of values is one motion at the speed it has, and its
+  blur follows that speed.
+
+## Reduced motion
+
+The text changes in place.
+
+## Accessibility
+
+The text leaving is hidden from assistive technology. The component has no live
+region, so wrap it in one when a change should be announced.
 
 ## Props
 

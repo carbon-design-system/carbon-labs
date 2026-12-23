@@ -41,7 +41,7 @@ function Tray() {
       toast={false}
       onCancel={(job) =>
         setJobs((all) =>
-          all.map((j) => (j.id === job.id ? { ...j, status: 'cancelled' } : j))
+          all.map((j) => (j.id === job.id ? { ...j, status: 'canceled' } : j))
         )
       }
       onClearFinished={() =>

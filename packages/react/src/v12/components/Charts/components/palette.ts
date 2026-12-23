@@ -42,7 +42,12 @@ export const PALETTE_HUES: readonly PaletteHue[] = [
   'cyan',
 ];
 
-/** Each hue's step on each theme: a first pass, then a second for the sixth series on. */
+/**
+ * Each hue's step on each theme: a first pass, then a second for the sixth
+ * series on. On the dark card the second pass keeps off the palest steps of
+ * purple (20): near white, it read louder than every other series, and the
+ * purple step that holds the others apart without it is 60.
+ */
 export const PALETTE_STEPS: Readonly<
   Record<
     PaletteTheme,
@@ -50,7 +55,7 @@ export const PALETTE_STEPS: Readonly<
   >
 > = {
   light: { first: [60, 50, 70, 60, 50], second: [80, 70, 50, 80, 70] },
-  dark: { first: [50, 30, 40, 50, 60], second: [30, 50, 20, 30, 40] },
+  dark: { first: [50, 30, 40, 50, 60], second: [30, 50, 60, 30, 40] },
 };
 
 /** The lightest and darkest steps a slot can move to. */
@@ -347,6 +352,9 @@ export function paletteSmallSlot(
   return slot;
 }
 
+/** The series colors made so far, by theme, count, status and mark tier. */
+const seriesColors = new Map<string, string[]>();
+
 /** What the series colors are for. */
 export interface PaletteSeriesOptions {
   /** The chart shows status, so magenta stays out. */
@@ -369,9 +377,18 @@ export function paletteSeries(
   { showsStatus, markPx = 8 }: PaletteSeriesOptions = {}
 ): string[] {
   const small = paletteTierFor(markPx) === '4.5:1';
-  return paletteSlots(theme, count, { showsStatus }).map((slot) =>
-    paletteColor((small ? paletteSmallSlot(slot, theme) : slot).token)
-  );
+  // Pure in these four, and each series' ink is asked for by every plot's
+  // every paint (a color-space round trip and a contrast search a slot), so
+  // the colors are made once. A copy goes out: callers own what they get.
+  const key = `${theme}|${Math.max(0, Math.floor(count))}|${showsStatus ? 1 : 0}|${small ? 1 : 0}`;
+  let colors = seriesColors.get(key);
+  if (!colors) {
+    colors = paletteSlots(theme, count, { showsStatus }).map((slot) =>
+      paletteColor((small ? paletteSmallSlot(slot, theme) : slot).token)
+    );
+    seriesColors.set(key, colors);
+  }
+  return [...colors];
 }
 
 /**
@@ -402,4 +419,28 @@ export function paletteSeriesByMark(
  */
 export function measuredRamp(theme: PaletteTheme): string[] {
   return PALETTE_NEUTRALS[theme].measured.map(paletteColor);
+}
+
+/**
+ * The neutral the "Other" series takes: the lightest neutral that holds 4.5:1
+ * on the page and the card, so it reads as an aggregate and not a ninth hue,
+ * and clears the bar for a small mark (a line, a key) in the theme. It is the
+ * last of the theme's small neutrals.
+ *
+ * @param theme The card's theme.
+ * @returns The neutral's name.
+ */
+export function paletteOtherName(theme: PaletteTheme): PaletteNeutral {
+  const { small } = PALETTE_NEUTRALS[theme];
+  return small[small.length - 1];
+}
+
+/**
+ * The "Other" series' color as the plot draws it.
+ *
+ * @param theme The card's theme.
+ * @returns sRGB, `#rrggbb`.
+ */
+export function paletteOther(theme: PaletteTheme): string {
+  return paletteColor(paletteOtherName(theme));
 }

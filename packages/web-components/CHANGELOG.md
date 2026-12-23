@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.211.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.210.0...%40carbon-labs%2Fweb-components%400.211.0) (2026-12-22)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
+# [0.210.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.209.0...%40carbon-labs%2Fweb-components%400.210.0) (2026-12-16)
+
+### Features
+
+* **global-header:** Theme search ([#1583](https://github.com/carbon-design-system/carbon-labs/issues/1583)) ([92c73df](https://github.com/carbon-design-system/carbon-labs/commit/92c73df291e756bebaaa8952b9897e5ca20ec676))
+
+
+# [0.209.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.208.0...%40carbon-labs%2Fweb-components%400.209.0) (2026-12-15)
+
+**Note:** Version bump only for package @carbon-labs/web-components
+
+
+
+
+
 # [0.208.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fweb-components%400.207.0...%40carbon-labs%2Fweb-components%400.208.0) (2026-11-19)
 
 ### Features

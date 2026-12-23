@@ -180,7 +180,7 @@ export function useSelectionLoading(
   const s = useStructureReveal(
     stageRef,
     { guessed, real },
-    { timeScale: scale, reduced: family.reduced }
+    { timeScale: scale, level: family.level }
   );
 
   // Each key's takeover number: it steps each time the key stands as a
@@ -224,7 +224,7 @@ export function useSelectionLoading(
     lastSig.current = sig;
     lastSize.current = box;
     if (changed) resize.current = null;
-    if (!active || !changed || !before || family.reduced) return;
+    if (!active || !changed || !before || family.level !== 'full') return;
     const prop = axis === 'block' ? 'blockSize' : 'inlineSize';
     const from = axis === 'block' ? before.h : before.w;
     const to = axis === 'block' ? box.h : box.w;
@@ -261,7 +261,7 @@ export function useSelectionLoading(
       anim.cancel();
       root.style.overflow = prevOverflow;
     };
-  }, [sig, active, rootRef, scale, family.reduced, axis]);
+  }, [sig, active, rootRef, scale, family.level, axis]);
 
   const byIndex = new Map(
     s.list.filter((e) => !e.placeholder).map((e) => [e.slot, e])

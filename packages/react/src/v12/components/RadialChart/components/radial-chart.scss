@@ -1,0 +1,73 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/theme';
+
+/* RadialChart (RadialChart.tsx): the plot fills the card's plot slot (the
+   plot's own rule, here for a plot drawn with `usePlot`), and the
+   legend is laid over it where the layout puts the column, one row under the
+   next. */
+.cds-radial-chart-host {
+  inline-size: fit-content;
+}
+
+/* A card changing size clips what its box has not yet opened to, and takes
+   no pointer until it settles. */
+.cds-radial-chart-host[data-moving] {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The card is laid out once at its new size: it keeps its width while the
+   host's box opens round it, so nothing reflows. */
+.cds-radial-chart-host[data-moving] .cds-chart-card {
+  flex: none;
+  inline-size: var(--cds-chart-width);
+  max-inline-size: none;
+}
+
+.cds-radial-chart {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.cds-radial-chart .cds-chart-plot {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.cds-radial-chart__legend {
+  position: absolute;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.cds-radial-chart__legend .cds-chart-legend__row {
+  display: flex;
+}
+
+.cds-radial-chart__legend .cds-chart-legend__content {
+  display: flex;
+  align-items: center;
+}
+
+.cds-radial-chart__legend .cds-chart-legend__label {
+  inline-size: 72px;
+}
+
+.cds-radial-chart__legend .cds-chart-legend__value {
+  color: var(--cds-chart-legend-value);
+  margin-inline-start: 4px;
+}
+
+.cds-chart-card--lg .cds-radial-chart__legend .cds-chart-legend__label {
+  inline-size: 104px;
+}

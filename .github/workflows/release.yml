@@ -7,14 +7,15 @@ on:
       - main
     types: [closed]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   release:
-    # Only run if the PR was merged (not just closed)
+    # Only run if the PR was merged (not just closed).
+    # Concurrency sits on the job so a closed, unmerged PR skips the job
+    # and does not cancel a release waiting in this group.
     if: github.event.pull_request.merged == true
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -44,4 +45,12 @@ jobs:
           echo "//registry.npmjs.org/:_authToken=${{ secrets.CARBON_BOT_NPM_TOKEN }}" >> .npmrc
       - name: Publish minor release of packages
         run: |
+          git fetch origin main --tags --force
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "Checkout is behind origin/main; rebuilding from origin/main"
+            git reset --hard origin/main
+            yarn install
+            yarn build
+            echo "//registry.npmjs.org/:_authToken=${{ secrets.CARBON_BOT_NPM_TOKEN }}" >> .npmrc
+          fi
           yarn lerna publish minor --dist-tag latest --yes --force-git-tag --message 'chore: release'

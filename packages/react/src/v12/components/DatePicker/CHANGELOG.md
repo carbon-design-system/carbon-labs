@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-date-picker%400.16.0...%40carbon-labs%2Freact-date-picker%400.17.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the foundations, fields, popovers and menus, and the controls and lists ([#1589](https://github.com/carbon-design-system/carbon-labs/issues/1589)) ([dcf95c2](https://github.com/carbon-design-system/carbon-labs/commit/dcf95c2e99d1cf9a6a6bf734d41ffe13b5b6286e))
+
+
+# [0.16.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-date-picker%400.15.0...%40carbon-labs%2Freact-date-picker%400.16.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-date-picker
+
+
+
+
+
+# [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-date-picker%400.14.0...%40carbon-labs%2Freact-date-picker%400.15.0) (2026-12-09)
+
+### Features
+
+* **v12-review:** check that a page's title is its component's name ([#1563](https://github.com/carbon-design-system/carbon-labs/issues/1563)) ([4711a60](https://github.com/carbon-design-system/carbon-labs/commit/4711a608beb0367e15a9e32e96feb2ff2f81e6dc))
+
+
 # [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-date-picker%400.13.0...%40carbon-labs%2Freact-date-picker%400.14.0) (2026-11-11)
 
 **Note:** Version bump only for package @carbon-labs/react-date-picker

@@ -262,7 +262,7 @@ async function buildContract(labs) {
       e.entry === SEAM_NAME ? names.get(e.name) : entries.get(e.entry);
     return `| ${name}${where} | ${e.kind} | \`${e.from}\` | ${list(used)} |`;
   });
-  const statuses = ['promoted', 'approved', 'exploring']
+  const statuses = ['promoted', 'approved', 'exploring', 'proposed']
     .filter((s) => byStatus[s])
     .map(
       (s) =>
@@ -287,6 +287,7 @@ are the whole of the motion a v12 component may use.
 |---|---|
 | \`exploring\`, public | carbon-labs \`draft\` |
 | \`approved\`, public | carbon-labs \`preview\` |
+| \`proposed\`, public | named for reference only: a component that names one stays at \`draft\` |
 | \`promoted\` | anywhere; the seam reads it from \`@carbon/motion\` |
 
 Every module carbon-motion publishes is \`exploring\` today, so every v12

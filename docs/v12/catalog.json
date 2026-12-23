@@ -916,6 +916,439 @@
       ]
     },
     {
+      "name": "@carbon-labs/react-area-chart",
+      "folder": "AreaChart",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "components": [
+        {
+          "name": "AreaChart",
+          "required": [
+            "series",
+            "title"
+          ],
+          "props": {
+            "actions": {
+              "type": "array",
+              "unchecked": "readonly ChartCardAction[]",
+              "description": "Buttons in the card's foot: the first is the primary, the second the secondary."
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "defaultRange": {
+              "type": "object",
+              "unchecked": "AreaRange",
+              "description": "The span in view at first, when the chart holds its own range. By default, all of it."
+            },
+            "delta": {
+              "type": "object",
+              "unchecked": "ChartDelta",
+              "description": "The change beside the big number."
+            },
+            "description": {
+              "$ref": "#/$defs/node",
+              "description": "More about it, under the headline."
+            },
+            "domain": {
+              "type": "object",
+              "unchecked": "readonly [number, number]",
+              "description": "The value axis' ends. By default, zero to a round number over the data."
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "What the plot's place says when there is no data."
+            },
+            "errorText": {
+              "type": "string",
+              "description": "What the plot's place says when the data couldn't be read."
+            },
+            "fill": {
+              "enum": [
+                "none",
+                "wash"
+              ],
+              "description": "What is drawn under the lines: `wash` (default), or `none` for the lines alone, keyed as lines."
+            },
+            "footer": {
+              "$ref": "#/$defs/node",
+              "description": "After the status line."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How the metric is written, and in which locale."
+            },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "At the header's end, after the overflow menu: the card's own controls (a switch, a status pill)."
+            },
+            "headline": {
+              "$ref": "#/$defs/node",
+              "description": "A sentence under the plot that says what the data shows."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: what the data shows. By default, a summary of the data."
+            },
+            "labels": {
+              "type": "object",
+              "unchecked": "Partial<AreaLabels>",
+              "description": "The words the plot writes, for another language. Each defaults to the English."
+            },
+            "legend": {
+              "enum": [
+                "chips",
+                "none"
+              ],
+              "description": "`chips` (default with more than one series): a chip under the plot per"
+            },
+            "metric": {
+              "type": "object",
+              "unchecked": "ChartMetric",
+              "description": "The big number."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured time. By default, the last point not marked projected."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onRangeChange": {
+              "$ref": "#/$defs/event",
+              "description": "The span in view changed, from the range selector."
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "otherValue": {
+              "enum": [
+                "mean",
+                "sum"
+              ],
+              "description": "How the series past the ninth combine into Other at each time: `sum`"
+            },
+            "overflowActions": {
+              "type": "array",
+              "unchecked": "readonly CardOverflowAction[]",
+              "description": "The overflow menu's items; none, no menu."
+            },
+            "overflowAriaLabel": {
+              "type": "string",
+              "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "range": {
+              "type": "object",
+              "unchecked": "AreaRange",
+              "description": "The span of time in view. Give it with `onRangeChange` to hold the range"
+            },
+            "rangeSelector": {
+              "type": "boolean",
+              "description": "Show the range selector: a strip under the plot with a window over the"
+            },
+            "regions": {
+              "type": "array",
+              "unchecked": "readonly AreaRegion[]",
+              "description": "Labeled windows of time, drawn as quiet bands behind the areas."
+            },
+            "series": {
+              "type": "array",
+              "unchecked": "readonly ChartSeries[]",
+              "description": "One area per series, over time: x is a time in ms. A series is measured"
+            },
+            "size": {
+              "enum": [
+                "lg",
+                "md",
+                "sm"
+              ],
+              "description": "`sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the card shows: its data, a skeleton, its empty state or its error. Default `ready`."
+            },
+            "status": {
+              "type": "object",
+              "unchecked": "ChartStatus",
+              "description": "The status line: a kind, a label and when the data was read."
+            },
+            "theme": {
+              "enum": [
+                "dark",
+                "inverse",
+                "light",
+                "page"
+              ],
+              "description": "The card's own theme: `page` (default), `light`, `dark` or `inverse`."
+            },
+            "ticks": {
+              "type": "array",
+              "unchecked": "readonly number[]",
+              "description": "The gridlines' values. By default, the domain's ends and its middle."
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title, at its top. It names the card."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "@carbon-labs/react-bar-chart",
+      "folder": "BarChart",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "components": [
+        {
+          "name": "BarChart",
+          "required": [
+            "series",
+            "title"
+          ],
+          "props": {
+            "actions": {
+              "type": "array",
+              "unchecked": "readonly ChartCardAction[]",
+              "description": "Buttons in the card's foot: the first is the primary, the second the secondary."
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "categories": {
+              "type": "array",
+              "unchecked": "readonly string[]",
+              "description": "A label per x, when x is an index into them. Otherwise x is a time, written through `format.x`."
+            },
+            "delta": {
+              "type": "object",
+              "unchecked": "ChartDelta",
+              "description": "The change beside the big number."
+            },
+            "description": {
+              "$ref": "#/$defs/node",
+              "description": "More about it, under the headline."
+            },
+            "domain": {
+              "type": "object",
+              "unchecked": "readonly [number, number]",
+              "description": "The value axis' ends. By default, zero to a round number over the data."
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "What the plot's place says when there is no data."
+            },
+            "errorText": {
+              "type": "string",
+              "description": "What the plot's place says when the data couldn't be read."
+            },
+            "footer": {
+              "$ref": "#/$defs/node",
+              "description": "After the status line."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How the metric is written, and in which locale."
+            },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "At the header's end, after the overflow menu: the card's own controls (a switch, a status pill)."
+            },
+            "headline": {
+              "$ref": "#/$defs/node",
+              "description": "A sentence under the plot that says what the data shows."
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "danger",
+                "default",
+                "success",
+                "warning"
+              ],
+              "description": "The measured bars' role: `danger`, `warning` or `success` draws a single"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: what the data shows. By default, a summary of the data."
+            },
+            "labels": {
+              "type": "object",
+              "unchecked": "Partial<BarLabels>",
+              "description": "The words the plot writes, for another language. Each defaults to the English."
+            },
+            "layout": {
+              "enum": [
+                "grouped",
+                "single",
+                "stacked"
+              ]
+            },
+            "metric": {
+              "type": "object",
+              "unchecked": "ChartMetric",
+              "description": "The big number."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured x. By default, the last point not marked projected."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "orientation": {
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            "otherValue": {
+              "enum": [
+                "mean",
+                "sum"
+              ],
+              "description": "How the series past the ninth combine into Other at each x: `sum`"
+            },
+            "overflowActions": {
+              "type": "array",
+              "unchecked": "readonly CardOverflowAction[]",
+              "description": "The overflow menu's items; none, no menu."
+            },
+            "overflowAriaLabel": {
+              "type": "string",
+              "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "pips": {
+              "type": "boolean",
+              "description": "Show a value pip on the hovered bar (disc for measured, ring for projected), still: it jumps with the tooltip and leaves with it. Off by default."
+            },
+            "projection": {
+              "enum": [
+                "range",
+                "value"
+              ],
+              "description": "How a projected value is drawn: `value` (default) or `range`."
+            },
+            "reference": {
+              "type": "object",
+              "unchecked": "ChartReference",
+              "description": "A labeled value across the plot: a limit, a target, a forecast."
+            },
+            "series": {
+              "type": "array",
+              "unchecked": "readonly ChartSeries[]",
+              "description": "One series per color. A series is measured up to `now` and projected after"
+            },
+            "size": {
+              "enum": [
+                "lg",
+                "md",
+                "sm"
+              ],
+              "description": "`sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the card shows: its data, a skeleton, its empty state or its error. Default `ready`."
+            },
+            "status": {
+              "type": "object",
+              "unchecked": "ChartStatus",
+              "description": "The status line: a kind, a label and when the data was read."
+            },
+            "target": {
+              "type": "array",
+              "unchecked": "readonly BarTarget[]",
+              "description": "A stacked bar's target, per x."
+            },
+            "theme": {
+              "enum": [
+                "dark",
+                "inverse",
+                "light",
+                "page"
+              ],
+              "description": "The card's own theme: `page` (default), `light`, `dark` or `inverse`."
+            },
+            "ticks": {
+              "type": "array",
+              "unchecked": "readonly number[]",
+              "description": "The gridlines' values. By default, the domain's ends and its middle."
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title, at its top. It names the card."
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-breadcrumb",
       "folder": "Breadcrumb",
       "labsStatus": "draft",
@@ -1640,6 +2073,10 @@
             "description": {
               "$ref": "#/$defs/node"
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
+            },
             "hoverSteps": {
               "enum": [
                 "quiet",
@@ -1841,6 +2278,10 @@
             "description": {
               "type": "string"
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
+            },
             "hoverSteps": {
               "enum": [
                 "quiet",
@@ -2029,6 +2470,10 @@
             "description": {
               "$ref": "#/$defs/node"
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
+            },
             "hoverSteps": {
               "enum": [
                 "quiet",
@@ -2212,6 +2657,10 @@
             "description": {
               "$ref": "#/$defs/node"
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "In the header's end, after the action icons and the overflow menu: controls of the card's own."
+            },
             "hoverSteps": {
               "enum": [
                 "quiet",
@@ -2355,12 +2804,16 @@
         "MotionLevel",
         "STAGGER",
         "bezierEase",
+        "clamp01",
         "cubicBezier",
         "distanceTokens",
+        "durationStepForDistance",
         "motionTokens",
         "reducedClock",
         "staggerSteps",
-        "toEasing"
+        "toEasing",
+        "useLatest",
+        "usePrefersReducedMotion"
       ],
       "components": [
         {
@@ -2416,12 +2869,20 @@
               "unchecked": "ChartFormat",
               "description": "How the metric is written, and in which locale."
             },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "At the header's end, after the overflow menu: the card's own controls (a switch, a status pill)."
+            },
             "headline": {
               "$ref": "#/$defs/node",
               "description": "A sentence under the plot that says what the data shows."
             },
             "id": {
               "type": "string"
+            },
+            "legend": {
+              "$ref": "#/$defs/node",
+              "description": "The plot's legend, under it: a `SeriesLegend`. Not shown while loading, or with no data."
             },
             "metric": {
               "type": "object",
@@ -2483,6 +2944,136 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            }
+          }
+        },
+        {
+          "name": "MarkCursor",
+          "required": [
+            "columns",
+            "describe",
+            "label",
+            "series"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "columnAt": {
+              "$ref": "#/$defs/event",
+              "description": "Each column's span. Default: equal columns across the plot."
+            },
+            "columns": {
+              "type": "number",
+              "description": "How many x positions the plot has."
+            },
+            "describe": {
+              "$ref": "#/$defs/event",
+              "description": "A position in words: its x label, its series and its value."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's name, for the list of its positions."
+            },
+            "legend": {
+              "type": "object",
+              "unchecked": "SeriesLegendState",
+              "description": "The legend's state: its hidden series are skipped, and the cursor's series takes its focus."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onMove": {
+              "$ref": "#/$defs/event",
+              "description": "The cursor moved, or left (null). Show the position's band and tooltip here."
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "series": {
+              "type": "array",
+              "unchecked": "readonly SeriesLegendSeries[]",
+              "description": "The plot's series, in the legend's order."
+            }
+          }
+        },
+        {
+          "name": "SeriesLegend",
+          "required": [
+            "items",
+            "legend"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "id": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "unchecked": "readonly SeriesLegendItem[]",
+              "description": "The series, in the order they are drawn."
+            },
+            "label": {
+              "type": "string",
+              "description": "The legend's name. Default \"Series\"."
+            },
+            "legend": {
+              "type": "object",
+              "unchecked": "SeriesLegendState",
+              "description": "The legend's state, from `useSeriesLegend`."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
             }
           }
         }
@@ -3410,6 +4001,12 @@
                   "const": 16
                 },
                 {
+                  "const": 20
+                },
+                {
+                  "const": 24
+                },
+                {
                   "const": 32
                 }
               ],
@@ -4317,7 +4914,7 @@
             },
             "aria-label": {
               "type": "string",
-              "description": "The snippet's (or the inline button's) accessible name (v11). Default \"Copy to clipboard\"."
+              "description": "The snippet's (or the inline button's) accessible name (v11). Default \"code-snippet\"; inline, \"Copy to clipboard\"."
             },
             "aria-labelledby": {
               "type": "string",
@@ -4526,7 +5123,7 @@
                   "$ref": "#/$defs/event"
                 }
               ],
-              "description": "Turns the code into coloured tokens. The built-in lexer covers the"
+              "description": "Turns the code into colored tokens. The built-in lexer covers the"
             },
             "id": {
               "type": "string"
@@ -4612,6 +5209,96 @@
             },
             "onSubmit": {
               "$ref": "#/$defs/event"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "@carbon-labs/react-cone-chart",
+      "folder": "ConeChart",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "components": [
+        {
+          "name": "ConeChart",
+          "required": [
+            "label",
+            "multiples"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "domain": {
+              "type": "object",
+              "unchecked": "readonly [number, number]",
+              "description": "The lowest and highest value, shared by every multiple. Fitted to the data by default."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How values and times are written in the tooltip, and in which locale."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: say what the data shows."
+            },
+            "labels": {
+              "type": "object",
+              "unchecked": "Partial<ConeWords>",
+              "description": "The words the chart says that aren't data, for a locale to translate:"
+            },
+            "multiples": {
+              "type": "array",
+              "unchecked": "readonly ConeMultiple[]",
+              "description": "One small multiple each, three across."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured time, in the points' unit. The range opens from the"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the plot shows: `ready` draws the data. Any other state draws"
             }
           }
         }
@@ -5299,7 +5986,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The tooltip's outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The tooltip's outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             },
             "rel": {
               "type": "string"
@@ -6826,6 +7513,102 @@
       "components": []
     },
     {
+      "name": "@carbon-labs/react-dot-matrix",
+      "folder": "DotMatrix",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "MotionLevel",
+        "durationStepForDistance",
+        "motionTokens",
+        "stepDown",
+        "useChartMotionLevel"
+      ],
+      "components": [
+        {
+          "name": "DotMatrix",
+          "required": [
+            "cells",
+            "columns",
+            "label",
+            "rows"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "cells": {
+              "type": "array",
+              "unchecked": "readonly (readonly number[])[]",
+              "description": "The values: `cells[row][column]`."
+            },
+            "columns": {
+              "type": "array",
+              "unchecked": "readonly string[]",
+              "description": "One label for each column, left to right."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How values are written in the tooltip, and in which locale."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: say what the data shows."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured column. Columns after it are projected, and a rule"
+            },
+            "nowLabel": {
+              "type": "string",
+              "description": "The rule's label. Default \"Now\"."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "rows": {
+              "type": "array",
+              "unchecked": "readonly string[]",
+              "description": "One label for each row, top to bottom."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the plot shows: `ready` draws the data. Any other state draws"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-dropdown",
       "folder": "Dropdown",
       "labsStatus": "draft",
@@ -7706,7 +8489,7 @@
               "enum": [
                 "full"
               ],
-              "description": "`full`: the list of a pill field is a pill too, its rows and frame fully rounded. Otherwise the list's own 8px."
+              "description": "`full`: the list of a pill field. Its frame and rows keep the 8px corner standard; its options' text lines up under the pill's value."
             },
             "direction": {
               "enum": [
@@ -8655,6 +9438,87 @@
           "sameAs": "SkeletonBar"
         },
         {
+          "name": "SkeletonWave",
+          "required": [],
+          "props": {
+            "angleDeg": {
+              "type": "number",
+              "description": "The sweep's direction, degrees (0 = left → right). Default 45."
+            },
+            "announce": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ],
+              "description": "Said once, politely, when the page has finished loading (every part"
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "as": {
+              "unchecked": "ElementType | undefined",
+              "description": "The root's element. Default `div`."
+            },
+            "children": {
+              "$ref": "#/$defs/node"
+            },
+            "contrast": {
+              "unchecked": "false | SkeletonContrast | undefined",
+              "description": "Each block's L* difference from its backdrop at the peak and trough. Default `SKELETON_CONTRAST` (6 / 3); false keeps the CSS's fixed opacities."
+            },
+            "groupMs": {
+              "type": "number",
+              "description": "The reveal window, ms. Default `fast-02` (120)."
+            },
+            "id": {
+              "type": "string"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "periodMs": {
+              "type": "number",
+              "description": "One pulse, peak → trough → peak, ms. Default 1000."
+            },
+            "sweepPxPerMs": {
+              "type": "number",
+              "description": "The sweep's speed across the layout, px per ms. Default 2."
+            },
+            "waveKey": {
+              "type": "number",
+              "description": "A new page load: re-arms the announcement. (It doesn't re-attach the"
+            }
+          }
+        },
+        {
           "name": "Spinner",
           "required": [],
           "props": {
@@ -8714,13 +9578,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 },
                 {
                   "const": 48
@@ -8740,7 +9604,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the arc in the host's colour. `hero`: the arc in the kit's brand (IBM blue by default; `KitDefaults brand`). Both over the neutral base. No"
+              "description": "`neutral` (default): the arc in the host's color. `hero`: the arc in the kit's brand (IBM blue by default; `KitDefaults brand`). Both over the neutral base. Not"
             }
           }
         },
@@ -8863,13 +9727,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ]
             },
@@ -8878,7 +9742,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "The pending spinner's `neutral` (default) or `hero` (the kit's brand, IBM blue by default). The status kinds keep their colours."
+              "description": "The pending spinner's `neutral` (default) or `hero` (the kit's brand, IBM blue by default). The status kinds keep their colors."
             }
           }
         },
@@ -8926,7 +9790,7 @@
                 "fill",
                 "hug"
               ],
-              "description": "`hug` (default): inline, faces centred at their content's size, swapping in place. `fill`: a block, each face filling the slot, its content travelling 16px."
+              "description": "`hug` (default): inline, faces centered at their content's size, swapping in place. `fill`: a block, each face filling the slot, its content traveling 16px."
             },
             "inDelay": {
               "type": "number",
@@ -9552,6 +10416,10 @@
             "animateTitle": {
               "type": "boolean",
               "description": "The title scrolls with the body and comes back, small, in the top bar. Default true."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Names it when there's no title."
             },
             "clearAllLabel": {
               "type": "string",
@@ -10701,7 +11569,7 @@
             },
             "onClearFinished": {
               "$ref": "#/$defs/event",
-              "description": "Clears the finished, failed and cancelled jobs."
+              "description": "Clears the finished, failed and canceled jobs."
             },
             "onClickOutside": {
               "$ref": "#/$defs/event",
@@ -10782,13 +11650,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ],
               "description": "The icon's size. Default 20 (a header button's). The count clears the mark at every size; below 20 it covers most of the pulse."
@@ -11179,6 +12047,203 @@
       ]
     },
     {
+      "name": "@carbon-labs/react-line-chart",
+      "folder": "LineChart",
+      "labsStatus": "draft",
+      "motion": [],
+      "components": [
+        {
+          "name": "LineChart",
+          "required": [
+            "series",
+            "title"
+          ],
+          "props": {
+            "actions": {
+              "type": "array",
+              "unchecked": "readonly ChartCardAction[]",
+              "description": "Buttons in the card's foot: the first is the primary, the second the secondary."
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "defaultRange": {
+              "type": "object",
+              "unchecked": "AreaRange",
+              "description": "The span in view at first, when the chart holds its own range. By default, all of it."
+            },
+            "delta": {
+              "type": "object",
+              "unchecked": "ChartDelta",
+              "description": "The change beside the big number."
+            },
+            "description": {
+              "$ref": "#/$defs/node",
+              "description": "More about it, under the headline."
+            },
+            "domain": {
+              "type": "object",
+              "unchecked": "readonly [number, number]",
+              "description": "The value axis' ends. By default, zero to a round number over the data."
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "What the plot's place says when there is no data."
+            },
+            "errorText": {
+              "type": "string",
+              "description": "What the plot's place says when the data couldn't be read."
+            },
+            "footer": {
+              "$ref": "#/$defs/node",
+              "description": "After the status line."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How the metric is written, and in which locale."
+            },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "At the header's end, after the overflow menu: the card's own controls (a switch, a status pill)."
+            },
+            "headline": {
+              "$ref": "#/$defs/node",
+              "description": "A sentence under the plot that says what the data shows."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: what the data shows. By default, a summary of the data."
+            },
+            "labels": {
+              "type": "object",
+              "unchecked": "Partial<AreaLabels>",
+              "description": "The words the plot writes, for another language. Each defaults to the English."
+            },
+            "legend": {
+              "enum": [
+                "chips",
+                "none"
+              ],
+              "description": "`chips` (default with more than one series): a chip under the plot per"
+            },
+            "metric": {
+              "type": "object",
+              "unchecked": "ChartMetric",
+              "description": "The big number."
+            },
+            "now": {
+              "type": "number",
+              "description": "The last measured time. By default, the last point not marked projected."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onRangeChange": {
+              "$ref": "#/$defs/event",
+              "description": "The span in view changed, from the range selector."
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "otherValue": {
+              "enum": [
+                "mean",
+                "sum"
+              ],
+              "description": "How the series past the ninth combine into Other at each time: `sum`"
+            },
+            "overflowActions": {
+              "type": "array",
+              "unchecked": "readonly CardOverflowAction[]",
+              "description": "The overflow menu's items; none, no menu."
+            },
+            "overflowAriaLabel": {
+              "type": "string",
+              "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "range": {
+              "type": "object",
+              "unchecked": "AreaRange",
+              "description": "The span of time in view. Give it with `onRangeChange` to hold the range"
+            },
+            "rangeSelector": {
+              "type": "boolean",
+              "description": "Show the range selector: a strip under the plot with a window over the"
+            },
+            "regions": {
+              "type": "array",
+              "unchecked": "readonly AreaRegion[]",
+              "description": "Labeled windows of time, drawn as quiet bands behind the areas."
+            },
+            "series": {
+              "type": "array",
+              "unchecked": "readonly ChartSeries[]",
+              "description": "One area per series, over time: x is a time in ms. A series is measured"
+            },
+            "size": {
+              "enum": [
+                "lg",
+                "md",
+                "sm"
+              ],
+              "description": "`sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the card shows: its data, a skeleton, its empty state or its error. Default `ready`."
+            },
+            "status": {
+              "type": "object",
+              "unchecked": "ChartStatus",
+              "description": "The status line: a kind, a label and when the data was read."
+            },
+            "theme": {
+              "enum": [
+                "dark",
+                "inverse",
+                "light",
+                "page"
+              ],
+              "description": "The card's own theme: `page` (default), `light`, `dark` or `inverse`."
+            },
+            "ticks": {
+              "type": "array",
+              "unchecked": "readonly number[]",
+              "description": "The gridlines' values. By default, the domain's ends and its middle."
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title, at its top. It names the card."
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-link",
       "folder": "Link",
       "labsStatus": "draft",
@@ -11263,7 +12328,7 @@
             },
             "visited": {
               "type": "boolean",
-              "description": "Show the visited colour once the browser has the link as visited (v11)."
+              "description": "Show the visited color once the browser has the link as visited (v11)."
             }
           }
         }
@@ -13387,16 +14452,39 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -13483,16 +14571,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "status": {
               "enum": [
@@ -13515,16 +14612,30 @@
                   "const": "error"
                 },
                 {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -13633,16 +14744,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -13654,6 +14774,20 @@
                 "outline"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -13858,16 +14992,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -13879,6 +15022,20 @@
                 "up-right"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -13975,16 +15132,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -13996,6 +15162,20 @@
                 "up-left"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14088,16 +15268,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -14109,6 +15298,20 @@
                 "up"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14205,16 +15408,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -14226,6 +15438,20 @@
                 "right"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14356,16 +15582,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -14377,6 +15612,20 @@
                 "awake"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14469,16 +15718,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -14490,6 +15748,20 @@
                 "on"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14658,16 +15930,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -14679,6 +15960,20 @@
                 "true"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14813,16 +16108,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -14834,6 +16138,20 @@
                 "open"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14978,16 +16296,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "status": {
               "enum": [
@@ -15007,16 +16334,30 @@
                   "const": "error"
                 },
                 {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15289,16 +16630,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -15310,6 +16660,20 @@
                 "projected"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15501,16 +16865,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "value": {
               "enum": [
@@ -15519,6 +16892,20 @@
                 "unchecked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15617,16 +17004,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -15638,6 +17034,20 @@
                 "unchecked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15736,16 +17146,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "status": {
               "enum": [
@@ -15767,16 +17186,30 @@
                   "const": "error"
                 },
                 {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15859,16 +17292,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "tone": {
               "anyOf": [
@@ -15882,16 +17324,30 @@
                   "const": "error"
                 },
                 {
-                  "const": "info"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "info"
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16000,16 +17456,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -16021,6 +17486,20 @@
                 "unchecked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16357,16 +17836,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -16378,6 +17866,20 @@
                 "copy"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16936,16 +18438,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -16957,6 +18468,20 @@
                 "on"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -17365,16 +18890,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -17386,6 +18920,20 @@
                 "unlink"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -17498,16 +19046,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -17519,6 +19076,20 @@
                 "list"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -17649,16 +19220,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -17670,6 +19250,20 @@
                 "unlocked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -17798,16 +19392,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -17819,6 +19422,20 @@
                 "menu"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -17927,16 +19544,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -17948,6 +19574,20 @@
                 "off"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18202,16 +19842,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -18229,6 +19878,20 @@
                 "default",
                 "ring"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18567,16 +20230,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -18594,6 +20266,20 @@
                 "default",
                 "outline"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18756,16 +20442,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "value": {
               "enum": [
@@ -18775,6 +20470,20 @@
                 "invalid"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18909,16 +20618,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -18936,6 +20654,20 @@
                 "alt",
                 "default"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19176,16 +20908,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -19197,6 +20938,20 @@
                 "expand"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19526,16 +21281,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean"
@@ -19548,6 +21312,20 @@
                 "none"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19709,16 +21487,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "value": {
               "enum": [
@@ -19727,6 +21514,20 @@
                 "none"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19830,16 +21631,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "tone": {
               "enum": [
@@ -19849,6 +21659,20 @@
                 "warning"
               ],
               "description": "The pill's color: currentColor (default), or a status color from the"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -20385,15 +22209,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
-              ]
+              ],
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "value": {
               "enum": [
@@ -20404,6 +22238,20 @@
                 "quiet",
                 "up"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -21025,7 +22873,7 @@
               "$ref": "#/$defs/event"
             },
             "renderIcon": {
-              "unchecked": "ComponentType<{ size?: 16 | 32 | 20 | 24 | undefined; className?: string | undefined; }> | undefined",
+              "unchecked": "ComponentType<{ size?: 16 | 20 | 24 | 32 | undefined; className?: string | undefined; }> | undefined",
               "description": "The icon. Default the motion-icons Close."
             }
           }
@@ -21303,13 +23151,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ],
               "description": "The icon's size. Default 20 (an md header button)."
@@ -21670,6 +23518,10 @@
             "readOnly": {
               "type": "boolean"
             },
+            "repeatOnHold": {
+              "type": "boolean",
+              "description": "Holding a stepper, or ↑ / ↓, keeps stepping: after a pause it repeats, speeding up, until released. Default false."
+            },
             "size": {
               "enum": [
                 "lg",
@@ -21731,7 +23583,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             },
             "warn": {
               "type": "boolean"
@@ -21787,7 +23639,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             }
           }
         }
@@ -22486,7 +24338,7 @@
                 "rounded",
                 "square"
               ],
-              "description": "`rounded` (16px, default) or `square`."
+              "description": "`rounded` (8px, default) or `square`."
             },
             "dropShadow": {
               "type": "boolean",
@@ -22638,6 +24490,13 @@
           "name": "Processing",
           "required": [],
           "props": {
+            "exit": {
+              "enum": [
+                "converge",
+                "shrink"
+              ],
+              "description": "How `out` leaves: `shrink`, each dot in place, or `converge`, every dot to the center, gone as it arrives. Default `shrink`."
+            },
             "label": {
               "type": "string",
               "description": "Status text for assistive technology; a change is announced. Default \"Processing\"."
@@ -22659,23 +24518,40 @@
               "$ref": "#/$defs/event",
               "description": "Called when the state set by `mode` is reached. Not called for a mode"
             },
+            "shape": {
+              "enum": [
+                "circle",
+                "square"
+              ],
+              "description": "What every pulse opens into, in every mode: `circle` (a ring) or `square`. Converge's square is its own. Default `circle`."
+            },
             "size": {
               "anyOf": [
                 {
                   "const": 16
                 },
                 {
+                  "const": 20
+                },
+                {
+                  "const": 24
+                },
+                {
                   "const": 32
                 }
               ],
-              "description": "The mark's size, px: 32 (default, the standard) or 16 (the small fallback)."
+              "description": "The mark's size, px: 32 (default, the standard), 24 (compact) and 20 (small), in open rings, or 16 (the smallest fallback, solid dots)."
             },
             "variant": {
               "enum": [
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the dots in the host's colour. `hero`: in the kit's brand (IBM blue by default; `KitDefaults brand`). Not given: `KitDefaults variant`, els"
+              "description": "`neutral` (default): the dots in the host's color. `hero`: in the kit's brand (IBM blue by default; `KitDefaults brand`). Not given: `KitDefaults variant`, else"
+            },
+            "wave": {
+              "type": "boolean",
+              "description": "The wave in place of the pulse, in the line only: each dot travels up and down across its place, one after another, with no rest. Default false."
             }
           }
         }
@@ -23005,13 +24881,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ],
               "description": "px: the Spinner's icon sizes, 16 (default), 20, 24 or 32."
@@ -23049,6 +24925,183 @@
       "labsStatus": "draft",
       "motion": [],
       "components": []
+    },
+    {
+      "name": "@carbon-labs/react-radial-chart",
+      "folder": "RadialChart",
+      "labsStatus": "draft",
+      "motion": [
+        "CHART_ZLEVEL",
+        "DurationToken",
+        "FrameDriver",
+        "MotionLevel",
+        "chartRevealTokens",
+        "clamp01",
+        "createFrameDriver",
+        "motionTokens",
+        "staggerSteps",
+        "usePrefersReducedMotion"
+      ],
+      "components": [
+        {
+          "name": "RadialChart",
+          "required": [
+            "rings",
+            "title"
+          ],
+          "props": {
+            "actions": {
+              "type": "array",
+              "unchecked": "readonly ChartCardAction[]",
+              "description": "Buttons in the card's foot: the first is the primary, the second the secondary."
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "delta": {
+              "type": "object",
+              "unchecked": "ChartDelta",
+              "description": "The change beside the big number."
+            },
+            "description": {
+              "$ref": "#/$defs/node",
+              "description": "More about it, under the headline."
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "What the plot's place says when there is no data."
+            },
+            "errorText": {
+              "type": "string",
+              "description": "What the plot's place says when the data couldn't be read."
+            },
+            "expanded": {
+              "type": "boolean",
+              "description": "The card is open: full rings, the legend and the description. Closed, it"
+            },
+            "footer": {
+              "$ref": "#/$defs/node",
+              "description": "After the status line."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How values are written, and in which locale."
+            },
+            "headerActions": {
+              "$ref": "#/$defs/node",
+              "description": "At the header's end, after the overflow menu: the card's own controls (a switch, a status pill)."
+            },
+            "headline": {
+              "$ref": "#/$defs/node",
+              "description": "A sentence under the plot that says what the data shows."
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "description": "The plot's accessible name: what the rings show."
+            },
+            "labels": {
+              "type": "object",
+              "unchecked": "Partial<RadialLabels>",
+              "description": "The words the chart writes, for another language: the tooltip's rows,"
+            },
+            "metric": {
+              "type": "object",
+              "unchecked": "ChartMetric",
+              "description": "The big number."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onExpandedChange": {
+              "$ref": "#/$defs/event",
+              "description": "The button asked for the other size."
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "overflowActions": {
+              "type": "array",
+              "unchecked": "readonly CardOverflowAction[]",
+              "description": "The overflow menu's items; none, no menu."
+            },
+            "overflowAriaLabel": {
+              "type": "string",
+              "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "rings": {
+              "type": "array",
+              "unchecked": "readonly RadialRing[]",
+              "description": "The rings, the outer first. A plot holds at most six: the rest are not"
+            },
+            "size": {
+              "enum": [
+                "lg",
+                "md",
+                "sm"
+              ],
+              "description": "`sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`."
+            },
+            "span": {
+              "enum": [
+                "full",
+                "half"
+              ],
+              "description": "A half ring (a gauge) or full rings. One ring is half by default, more"
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the card shows: its data, a skeleton, its empty state or its error."
+            },
+            "status": {
+              "type": "object",
+              "unchecked": "ChartStatus",
+              "description": "The status line: a kind, a label and when the data was read."
+            },
+            "theme": {
+              "enum": [
+                "dark",
+                "inverse",
+                "light",
+                "page"
+              ],
+              "description": "The card's own theme: `page` (default), `light`, `dark` or `inverse`."
+            },
+            "threshold": {
+              "type": "object",
+              "unchecked": "ChartReference",
+              "description": "The limit drawn across every ring."
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title, at its top. It names the card."
+            }
+          }
+        }
+      ]
     },
     {
       "name": "@carbon-labs/react-radio-button",
@@ -23982,6 +26035,10 @@
             "text"
           ],
           "props": {
+            "continuous": {
+              "type": "boolean",
+              "description": "A roll that starts while another runs carries on from where the text is at the speed it"
+            },
             "direction": {
               "enum": [
                 "horizontal",
@@ -23994,7 +26051,8 @@
               "description": "The value's order (a step's index): a rise rolls up (or left), a fall rolls down (or right)."
             },
             "text": {
-              "type": "string"
+              "type": "string",
+              "description": "The text to show; a new value rolls in."
             },
             "timeScale": {
               "type": "number",
@@ -24003,7 +26061,8 @@
             "tone": {
               "enum": [
                 "ai"
-              ]
+              ],
+              "description": "`ai` takes the AI color (IBM blue); the text leaving keeps the tone it came with."
             }
           }
         }
@@ -24405,7 +26464,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "The focus edge: `neutral` (greyscale, default) or `hero` (blue) — the text input's."
+              "description": "The focus edge: `neutral` (grayscale, default) or `hero` (blue) — the text input's."
             }
           }
         },
@@ -24600,7 +26659,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             },
             "warn": {
               "type": "boolean"
@@ -24764,7 +26823,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields."
+              "description": "`neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields."
             }
           }
         }
@@ -25266,6 +27325,13 @@
             "id": {
               "type": "string"
             },
+            "look": {
+              "enum": [
+                "highlight",
+                "weight"
+              ],
+              "description": "How the band shows: `weight` (default), the letters under it heavier; or `highlight`, a color band alone."
+            },
             "motion": {
               "type": "object",
               "unchecked": "Partial<ShimmerTextMotion>",
@@ -25627,6 +27693,10 @@
             "animateTitle": {
               "type": "boolean",
               "description": "The title scrolls with the body and comes back, small, in the top bar. Default true."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Names it when there's no title."
             },
             "children": {
               "$ref": "#/$defs/node"
@@ -26220,6 +28290,215 @@
       "components": []
     },
     {
+      "name": "@carbon-labs/react-status-card",
+      "folder": "StatusCard",
+      "labsStatus": "draft",
+      "motion": [
+        "CueSeverity",
+        "MotionLevel",
+        "STAGGER",
+        "attachRollover",
+        "durationStepForDistance",
+        "easingCss",
+        "motionTokens",
+        "playCue",
+        "stepDown",
+        "useFeedbackMotion"
+      ],
+      "components": [
+        {
+          "name": "StatusCard",
+          "required": [
+            "title"
+          ],
+          "props": {
+            "actions": {
+              "type": "array",
+              "unchecked": "readonly ChartCardAction[]",
+              "description": "Buttons in the card's foot: the first is the primary, the second the secondary."
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "delta": {
+              "type": "object",
+              "unchecked": "ChartDelta",
+              "description": "The change beside the big number."
+            },
+            "description": {
+              "$ref": "#/$defs/node",
+              "description": "More about it, under the headline."
+            },
+            "emptyText": {
+              "type": "string",
+              "description": "What the plot's place says when there is no data."
+            },
+            "errorText": {
+              "type": "string",
+              "description": "What the plot's place says when the data couldn't be read."
+            },
+            "forecast": {
+              "type": "object",
+              "unchecked": "StatusCardForecast",
+              "description": "Where the value is heading: the projection's standing, and when."
+            },
+            "format": {
+              "type": "object",
+              "unchecked": "ChartFormat",
+              "description": "How the metric is written, and in which locale."
+            },
+            "freshness": {
+              "type": "object",
+              "unchecked": "StatusCardFreshness",
+              "description": "How fresh the reading is: the pill at the header's end."
+            },
+            "headline": {
+              "$ref": "#/$defs/node",
+              "description": "A sentence under the plot that says what the data shows."
+            },
+            "id": {
+              "type": "string"
+            },
+            "legend": {
+              "$ref": "#/$defs/node",
+              "description": "The plot's legend, under it: a `SeriesLegend`. Not shown while loading, or with no data."
+            },
+            "meter": {
+              "type": "object",
+              "unchecked": "StatusCardMeter",
+              "description": "The value against a target and a threshold."
+            },
+            "metric": {
+              "type": "object",
+              "unchecked": "ChartMetric",
+              "description": "The big number."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "overflowActions": {
+              "type": "array",
+              "unchecked": "readonly CardOverflowAction[]",
+              "description": "The overflow menu's items; none, no menu."
+            },
+            "overflowAriaLabel": {
+              "type": "string",
+              "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "readings": {
+              "type": "object",
+              "unchecked": "StatusCardReadings",
+              "description": "The recent readings, one bar per slot."
+            },
+            "size": {
+              "enum": [
+                "lg",
+                "md",
+                "sm"
+              ],
+              "description": "`sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`."
+            },
+            "stamp": {
+              "type": "string",
+              "description": "When the data was read, as the status line shows it."
+            },
+            "state": {
+              "enum": [
+                "empty",
+                "error",
+                "loading",
+                "ready"
+              ],
+              "description": "What the card shows: its data, a skeleton, its empty state or its error. Default `ready`."
+            },
+            "status": {
+              "type": "object",
+              "unchecked": "StatusCardStatus",
+              "description": "The health: a kind, drawn as a mark of its own shape, and its label."
+            },
+            "theme": {
+              "enum": [
+                "dark",
+                "inverse",
+                "light",
+                "page"
+              ],
+              "description": "The card's own theme: `page` (default), `light`, `dark` or `inverse`."
+            },
+            "title": {
+              "type": "string",
+              "description": "The card's title, at its top. It names the card."
+            }
+          }
+        },
+        {
+          "name": "StatusCardGroup",
+          "required": [],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "children": {
+              "$ref": "#/$defs/node",
+              "description": "The status cards."
+            },
+            "id": {
+              "type": "string"
+            },
+            "legend": {
+              "$ref": "#/$defs/node",
+              "description": "The group's label, above the cards. Without one, give it an `aria-label`."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-status-indicator",
       "folder": "StatusIndicator",
       "labsStatus": "draft",
@@ -26706,7 +28985,7 @@
             },
             "id": {
               "type": "string",
-              "description": "The row's id, for `selectedInitialRow` and the radio's value."
+              "description": "The row's id, for `selectedInitialRow`, the radio's value and the radio's name. Generated when not given."
             },
             "label": {
               "type": "boolean"
@@ -28472,7 +30751,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale. `hero`: the kit's brand, for expressive fields."
+              "description": "`neutral` (default): the selected edge is grayscale. `hero`: the kit's brand, for expressive fields."
             },
             "warn": {
               "type": "boolean"
@@ -28729,7 +31008,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "variantClass": {
               "type": "string",
@@ -29103,7 +31382,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "warn": {
               "type": "boolean"
@@ -29284,7 +31563,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "warn": {
               "type": "boolean"
@@ -29458,7 +31737,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the selected edge is greyscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
+              "description": "`neutral` (default): the selected edge is grayscale (`$border-inverse`). `hero`: the kit's brand (`--cds-hero`: IBM blue, `$border-interactive`, unless `KitDefa"
             },
             "warn": {
               "type": "boolean"
@@ -30300,6 +32579,14 @@
             "id"
           ],
           "props": {
+            "aria-label": {
+              "type": "string",
+              "description": "The switch's name, for a toggle with no `labelText`."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "The id of the element that names the switch; wins over `labelText`."
+            },
             "corners": {
               "enum": [
                 "full",
@@ -30517,7 +32804,7 @@
                 "rounded",
                 "square"
               ],
-              "description": "`rounded` (16px, default) or `square`."
+              "description": "`rounded` (8px, default) or `square`."
             },
             "defaultOpen": {
               "type": "boolean",
@@ -31188,7 +33475,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             },
             "tooltipText": {
               "$ref": "#/$defs/node"
@@ -31349,7 +33636,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The tooltip's outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The tooltip's outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             },
             "rel": {
               "type": "string"
@@ -31500,7 +33787,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
+              "description": "The outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s)."
             }
           }
         },
@@ -31549,7 +33836,7 @@
             },
             "outline": {
               "type": "boolean",
-              "description": "The outlined surface (a 1px hairline, the inverse fill mixed 12% toward its text). Default: the enclosing `TooltipMotion`'s, else none."
+              "description": "The outlined surface (a 1px hairline, the fill mixed 12% toward its text). Default: the enclosing `TooltipMotion`'s, else none."
             },
             "tooltipClassName": {
               "type": "string",
@@ -31560,7 +33847,14 @@
         {
           "name": "TooltipMotion",
           "required": [],
-          "props": {}
+          "props": {
+            "children": {
+              "$ref": "#/$defs/node"
+            },
+            "reduced": {
+              "type": "boolean"
+            }
+          }
         }
       ]
     },

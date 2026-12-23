@@ -25,7 +25,7 @@ import { FieldMessage } from '@carbon-labs/react-text-input';
 import './radio-button.scss';
 import { useFormFieldState } from '@carbon-labs/react-util';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * RadioButton and RadioButtonGroup — Carbon v11's, on the selection family's
@@ -36,10 +36,11 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *              (`$layer-selected-inverse`) with a 6px dot in `$icon-inverse`
  *              — the Checkbox's on, round. RadioTile wears the same mark
  *   hover      the rollover on the circle: off, a wash of the text color (8%);
- *              on, a toned step of the fill (86%); no press colour, as the
- *              Checkbox. 1px out on hover, 1px in on press. Hovering and
- *              pressing the label plays it too (the label passes both on to
- *              its input), however the label wraps
+ *              on, a toned step of the fill (86%); no press color, as the
+ *              Checkbox. 1px in on press; 1px out on hover only where
+ *              growth is opted in. Hovering and pressing the label plays
+ *              it too (the label passes both on to its input), however the
+ *              label wraps
  *   hit area   4px round the circle (24px)
  *   dot        grows from its center when chosen (half size to full, fast-02,
  *              entrance-productive, the snap's mark; 40ms after the fill, so
@@ -58,7 +59,8 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *   invalid    the circle's stroke in `$support-error` and 1px more outside
  *              it, so the shape never changes; the message below (the text
  *              input's FieldMessage). The ring is the rollover surface's, so
- *              it grows out with the hover at the same 2px
+ *              it grows out with the hover at the same 2px where growth is
+ *              opted in (`--rollover-expand` on the circle)
  *   warn       error's ring all in `$support-warning` (all yellow, as the
  *              Checkbox); the message below. A group's
  *              invalid or warn rings every button in it
@@ -100,7 +102,7 @@ function useMarkRollover(
   off: boolean,
   timeScale: number | undefined
 ) {
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = ref.current;
     if (!node || off) return;
@@ -109,9 +111,9 @@ function useMarkRollover(
       // Its own steps (radio-button.scss), as the Checkbox's.
       colors: 'tokens',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [ref, off, timeScale, rolloverReduced]);
+  }, [ref, off, timeScale, rolloverLevel]);
 }
 
 export interface RadioButtonProps extends Omit<
@@ -216,10 +218,9 @@ export function RadioButton({
         className
       )}>
       <label className="cds-radio__row" htmlFor={inputId}>
-        <span
-          ref={circle}
-          className="cds-radio__circle"
-          aria-disabled={disabled || readOnly || undefined}>
+        {/* No ARIA here: the input, the radio, carries disabled and
+            read-only, and the circle's rollover reads them from it. */}
+        <span ref={circle} className="cds-radio__circle">
           <input
             {...rest}
             id={inputId}
@@ -423,7 +424,7 @@ export function RadioButtonGroup({
  * structured list's row); or, given its radio as `children`, the
  * RadioButton's circle for a control that owns one (RadioTile): the radio
  * inside it, over it and 4px round it, with the circle's rollover (hover,
- * the 1px grow and press) and the dot's growth.
+ * the 1px press; no hover growth unless opted in) and the dot's growth.
  */
 export function RadioMark({
   checked,
@@ -448,9 +449,8 @@ export function RadioMark({
       ref={circle}
       className={cx('cds-radio__circle', 'cds-radio__circle--mark', className)}
       data-checked={checked || undefined}
+      // Drawn, its look; holding its radio, the rollover reads the radio's own `disabled`.
       data-disabled={disabled || undefined}
-      // As the RadioButton's circle: a disabled radio's hover shows nothing.
-      aria-disabled={(live && disabled) || undefined}
       aria-hidden={live ? undefined : 'true'}>
       {children}
       <span className="cds-radio__dot" aria-hidden={live || undefined} />

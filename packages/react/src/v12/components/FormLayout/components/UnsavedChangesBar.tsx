@@ -20,7 +20,7 @@ import {
   motionTokens,
   SNAP_FRAME,
   stepDown,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type SnapOrigin,
   type SnapProfile,
@@ -139,11 +139,11 @@ export function UnsavedChangesBar({
   const discardBtn = useRef<HTMLElement>(null);
   // Where focus came from into the bar: it goes back there when the bar leaves.
   const returnTo = useRef<HTMLElement | null>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const leaving = useRef(false);
   const surface = useSnapSurface(bar, {
     profile: () => unsavedChangesBarProfile(bar.current, leaving.current),
-    reduced,
+    level,
     timeScale,
   });
   const origin = (): SnapOrigin => {

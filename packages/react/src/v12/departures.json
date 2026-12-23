@@ -165,7 +165,7 @@
       "id": "track-step",
       "axis": "color",
       "status": "explore",
-      "what": "A track is one quiet step off the surface it sits on, the text colour mixed in at 5% light and 3.75% dark, so it reads on any surface.",
+      "what": "A track is one quiet step off the surface it sits on, the text color mixed in at 5% light and 3.75% dark, so it reads on any surface.",
       "replaces": "`$layer-accent-01`",
       "appliesTo": [
         {
@@ -245,7 +245,7 @@
       "id": "brand-hue",
       "axis": "color",
       "status": "explore",
-      "what": "A brand zone turns every hero colour into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand.",
+      "what": "A brand zone turns every hero color into another IBM hue (purple, magenta, cyan or teal), each from its own Carbon grades, so a product can carry its brand.",
       "replaces": "Blue only (`$interactive`, `$button-primary`)",
       "appliesTo": [
         {
@@ -291,7 +291,7 @@
       "id": "loader-neutral",
       "axis": "color",
       "status": "explore",
-      "what": "Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand colour only when asked, so waiting never competes with the action.",
+      "what": "Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand color only when asked, so waiting never competes with the action.",
       "replaces": "The blue arc or fill (`$interactive`, `$button-primary`)",
       "appliesTo": [
         {
@@ -329,13 +329,9 @@
       "id": "radius-over",
       "axis": "shape",
       "status": "explore",
-      "what": "A surface over the page (a popover, a toggletip, the notifications panel, the chat shell) takes a 16px corner, the radius of everything above the page.",
+      "what": "A large surface over the page (the notifications panel, the chat shell) takes a 16px corner, the radius of everything large above the page. A surface anchored to its trigger (a menu, a popover, a toggletip) keeps 8px.",
       "replaces": "`$border-radius-08` for popovers and panels",
       "appliesTo": [
-        {
-          "in": "Popover",
-          "uses": ["border-radius"]
-        },
         {
           "in": "Chat",
           "uses": ["border-radius"]
@@ -552,7 +548,7 @@
       "id": "frame-prop",
       "axis": "api",
       "status": "proposal",
-      "what": "What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour.",
+      "what": "What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color.",
       "replaces": "The booleans and kinds `isFlush`, `contained`, `kind=\"floating\"` and `ghost`",
       "appliesTo": [
         {
@@ -637,7 +633,7 @@
       "id": "variant-prop",
       "axis": "api",
       "status": "proposal",
-      "what": "The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure.",
+      "what": "The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure.",
       "replaces": "`kind=\"tertiary\"`, `lowContrast`, `contrast` and `emphasis`",
       "appliesTo": [
         {
@@ -1126,8 +1122,8 @@
       "id": "code-snippet-syntax-keyword",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's keyword colour is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-blue` stands in",
+      "what": "A code snippet's keyword color is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
+      "replaces": "No syntax color; `$tag-color-blue` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1139,8 +1135,8 @@
       "id": "code-snippet-syntax-variable",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's variable colour is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-blue` stands in",
+      "what": "A code snippet's variable color is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
+      "replaces": "No syntax color; `$tag-color-blue` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1152,8 +1148,8 @@
       "id": "code-snippet-syntax-function",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's function colour is a syntax token, which Carbon does not ship; it resolves to the green tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-green` stands in",
+      "what": "A code snippet's function color is a syntax token, which Carbon does not ship; it resolves to the green tag text for now.",
+      "replaces": "No syntax color; `$tag-color-green` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1165,8 +1161,8 @@
       "id": "code-snippet-syntax-string",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's string colour is a syntax token, which Carbon does not ship; it resolves to orange 70 / 20, falling back to the red tag text.",
-      "replaces": "No syntax colour; `$tag-color-red` stands in",
+      "what": "A code snippet's string color is a syntax token, which Carbon does not ship; it resolves to orange 70 / 20, falling back to the red tag text.",
+      "replaces": "No syntax color; `$tag-color-red` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1178,12 +1174,25 @@
       "id": "code-snippet-syntax-number",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's number colour is a syntax token, which Carbon does not ship; it resolves to the purple tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-purple` stands in",
+      "what": "A code snippet's number color is a syntax token, which Carbon does not ship; it resolves to the purple tag text for now.",
+      "replaces": "No syntax color; `$tag-color-purple` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
           "uses": ["'code-snippet-syntax-number'"]
+        }
+      ]
+    },
+    {
+      "id": "code-snippet-textbox-name",
+      "axis": "api",
+      "status": "proposal",
+      "what": "The single and multi snippet's code textbox is named by `aria-label`, else \"code-snippet\"; the \"Copy to clipboard\" default names only the inline snippet, which is its copy button.",
+      "replaces": "`aria-label` defaulting to \"Copy to clipboard\", which also names the code textbox",
+      "appliesTo": [
+        {
+          "in": "CodeSnippet",
+          "uses": ["'aria-label': ariaLabel || 'code-snippet'"]
         }
       ]
     },
@@ -1652,6 +1661,58 @@
         {
           "in": "SystemMessage",
           "uses": ["'system-message-icon-alert'"]
+        }
+      ]
+    },
+    {
+      "id": "status-pips",
+      "axis": "shape",
+      "status": "explore",
+      "what": "A status marked on a plot is a small solid shape: a circle for success, a diamond for warning and a square for danger, each with the circle's area, a rim and a knockout band. A status icon is too large to sit on a line.",
+      "replaces": "Carbon's status icons (`CheckmarkFilled`, `WarningFilled`, `ErrorFilled`) and the status indicator pattern's shape indicators.",
+      "appliesTo": [
+        {
+          "in": "StatusCard",
+          "uses": ["export const PIP_SHAPE"]
+        }
+      ]
+    },
+    {
+      "id": "chart-library",
+      "axis": "other",
+      "status": "explore",
+      "what": "Charts draw on ECharts, each mark a custom series, with only the parts a chart family uses registered when its plot mounts.",
+      "replaces": "Carbon Charts (`@carbon/charts`), on D3.",
+      "appliesTo": [
+        {
+          "in": "Charts",
+          "uses": ["from 'echarts/core'"]
+        }
+      ]
+    },
+    {
+      "id": "chart-projected-fill",
+      "axis": "other",
+      "status": "explore",
+      "what": "A projected value's mark is filled with a texture of dots in the series color, or a solid in its tone under a dotted outline, so a projection reads apart from a measurement without a second hue.",
+      "replaces": "Carbon Charts fills every mark with its series color; a projection takes its own color or a dashed line.",
+      "appliesTo": [
+        {
+          "in": "Charts",
+          "uses": ["createBandFill("]
+        }
+      ]
+    },
+    {
+      "id": "chart-reveal",
+      "axis": "other",
+      "status": "explore",
+      "what": "A chart arrives once, in three phases: the measured marks on one front from left to right, the now rule, then the projected marks dissolving in. A data change moves marks from where they are and never replays it.",
+      "replaces": "Carbon Charts animates each chart type's own transition when it is drawn and again on every update.",
+      "appliesTo": [
+        {
+          "in": "Charts",
+          "uses": ["export function planReveal("]
         }
       ]
     }

@@ -16,7 +16,7 @@
  * and how far it is drawn (`--cds-spinner-draw`, 0 to 1: the start and stop).
  * The dashes below are drawn from them, so nothing here times anything.
  *
- * In the turning frame the arc is centred on 3 o'clock. Which end holds
+ * In the turning frame the arc is centered on 3 o'clock. Which end holds
  * while it draws is `--cds-spinner-anchor` (Spinner.tsx sets it): 1 while it
  * reveals, the tail held at −share/2 (12 o'clock: the turn waits there) and
  * the head running clockwise to share/2; 0 otherwise, the head held at
@@ -60,7 +60,7 @@
 /* Hero: the arc in the kit's brand (styles/_brand.scss: IBM blue unless a
    brand zone says otherwise) over the neutral base, the neutral gray under
    every brand. It wins over a
-   host's colour (two classes). */
+   host's color (two classes). */
 .cds-spinner.cds-spinner--hero {
   color: var(--cds-hero-loader);
 }

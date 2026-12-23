@@ -107,6 +107,13 @@ export const CATEGORIES: Category[] = [
       'UserAvatar',
       'ActivityFeed',
       'Charts',
+      'DotMatrix',
+      'ConeChart',
+      'RadialChart',
+      'StatusCard',
+      'BarChart',
+      'AreaChart',
+      'LineChart',
     ],
   },
   {

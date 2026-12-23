@@ -21,6 +21,7 @@ import {
 import { SNAP_FRAME } from '@carbon-labs/v12-motion';
 import {
   normalizeTooltipAlign,
+  useTipTheme,
   type TooltipAlign,
   type TooltipAlignDeprecated,
 } from '@carbon-labs/react-selection-kit';
@@ -70,7 +71,7 @@ export interface TooltipGroupProps {
   leaveDelayMs?: number;
   /** A class on the shared tooltip. */
   tooltipClassName?: string;
-  /** The outlined surface (a 1px hairline, the inverse fill mixed 12% toward its text). Default: the enclosing `TooltipMotion`'s, else none. */
+  /** The outlined surface (a 1px hairline, the fill mixed 12% toward its text). Default: the enclosing `TooltipMotion`'s, else none. */
   outline?: boolean;
 }
 
@@ -86,6 +87,8 @@ export function TooltipGroup({
   const motion = useContext(TooltipMotionContext);
   const outlined = outline ?? motion.outline ?? false;
   const tipRef = useRef<HTMLSpanElement>(null);
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(() => tipRef.current);
   const { surface, openKey } = useTooltipSurface(tipRef, {
     enterMs: enterDelayMs,
     leaveMs: leaveDelayMs,
@@ -93,7 +96,7 @@ export function TooltipGroup({
   const id = useId().replace(/:/g, '');
   const a = normalizeTooltipAlign(align);
   // `openKey` (which trigger the shared tooltip is open for) changes on every
-  // show, hide and move between neighbours; in the context value it rendered
+  // show, hide and move between neighbors; in the context value it rendered
   // every trigger in the group each time (audit OV-6). It's behind a
   // subscription instead (`openStore`), so the value holds while the tooltip
   // moves; the value's `openKey` is a getter on it, and the kit's

@@ -1,0 +1,38 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as LineChartStories from './LineChart.stories.tsx';
+
+<Meta of={LineChartStories} />
+
+# LineChart
+
+Lines over time on the chart family's card: each series measured up to now and
+projected after it, with nothing drawn under the lines. It is the
+[AreaChart](?path=/docs/v12-areachart--overview) with its wash off
+(`fill="none"`), so everything the two share is the AreaChart's, and its props
+are the AreaChart's but `fill`.
+
+<Canvas of={LineChartStories.Default} />
+
+- **Measured:** a line in the series' hue.
+- **Projected:** the same line, dotted, with no fill under it.
+- **Shared with the AreaChart:** the data props (`series`, `now`, `regions`,
+  `domain`, `ticks`, `format`), the range and its selector, the legend, the
+  hover and the keyboard reading, the entrance and the data change, and the
+  reduced and `none` motion levels. See the AreaChart's page for each.
+- **Words:** `labels` holds every word the plot writes, each English by default.
+  The plot's name is a summary of the data unless `label` is given.
+
+## Many series
+
+At most ten lines are drawn: the first nine keep their colors, and the rest are
+grouped into one neutral line, Other (N). Hiding its chip hides the whole group.
+
+<Canvas of={LineChartStories.ManySeries} />
+
+## Range selector
+
+<Canvas of={LineChartStories.RangeSelector} />
+
+## Props
+
+<ArgTypes of={LineChartStories} />

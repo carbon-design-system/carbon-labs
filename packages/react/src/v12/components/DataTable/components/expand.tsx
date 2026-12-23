@@ -26,7 +26,7 @@ import {
   useDisclosureMoves,
 } from '@carbon-labs/react-disclosure';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { inertProps } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -96,7 +96,7 @@ function ExpandButton({
   controls?: string;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -104,9 +104,9 @@ function ExpandButton({
       selector: '.cds-table-expand__button',
       colors: 'tokens',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [rolloverReduced, timeScale]);
+  }, [rolloverLevel, timeScale]);
   return (
     <button
       ref={ref}

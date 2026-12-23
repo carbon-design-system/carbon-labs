@@ -22,7 +22,7 @@ import {
 /* ============================================================================
  * The shimmer's reveal: words (or a row) arrive through the shimmer's band,
  * as one pass of it, instead of fading or popping in: a smooth gradient
- * reveal with the band's colours and its easing.
+ * reveal with the band's colors and its easing.
  *
  *   edge     a mask on the element: shown behind the band's middle, hidden
  *            ahead of its front, so the band's leading half is the soft edge.
@@ -31,7 +31,7 @@ import {
  *            as its passes are
  *   band     every ShimmerText inside (active or not) carries its band along
  *            the edge, in step with it: its words come in in the band's
- *            colour and settle to their own behind it.
+ *            color and settle to their own behind it.
  *            Words that aren't a ShimmerText, and marks, arrive under the
  *            edge alone
  *   angle    the shimmer's (the skeleton wave's, 45°)
@@ -131,7 +131,7 @@ const along = (r: DOMRect, a: number) =>
 /**
  * Reveals `el` through the shimmer's band. Returns the animation (null when
  * it shows at once); the mask is removed, and the bands come to rest, as it
- * finishes or is cancelled.
+ * finishes or is canceled.
  */
 export function playShimmerReveal(
   el: HTMLElement,

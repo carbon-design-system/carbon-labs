@@ -18,7 +18,7 @@ import {
 import {
   DURATION_FLOOR_MS,
   motionTokens,
-  reducedClock,
+  levelClock,
   type DurationToken,
 } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
@@ -85,7 +85,7 @@ export interface LoadingProps extends Omit<
   id?: string;
   /** The small spinner (16px), for inline use. Default false: the 64px spinner (v11's is 88px). */
   small?: boolean;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** `neutral` (default, `$icon-primary`) or `hero` (the kit's brand, `$interactive` blue by default). Not given: `KitDefaults variant` (the Spinner reads it), else neutral. */
   variant?: SpinnerVariant;
   /** Cover the page with an overlay while active, and hold focus in it. Default true. */
@@ -168,7 +168,8 @@ export function Loading({
   ...rest
 }: LoadingProps) {
   void _id;
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   // The gate: with no delay and no minimum (the defaults), `active` as given.
   const { show: active } = useLoadingGate(activeProp, {
     showAfter: delay,
@@ -207,7 +208,7 @@ export function Loading({
   const ms = (token: DurationToken) =>
     Math.max(
       DURATION_FLOOR_MS,
-      motionTokens.duration[token] * timeScale * reducedClock(reduced)
+      motionTokens.duration[token] * timeScale * levelClock(level)
     );
   // The overlay's fades, on the spinner's start and stop clocks (the reduced clock under reduced motion).
   const vars = {

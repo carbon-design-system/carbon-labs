@@ -24,6 +24,10 @@
  * the mark grows, the cut keeping its gap), and with `animated="false"` it
  * draws Carbon's art (the spec's `still`).
  */
+import {
+  ICON_WEIGHT,
+  weighted,
+} from '@carbon-labs/motion-icons-core/engine/weight';
 import { css, html, type PropertyValues, type TemplateResult } from 'lit';
 import {
   paint,
@@ -99,7 +103,10 @@ export abstract class StatusIconElement extends MotionIconElement {
   declare protected controller?: StatusController & Controller;
 
   protected get spec(): StatusIconSpec {
-    return (this.constructor as typeof StatusIconElement).spec;
+    const spec = (this.constructor as typeof StatusIconElement).spec;
+    // At a line weight other than Carbon's: the status drawing at it, with no Carbon still (Carbon's is at 2).
+    const w = this.drawWeight;
+    return w !== ICON_WEIGHT ? weighted(spec, w) : spec;
   }
 
   /** With no status, `animated="false"` draws the plain icon's still (Carbon's art), as React renders the plain icon. */

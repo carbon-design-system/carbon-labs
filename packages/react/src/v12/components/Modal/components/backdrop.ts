@@ -12,7 +12,7 @@
  * The dim (Carbon's $overlay) is always there; over it, by default both
  * (MODAL_BACKDROP_DEFAULT):
  *
- *   scale    the page draws back to 99% about the viewport's centre, on the
+ *   scale    the page draws back to 99% about the viewport's center, on the
  *            overlay's clocks (a composited `scale`)
  *   blur     one backdrop-filter layer over the whole page: one pass,
  *            whatever the surface's size. Its radius is MODAL_BACKDROP.even,
@@ -42,7 +42,7 @@
  * split round the fixed elements inside it — an element holding none is a
  * layer, one holding some is swapped for its children, split the same way,
  * and a fixed element is a layer of its own. Each is scaled about the
- * viewport's centre, which draws the same picture as scaling the page
+ * viewport's center, which draws the same picture as scaling the page
  * whole, and none of them holds a fixed element, so nothing moves. A page
  * can still name its layers (`data-cds-modal-page`, as the kit's AppShell
  * does in the window); they are split the same way. A page that would take
@@ -95,7 +95,7 @@ export function resolveBackdrop(b: ModalBackdrop | false | undefined): {
 export const MODAL_BACKDROP = {
   scale: 0.99,
   /** px, the blur's radius: every overlay's (`backdropBlur`). */
-  even: 1.125,
+  even: 1.5,
 } as const;
 
 /** The backdrop's blur, as a `backdrop-filter` value: the one radius, MODAL_BACKDROP.even. */
@@ -138,7 +138,7 @@ const NOT_PAGE =
  * some is swapped for its children, each split the same way, so no layer is
  * an ancestor of a fixed element and none of them moves when scaled; a fixed
  * element holding none is a layer itself (it is scaled where it is, about
- * the same centre). `fixed` is the elements no layer may hold (the fixed
+ * the same center). `fixed` is the elements no layer may hold (the fixed
  * elements, placed against the viewport, and the chrome), `parentOf` an
  * element's parent below the roots (null at a root), `isBoxless` whether it
  * draws no box of its own (`display: contents`: it is always split), `skip`
@@ -403,7 +403,7 @@ let applied = 1;
 /** The layers the scale moved, found as it leaves 1 and kept until it is back (so a later change to the page can't strand one). */
 let moved: HTMLElement[] = [];
 
-/** Moves the page's layers to `to` over `ms` on `easing` (0 ms: at once), about the viewport's centre. */
+/** Moves the page's layers to `to` over `ms` on `easing` (0 ms: at once), about the viewport's center. */
 function playPage(to: number, ms: number, easing: string) {
   const from = applied;
   applied = to;
@@ -419,7 +419,7 @@ function playPage(to: number, ms: number, easing: string) {
   // Every read first, then every write: a read after a write would restyle the page each time.
   const reads = moved.map((el) => {
     const live = el.getAnimations().filter((a) => a.id === 'cds-modal-page');
-    // From where it is (a turn-round mid-way); the viewport's centre in its own box, read untransformed.
+    // From where it is (a turn-round mid-way); the viewport's center in its own box, read untransformed.
     const now = live.length ? getComputedStyle(el).scale : String(from);
     const r =
       to !== 1 && !el.style.transformOrigin ? el.getBoundingClientRect() : null;

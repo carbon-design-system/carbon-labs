@@ -31,9 +31,9 @@ import {
   distanceTokens,
   motionTokens,
   parseColor,
-  reducedClock,
+  levelClock,
   stepDown,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type RGBA,
   type SnapProfile,
@@ -99,15 +99,15 @@ import './modal.scss';
  *            On the overlay's clocks; reduced: the blur at once, no scale.
  *            What the first open builds is built while the browser is idle
  *            after the modal mounts (closed), so its first open doesn't stall
- *   arrive   the snap's container model, landing centred: the frame grows
+ *   arrive   the snap's container model, landing centered: the frame grows
  *            from 92% of its box on each axis, or 16px in on a side (the md
  *            distance) where that is more, over
  *            fast-02 (the 16px travel's step, kept), on the floating
  *            surface's curve (entrance-snap), its content fading up over
  *            fast-01. It grows from its top or bottom edge facing the press
  *            that opened it, at the press's x (`originEdge`, `modalCause`); from
- *            a key, the focused launcher's centre (else `launcherButtonRef`),
- *            placed the same way; with no launcher, its own centre
+ *            a key, the focused launcher's center (else `launcherButtonRef`),
+ *            placed the same way; with no launcher, its own center
  *   leave    it pulls back: the frame shrinks to the same start toward the
  *            same origin, one step faster (fast-01), on the floating
  *            surface's pull-back (exit-pullback), fading as it goes. Reopened
@@ -116,7 +116,7 @@ import './modal.scss';
  *   shadow   the cast shadow under the surface (`shadow`; off by default;
  *            `true` the floating elevation), lit by the
  *            pointer while it is over or near the modal (falling away from
- *            it), at rest (from above) when it leaves; its colour solved
+ *            it), at rest (from above) when it leaves; its color solved
  *            against the dimmed page it falls on
  *   theme    the launcher's (or the focused element's) Carbon theme, kept
  *            while it leaves; none: the page's
@@ -146,7 +146,7 @@ export const MODAL_MOTION = {
 /**
  * The modal's snap for a surface of `w` × `h` px: the floating surface's
  * curves on a large surface's travel — on each axis from 92% of its box, or
- * 16px in on a side where that is more, centred, over `fast-02`, out one
+ * 16px in on a side where that is more, centered, over `fast-02`, out one
  * step faster.
  */
 export function modalSnapProfile(w: number, h: number): SnapProfile {
@@ -245,6 +245,34 @@ const over = (under: RGBA, top: RGBA): RGBA => {
     .map((i) => under[i]! + (top[i]! - under[i]!) * a)
     .concat(1) as RGBA;
 };
+
+/**
+ * What the shadow falls on, as `rgb()`: the first opaque color of `backgrounds` (the page at the
+ * modal's foot, top first; white when none is), with the overlay's `dim` over it. Each read by
+ * carbon-motion's color parser, in whatever space it's written or computed in (hex, rgb(), hsl(),
+ * lab(), lch(), oklab(), oklch(), color(display-p3 …), so `color-mix()` results too); one outside
+ * sRGB is mapped into it first.
+ */
+export function dimmedBackdrop(
+  backgrounds: Iterable<string>,
+  dim: string
+): string {
+  let page: RGBA | null = null;
+  for (const b of backgrounds) {
+    const c = parseColor(b);
+    if (c && c[3] >= 0.999) {
+      page = c;
+      break;
+    }
+  }
+  page ??= [255, 255, 255, 1];
+  const d = parseColor(dim);
+  const under = d ? over(opaque(page), d) : opaque(page);
+  return `rgb(${under
+    .slice(0, 3)
+    .map((v) => Math.round(v))
+    .join(' ')})`;
+}
 
 const ms = (t: keyof typeof motionTokens.duration) => motionTokens.duration[t];
 const bezier = (name: keyof typeof motionTokens.easing) => easingCss(name);
@@ -380,7 +408,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     release.current = null;
   };
   const { blur, scale: pageScale } = resolveBackdrop(backdrop);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const uid = useId().replace(/:/g, '');
   const ids = {
     labelId: `${uid}-label`,
@@ -398,7 +426,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     selectorsFloatingMenus,
     preventCloseOnClickOutside,
     danger,
-    reduced,
+    level,
     timeScale,
     pageScale,
   });
@@ -419,7 +447,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     [ref]
   );
 
-  /** Centred in the viewport, on whole device px (the shadow copies its box from these). */
+  /** Centered in the viewport, on whole device px (the shadow copies its box from these). */
   const place = useCallback(() => {
     const el = surfaceRef.current;
     if (!el) return;
@@ -441,7 +469,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
   };
 
   /**
-   * The shadow's colour, solved against what it falls on: the page at its
+   * The shadow's color, solved against what it falls on: the page at its
    * foot with the dim over it (the floating shadow's own solve looks
    * through the overlay to the undimmed page).
    */
@@ -454,24 +482,15 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     const r = el.getBoundingClientRect();
     const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2));
     const y = Math.min(innerHeight - 1, Math.max(0, r.bottom + 4));
-    let page: RGBA | null = null;
-    for (const n of document.elementsFromPoint(x, y)) {
-      if (root.contains(n)) continue;
-      const c = parseColor(getComputedStyle(n).backgroundColor);
-      if (c && c[3] >= 0.999) {
-        page = c;
-        break;
+    // Read lazily, so the walk stops at the first opaque one.
+    const backgrounds = function* () {
+      for (const n of document.elementsFromPoint(x, y)) {
+        if (!root.contains(n)) yield getComputedStyle(n).backgroundColor;
       }
-    }
-    page ??= [255, 255, 255, 1];
-    const dim = parseColor(getComputedStyle(overlay).backgroundColor);
-    const under = dim ? over(opaque(page), dim) : opaque(page);
+    };
     frame.style.setProperty(
       '--cast-backdrop',
-      `rgb(${under
-        .slice(0, 3)
-        .map((v) => Math.round(v))
-        .join(' ')})`
+      dimmedBackdrop(backgrounds(), getComputedStyle(overlay).backgroundColor)
     );
     deriveCastShadowColor(frame);
   };
@@ -482,7 +501,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
       const el = surfaceRef.current;
       return modalSnapProfile(el?.offsetWidth ?? 0, el?.offsetHeight ?? 0);
     },
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
   });
@@ -493,7 +512,8 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
    * clock, the blur is there at once, and the page doesn't scale.
    */
   const fadeOverlay = (on: boolean) => {
-    const { reduced: r, timeScale: k, pageScale: s } = latest.current;
+    const { level: lv, timeScale: k, pageScale: s } = latest.current;
+    const r = lv !== 'full';
     const d = ms(on ? MODAL_MOTION.overlayIn : MODAL_MOTION.overlayOut) * k;
     const easing = bezier(on ? 'entrance-productive' : 'exit-productive');
     const blurs = Array.from(
@@ -504,11 +524,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     const from = els.map((el) => parseFloat(getComputedStyle(el).opacity) || 0);
     els.forEach((el, i) => {
       const duration =
-        el === overlayRef.current
-          ? Math.max(1, d * reducedClock(r))
-          : r
-            ? 0
-            : d;
+        el === overlayRef.current ? Math.max(1, d * levelClock(lv)) : r ? 0 : d;
       el.getAnimations().forEach((a) => a.cancel());
       el.style.opacity = on ? '1' : '0';
       if (duration > 0)
@@ -554,7 +570,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
           : null;
       if (outside) restoreRef.current = outside;
       // The cursor origin rule: from the press that opened it; from a key, the focused launcher's
-      // centre; both onto its edge facing them (the profile's `originEdge`). No launcher: its centre.
+      // center; both onto its edge facing them (the profile's `originEdge`). No launcher: its center.
       surface.open({
         place,
         cause: modalCause(outside ?? latest.current.launcherButtonRef?.current),
@@ -593,7 +609,7 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
     };
   }, []);
 
-  // Re-centred when the viewport or its own size changes (a swap's height glide).
+  // Re-centered when the viewport or its own size changes (a swap's height glide).
   useEffect(() => {
     const el = surfaceRef.current;
     if (!el) return;
@@ -673,8 +689,8 @@ const ModalShell = forwardRef<HTMLDivElement, ShellProps>(function ModalShell(
       }
     };
     const ease = (frame: HTMLElement) => {
-      const { reduced: r, timeScale: k } = latest.current;
-      if (r) return;
+      const { level: lv, timeScale: k } = latest.current;
+      if (lv !== 'full') return;
       frame.dataset.castEase = '';
       window.clearTimeout(timer);
       timer = window.setTimeout(

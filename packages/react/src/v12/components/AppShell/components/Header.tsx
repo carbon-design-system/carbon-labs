@@ -41,7 +41,7 @@ import {
 import { ThemeZone, type ZoneTheme } from '@carbon-labs/react-theme-zone';
 import './app-shell.scss';
 import { assignRef } from '@carbon-labs/react-util';
-import { isRtl, useReducedGetter } from '@carbon-labs/react-util';
+import { isRtl, useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Header — the kit's global header
@@ -207,7 +207,7 @@ export function Header({
   const rootRef = useRef<HTMLElement | null>(null);
   const homeRef = useRef<HTMLElement | null>(null);
   const reduced = usePrefersReducedMotion();
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
 
   // Hover, Press, Release on the home link.
   useEffect(() => {
@@ -216,9 +216,9 @@ export function Header({
     return attachRollover(home, {
       selector: '.cds-app-header__home',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
 
   const setMenuRef = useCallback(
     (el: HTMLButtonElement | HTMLAnchorElement | null) => {

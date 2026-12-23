@@ -9,13 +9,13 @@
  * One theme watcher for the kit
  * ============================================================================
  *
- * A component that solves colours against what it sits on re-reads them when
+ * A component that solves colors against what it sits on re-reads them when
  * a theme changes round it: a class or `data-carbon-theme` change on one of
  * its ancestors (the page's, a zone's, a lab stage's). One observer of the
  * document serves every listener; each is called in the observer's own
  * callback, before the next paint, at most once per batch of changes, and
  * coalesces as it needs. With `backgrounds`, an ancestor's background-color
- * transition ending calls it too (a surface that eased to its new colour).
+ * transition ending calls it too (a surface that eased to its new color).
  * ========================================================================== */
 
 interface Watch {

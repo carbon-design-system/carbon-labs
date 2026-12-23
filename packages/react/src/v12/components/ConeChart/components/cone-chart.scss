@@ -1,0 +1,86 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/type' as *;
+@use '@carbon/react/scss/utilities/visually-hidden' as *;
+@use '@carbon-labs/v12-styles/scss/corners';
+
+/* ConeChart (ConeChart.tsx). The chart fills the plot; the labels are DOM,
+   since the canvas has no letter spacing. They sit where the marks do, as
+   shares of the plot, and the card's `--cds-chart-*` properties give their
+   type and color. */
+
+.cds-cone-chart {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+/* What the chart draws in: the plot's box, or inside the card's padding when
+   the card runs its plot to its edges. */
+.cds-cone-chart__frame {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+}
+
+.cds-chart-card--bleed .cds-cone-chart__frame {
+  inset-inline: var(--cds-chart-pad-x);
+}
+
+/* The chart sizes its canvases to this box. */
+.cds-cone-chart__plot {
+  position: relative;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.cds-cone-chart__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A multiple's name: the card's caption, the lane's label-01. */
+.cds-cone-chart__label {
+  position: absolute;
+  margin: 0;
+  color: var(--cds-chart-color-caption);
+  font-family: font-family('sans');
+  font-size: var(--cds-chart-caption);
+  font-weight: 400;
+  letter-spacing: var(--cds-chart-caption-tracking);
+  line-height: var(--cds-chart-caption-line);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* A multiple that needs attention says so in a shape as well as its color: a
+   circled mark after its name. */
+.cds-cone-chart__flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentcolor;
+  border-radius: corners.$full;
+  block-size: 1.25em;
+  inline-size: 1.25em;
+  line-height: 1;
+  margin-inline-start: 0.5em;
+  vertical-align: top;
+}
+
+/* What the multiples show, for assistive technology. */
+.cds-cone-chart__summary {
+  @include visually-hidden;
+}
+
+/* With no plot to draw, the state is said to assistive technology; a card
+   shows it in its own words. */
+.cds-cone-chart__message {
+  @include visually-hidden;
+}

@@ -18,7 +18,7 @@ import { LIGHTNESS_STEPS, type LightnessSteps } from '@carbon-labs/v12-motion';
  *             card, a side panel, an open side-nav group)
  *   floating  raised over the page: menus, listboxes
  *
- * `frame` is the structure, `variant` the selector's colours: a ghost list
+ * `frame` is the structure, `variant` the selector's colors: a ghost list
  * keeps its inverse selector, only the track goes. The look is `.sel--ghost`
  * (selection-kit.scss); the hover is solved here.
  * ========================================================================== */

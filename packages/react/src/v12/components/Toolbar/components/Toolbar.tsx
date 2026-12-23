@@ -30,7 +30,7 @@ import {
   holdLayout,
   snapDurationMs,
   snapEaseCss,
-  usePrefersReducedMotion,
+  useMotionPreference,
   watchTonal,
 } from '@carbon-labs/v12-motion';
 import {
@@ -64,7 +64,7 @@ import {
 import { ToolbarControl, ToolbarDivider } from './ToolbarButton';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import './toolbar.scss';
-import { inlineKey, useReducedGetter } from '@carbon-labs/react-util';
+import { inlineKey, useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Toolbar: a row or column of controls with one tab stop.
@@ -141,8 +141,8 @@ export function Toolbar({
   ...rest
 }: ToolbarProps) {
   // The motion preference, or a MotionProvider's level above it.
-  const reduced = usePrefersReducedMotion();
-  const rolloverReduced = useReducedGetter();
+  const { level: pageLevel } = useMotionPreference();
+  const rolloverLevel = useLevelGetter();
   const m: SelectionMotion = useMemo(
     () => ({ ...SELECTION_KIT_MOTION, ...motion }),
     [motion]
@@ -195,10 +195,10 @@ export function Toolbar({
       style,
       groupFrame,
       motion: m,
-      reduced,
+      level: pageLevel,
       register,
     }),
-    [size, orientation, style, groupFrame, m, reduced, register]
+    [size, orientation, style, groupFrame, m, pageLevel, register]
   );
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -363,7 +363,7 @@ export function Toolbar({
     const detach = attachRollover(root, {
       selector: '.cds-toolbar__ctl:not(:disabled)',
       timeScale: m.timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -373,7 +373,7 @@ export function Toolbar({
         b.style.removeProperty('--cds-motion-rollover-color');
       }
     };
-  }, [m.timeScale, rolloverReduced, kit.variant]);
+  }, [m.timeScale, rolloverLevel, kit.variant]);
 
   useIconPixelSnap(
     rootRef,
@@ -501,7 +501,7 @@ function ToolbarOverflow({
   const unitRef = useRef<HTMLDivElement>(null);
   const menuId = `cds-toolbar-more-${useId().replace(/:/g, '')}`;
   const timeScale = tb.motion.timeScale;
-  const reduced = tb.reduced;
+  const reduced = tb.level !== 'full';
 
   // In: the snap's mark, opaque from half size about its center (fast-02, entrance-productive).
   // Out: it goes at once, as the controls it holds left the row.

@@ -16,7 +16,7 @@ import { createPortal } from 'react-dom';
 import { KIT_BRANDS, useKitDefaults, type KitBrand } from './KitDefaults';
 
 /* ============================================================================
- * KitPortal: the kit's portal for a surface that draws brand colour. Its
+ * KitPortal: the kit's portal for a surface that draws brand color. Its
  * container carries the opener's brand zone (`data-cds-brand`) out of the
  * page, so the surface draws its hero in the zone's hue. The theme class
  * stays the component's, in `className`.

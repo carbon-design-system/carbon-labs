@@ -5,7 +5,14 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   FrameController,
   fromHover,
@@ -15,6 +22,11 @@ import {
   type ToggleSpec as CoreToggleSpec,
 } from '@carbon-labs/motion-icons-core/engine/frame';
 import { observeVisibility } from '@carbon-labs/motion-icons-core/engine/env';
+import {
+  ICON_WEIGHT,
+  weighted,
+  weightUnits,
+} from '@carbon-labs/motion-icons-core/engine/weight';
 import { paintKeyed } from '@carbon-labs/motion-icons-core/engine/shapes';
 import {
   TOGGLE_IN,
@@ -81,6 +93,15 @@ export {
   type TweenOpts,
 } from '@carbon-labs/motion-icons-core/engine/timing';
 
+/**
+ * Inside, an icon that turns still keeps its animated drawing mounted, at
+ * rest and unbound, instead of swapping to Carbon's art: a selection's
+ * selected face, whose icons turn animated and still as a pointer passes,
+ * so a pass mounts and drops no svg. Only where the still drawing can't be
+ * seen (the face is clipped to the selector, and animated wherever it shows).
+ */
+export const IconStillInPlace = createContext(false);
+
 /** Painted shapes; `data-k` lets the painter find each one again. */
 function FrameShapes({ shapes }: { shapes: Shapes }) {
   return (
@@ -122,6 +143,21 @@ function useController<S extends string>(
   ctl.size = size;
   useEffect(() => () => ctl.destroy(), [ctl]);
   return { ctl, svg };
+}
+
+/**
+ * A drawing turned still (its hover unbound, so no leave will come) eases
+ * its hover back to rest, as its leave would have.
+ */
+function useStillAtRest(
+  ctl: { frame: Frame; hoverTo: (to: 0 | 1) => Promise<boolean> },
+  still: boolean
+) {
+  useEffect(() => {
+    if (still && ctl.frame.h) {
+      void ctl.hoverTo(0);
+    }
+  }, [ctl, still]);
 }
 
 // ── Hover icons ──────────────────────────────────────────────────────────────
@@ -205,18 +241,22 @@ export function makeHoverIcon(
     svgRef,
     attrs,
     press,
-  }: InnerProps) {
+    engine,
+    still = false,
+  }: InnerProps & { still?: boolean }) {
     const { ctl, svg } = useController(
-      (paint) => new FrameController(core, paint, size),
+      (paint) => new FrameController(engine, paint, size),
       size
     );
     // No frame click: a hover icon has no click of its own to forward (its onClick is on the svg).
     const { ref } = useHover({
       onEnter: () => ctl.hoverTo(1),
       onLeave: () => ctl.hoverTo(0),
+      disabled: still,
       press,
       frameClick: false,
     });
+    useStillAtRest(ctl, still);
     // An icon with an action: off screen, a loop holds where it is (one IntersectionObserver per document).
     useEffect(() => {
       const el = svg.current;
@@ -276,7 +316,14 @@ export function makeHoverIcon(
         loop,
         actionThen,
         press,
+        weight,
       } = props;
+      // At a line weight other than Carbon's, the icon draws at it (and its still drawing is its rest geometry:
+      // Carbon draws its icons at 2).
+      const w = weightUnits(weight);
+      const atWeight = w !== ICON_WEIGHT;
+      const draw = atWeight ? weighted(spec, w) : spec;
+      const engine = atWeight ? weighted(core, w) : core;
       // Its own control: an action on its click (a status icon passes `ownControl` for its plain icon, whose action props it keeps).
       const own =
         actionOn === 'click' ||
@@ -284,6 +331,7 @@ export function makeHoverIcon(
       const attrs = passThrough(props);
       const svgRef = useIconHandle(ref, kit?.handle, name);
       const mode = useMotionMode(animated);
+      const inPlace = useContext(IconStillInPlace);
       const onClick = useActions(
         svgRef.handle,
         { actionKey, actionOn, loop, actionThen },
@@ -299,8 +347,8 @@ export function makeHoverIcon(
         },
         [inkRef, svgRef]
       );
-      if (mode === 'off' && spec.static) {
-        const Static = spec.static;
+      if (mode === 'off' && draw.static && !inPlace) {
+        const Static = draw.static;
         return (
           <Static
             {...attrs}
@@ -313,7 +361,7 @@ export function makeHoverIcon(
           />
         );
       }
-      if (mode !== 'on') {
+      if (mode !== 'on' && !inPlace) {
         return (
           <IconSvg
             ref={stillRef}
@@ -325,13 +373,16 @@ export function makeHoverIcon(
             onClick={onClick}
             attrs={attrs}>
             <g data-mc-ink>
-              <FrameShapes shapes={spec.geo({ h: 0 }, size)} />
+              <FrameShapes shapes={draw.geo({ h: 0 }, size)} />
             </g>
           </IconSvg>
         );
       }
       return (
         <Animated
+          // A new weight is a new drawing: a new controller.
+          key={w}
+          engine={engine}
           size={size}
           className={className}
           style={style}
@@ -340,6 +391,7 @@ export function makeHoverIcon(
           svgRef={svgRef}
           attrs={attrs}
           press={{ own, force: press }}
+          still={mode !== 'on'}
         />
       );
     }
@@ -369,6 +421,8 @@ interface InnerProps {
   attrs?: PassThrough;
   /** The press (useHover's `press`). */
   press?: { own?: boolean; force?: boolean };
+  /** The engine's spec it runs on: the icon's, or the icon's at the `weight` asked for. */
+  engine: ReturnType<typeof fromHover>;
 }
 
 // ── Toggle icons ─────────────────────────────────────────────────────────────
@@ -586,14 +640,19 @@ export function makeToggleIcon<S extends string>(
       svgRef: handleRef,
       press,
       level,
+      weight,
     } = props;
     const attrs = passThrough(props);
     const controlled = controlledOf(props);
     const startOn =
       (knownState(name, spec.states, controlled) ??
         knownState(name, spec.states, initial)) === on;
+    // At another line weight, the engine draws at it (the caller keys this on the weight).
+    const w = weightUnits(weight);
+    const engine = w === ICON_WEIGHT ? core : weighted(core, w);
     const { ctl, svg } = useController(
-      (paint) => new FrameController<S>(core, paint, size, startOn ? on : off),
+      (paint) =>
+        new FrameController<S>(engine, paint, size, startOn ? on : off),
       size
     );
 
@@ -613,6 +672,7 @@ export function makeToggleIcon<S extends string>(
         // Its own button presses.
         press: { own: !!asButton, force: press },
       });
+    useStillAtRest(ctl, still);
 
     // A looping state (core.loop) loops while the icon moves, and holds off screen (one IntersectionObserver per document).
     useEffect(() => {
@@ -709,10 +769,13 @@ export function makeToggleIcon<S extends string>(
       const svgRef = useIconHandle(ref, undefined, name);
       // Animated; `animated={false}`: Carbon's art; reduced motion: the rest geometry, changing at once.
       const mode = useMotionMode(props.animated);
-      return mode === 'off' ? (
+      const inPlace = useContext(IconStillInPlace);
+      // At another line weight there is no Carbon art (Carbon's is at 2): still, it draws its rest geometry.
+      const w = weightUnits(props.weight);
+      return mode === 'off' && w === ICON_WEIGHT && !inPlace ? (
         <Static {...props} svgRef={svgRef} />
       ) : (
-        <Animated {...props} still={mode === 'reduced'} svgRef={svgRef} />
+        <Animated key={w} {...props} still={mode !== 'on'} svgRef={svgRef} />
       );
     }
   );
@@ -875,14 +938,18 @@ export function makeStateIcon<S extends string>(
       still = false,
       svgRef: handleRef,
       press,
+      weight,
     } = props;
     const attrs = passThrough(props);
     const start =
       knownState(name, spec.states, value) ??
       knownState(name, spec.states, initial) ??
       spec.states[0];
+    // At another line weight, the engine draws at it (the caller keys this on the weight).
+    const w = weightUnits(weight);
+    const engine = w === ICON_WEIGHT ? core : weighted(core, w);
     const { ctl, svg } = useController(
-      (paint) => new FrameController<S>(core, paint, size, start),
+      (paint) => new FrameController<S>(engine, paint, size, start),
       size
     );
     const { currentState, transition, svgRef, frameClickRef } =
@@ -901,6 +968,7 @@ export function makeStateIcon<S extends string>(
         // Its own button presses.
         press: { own: !!asButton, force: press },
       });
+    useStillAtRest(ctl, still);
 
     function handleToggle(e?: React.MouseEvent) {
       if (e) onClick?.(e as React.MouseEvent<SVGSVGElement>);
@@ -973,10 +1041,13 @@ export function makeStateIcon<S extends string>(
       const svgRef = useIconHandle(ref, undefined, name);
       // Animated; `animated={false}`: Carbon's art; reduced motion: the rest geometry, changing at once.
       const mode = useMotionMode(props.animated);
-      return mode === 'off' ? (
+      const inPlace = useContext(IconStillInPlace);
+      // At another line weight there is no Carbon art (Carbon's is at 2): still, it draws its rest geometry.
+      const w = weightUnits(props.weight);
+      return mode === 'off' && w === ICON_WEIGHT && !inPlace ? (
         <Static {...props} svgRef={svgRef} />
       ) : (
-        <Animated {...props} still={mode === 'reduced'} svgRef={svgRef} />
+        <Animated key={w} {...props} still={mode !== 'on'} svgRef={svgRef} />
       );
     }
   );

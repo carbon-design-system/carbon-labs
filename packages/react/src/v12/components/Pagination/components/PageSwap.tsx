@@ -10,7 +10,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   playContentSwap,
-  usePrefersReducedMotion,
+  useMotionPreference,
   easingCss,
 } from '@carbon-labs/v12-motion';
 
@@ -104,7 +104,8 @@ export function PageSwap({
   timeScale = 1,
   className,
 }: PageSwapProps) {
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const [state, setState] = useState<{
     current: Face;
     leaving: Face | null;
@@ -150,7 +151,7 @@ export function PageSwap({
       axis,
       direction: state.direction,
       timeScale,
-      reduced,
+      level,
     });
 
     // The rest glides to its new place on the swap's clock, from its old place (or where it is, if

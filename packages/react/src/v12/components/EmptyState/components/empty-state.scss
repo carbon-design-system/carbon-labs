@@ -20,7 +20,7 @@
  *   art       a kind's illustration (illustrations/), the Full page error's
  *             line and tiles: `$background` paper, two shades toward the
  *             `$border-inverse` line, one `$border-interactive` accent, all
- *             tokens, so every theme colours the one drawing (the rules
+ *             tokens, so every theme colors the one drawing (the rules
  *             below, `.cds-empty-state-art`). Products' sizes: 80px
  *             (`$spacing-11`) at lg, 64px (`$spacing-10`) at sm
  *   sizes     lg title `heading-03` (20px), sm title `heading-02` (16px),
@@ -31,7 +31,7 @@
  *             Grid (1/16 of the region from the expanded size class, 1/8
  *             from medium, none below: `styles/_size-classes.scss`,
  *             useSizeClass's edges), and room above and below. Panel and tile: compact at
- *             the region's edge; in a tile the visual is centred above the
+ *             the region's edge; in a tile the visual is centered above the
  *             start-aligned text
  *   position  the visual above (default), below, before or after the text
  *
@@ -207,7 +207,7 @@
   padding-block: $spacing-07;
 }
 
-/* A small tile: the visual centred above the start-aligned text, so it
+/* A small tile: the visual centered above the start-aligned text, so it
    doesn't read as content to skip (Carbon's pattern). */
 .cds-empty-state--tile {
   padding-block: $spacing-03;

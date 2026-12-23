@@ -47,7 +47,8 @@ const curve = (name: 'entrance-productive' | 'exit-productive') =>
   easingCss(name);
 
 export function useBusySwap(busy: boolean): BusySwap {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const [phase, setPhase] = useState<Phase>(busy ? 'busy' : 'rest');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const outMs = spinnerMs(CONTENT_SWAP.out.duration, timeScale);

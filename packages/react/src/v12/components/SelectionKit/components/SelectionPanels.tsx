@@ -27,7 +27,7 @@ import {
   playContentSwap,
   easingCss,
 } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import { inertProps } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -109,7 +109,8 @@ export function SelectionPanels({
   const prev = useRef(selectedIndex);
   /** The container's height as last laid out, px — where a resize starts. */
   const lastH = useRef<number | null>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const panels = Children.toArray(children);
 
   // At rest, keep the starting height current (content that changes size on
@@ -178,7 +179,7 @@ export function SelectionPanels({
       direction,
       distance,
       timeScale,
-      reduced,
+      level,
     });
     const hideOut = () => {
       if (outEl && prev.current !== from) outEl.style.visibility = 'hidden';
@@ -240,7 +241,7 @@ export function SelectionPanels({
       }
       lastH.current = h1;
     }
-  }, [selectedIndex, reduced, timeScale, fit, axis, travel, distance]);
+  }, [selectedIndex, level, timeScale, fit, axis, travel, distance]);
 
   return (
     <div

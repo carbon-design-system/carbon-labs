@@ -128,6 +128,8 @@ export interface V12Parameters {
   states?: string[];
   /** A whole app (the review app): it applies its own picks, and the decorators stand down. */
   app?: boolean;
+  /** The review app's frame for a story that opens over a page: its height in px, or `content` to fit the story. */
+  frameHeight?: number | 'content';
 }
 
 /**

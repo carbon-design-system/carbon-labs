@@ -2931,12 +2931,36 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/motion-core@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@carbon-labs/motion-core@npm:0.1.1"
+"@carbon-labs/motion-charts@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-charts@npm:0.3.3"
   dependencies:
-    motion: "npm:^13.0.0"
-  checksum: 10c0/6e3888fab42c94399093cb17b8d9b309d891dbeed475679bf6d5023fd2e823ca324306316153bfa6496a22b3e48c8bbc09c6c30dd8cbe7c50d23b61a8a6efd9c
+    "@carbon-labs/motion-core": "npm:^0.3.3"
+  peerDependencies:
+    echarts: ~6.1.0
+    react: ^18.2.0 || ^19.0.0
+    react-dom: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
+  checksum: 10c0/7a95b32ed5b4a3fde41d82605dc6429b6863dfc01cd960214eeb1b1c97095caeb07a969c3df1c59cc0ea39ca859d5a681d854a15c2c67318c1e97c359be363f1
+  languageName: node
+  linkType: hard
+
+"@carbon-labs/motion-core@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-core@npm:0.3.3"
+  checksum: 10c0/42c318dbc0b72b5bb68134501cda256278b834ae1ca9bb4db9f3d586e3efd5f6c2b76b4cd290dc55e96557593e5b83e0490a7afdb516892383d89bc9b7fb2b60
+  languageName: node
+  linkType: hard
+
+"@carbon-labs/motion-gpu@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-gpu@npm:0.3.3"
+  dependencies:
+    "@carbon-labs/motion-core": "npm:^0.3.3"
+  peerDependencies:
+    react: ^18.2.0 || ^19.0.0
+    react-dom: ^18.2.0 || ^19.0.0
+  checksum: 10c0/9577d9bec77e126d0d6a79eea7f33f5e1932b6d9fe3fd500a39477722d0b7217f635077111af5b435eee1b0fdc82eafc721e66c796d380f526234fee2c4217c0
   languageName: node
   linkType: hard
 
@@ -2944,7 +2968,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/motion-icons-core@workspace:packages/v12-motion-icons-core"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.1.1"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
     "@carbon/icons": "npm:^11.89.0 || ^12.0.0"
     jsdom: "npm:^26.0.0"
     motion: "npm:^12.0.0 || ^13.0.0"
@@ -2954,16 +2978,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/motion-react@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@carbon-labs/motion-react@npm:0.1.1"
+"@carbon-labs/motion-react@npm:^0.3.3":
+  version: 0.3.3
+  resolution: "@carbon-labs/motion-react@npm:0.3.3"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.1.1"
-    motion: "npm:^13.0.0"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
-  checksum: 10c0/ce80e6e78a7b2ec0ffbd9f42abe9bbdbdb19ecb105685c4472c12a9469127675d2e4bd2cd78329a55ae4e2673795d3071cd02ee477d70865fc1ab6961d29fc9f
+  checksum: 10c0/e4c857c12b80637b486f358f1f062cc03ebe725ba263fe15a6e5baa70c40a95e74cab6290b752024014d7eb66ef1d59c31ed4665fd12e1683db38bb2e4dd61c8
   languageName: node
   linkType: hard
 
@@ -3091,6 +3114,54 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@carbon-labs/react-area-chart@workspace:*, @carbon-labs/react-area-chart@workspace:packages/react/src/v12/components/AreaChart":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-area-chart@workspace:packages/react/src/v12/components/AreaChart"
+  dependencies:
+    "@carbon-labs/react-charts": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
+    "@carbon/react": "npm:^1.118.0"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    echarts: "npm:~6.1.0"
+    esbuild: "npm:^0.25.12"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
+  peerDependencies:
+    echarts: ~6.1.0
+    react: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
+  languageName: unknown
+  linkType: soft
+
+"@carbon-labs/react-bar-chart@workspace:packages/react/src/v12/components/BarChart":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-bar-chart@workspace:packages/react/src/v12/components/BarChart"
+  dependencies:
+    "@carbon-labs/react-charts": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
+    "@carbon/react": "npm:^1.118.0"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    echarts: "npm:~6.1.0"
+    esbuild: "npm:^0.25.12"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
+  peerDependencies:
+    echarts: ~6.1.0
+    react: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
+  languageName: unknown
+  linkType: soft
+
 "@carbon-labs/react-breadcrumb@workspace:*, @carbon-labs/react-breadcrumb@workspace:packages/react/src/v12/components/Breadcrumb":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-breadcrumb@workspace:packages/react/src/v12/components/Breadcrumb"
@@ -3183,7 +3254,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/react-charts@workspace:packages/react/src/v12/components/Charts":
+"@carbon-labs/react-charts@workspace:*, @carbon-labs/react-charts@workspace:packages/react/src/v12/components/Charts":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-charts@workspace:packages/react/src/v12/components/Charts"
   dependencies:
@@ -3191,6 +3262,7 @@ __metadata:
     "@carbon-labs/react-feedback": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
     "@carbon-labs/react-roll-text": "workspace:*"
+    "@carbon-labs/react-selection-kit": "workspace:*"
     "@carbon-labs/react-theme-zone": "workspace:*"
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
@@ -3199,11 +3271,20 @@ __metadata:
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
     "@testing-library/react": "npm:^16.1.0"
+    echarts: "npm:~6.1.0"
     esbuild: "npm:^0.25.12"
     jsdom: "npm:^26.0.0"
     vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
   peerDependencies:
+    echarts: ~6.1.0
     react: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
+  peerDependenciesMeta:
+    echarts:
+      optional: true
+    zrender:
+      optional: true
   languageName: unknown
   linkType: soft
 
@@ -3368,6 +3449,7 @@ __metadata:
   resolution: "@carbon-labs/react-code-snippet-alt@workspace:packages/react/src/v12/components/CodeSnippetAlt"
   dependencies:
     "@carbon-labs/react-mega-button": "workspace:*"
+    "@carbon/styles": "npm:^1.117.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^16.1.0"
     "@testing-library/user-event": "npm:^14.5.2"
@@ -3378,6 +3460,7 @@ __metadata:
   peerDependencies:
     "@carbon/icons-react": ^11.0.0
     "@carbon/react": ^1.95.0
+    "@carbon/styles": ^1.94.0
     react: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
     react-dom: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -3402,8 +3485,37 @@ __metadata:
     "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
+  languageName: unknown
+  linkType: soft
+
+"@carbon-labs/react-cone-chart@workspace:packages/react/src/v12/components/ConeChart":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-cone-chart@workspace:packages/react/src/v12/components/ConeChart"
+  dependencies:
+    "@carbon-labs/react-charts": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
+    "@carbon/react": "npm:^1.118.0"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    echarts: "npm:~6.1.0"
+    esbuild: "npm:^0.25.12"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
+  peerDependencies:
+    echarts: ~6.1.0
+    react: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
   languageName: unknown
   linkType: soft
 
@@ -3421,6 +3533,11 @@ __metadata:
     "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -3482,6 +3599,11 @@ __metadata:
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -3579,8 +3701,36 @@ __metadata:
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
+  languageName: unknown
+  linkType: soft
+
+"@carbon-labs/react-dot-matrix@workspace:packages/react/src/v12/components/DotMatrix":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-dot-matrix@workspace:packages/react/src/v12/components/DotMatrix"
+  dependencies:
+    "@carbon-labs/react-charts": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon/react": "npm:^1.118.0"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    echarts: "npm:~6.1.0"
+    esbuild: "npm:^0.25.12"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
+  peerDependencies:
+    echarts: ~6.1.0
+    react: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
   languageName: unknown
   linkType: soft
 
@@ -3608,6 +3758,11 @@ __metadata:
     "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -3679,6 +3834,7 @@ __metadata:
   dependencies:
     "@carbon-labs/react-kit-defaults": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
+    "@carbon-labs/react-processing-v2": "workspace:*"
     "@carbon-labs/react-roll-text": "workspace:*"
     "@carbon-labs/react-shimmer-text": "workspace:*"
     "@carbon-labs/react-util": "workspace:*"
@@ -3732,6 +3888,11 @@ __metadata:
     "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -3948,6 +4109,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-keyboard-shortcut@workspace:packages/react/src/v12/components/KeyboardShortcut"
   dependencies:
+    "@carbon/styles": "npm:^1.117.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^16.1.0"
     "@testing-library/user-event": "npm:^14.5.2"
@@ -3957,6 +4119,7 @@ __metadata:
     vitest: "npm:^4.0.0"
   peerDependencies:
     "@carbon/react": ^1.95.0
+    "@carbon/styles": ^1.94.0
     react: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
     react-dom: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -3976,6 +4139,30 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@carbon-labs/react-line-chart@workspace:packages/react/src/v12/components/LineChart":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-line-chart@workspace:packages/react/src/v12/components/LineChart"
+  dependencies:
+    "@carbon-labs/react-area-chart": "workspace:*"
+    "@carbon-labs/react-charts": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    echarts: "npm:~6.1.0"
+    esbuild: "npm:^0.25.12"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
+  peerDependencies:
+    echarts: ~6.1.0
+    react: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
+  languageName: unknown
+  linkType: soft
+
 "@carbon-labs/react-link@workspace:*, @carbon-labs/react-link@workspace:packages/react/src/v12/components/Link":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-link@workspace:packages/react/src/v12/components/Link"
@@ -3988,6 +4175,11 @@ __metadata:
     "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -4218,6 +4410,10 @@ __metadata:
     "@carbon-labs/v12-motion": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -4466,6 +4662,33 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@carbon-labs/react-radial-chart@workspace:packages/react/src/v12/components/RadialChart":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-radial-chart@workspace:packages/react/src/v12/components/RadialChart"
+  dependencies:
+    "@carbon-labs/react-button": "workspace:*"
+    "@carbon-labs/react-charts": "workspace:*"
+    "@carbon-labs/react-motion-icons": "workspace:*"
+    "@carbon-labs/react-theme-zone": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
+    "@carbon/react": "npm:^1.118.0"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    echarts: "npm:~6.1.0"
+    esbuild: "npm:^0.25.12"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
+  peerDependencies:
+    echarts: ~6.1.0
+    react: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
+  languageName: unknown
+  linkType: soft
+
 "@carbon-labs/react-radio-button@workspace:*, @carbon-labs/react-radio-button@workspace:packages/react/src/v12/components/RadioButton":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-radio-button@workspace:packages/react/src/v12/components/RadioButton"
@@ -4631,13 +4854,19 @@ __metadata:
     "@carbon-labs/react-kit-defaults": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
     "@carbon-labs/react-props": "workspace:*"
+    "@carbon-labs/react-selection-kit": "workspace:*"
     "@carbon-labs/react-text-input": "workspace:*"
     "@carbon-labs/react-tooltip": "workspace:*"
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -4682,8 +4911,14 @@ __metadata:
     "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
+    react-dom: ^18.2.0 || ^19.0.0
   languageName: unknown
   linkType: soft
 
@@ -4695,6 +4930,7 @@ __metadata:
     "@carbon-labs/react-kit-defaults": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
     "@carbon-labs/react-props": "workspace:*"
+    "@carbon-labs/react-theme-zone": "workspace:*"
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
@@ -4734,6 +4970,7 @@ __metadata:
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
     vitest: "npm:^4.0.0"
@@ -4841,6 +5078,31 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@carbon-labs/react-status-card@workspace:packages/react/src/v12/components/StatusCard":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/react-status-card@workspace:packages/react/src/v12/components/StatusCard"
+  dependencies:
+    "@carbon-labs/react-charts": "workspace:*"
+    "@carbon-labs/react-disclosure": "workspace:*"
+    "@carbon-labs/react-feedback": "workspace:*"
+    "@carbon-labs/react-popover": "workspace:*"
+    "@carbon-labs/react-status-indicator": "workspace:*"
+    "@carbon-labs/react-theme-zone": "workspace:*"
+    "@carbon-labs/react-util": "workspace:*"
+    "@carbon-labs/utilities": "npm:0.28.0"
+    "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
+    "@carbon/react": "npm:^1.118.0"
+    "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/react": "npm:^16.1.0"
+    esbuild: "npm:^0.25.12"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
+  peerDependencies:
+    react: ^18.2.0 || ^19.0.0
+  languageName: unknown
+  linkType: soft
+
 "@carbon-labs/react-status-indicator@workspace:*, @carbon-labs/react-status-indicator@workspace:packages/react/src/v12/components/StatusIndicator":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-status-indicator@workspace:packages/react/src/v12/components/StatusIndicator"
@@ -4890,6 +5152,11 @@ __metadata:
     "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    "@testing-library/user-event": "npm:^14.5.2"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -5054,6 +5321,10 @@ __metadata:
     "@carbon-labs/v12-motion": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.1.0"
+    jsdom: "npm:^26.0.0"
+    vitest: "npm:^4.0.0"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -5176,6 +5447,7 @@ __metadata:
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
     "@testing-library/jest-dom": "npm:^6.0.0"
@@ -5457,10 +5729,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@carbon-labs/v12-browser-matrix@workspace:tools/v12-browser-matrix":
+  version: 0.0.0-use.local
+  resolution: "@carbon-labs/v12-browser-matrix@workspace:tools/v12-browser-matrix"
+  dependencies:
+    "@playwright/test": "npm:^1.39.0"
+    vitest: "npm:^4.0.0"
+  languageName: unknown
+  linkType: soft
+
 "@carbon-labs/v12-figma@workspace:tools/v12-figma":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/v12-figma@workspace:tools/v12-figma"
   dependencies:
+    "@carbon/themes": "npm:^11.83.0"
     storybook: "npm:^9.1.2"
     typescript: "npm:^5.7.2"
     vitest: "npm:^4.0.0"
@@ -5484,9 +5766,13 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/v12-motion@workspace:packages/v12-motion"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.1.1"
-    "@carbon-labs/motion-react": "npm:^0.1.1"
+    "@carbon-labs/motion-charts": "npm:^0.3.3"
+    "@carbon-labs/motion-core": "npm:^0.3.3"
+    "@carbon-labs/motion-gpu": "npm:^0.3.3"
+    "@carbon-labs/motion-react": "npm:^0.3.3"
     "@types/node": "npm:^20.17.10"
+    echarts: "npm:~6.1.0"
+    esbuild: "npm:^0.25.12"
     jsdom: "npm:^26.0.0"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
@@ -5494,9 +5780,17 @@ __metadata:
     sass: "npm:~1.107.0"
     typescript: "npm:^5.7.2"
     vitest: "npm:^4.0.0"
+    zrender: "npm:~6.1.0"
   peerDependencies:
+    echarts: ~6.1.0
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
+    zrender: ~6.1.0
+  peerDependenciesMeta:
+    echarts:
+      optional: true
+    zrender:
+      optional: true
   languageName: unknown
   linkType: soft
 
@@ -5525,6 +5819,7 @@ __metadata:
     "@carbon-labs/react-toggle": "workspace:*"
     "@carbon-labs/react-tooltip": "workspace:*"
     "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
     "@carbon-labs/v12-workbench": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@storybook/react": "npm:^9.1.2"
@@ -5548,6 +5843,7 @@ __metadata:
   resolution: "@carbon-labs/v12-scenes@workspace:tools/v12-scenes"
   dependencies:
     "@playwright/test": "npm:^1.39.0"
+    axe-core: "npm:^4.10.0"
     vitest: "npm:^4.0.0"
   languageName: unknown
   linkType: soft
@@ -5866,7 +6162,7 @@ __metadata:
     through2: "npm:^4.0.2"
     tslib: "npm:^2.8.1"
     typescript: "npm:^5.2.2"
-    vite: "npm:^8.0.12"
+    vite: "npm:^7.3.8"
     vite-plugin-lit-css: "npm:^3.0.0"
   languageName: unknown
   linkType: soft
@@ -18195,6 +18491,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"echarts@npm:~6.1.0":
+  version: 6.1.0
+  resolution: "echarts@npm:6.1.0"
+  dependencies:
+    tslib: "npm:2.3.0"
+    zrender: "npm:6.1.0"
+  checksum: 10c0/a0911a9d75969ff946d0bce998e95e1924cdec7f5ca6be13ded376e2a47067c70b264ee8d04ba84345aa7895363e202f54c87d2bae114859bd154d565babc09c
+  languageName: node
+  linkType: hard
+
 "edge-paths@npm:^3.0.5":
   version: 3.0.5
   resolution: "edge-paths@npm:3.0.5"
@@ -18618,14 +18924,12 @@ __metadata:
   linkType: hard
 
 "es-toolkit@npm:^1.27.0, es-toolkit@npm:^1.45.1, es-toolkit@npm:^1.46.0":
-  version: 1.46.1
-  resolution: "es-toolkit@npm:1.46.1"
+  version: 1.54.0
+  resolution: "es-toolkit@npm:1.54.0"
   dependenciesMeta:
-    "@trivago/prettier-plugin-sort-imports@4.3.0":
+    vitepress-plugin-sandpack@1.1.4:
       unplugged: true
-    prettier-plugin-sort-re-exports@0.0.1:
-      unplugged: true
-  checksum: 10c0/6a4c3dd0ddc2138fa13d983d93ebaf8061759c52c2cf7c3101315139fc1fca826d253daa67fe85ad880c03cc4c092bd53a83a7cbf58b4721c251479122ba5303
+  checksum: 10c0/9f286c21f58f74a1085dfe404999a3faa0795bfd21ccd8676131326e4b51d65831b652015f2a4a5e61154eab4a86b84e2d2a384167d68e869d21345044ee800b
   languageName: node
   linkType: hard
 
@@ -19690,9 +19994,9 @@ __metadata:
   linkType: hard
 
 "fast-uri@npm:^3.0.1":
-  version: 3.1.8
-  resolution: "fast-uri@npm:3.1.8"
-  checksum: 10c0/c9c47860a7f9110176d94bb30a02942182f0bfc8d6780e9702f320336dc2dadb83b1d9879cceaf8d4b439642d1ec6d78c317cb808ab155455551bd5d9d7c22d8
+  version: 3.1.9
+  resolution: "fast-uri@npm:3.1.9"
+  checksum: 10c0/052757540d8c0bbc16bb124a45b8f5cb5d0932f9b89f019221ee41cdb3cafc1db44b2e809d6b888b87922af3e5560a863124454e9d9193e1fc955887357b5add
   languageName: node
   linkType: hard
 
@@ -24453,8 +24757,8 @@ __metadata:
   linkType: hard
 
 "markdown-it@npm:^14.1.0":
-  version: 14.3.2
-  resolution: "markdown-it@npm:14.3.2"
+  version: 14.3.3
+  resolution: "markdown-it@npm:14.3.3"
   dependencies:
     argparse: "npm:^2.0.1"
     entities: "npm:^4.5.0"
@@ -24464,7 +24768,7 @@ __metadata:
     uc.micro: "npm:^2.1.0"
   bin:
     markdown-it: bin/markdown-it.mjs
-  checksum: 10c0/51d03a244bbacc84aa7229fd784ccc16a76cb853cf93f668c4dfc1e9eb22d03138678e7743accac2304e03151a995068492fde56c7a9fbe6785b4169036cf590
+  checksum: 10c0/d6075ad320731d7fb9f127e496677f4e36cbdba839d7387dabf1f0d07b5c02bdffb46fb3969033817c04e60017e05d4269e4aa74bee58cc0a562a17cc0b6b8ff
   languageName: node
   linkType: hard
 
@@ -32924,6 +33228,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tslib@npm:2.3.0":
+  version: 2.3.0
+  resolution: "tslib@npm:2.3.0"
+  checksum: 10c0/a845aed84e7e7dbb4c774582da60d7030ea39d67307250442d35c4c5dd77e4b44007098c37dd079e100029c76055f2a362734b8442ba828f8cc934f15ed9be61
+  languageName: node
+  linkType: hard
+
 "tslib@npm:2.8.1, tslib@npm:^2.0.0, tslib@npm:^2.0.1, tslib@npm:^2.0.3, tslib@npm:^2.1.0, tslib@npm:^2.2.0, tslib@npm:^2.3.0, tslib@npm:^2.4.0, tslib@npm:^2.5.3, tslib@npm:^2.6.2, tslib@npm:^2.6.3, tslib@npm:^2.8.0, tslib@npm:^2.8.1, tslib@npm:~2.8.1":
   version: 2.8.1
   resolution: "tslib@npm:2.8.1"
@@ -34193,7 +34504,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^6.0.0 || ^7.0.0 || ^8.0.0, vite@npm:^8.0.12":
+"vite@npm:^6.0.0 || ^7.0.0 || ^8.0.0":
   version: 8.3.4
   resolution: "vite@npm:8.3.4"
   dependencies:
@@ -34250,9 +34561,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^7.3.7":
-  version: 7.3.7
-  resolution: "vite@npm:7.3.7"
+"vite@npm:^7.3.7, vite@npm:^7.3.8":
+  version: 7.3.8
+  resolution: "vite@npm:7.3.8"
   dependencies:
     esbuild: "npm:^0.27.0 || ^0.28.0"
     fdir: "npm:^6.5.0"
@@ -34301,7 +34612,7 @@ __metadata:
       optional: true
   bin:
     vite: bin/vite.js
-  checksum: 10c0/6a3f868a33b849383e29c4e39550155563cf0522b5b6504ab60ff5e44dd07ad472ff87a4d5d2c08f1f70cc6602357f95c38d27371b7612d84801cb790f325a7e
+  checksum: 10c0/e08583f065ca3bfd5620120d04829dcc1dd11af0807ddce64fa3fb3fec553179bed95903c64895d164537f97ca91604eecb287221ff5aeaf26438f807880e7a8
   languageName: node
   linkType: hard
 
@@ -35267,6 +35578,15 @@ __metadata:
   version: 3.25.76
   resolution: "zod@npm:3.25.76"
   checksum: 10c0/5718ec35e3c40b600316c5b4c5e4976f7fee68151bc8f8d90ec18a469be9571f072e1bbaace10f1e85cf8892ea12d90821b200e980ab46916a6166a4260a983c
+  languageName: node
+  linkType: hard
+
+"zrender@npm:6.1.0, zrender@npm:~6.1.0":
+  version: 6.1.0
+  resolution: "zrender@npm:6.1.0"
+  dependencies:
+    tslib: "npm:2.3.0"
+  checksum: 10c0/bfdb5e2ccd70893a9e2c7f33959749a6a1abc8912c2b1af301a05593d677a2f6f6087cdc4f0bf73883b99eea2f2d11d1922c71c3bf0bd4e9e5b362fd32129bce
   languageName: node
   linkType: hard
 

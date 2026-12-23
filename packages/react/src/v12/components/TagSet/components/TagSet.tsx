@@ -25,6 +25,7 @@ import {
   animateLayout,
   durationStepForDistance,
   motionTokens,
+  useMotionPreference,
   usePrefersReducedMotion,
   useStagger,
 } from '@carbon-labs/v12-motion';
@@ -53,7 +54,7 @@ import {
 } from '@carbon-labs/react-kit-defaults';
 import './tag-set.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { inertProps } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -98,7 +99,7 @@ import { inertProps } from '@carbon-labs/react-util';
  *              the popover shows that many and a "View all tags" text button,
  *              which opens the kit's Modal with every tag and a search; the
  *              search filters them with the kit's list presence (out, one
- *              reflow, staggered in: `useFilterPresence`)
+ *              reflow, in, on one clock: `useFilterPresence`)
  *   reduced    no slide, roll or snap: the tags and the "+N" change at once
  *
  * Carbon for IBM Products' props: `tags` (`label` and the Tag's props),
@@ -304,8 +305,8 @@ export function TagSet({
     triggerRef.current = el;
     setAnchor(el);
   }, []);
-  const reduced = usePrefersReducedMotion();
-  const rolloverReduced = useReducedGetter();
+  const { level } = useMotionPreference();
+  const rolloverLevel = useLevelGetter();
 
   /* A tag removed (dismissed, or taken out of `tags`) or added: during the
      render that changes it, the row is read as it is on screen (React hasn't
@@ -353,7 +354,7 @@ export function TagSet({
     containingElementRef,
     measurementOffset,
     timeScale,
-    reduced,
+    level,
   });
 
   /* ── the reflows' state (fitting reads it) ────────────────────────────── */
@@ -377,7 +378,7 @@ export function TagSet({
   /** The count the last fit settled on: a dismissal plays once the row shows it. */
   const fitCount = useRef(-1);
 
-  /** Stops every reflow where it is: its animations cancelled, a dismissal's copies gone. */
+  /** Stops every reflow where it is: its animations canceled, a dismissal's copies gone. */
   const cut = useCallback(() => {
     window.clearTimeout(outTimer.current);
     outTimer.current = 0;
@@ -472,10 +473,10 @@ export function TagSet({
     }
     if (fitCount.current !== shown) return; // the fit's re-render comes next
     dismissBefore.current = null;
-    const { timeScale: ts, reduced: red } = latest.current;
+    const { timeScale: ts, level } = latest.current;
     const { running, gapTimer: timer } = playDismiss(root, row, prev, {
       timeScale: ts,
-      reduced: red,
+      reduced: level !== 'full',
       staggerDelay: staggerRef.current,
       onGapStart: (moveMs) => {
         setRollScale(
@@ -505,7 +506,8 @@ export function TagSet({
     const now = performance.now();
     const burst = now - lastChange.current < BURST_MS;
     lastChange.current = now;
-    const { timeScale: ts, reduced: red, n: total } = latest.current;
+    const { timeScale: ts, level, n: total } = latest.current;
+    const red = level !== 'full';
     setRollScale(ts);
     if (burst) {
       cut();
@@ -571,9 +573,9 @@ export function TagSet({
       return;
     }
     if (!p) return;
-    const { timeScale: ts, reduced: red, n: total } = latest.current;
+    const { timeScale: ts, level, n: total } = latest.current;
     // Reduced motion: the tags and the "+N" are simply in their places.
-    if (red) return;
+    if (level !== 'full') return;
     const trigger = triggerRef.current;
     const root = rootRef.current;
     let after = 0;
@@ -588,7 +590,7 @@ export function TagSet({
             ms: p.moveMs,
             easing: bezier('standard-productive'),
             reason: 'tag-set-reflow',
-            reduced: red,
+            level,
           }
         );
         after = p.moveMs;
@@ -639,9 +641,9 @@ export function TagSet({
     return attachRollover(root, {
       selector: '.cds-tag-set__overflow',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
 
   return (
     <div
@@ -814,11 +816,9 @@ function AllTags({
       'data-cds-key': key,
     });
   });
-  const stagger = useStagger({ count: Math.max(1, elements.length), size: 32 });
   const shown = useFilterPresence(rootRef, boxRef, elements, {
     timeScale,
     reduced,
-    staggerDelay: stagger.delay,
   });
   return (
     <div ref={rootRef} className="cds-tag-set__all">

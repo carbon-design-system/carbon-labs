@@ -270,6 +270,10 @@ export const KNOWN_GROWTH: Record<string, Partial<Growth>> = {
   'Send none→success': { step: 0.56 },
   'Send none→warning': { step: 0.5 },
   'Send success→none': { step: 0.53 },
+  // Activity's swap to a warning: the wall's stretch jumps to 10.1 of 12.7 in one frame whatever the curve; on the
+  // entrance curve cubic-bezier(0, 0, 0.4, 1) the frame before it is lower (3.3, was 4.7), so that one step is
+  // 6.8 of 12.7, 54% (was 5.4, 43%).
+  'Activity success→warning': { step: 0.55 },
   'Share none→success': { step: 0.49 },
   'Share none→warning': { step: 0.49 },
   // Share's hand-off: the same wall (a frame takes 47% of 53.7). With the gap opening from the lower node's end

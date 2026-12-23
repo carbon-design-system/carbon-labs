@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/** The roles a syntax colour is given to. Each one is a class and a token. */
+/** The roles a syntax color is given to. Each one is a class and a token. */
 export type CodeSnippetTokenKind =
   | 'keyword'
   | 'variable'
@@ -24,7 +24,7 @@ export interface CodeSnippetToken {
 /**
  * Turns code into tokens. Pass your own (Prism, Shiki, a language server) for
  * anything the built-in one gets wrong; return `[{ text: code, kind: 'plain' }]`
- * to show code uncoloured.
+ * to show code uncolored.
  */
 export type CodeSnippetHighlighter = (
   code: string,
@@ -91,7 +91,7 @@ const pattern =
 /**
  * The built-in highlighter: a lexer for the C-family and Python shapes an
  * agent writes most (comments, strings, numbers, keywords, calls). It does not
- * parse, so it never fails; it only colours less precisely than a grammar.
+ * parse, so it never fails; it only colors less precisely than a grammar.
  *
  * @param {string} code The code.
  * @returns {CodeSnippetToken[]} Its tokens, in order, covering every character.

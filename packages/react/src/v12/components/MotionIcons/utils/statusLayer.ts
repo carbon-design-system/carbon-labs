@@ -5,6 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import {
+  ICON_WEIGHT,
+  weightUnits,
+  geoAtWeight,
+} from '@carbon-labs/motion-icons-core/engine/weight';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   ActionProps,
@@ -200,6 +205,23 @@ export type StatusLayer = Omit<StatusSpec, 'geo'> & {
   geoAt: (placement: Placement, tone?: boolean | Tone) => FrameGeo;
   plain: React.ComponentType<AnimatedIconProps>;
 };
+
+const byWeight = new WeakMap<FrameGeo, Map<number, FrameGeo>>();
+/** A status drawing at a line weight (one function per drawing and weight). */
+function weightedGeo(geo: FrameGeo, w: number): FrameGeo {
+  if (w === ICON_WEIGHT) {
+    return geo;
+  }
+  let m = byWeight.get(geo);
+  if (!m) {
+    byWeight.set(geo, (m = new Map()));
+  }
+  let g = m.get(w);
+  if (!g) {
+    m.set(w, (g = geoAtWeight(geo, w)));
+  }
+  return g;
+}
 
 /**
  * A status-capable icon from a plain one. With no status it *is* the plain
@@ -418,7 +440,9 @@ export function makeStatusIcon<P extends StatusProps<string>>(
     if (on && mark !== 'none' && engine === null && !plainActing) {
       setEngine('enter');
     }
-    const geo = geoOf(placement, tone);
+    // At a line weight other than Carbon's, the status drawing is at it too (the plain icon gets `weight`).
+    const w = weightUnits(plain.weight);
+    const geo = weightedGeo(geoOf(placement, tone), w);
     const attrs = passThrough(plain);
     // Its own control (an action on its click) presses: the plain icon is told, as the kit keeps the action props.
     const ownControl = (props as ActionProps).actionOn === 'click';

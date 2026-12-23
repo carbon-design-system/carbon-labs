@@ -11,6 +11,7 @@
 @use '@carbon-labs/v12-styles/scss/cast-shadow';
 @use '@carbon-labs/v12-styles/scss/focus';
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/text-pairs';
 
 /* Card — Card.tsx (its header lists the choices). On the kit's tile: its
@@ -24,6 +25,9 @@ $_pad: 1rem;
 .cds-kit-card {
   @include type-style('body-compact-01');
   @include surface.fields-on-surface;
+  /* What's in it steps off its fill (styles/_ground.scss): a divider in it is the line step off it. */
+  @include ground.ground($_surface, $paint: false);
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
 
   /* The surface the card body's ghost selection stands on. */
   --sel-ghost-page: #{$_surface};
@@ -47,11 +51,11 @@ $_pad: 1rem;
    pointer, drawn in on press. */
 .cds-kit-card--clickable {
   @include rollover;
-  // @carbon-explore cast-shadow — An opt-in shadow drawn in layers whose colour is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD
+  // @carbon-explore cast-shadow — An opt-in shadow drawn in layers whose color is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD
   @include cast-shadow.cast-shadow;
   --rollover-rest: #{$_surface};
   /* Fallbacks; the rollover solves the tiles' quiet steps off the surface. */
-  // @carbon-explore hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD
+  // @carbon-explore hover-tint — Hover and press as a share of the text color mixed into the fill. TBD
   --rollover-hover: color-mix(
     in srgb,
     var(--cds-text-primary, #161616) 4%,
@@ -73,7 +77,7 @@ $_pad: 1rem;
   /* A control in it hovered or pressed: the card yields (the rollover's
      rule for a surface with controls in it, styles/_rollover.scss NESTED
      CONTROLS), and its cast shadow steps back with its hover. Its controls
-     never take the card's colours (the rollover's tokens are contained). */
+     never take the card's colors (the rollover's tokens are contained). */
   &:has(#{$rollover-nested-engaged}) > [data-cast-layer] {
     opacity: 0;
   }
@@ -170,6 +174,18 @@ $_pad: 1rem;
   /* The icon buttons' 32px on the title's line. */
   margin-block: -0.4375rem 0;
   margin-inline-end: -0.5rem;
+}
+
+/* `headerActions`: the card's own controls, last in the header's end. They
+   end on the content's edge, where the icon buttons' hit area runs past it. */
+.cds-kit-card__header-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:last-child {
+    margin-inline-end: 0.5rem;
+  }
 }
 
 .cds-kit-card__pictogram {

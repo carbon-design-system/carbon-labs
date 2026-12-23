@@ -21,7 +21,12 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { SNAP, usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import {
+  SNAP,
+  useFeedbackMotion,
+  useMotionPreference,
+} from '@carbon-labs/v12-motion';
+import { ghostSteps, useItemRollover } from '@carbon-labs/react-selection-kit';
 import { Close, Search as SearchIcon } from '@carbon-labs/react-motion-icons';
 import { IconButton, mergeRefs } from '@carbon-labs/react-tooltip';
 import { useSearchExpand } from './useSearchExpand';
@@ -39,7 +44,7 @@ import { inertProps } from '@carbon-labs/react-util';
  * ExpandableSearch is in ./ExpandableSearch.
  * ============================================================================
  *
- * v11's props and behaviour: `labelText` (visually hidden, names the
+ * v11's props and behavior: `labelText` (visually hidden, names the
  * `role="search"` landmark), `id`, `placeholder` ("Search"), `size` (xs 24 ·
  * sm 32 · md 40 · lg 48), `value` / `defaultValue` / `onChange`, `onClear`,
  * `closeButtonLabelText` ("Clear search input"), `disabled`, `renderIcon`,
@@ -58,7 +63,7 @@ import { inertProps } from '@carbon-labs/react-util';
  *             input draws them (text-input.scss, shared by class)
  *   clear     the family's ghost IconButton inside the field, inset as the
  *             password toggle is; it arrives as the snap's mark (half size,
- *             opaque, growing about its centre on fast-02) when the first
+ *             opaque, growing about its center on fast-02) when the first
  *             character is typed, and leaves one step faster (fast-01,
  *             exit-productive) back to half size, fading, when the field is
  *             emptied. Typing never moves it. Not shown read-only
@@ -71,10 +76,19 @@ import { inertProps } from '@carbon-labs/react-util';
  *   hover     the field is the magnifier's frame (`data-motion-icon-frame`):
  *             hovering anywhere on it plays the magnifier's motion-icon hover
  *             (not while disabled or read-only)
+ *   ghost     `frame="ghost"`, as the side nav's filter field: no fill or
+ *             hairline at rest, and it hovers as a ghost row does, the
+ *             rollover's matched-lightness tint off what it stands on (the
+ *             selection kit's ghost steps), with no hover hairline and no
+ *             press (a press focuses it). Focused, the focus edge shows and
+ *             the tint goes, so what's typed reads on the page
  *   icons     16px (the kit's IconButton rule), 20 at lg
  * ========================================================================== */
 
 export type SearchSize = 'xs' | 'sm' | 'md' | 'lg';
+
+/** The field a ghost search hovers on, by the rollover. */
+const GHOST_FIELD = '.cds-search__field';
 
 export interface SearchProps extends Omit<
   HTMLAttributes<HTMLInputElement>,
@@ -124,11 +138,11 @@ export interface SearchProps extends Omit<
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   /** `rounded` (8px, default), `full` (half the height) or `square` — the text input's. */
   corners?: 'full' | 'rounded' | 'square';
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `inset` (default) its fill and hairline; `ghost` neither at rest, for a field a header or toolbar frames. */
   frame?: FieldFrame;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
-  /** The focus edge: `neutral` (greyscale, default) or `hero` (blue) — the text input's. */
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
+  /** The focus edge: `neutral` (grayscale, default) or `hero` (blue) — the text input's. */
   variant?: FieldVariant;
 }
 
@@ -185,10 +199,26 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   );
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
+  const levelRef = useRef(level);
+  levelRef.current = level;
+  const { timeScale } = useFeedbackMotion();
 
   const expandable = !!onExpand;
   const collapsed = expandable && !isExpanded;
+
+  // Ghost: the field hovers as a ghost row does (search.scss paints it).
+  useItemRollover(rootRef, {
+    selector: GHOST_FIELD,
+    itemSelector: GHOST_FIELD,
+    press: false,
+    preview: false,
+    timeScale,
+    level: levelRef,
+    steps: ghostSteps,
+    enabled: frame === 'ghost' && !disabled && !collapsed,
+  });
 
   // Whether there's something to clear: v11 counts it from the props and on change.
   const [typed, setHasContent] = useState(
@@ -199,7 +229,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   const { moving, rootProps } = useSearchExpand(rootRef, {
     expandable,
     expanded: !collapsed,
-    reduced,
+    level,
   });
   const open = !collapsed;
   // The field is the magnifier's hover frame, unless it can't be hovered.

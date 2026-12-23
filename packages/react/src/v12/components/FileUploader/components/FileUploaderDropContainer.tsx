@@ -24,7 +24,7 @@ import { attachRollover } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
 import { mergeRefs } from '@carbon-labs/react-tooltip';
 import './file-uploader.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * FileUploaderDropContainer — Carbon v11's FileUploaderDropContainer: a
@@ -116,8 +116,9 @@ export function FileUploaderDropContainer({
   const generatedId = useId();
   const uid = id || generatedId;
   const [active, setActive] = useState(false);
-  const { reduced, timeScale } = useFeedbackMotion();
-  const rolloverReduced = useReducedGetter(reduced);
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
+  const rolloverLevel = useLevelGetter(level);
 
   // The rollover: hover glow, flat press, release circle.
   useEffect(() => {
@@ -126,7 +127,7 @@ export function FileUploaderDropContainer({
     const detach = attachRollover(el, {
       selector: '.cds-file__drop',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -135,7 +136,7 @@ export function FileUploaderDropContainer({
       el.style.removeProperty('--cds-motion-rollover-color');
       el.style.removeProperty('--cds-motion-rollover-label');
     };
-  }, [disabled, timeScale, rolloverReduced]);
+  }, [disabled, timeScale, rolloverLevel]);
 
   /** v11's validation: over the size limit, or not an accepted type, is invalid; no extension at all is dropped. */
   function validateFiles(transferred: AddedFile[]): AddedFile[] {

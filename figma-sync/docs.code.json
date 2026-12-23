@@ -6,12 +6,13 @@
       "key": "v12/about-modal",
       "id": "about-modal",
       "title": "V12/AboutModal",
-      "name": "About modal",
+      "name": "AboutModal",
       "status": "draft",
       "docs": "v12-aboutmodal--overview",
       "firstSentence": "A small passive modal that says what a product is and which version runs.",
-      "summary": "A small passive modal that says what a product is and which version runs. It shows a logo over the title, the content, a row of links, additional information and a copyright line. One additional information item shows as a block; several show as tabs. It follows `open` and closes itself unless `onClose` returns `false`. The close button, Escape or a press outside closes it, and focus goes back to the launcher.",
+      "summary": "A small passive modal that says what a product is and which version runs. It shows a logo, a title, content, links, additional information and a copyright line.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -38,8 +39,9 @@
       "status": "draft",
       "docs": "v12-activityfeed--overview",
       "firstSentence": "Events in time order, newest first, grouped by day.",
-      "summary": "Events in time order, newest first, grouped by day. Each day has a sticky header that never folds. An event is an avatar with initials, who did what, a status, its time and an optional detail behind Show details. An event that asks for an answer can have up to two actions, drawn as small ghost buttons. Today's times are relative; an earlier day shows the clock time. `categories` adds filter tags over the list. While `loading`, skeleton rows stand in for the events. With none, the feed shows an empty state. Give the feed a height: it scrolls inside it.",
+      "summary": "Events in time order, newest first, grouped by day. New events open their place at the top, or, while the reader is further down, a Jump to latest button counts them.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -48,14 +50,47 @@
       "key": "v12/app-shell",
       "id": "app-shell",
       "title": "V12/AppShell",
-      "name": "App shell",
+      "name": "AppShell",
       "status": "draft",
       "docs": "v12-appshell--overview",
       "firstSentence": "The frame an app sits in: a header, a nav, the page, and an optional side panel.",
       "summary": "The frame an app sits in: a header, a nav, the page, and an optional side panel. `AppShell` takes the header, the nav (a SideNav) and a `panel`; the page is its children. The shell sizes itself from its own width, not the window's: | Size class | Width | Nav | Panel | | ---------- | -------------- | ----------------------------- | ---------------- | | Compact | under 672px | overlay, from the menu button | full-width sheet | | Medium | 672 to 1055px | rail of icons | covers the page | | Expanded | 1056 to 1311px | column | pushes the page | | Large | 1312px and up | column | pushes the page | - `scope=\"page\"` fixes the header and scrolls the page with the window; `scope=\"container\"` fills its container. - `frame=\"inset\"` puts the page on a rounded workspace, and `headerPlacement=\"nav\"` puts the header at the top of the nav column. - The header and nav are ghost by default, on chrome that is dark in every theme (`chromeTheme`). The page follows the theme; `mainTheme` gives it one of its own, and `inverse` is the opposite of the theme's. - `Header` is the 48px global header, `NavOverlay` the overlay nav alone, and `Region` one area of a screen, with its surface, corners and scroll.",
       "sections": [
+        "Chrome",
         "Motion",
         "Reduced motion"
+      ]
+    },
+    {
+      "key": "v12/area-chart",
+      "id": "area-chart",
+      "title": "V12/AreaChart",
+      "name": "AreaChart",
+      "status": "draft",
+      "docs": "v12-areachart--overview",
+      "firstSentence": "Areas over time on the chart family's card: each series measured up to now and projected after it.",
+      "summary": "Areas over time on the chart family's card: each series measured up to now and projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points, x a time in ms; `now` is the last measured time. Between two points the value is read on the line that joins them. - **Measured:** a line over a wash of its hue that fades toward the baseline. - **Projected:** a dotted line in the series' own color over a solid of its hue at a low alpha, down to the baseline. Where projected areas overlap, the fills show through each other, so many series stay apart. - **Fill:** `fill=\"none\"` draws the lines alone: no wash under the measured line and no solid under the projected one. The entrance, the projection's dots, the legend and the hover are as they are with the wash; its keys are lines. The [LineChart](?path=/docs/v12-linechart--overview) is this. - **Regions:** `regions` are labeled windows of time, drawn as quiet bands behind the areas. A region's label is written above the plot, on the rule's line, from the band's start; it is cut to what that line leaves, and left out when not even a few letters fit. - **Range:** `range` holds the span in view. Leave it out and the chart holds its own, from `defaultRange`. The range selector that changes it is opt-in: set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it is a slider's thumb: a pill with a 1px outline and a 24px hit area, the Slider's hover, press and keyboard ring, and the arrow, Page and Home and End keys. The window's box and the strip's base line are one hairline. - **Legend:** more than one series is keyed in chips under the plot. A chip hides its series, and pointing at one dims the others. `legend=\"none\"` leaves it out. - **Words:** `labels` holds every word the plot writes, each English by default.",
+      "sections": [
+        "Many series",
+        "Range selector",
+        "Motion",
+        "Hover and keyboard"
+      ]
+    },
+    {
+      "key": "v12/bar-chart",
+      "id": "bar-chart",
+      "title": "V12/BarChart",
+      "name": "BarChart",
+      "status": "draft",
+      "docs": "v12-barchart--overview",
+      "firstSentence": "Bars on the chart family's card: measured up to now, projected after it.",
+      "summary": "Bars on the chart family's card: measured up to now, projected after it. The card's props (the title, the metric and its delta, the text, the status, the buttons, the sizes and the loading, empty and error states) are `ChartCard`'s; the data props draw the plot. - **Data:** `series` holds the points. A point with `basis: 'projected'` is projected; `now` is the last measured x. Give `categories` when x is an index into them; otherwise x is a time, written through `format.x`. - **Projected:** a textured bar to its value by default. With `projection=\"range\"` it is its likely range (`low` to `high`), and the measured values are pills at their level. - **Rule and reference:** the rule between measured and projected says `labels.now`. A `reference` is a labeled value across the plot, as round dots. - **Negative values:** a bar below zero grows down from the baseline, and the value axis reaches below zero. Stacks assume values of one sign. - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's names, a span of values, the legend's name), each English by default. - **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a single series in that status color; neutral by default. Say the status in the card's text too: color is never the only signal.",
+      "sections": [
+        "Layouts",
+        "Many series",
+        "Motion",
+        "Hover and keyboard"
       ]
     },
     {
@@ -93,9 +128,10 @@
       "name": "Card",
       "status": "draft",
       "docs": "v12-card--overview",
-      "firstSentence": "A tile with a header, a body, actions and a footer, on `--cds-surface` with 8px corners and 16px in.",
-      "summary": "A tile with a header, a body, actions and a footer, on `--cds-surface` with 8px corners and 16px in. A card has a label, a title and a description, a body, action icons and an overflow menu, and primary and secondary buttons. With `onClick` its action is one button over the card, named by the title, and the card's own buttons sit beside it; without it, it is a plain surface. `ProductiveCard` is dense, for product UI, with its actions at the top and a ghost primary button. Its `clickZone` sets where a click counts. `ExpressiveCard` holds media to the card's edge, or a pictogram, with its actions at the bottom. `CardSkeleton` is a card while it loads. `decorator` and `slug` are accepted and render nothing.",
+      "firstSentence": "A tile with a header, a body, actions and a footer.",
+      "summary": "A tile with a header, a body, actions and a footer. It comes as a dense card for product UI, or an expressive card with media or a pictogram.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -107,23 +143,27 @@
       "name": "Charts",
       "status": "draft",
       "docs": "v12-charts--overview",
-      "firstSentence": "The base the v12 chart family is built on.",
-      "summary": "The base the v12 chart family is built on. It holds what every chart shares and nothing that draws a plot: the data types, the tuning values (`CHART_DESIGN`), the motion resolved per motion level, the color roles and the series palette, the line constants, the series key, and the card's sizes. The root entry loads no chart runtime, so a card without a plot stays small. The plot's shared pieces come at `@carbon-labs/react-charts/plot`.",
+      "firstSentence": "The base the v12 chart family is built on: the shared data types, motion, colors, card, series legend and keyboard cursor, with nothing that draws a plot.",
+      "summary": "The base the v12 chart family is built on: the shared data types, motion, colors, card, series legend and keyboard cursor, with nothing that draws a plot. The plot's shared pieces are at `@carbon-labs/react-charts/plot`. Each chart family is its own package on top of it.",
       "sections": [
+        "Entries",
         "The chart card",
+        "The series legend",
+        "The keyboard cursor",
         "The family",
         "Color",
         "Data",
         "Sizes",
-        "Reduced motion",
-        "Demo data"
+        "Demo data",
+        "Motion",
+        "Reduced motion"
       ]
     },
     {
       "key": "v12/chat",
       "id": "chat",
       "title": "V12/ChatShell",
-      "name": "Chat shell",
+      "name": "ChatShell",
       "status": "draft",
       "docs": "v12-chatshell--overview",
       "firstSentence": "A chat with an assistant: the conversation, the prompt below it, and what docks round the prompt.",
@@ -142,8 +182,9 @@
       "status": "draft",
       "docs": "v12-checkbox--overview",
       "firstSentence": "A box that turns one option on or off.",
-      "summary": "A box that turns one option on or off. A parent of partly checked children shows mixed, a dash. `Checkbox` takes Carbon's props, plus `disabledReason` and `timeScale`. `CheckboxGroup` sets several checkboxes under one legend, stacked or in a row; its `invalid` or `warn` reaches each checkbox in it, with one message under the group. `CheckboxSkeleton` is the checkbox while it loads.",
+      "summary": "A box that turns one option on or off. A parent of partly checked children shows mixed, a dash.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -163,15 +204,33 @@
       ]
     },
     {
+      "key": "v12/cone-chart",
+      "id": "cone-chart",
+      "title": "V12/ConeChart",
+      "name": "ConeChart",
+      "status": "draft",
+      "docs": "v12-conechart--overview",
+      "firstSentence": "Small multiples: each a measured line and the range it is projected to, such as headroom by region, or load by service.",
+      "summary": "Small multiples: each a measured line and the range it is projected to, such as headroom by region, or load by service. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one multiple for each entry of `multiples`, each in its own frame with no series colors, so there is no series cap and no Other. ```tsx <ChartCard title=\"Headroom by region\" size=\"sm\"> <ConeChart label=\"Headroom by region, each projected to a range\" multiples={[ { label: 'Region A', points: [ { x: 0, y: 46 }, { x: 1, y: 44 }, { x: 2, y: 43 }, ], cone: { low: 28, mid: 38, high: 48, at: 6 }, }, { label: 'Region B', kind: 'danger', points: [ { x: 0, y: 22 }, { x: 1, y: 17 }, { x: 2, y: 13 }, ], cone: { low: 0, mid: 0, high: 9, at: 6 }, }, ]} format={{ value: { maximumFractionDigits: 0 } }} /> </ChartCard> ```",
+      "sections": [
+        "Data",
+        "Marks",
+        "Hover and keyboard",
+        "Motion",
+        "States"
+      ]
+    },
+    {
       "key": "v12/contained-list",
       "id": "contained-list",
       "title": "V12/ContainedList",
       "name": "ContainedList",
       "status": "draft",
       "docs": "v12-containedlist--overview",
-      "firstSentence": "A labelled list of items.",
-      "summary": "A labelled list of items. Each `ContainedListItem` is a line of text, with an optional icon before it and an action at its end. An item with `onClick` is a button. `kind` sets the header: `on-page` over a hairline, or `disclosed` for a list inside a disclosure. A `Search` as the header's `action` is the list's search; a `Search` child sits above the items instead. The header stays at the top while the list scrolls. `ContainedListSkeleton` is the list while it loads.",
+      "firstSentence": "A labeled list of items, each a line of text with an optional icon and an end action.",
+      "summary": "A labeled list of items, each a line of text with an optional icon and an end action. Items fade out and in as a search narrows the list.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -184,9 +243,11 @@
       "status": "draft",
       "docs": "v12-contentswitcher--overview",
       "firstSentence": "Pick one of two or more options or views.",
-      "summary": "Pick one of two or more options or views. The switches sit in one track, and a selector glides between them. `ContentSwitcher` takes Carbon's API: `selectedIndex`, `activation`, `size`, `lowContrast`, `onChange` and disabled switches. `Switch` is a labelled switch, with an optional icon before the label. `IconSwitch` is an icon only, named by its tooltip. A switch's `aria-controls` names the panel it shows; the selection kit's `SelectionPanels` swaps that content.",
+      "summary": "Pick one of two or more options or views. The switches sit in one track, and a selector glides to the one picked.",
       "sections": [
+        "Parts",
         "Motion",
+        "Keyboard",
         "Reduced motion"
       ]
     },
@@ -194,7 +255,7 @@
       "key": "v12/contextual-bar",
       "id": "contextual-bar",
       "title": "V12/ContextualBar",
-      "name": "Contextual bar",
+      "name": "ContextualBar",
       "status": "draft",
       "docs": "v12-contextualbar--overview",
       "firstSentence": "A bar that appears while something is true, such as a selection or unsaved changes, and goes when it isn't.",
@@ -211,9 +272,10 @@
       "name": "CopyButton",
       "status": "draft",
       "docs": "v12-copybutton--overview",
-      "firstSentence": "Carbon's CopyButton, prop for prop, on the kit's IconButton.",
-      "summary": "Carbon's CopyButton, prop for prop, on the kit's IconButton. Its description is the tooltip and the accessible name. A click turns the tooltip's text into the feedback for `feedbackTimeout`, and another click restarts it. It does not write the clipboard: `onClick` does. The feedback is also read out once per copy from a polite live region. The frame is ghost by default; `frame=\"inset\"` gives the button its own surface. `useCopyFeedback` gives the same feedback to other triggers.",
+      "firstSentence": "Carbon's CopyButton on the kit's IconButton.",
+      "summary": "Carbon's CopyButton on the kit's IconButton. A click turns its tooltip into copied feedback for a moment, and its icon into a checkmark.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -236,13 +298,16 @@
       "key": "v12/date-picker",
       "id": "date-picker",
       "title": "V12/DatePickerV2",
-      "name": "Date picker and time picker",
+      "name": "DatePickerV2",
       "status": "draft",
       "docs": "v12-datepickerv2--overview",
-      "firstSentence": "A date field that opens the kit's own calendar, simple, single or range, and a time field with native selects.",
-      "summary": "A date field that opens the kit's own calendar, simple, single or range, and a time field with native selects. Parts: `DatePicker`, `DatePickerInput`, `Calendar`, `DatePickerSkeleton`, `TimePicker`, `TimePickerSelect`.",
+      "firstSentence": "A date field, plain or with a calendar for picking one date or a range, and a time field whose selects open a list.",
+      "summary": "A date field, plain or with a calendar for picking one date or a range, and a time field whose selects open a list. The calendar snaps open from the field.",
       "sections": [
-        "Motion"
+        "Parts",
+        "Motion",
+        "Keyboard and ARIA",
+        "Range by pointer"
       ]
     },
     {
@@ -252,9 +317,10 @@
       "name": "DescriptionList",
       "status": "draft",
       "docs": "v12-descriptionlist--overview",
-      "firstSentence": "Terms and their values for a details page.",
-      "summary": "Terms and their values for a details page. The list is one column, two, or by width: two once the list itself is 672px wide, the medium size class. Each `DescriptionListItem` is a term and its value, above it or beside it. A value is text or any node. `copyable` adds the kit's CopyButton after the value, and `span` runs a pair across every column. While `loading`, the terms are drawn and each value is a bar of its line.",
+      "firstSentence": "Terms and their values for a details page, in one column or two.",
+      "summary": "Terms and their values for a details page, in one column or two. A value can carry a copy button, and it loads in from a skeleton.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -266,12 +332,30 @@
       "name": "Disclosure",
       "status": "draft",
       "docs": "v12-disclosure--overview",
-      "firstSentence": "A body that opens and shuts under what discloses it.",
-      "summary": "A body that opens and shuts under what discloses it. It is a pair of hooks, not a component: `useDisclosureMoves` on a root and `useDisclosureBody` on each body. The accordion's items, the data table's expandable rows, the expandable tile and the side nav's groups move this way. A body has three parts, each inside the last: `.cds-disclosure__body`, a one-row grid whose height moves; `.cds-disclosure__clip`, which clips under a soft bottom edge while it moves; and `.cds-disclosure__content`, what is disclosed, with its padding inside the clip.",
+      "firstSentence": "A body that opens and shuts under what discloses it, as in the accordion, the expandable table row and tile, and the side nav's groups.",
+      "summary": "A body that opens and shuts under what discloses it, as in the accordion, the expandable table row and tile, and the side nav's groups. It is a pair of hooks, not a component.",
       "sections": [
+        "Structure",
         "Motion",
         "Reduced motion",
         "Hooks"
+      ]
+    },
+    {
+      "key": "v12/dot-matrix",
+      "id": "dot-matrix",
+      "title": "V12/DotMatrix",
+      "name": "DotMatrix",
+      "status": "draft",
+      "docs": "v12-dotmatrix--overview",
+      "firstSentence": "One value for each row and column, drawn as dots: sign-ins by weekday and week, requests by hour and region.",
+      "summary": "One value for each row and column, drawn as dots: sign-ins by weekday and week, requests by hour and region. It is the plot of a `ChartCard`, which gives it its size, its title and its loading, empty and error states. It loads the chart runtime (ECharts, a peer). It draws one dot for each cell, in a few shades of one color. It takes no list of series, so there is no series cap and no Other. ```tsx <ChartCard title=\"Sign-ins by day\" size=\"sm\"> <DotMatrix label=\"Sign-ins by weekday and week\" rows={['Mon', 'Tue', 'Wed']} columns={['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4']} cells={[ [8, 9, 10, 11], [8, 9, 10, 11], [7, 8, 9, 10], ]} now={1} format={{ value: { maximumFractionDigits: 1 }, locale: 'en-US' }} /> </ChartCard> ```",
+      "sections": [
+        "Data",
+        "Marks",
+        "Hover and keyboard",
+        "Motion",
+        "States"
       ]
     },
     {
@@ -281,9 +365,10 @@
       "name": "Dropdown",
       "status": "draft",
       "docs": "v12-dropdown--overview",
-      "firstSentence": "A field that opens a floating list.",
-      "summary": "A field that opens a floating list. `Dropdown` chooses one option, and `ComboBox` is a Dropdown you can type into, its list filtered as you type. `MultiSelect` chooses many, with a check column and a count tag in the field, and `FilterableMultiSelect` puts its list under the ComboBox's field. They take Carbon's props. The field is the text input's, with its label, status mark and one message line. The list is the Menu's surface, at the field's width, five and a half rows tall; it flips to stay on screen. `type=\"inline\"` puts the label beside a quiet field. The skeletons are the forms while their values load.",
+      "firstSentence": "A field that opens a floating list to choose one option or many.",
+      "summary": "A field that opens a floating list to choose one option or many. Combo boxes filter the list as you type, and the list snaps open from the press.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -295,9 +380,11 @@
       "name": "DurationBar",
       "status": "draft",
       "docs": "v12-durationbar--overview",
-      "firstSentence": "A duration on a shared scale, drawn by the Slider: the `track` shape at `sm`, its fill the duration, with dots every 100ms, so a column of bars reads as one scale.",
-      "summary": "A duration on a shared scale, drawn by the Slider: the `track` shape at `sm`, its fill the duration, with dots every 100ms, so a column of bars reads as one scale. With `onChange` it is editable: drag the knob, press the track, use the keys (5ms; Shift, 50ms) or type in the number field. Values snap to 5ms and stay within 0 and `max` (default 1000). Without `onChange` it is a fixed value: a bar to the value, no knob and no hover, a meter to assistive tech. `reference` marks a second value, such as the last saved one. `hideNumber` hides the number. There is no disabled state: a duration that can't be edited reads only.",
+      "firstSentence": "A duration drawn as a bar on a shared scale, so bars in a column compare at a glance.",
+      "summary": "A duration drawn as a bar on a shared scale, so bars in a column compare at a glance. It can be a fixed value or an editable slider.",
       "sections": [
+        "Parts",
+        "Keyboard",
         "Motion",
         "Reduced motion"
       ]
@@ -309,9 +396,10 @@
       "name": "EasingGraph",
       "status": "draft",
       "docs": "v12-easinggraph--overview",
-      "firstSentence": "A cubic-bezier as a graph: progress up, time across, on a quarter grid with the linear diagonal for reference.",
-      "summary": "A cubic-bezier as a graph: progress up, time across, on a quarter grid with the linear diagonal for reference. The curve is 3px solid, a `reference` curve 3px dotted behind it, the handles' arms 2px dashed. Without `onChange` it is read only, with the four numbers as text. With `onChange`, the two handles drag or take the arrow keys, and the four numbers edit as one field in four segments. Handles stay inside the unit box, so a curve never overshoots. A typed number outside 0 to 1 is flagged and not applied.",
+      "firstSentence": "An easing curve drawn as a graph of progress over time.",
+      "summary": "An easing curve drawn as a graph of progress over time. It can be read-only, or edited by dragging its handles or typing its numbers.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -323,9 +411,10 @@
       "name": "EmptyState",
       "status": "draft",
       "docs": "v12-emptystate--overview",
-      "firstSentence": "What a region shows when it has nothing to show: first use, no results, an error, no access.",
-      "summary": "What a region shows when it has nothing to show: first use, no results, an error, no access. It has a visual, a required `title`, a `subtitle`, an `action` and a `link`, and no words of its own. The visual is your own image, a still 32px `icon`, or the drawing for a `kind`; `EmptyStateArt` is that drawing alone. `context` is the region it sits in, a page, a table's place, a panel or a tile, and sets the size and the alignment. With no context, it is a panel on a framed surface and a page elsewhere. It has no surface of its own.",
+      "firstSentence": "What a region shows when it has nothing to show, such as on first use, with no results, after an error or without access.",
+      "summary": "What a region shows when it has nothing to show, such as on first use, with no results, after an error or without access. It pairs a visual with a title, a short message and an action.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -337,9 +426,10 @@
       "name": "Feedback",
       "status": "draft",
       "docs": "v12-feedback--overview",
-      "firstSentence": "The kit's shared feedback parts, which other v12 components build on: - `Spinner`: the loader, in six sizes, neutral or hero.",
-      "summary": "The kit's shared feedback parts, which other v12 components build on: - `Spinner`: the loader, in six sizes, neutral or hero. - `StatusMark`: a status's icon, with the hand-off from pending to a result. - `CountPill`: a count whose changing digits roll. - `SkeletonText`, `SkeletonPlaceholder` and `SkeletonOf`: loading states, pulsing on the skeleton wave; `SkeletonOf` draws a component as its own skeleton.",
+      "firstSentence": "The kit's shared loading and status parts, which other v12 components build on.",
+      "summary": "The kit's shared loading and status parts, which other v12 components build on.",
       "sections": [
+        "Parts",
         "Reduced motion"
       ]
     },
@@ -350,9 +440,10 @@
       "name": "FileUploader",
       "status": "draft",
       "docs": "v12-fileuploader--overview",
-      "firstSentence": "Carbon's file uploader, with its props.",
-      "summary": "Carbon's file uploader, with its props. `FileUploader` is a title, a description, an add button and the files it has added, all with one `filenameStatus`; its ref clears them (`clearFiles()`). For an uploader the app builds itself, the parts are `FileUploaderButton`, `FileUploaderDropContainer`, `FileUploaderItem` and `FileUploaderSkeleton`. Each file is an item on the quiet surface with one status slot: a progress mark while it uploads and once it is complete, and a remove button to edit. With `progress`, a known size, the mark is a ring that fills by it; without, it is the Spinner. `arrive={false}` lists a file with no motion, as for files already there on load.",
+      "firstSentence": "Carbon's file uploader: a title, a description, an add button and the files it has added.",
+      "summary": "Carbon's file uploader: a title, a description, an add button and the files it has added. Each file shows its upload progress and a check once complete, or a remove button while editing.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -361,7 +452,7 @@
       "key": "v12/filter-panel",
       "id": "filter-panel",
       "title": "V12/FilterPanel",
-      "name": "Filter panel",
+      "name": "FilterPanel",
       "status": "draft",
       "docs": "v12-filterpanel--overview",
       "firstSentence": "Narrow a long list.",
@@ -374,12 +465,13 @@
       "key": "v12/form-layout",
       "id": "form-layout",
       "title": "V12/FormLayout",
-      "name": "Form layout",
+      "name": "FormLayout",
       "status": "draft",
       "docs": "v12-formlayout--overview",
-      "firstSentence": "One layout for settings, create and edit forms.",
-      "summary": "One layout for settings, create and edit forms. `FormLayout` is the form and its widest: narrow 320px, medium 640px by default, wide 960px or full. `as=\"div\"` puts it inside another form. `FormSection` is a title, a description 8px under it and its fields 24px below, in a fieldset. `FormRow` puts fields side by side from a 480px form, 16px apart, and stacks them under it; `columns` sets how many. Sections are 48px apart and fields 32px, the room a field's message line opens into. A layout's or a section's `disabled` and `readOnly` reach every field in it: the kit's fields read them with `useFormFieldState`, and a disabled section also disables any other control in it. `UnsavedChangesBar` holds Save and Discard at the bottom of its scroll while the form has changes, with `useDirtyForm` to track them. `SavingStatus` shows where a save stands.",
+      "firstSentence": "One layout for settings, create and edit forms, with titled sections and rows of fields.",
+      "summary": "One layout for settings, create and edit forms, with titled sections and rows of fields. A bar holds Save and Discard while the form has unsaved changes.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -392,10 +484,12 @@
       "status": "draft",
       "docs": "v12-fullpageerror--overview",
       "firstSentence": "A whole page that says something went wrong: a 403, a 404, or a custom error.",
-      "summary": "A whole page that says something went wrong: a 403, a 404, or a custom error. Its props are the Carbon Products FullPageError's.",
+      "summary": "A whole page that says something went wrong: a 403, a 404, or a custom error. It takes the Carbon Products FullPageError's props.",
       "sections": [
         "Motion",
-        "Reduced motion"
+        "Reduced motion",
+        "Layout",
+        "Accessibility"
       ]
     },
     {
@@ -406,8 +500,9 @@
       "status": "draft",
       "docs": "v12-iconmotion--overview",
       "firstSentence": "Makes the motion icons follow the kit's reduced motion.",
-      "summary": "Makes the motion icons follow the kit's reduced motion. Without it, a motion icon looks only at its own `animated` prop, the nearest `MotionIconProvider` and the OS, so a `MotionProvider level=\"reduced\"` would leave icons moving. - `FollowKitMotion` wraps its children in a `MotionIconProvider` set from the nearest `MotionProvider`'s level, else the OS. Put it inside each `MotionProvider` that sets a level. An icon's own `animated` still wins. - `useIconAnimated()` returns the same boolean, for a component that passes `animated` to an icon it draws.",
+      "summary": "Makes the motion icons follow the kit's reduced motion. Without it, icons follow only their own setting and the OS, so a reduced kit level leaves them moving.",
       "sections": [
+        "Usage",
         "Reduced motion"
       ]
     },
@@ -420,7 +515,11 @@
       "docs": "v12-illustrations--overview",
       "firstSentence": "Line drawings in isometric projection for empty states and tiles, drawn with hidden lines and no fills.",
       "summary": "Line drawings in isometric projection for empty states and tiles, drawn with hidden lines and no fills.",
-      "sections": []
+      "sections": [
+        "Parts",
+        "Motion",
+        "Accessibility"
+      ]
     },
     {
       "key": "v12/inline-edit",
@@ -430,8 +529,9 @@
       "status": "draft",
       "docs": "v12-inlineedit--overview",
       "firstSentence": "A value shown as text that turns into its field in place.",
-      "summary": "A value shown as text that turns into its field in place. The view is the text, a slot for a status mark and an edit button. The field is a text input, a text area or a select, with save and cancel buttons. Press the view or the edit button to open the field. Enter saves; in a text area, Shift+Enter breaks a line. Escape cancels. Focus goes to the field, its text selected, and back to the edit button on save or cancel. `validate` checks the draft on save. A save that returns a promise shows saving, and a rejection reopens the field with its message. Read-only and disabled values show a lock or a crossed pencil, with `reason` in its tooltip.",
+      "summary": "A value shown as text that turns into its field in place. The field can be a text input, a text area or a select, with save and cancel buttons.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -443,10 +543,12 @@
       "name": "JobsTray",
       "status": "draft",
       "docs": "v12-jobstray--overview",
-      "firstSentence": "Background jobs in a panel from the header, with no Carbon counterpart.",
-      "summary": "Background jobs in a panel from the header, with no Carbon counterpart. Each job has a title, a ProgressBar, a StatusIndicator, and Cancel or Retry. A job is `queued`, `running`, `finished`, `failed` or `cancelled`; its `progress` is 0 to 100, and a running job with none is indeterminate. The host owns `open` and `jobs`. A press outside, or Escape, calls `onClickOutside`, and Escape puts focus back on the trigger. `JobsTrayIndicator` is the trigger's face: put it in the header's IconButton, and name the button with the count and the status (`jobsStatus`, `jobsStatusLabel`).",
+      "firstSentence": "A panel from the header that lists background jobs and their progress.",
+      "summary": "A panel from the header that lists background jobs and their progress. Each job shows a progress bar, a status, and Cancel or Retry.",
       "sections": [
+        "Parts",
         "Motion",
+        "Toasts",
         "Reduced motion"
       ]
     },
@@ -471,9 +573,11 @@
       "name": "KitDefaults",
       "status": "draft",
       "docs": "v12-kitdefaults--overview",
-      "firstSentence": "`KitDefaults` sets `density`, `corners`, `containerCorners`, `variant`, `brand`, `frame` and `shadow` for everything inside it.",
-      "summary": "`KitDefaults` sets `density`, `corners`, `containerCorners`, `variant`, `brand`, `frame` and `shadow` for everything inside it. A component uses them only for a prop it isn't given, so **its own prop always wins**. With no provider, every component keeps its own defaults. Recipes use it per region (a filter bar is usually `compact`); see `../recipes/README.md` (\"Density\"). ```tsx </KitDefaults> ```",
-      "sections": []
+      "firstSentence": "Sets defaults such as density, corners and brand for every component inside it.",
+      "summary": "Sets defaults such as density, corners and brand for every component inside it. A component uses them only for a prop it isn't given, so **its own prop always wins**.",
+      "sections": [
+        "Behavior"
+      ]
     },
     {
       "key": "v12/labs/chat-input",
@@ -542,11 +646,11 @@
       "name": "CodeSnippetAlt",
       "status": "draft",
       "docs": "v12-codesnippetalt--overview",
-      "firstSentence": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), kept side by side for comparison: syntax colours, inline code and a MegaButton copy action.",
-      "summary": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), kept side by side for comparison: syntax colours, inline code and a MegaButton copy action. Its exports keep the names `CodeSnippet` and `InlineCode`.",
+      "firstSentence": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), shown beside it for comparison.",
+      "summary": "An alternative to [CodeSnippet](?path=/docs/v12-codesnippet--overview), shown beside it for comparison. It adds syntax colors, inline code and a round copy button.",
       "sections": [
         "Overview",
-        "Behaviour",
+        "Behavior",
         "Proposals",
         "InlineCode",
         "Getting started"
@@ -556,11 +660,11 @@
       "key": "v12/labs/date-picker",
       "id": "labs/date-picker",
       "title": "V12/DatePicker",
-      "name": "Date picker",
+      "name": "DatePicker",
       "status": null,
       "docs": "v12-datepicker--overview",
-      "firstSentence": "A date picker is a text field for a date with, in `single` and `range`, a calendar under it.",
-      "summary": "A date picker is a text field for a date with, in `single` and `range`, a calendar under it. `DatePicker` holds the state and the calendar; its children are `DatePickerInput`s, one for `simple` and `single`, two for `range`. Prop names follow Carbon React's `DatePicker`, but this is its own implementation and not every Carbon prop is supported: see [Component API](#component-api). ### Simple date picker `datePickerType=\"simple\"` renders the text field with no calendar and no calendar icon. ### Single date picker `datePickerType=\"single\"` pairs the text field with a calendar. Focusing or clicking the field opens the calendar; choosing a day fills the field. ### Range date picker `datePickerType=\"range\"` takes two `DatePickerInput`s. The first holds the start date and the second the end date. Until the end is chosen, the calendar shades the days between the start and the focused day. ### Skeleton state `DatePickerSkeleton` is the loading placeholder. `range` draws two fields. ### AI label `DatePickerInput` takes an AI label through `decorator`. An `AILabel` is drawn at its `mini` size.",
+      "firstSentence": "A text field for a date, with or without a calendar under it.",
+      "summary": "A text field for a date, with or without a calendar under it. It picks one date or a range between two.",
       "sections": [
         "Overview",
         "Usage",
@@ -613,7 +717,7 @@
       "status": "draft",
       "docs": "v12-keyboardshortcut--overview",
       "firstSentence": "> **Problem statement:** Carbon can show a keyboard shortcut only as a plain > string in `MenuItem`'s `shortcut` prop.",
-      "summary": "> **Problem statement:** Carbon can show a keyboard shortcut only as a plain > string in `MenuItem`'s `shortcut` prop. Every product hand-types its own > glyphs, shows `⌘` to Windows users or `Ctrl` to Mac users, and leaves screen > readers to announce `⌘` as \"place of interest sign\". `KeyboardShortcut` takes > the keys once (`keys={['mod', 'K']}`), shows `⌘K` on macOS and `Ctrl+K` > elsewhere, and names the combination in words (\"Command K\"). Its nearest > Carbon neighbour is `MenuItem.shortcut`, and `kind=\"plain\"` matches it. It only **displays** a shortcut. Like `MenuItem.shortcut`, it never registers or listens for the keys. `kind=\"plain\"` is text only:",
+      "summary": "> **Problem statement:** Carbon can show a keyboard shortcut only as a plain > string in `MenuItem`'s `shortcut` prop. Every product hand-types its own > glyphs, shows `⌘` to Windows users or `Ctrl` to Mac users, and leaves screen > readers to announce `⌘` as \"place of interest sign\". `KeyboardShortcut` takes > the keys once (`keys={['mod', 'K']}`), shows `⌘K` on macOS and `Ctrl+K` > elsewhere, and names the combination in words (\"Command K\"). Its nearest > Carbon neighbor is `MenuItem.shortcut`, and `kind=\"plain\"` matches it. It only **displays** a shortcut. Like `MenuItem.shortcut`, it never registers or listens for the keys. `kind=\"plain\"` is text only:",
       "sections": [
         "Overview",
         "Platforms",
@@ -621,6 +725,19 @@
         "On surfaces",
         "Inside a menu",
         "Getting started"
+      ]
+    },
+    {
+      "key": "v12/labs/line-chart",
+      "id": "labs/line-chart",
+      "title": "V12/LineChart",
+      "name": "LineChart",
+      "status": "draft",
+      "docs": "v12-linechart--overview",
+      "firstSentence": "Lines over time on the chart family's card: each series measured up to now and projected after it, with nothing drawn under the lines.",
+      "summary": "Lines over time on the chart family's card: each series measured up to now and projected after it, with nothing drawn under the lines. It is the [AreaChart](?path=/docs/v12-areachart--overview) with its wash off (`fill=\"none\"`), so everything the two share is the AreaChart's, and its props are the AreaChart's but `fill`. - **Measured:** a line in the series' hue. - **Projected:** the same line, dotted, with no fill under it. - **Shared with the AreaChart:** the data props (`series`, `now`, `regions`, `domain`, `ticks`, `format`), the range and its selector, the legend, the hover and the keyboard reading, the entrance and the data change, and the reduced and `none` motion levels. See the AreaChart's page for each. - **Words:** `labels` holds every word the plot writes, each English by default. The plot's name is a summary of the data unless `label` is given.",
+      "sections": [
+        "Many series"
       ]
     },
     {
@@ -660,7 +777,7 @@
       "key": "v12/labs/recipe-renderer",
       "id": "labs/recipe-renderer",
       "title": "V12/RecipeRenderer",
-      "name": "Recipes",
+      "name": "RecipeRenderer",
       "status": "draft",
       "docs": "v12-reciperenderer--overview",
       "firstSentence": "> **Problem statement:** a layout, a flow or a small widget built from Carbon > components is today either prose in a guideline or code someone copies.",
@@ -710,8 +827,8 @@
       "name": "Link",
       "status": "draft",
       "docs": "v12-link--overview",
-      "firstSentence": "Carbon's Link, prop for prop, on the rollover's text standard in link blue: the text, an underline and an optional icon after it.",
-      "summary": "Carbon's Link, prop for prop, on the rollover's text standard in link blue: the text, an underline and an optional icon after it.",
+      "firstSentence": "Carbon's Link in link blue: the text, an underline and an optional icon after it.",
+      "summary": "Carbon's Link in link blue: the text, an underline and an optional icon after it. Its rollover glows in the letters under the pointer.",
       "sections": [
         "Motion"
       ]
@@ -726,7 +843,9 @@
       "firstSentence": "Carbon's UnorderedList, OrderedList and ListItem: static text lists, their markers one step under their text.",
       "summary": "Carbon's UnorderedList, OrderedList and ListItem: static text lists, their markers one step under their text.",
       "sections": [
-        "Motion"
+        "Motion",
+        "Accessibility",
+        "Look"
       ]
     },
     {
@@ -736,9 +855,14 @@
       "name": "ListReflow",
       "status": "draft",
       "docs": "v12-listreflow--overview",
-      "firstSentence": "A short row whose items come and go (a breadcrumb's trail, the page numbers in a pagination nav), moved as one change: items that leave fade where they stood, the rest slide to their new places.",
-      "summary": "A short row whose items come and go (a breadcrumb's trail, the page numbers in a pagination nav), moved as one change: items that leave fade where they stood, the rest slide to their new places.",
-      "sections": []
+      "firstSentence": "A short row whose items come and go, such as a breadcrumb trail or page numbers.",
+      "summary": "A short row whose items come and go, such as a breadcrumb trail or page numbers. Leaving items fade and shrink where they stood while the rest slide to their new places.",
+      "sections": [
+        "Parts",
+        "Motion",
+        "Reduced motion",
+        "Accessibility"
+      ]
     },
     {
       "key": "v12/loading",
@@ -747,8 +871,8 @@
       "name": "Loading",
       "status": "draft",
       "docs": "v12-loading--overview",
-      "firstSentence": "`Loading` and `InlineLoading`, with Carbon's props, on the kit's one spinner.",
-      "summary": "`Loading` and `InlineLoading`, with Carbon's props, on the kit's one spinner.",
+      "firstSentence": "A spinner for work in progress, on its own or inline with a status message.",
+      "summary": "A spinner for work in progress, on its own or inline with a status message. It has Carbon's props.",
       "sections": [
         "Motion",
         "Reduced motion"
@@ -761,12 +885,13 @@
       "name": "Menu",
       "status": "draft",
       "docs": "v12-menu--overview",
-      "firstSentence": "A floating list of actions and choices, with Carbon's API: `MenuItem`, `MenuItemSelectable`, `MenuItemRadioGroup`, `MenuItemGroup` and `MenuItemDivider`, and a MenuItem's own MenuItems as a submenu.",
-      "summary": "A floating list of actions and choices, with Carbon's API: `MenuItem`, `MenuItemSelectable`, `MenuItemRadioGroup`, `MenuItemGroup` and `MenuItemDivider`, and a MenuItem's own MenuItems as a submenu. Three triggers open one from a button, as Carbon's do, and share one set of trigger props: `MenuButton`, a labelled button; `OverflowMenu`, an icon button; and `ComboButton`, a primary action with a chevron for related actions. `x` and `y` place one at a point, as a context menu. One highlight serves the pointer and the keys, and labels take its color where it covers them. With `inline`, the menu is drawn in place, with no portal, placement, snap or close. `ComboButton` has Carbon's ComboButton props, on the Button's look: `kind` primary or secondary, `variant` filled, outlined or tonal, sizes xs to lg. `busy` shows a spinner in the action's place while it runs. It is not for two equal actions: use two Buttons.",
+      "firstSentence": "A floating list of actions and choices, opened from a button, an icon button, a split button or a point on the page.",
+      "summary": "A floating list of actions and choices, opened from a button, an icon button, a split button or a point on the page. One highlight follows both the pointer and the keys.",
       "sections": [
-        "Corners",
+        "Parts",
         "Motion",
-        "Reduced motion"
+        "Reduced motion",
+        "Keyboard"
       ]
     },
     {
@@ -776,9 +901,10 @@
       "name": "Modal",
       "status": "draft",
       "docs": "v12-modal--overview",
-      "firstSentence": "A centred dialog over a dimmed page, with Carbon's props.",
-      "summary": "A centred dialog over a dimmed page, with Carbon's props. `Modal` is one piece and controlled: every way of closing calls `onRequestClose`, and only `open` closes it. `ComposedModal` is its shell, built from `ModalHeader`, `ModalBody` and `ModalFooter`; it closes itself unless `onClose` returns `false`. A passive modal has no footer. The body scrolls when it overflows, and the footer's primary button can show a loading status.",
+      "firstSentence": "A centered dialog over a dimmed page.",
+      "summary": "A centered dialog over a dimmed page. It grows from the control that opened it and pulls back toward it on close.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -790,10 +916,12 @@
       "name": "Notification",
       "status": "draft",
       "docs": "v12-notification--overview",
-      "firstSentence": "Inline, toast and actionable notifications, and the callout, with Carbon's props: the six kinds, `title`, `subtitle`, `caption`, `lowContrast`, `hideCloseButton`, `role`, a toast's `timeout` and `onClose`.",
-      "summary": "Inline, toast and actionable notifications, and the callout, with Carbon's props: the six kinds, `title`, `subtitle`, `caption`, `lowContrast`, `hideCloseButton`, `role`, a toast's `timeout` and `onClose`. A plain surface whose outline, in the status color, says the kind. `variant` picks outlined, inverse or tonal; by default errors and actionable notifications are inverse, the rest outlined. `ToastStack` is the one place toasts live, and `useToasts` shows and closes them from anywhere inside it. `StaticNotification` is the callout's deprecated name.",
+      "firstSentence": "Inline, toast and actionable notifications, and the callout, each a plain surface outlined in its status color.",
+      "summary": "Inline, toast and actionable notifications, and the callout, each a plain surface outlined in its status color. Toasts stack in a deck that opens into a list.",
       "sections": [
+        "Parts",
         "Motion",
+        "Toast stack",
         "Reduced motion"
       ]
     },
@@ -804,9 +932,10 @@
       "name": "NotificationsPanel",
       "status": "draft",
       "docs": "v12-notificationspanel--overview",
-      "firstSentence": "Carbon for IBM Products' notifications panel, prop for prop: a floating panel from the header's bell, its notifications grouped into Today, Yesterday and Previous.",
-      "summary": "Carbon for IBM Products' notifications panel, prop for prop: a floating panel from the header's bell, its notifications grouped into Today, Yesterday and Previous. Each row has a status mark, when it came, a title, a description with Read more past two lines, and a link. Unread rows carry a blue dot cut out of the mark, and a semibold title. The header holds Dismiss all, Do not disturb and settings; View all is the foot. The host owns `open` and `data`. A press outside, not on the trigger, or Escape calls `onClickOutside`, and Escape puts focus back on the trigger. `NotificationsBell` is the trigger's icon: pass it the panel's Do not disturb state, and the same state back as `doNotDisturbDefaultToggled`, so the panel opens as it was left.",
+      "firstSentence": "A floating panel that opens from the header's bell, with notifications grouped into Today, Yesterday and Previous.",
+      "summary": "A floating panel that opens from the header's bell, with notifications grouped into Today, Yesterday and Previous. It matches Carbon for IBM Products' notifications panel prop for prop.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -818,9 +947,10 @@
       "name": "NumberInput",
       "status": "draft",
       "docs": "v12-numberinput--overview",
-      "firstSentence": "A field for a number, with − and + steppers inset at its trailing edge.",
-      "summary": "A field for a number, with − and + steppers inset at its trailing edge. It is the text input's field: its label, outline, status mark and one message line. On a step the number rolls to its next value. `NumberInput` takes Carbon's props, plus `corners`, `frame`, `variant`, `lateErrors`, `typingPauseMs`, `messagePlacement`, `statusBeat`, `timeScale` and the AI fill state. `type=\"text\"` parses and formats the number for a locale. `NumberInputSkeleton` is the field while its value loads.",
+      "firstSentence": "A field for a number, with minus and plus steppers at its trailing edge.",
+      "summary": "A field for a number, with minus and plus steppers at its trailing edge. On each step the number rolls to its next value.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -829,12 +959,13 @@
       "key": "v12/options-tile",
       "id": "options-tile",
       "title": "V12/OptionsTile",
-      "name": "Options tile",
+      "name": "OptionsTile",
       "status": "draft",
       "docs": "v12-optionstile--overview",
       "firstSentence": "A tile for one group of settings.",
-      "summary": "A tile for one group of settings. The heading is a button that holds the chevron, the title and a one-line `summary` of what the settings are set to. `enabled` adds a switch over the heading's end that turns the group on or off; `onChange` hears it. The body opens to show the settings, its children. Without children the tile doesn't open, and the heading is plain text. `invalid`, `warn` and `locked` put a status, with its text, in the summary's place, in that order. Open, the summary goes, but a status stays. Locked makes the switch read-only. `open` is the initial state, followed whenever it changes, and `onToggle` hears each toggle. `size` sets the heading: lg 48px (default) or xl 64px.",
+      "summary": "A tile for one group of settings. Its heading shows a one-line summary of what they are set to and opens the tile to show them; an optional switch turns the group on or off.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -846,8 +977,8 @@
       "name": "Motion icons",
       "status": "draft",
       "docs": "v12-motion-icons-gallery--overview",
-      "firstSentence": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size.",
-      "summary": "Carbon's UI icons that move: each matches its Carbon icon at rest, size for size. It moves on hover; a toggle switches between two Carbon drawings; some icons take a status mark or play an action.",
+      "firstSentence": "Carbon's UI icons that move, each matching its Carbon icon at rest.",
+      "summary": "Carbon's UI icons that move, each matching its Carbon icon at rest. They move on hover, switch drawings as toggles, and can show a status mark or play an action.",
       "sections": [
         "Motion"
       ]
@@ -856,7 +987,7 @@
       "key": "v12/page-header",
       "id": "page-header",
       "title": "V12/PageHeader",
-      "name": "Page header",
+      "name": "PageHeader",
       "status": "draft",
       "docs": "v12-pageheader--overview",
       "firstSentence": "The top of a page: a breadcrumb, a title, a subtitle, `children`, tags, page actions, an action bar and tabs (`navigation`).",
@@ -901,9 +1032,10 @@
       "name": "Popover",
       "status": "draft",
       "docs": "v12-popover--overview",
-      "firstSentence": "A surface opened from a trigger, for content that is not a list of actions: filters, settings, a short form.",
-      "summary": "A surface opened from a trigger, for content that is not a list of actions: filters, settings, a short form. `Popover` and `PopoverContent` take Carbon's props. With `anchor`, the popover is a portalled panel opened from that element instead. There is no caret: the surface sits 4px off its trigger. The content has no padding of its own; the host pads it.",
+      "firstSentence": "A surface opened from a trigger, for content that isn't a list of actions, such as filters, settings or a short form.",
+      "summary": "A surface opened from a trigger, for content that isn't a list of actions, such as filters, settings or a short form. It grows from the press that opened it.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -915,8 +1047,8 @@
       "name": "Processing",
       "status": "draft",
       "docs": "v12-processing--overview",
-      "firstSentence": "The working mark for a turn or a job: three dots that load in and pulse on the loading clock, turn into a triangle while the machine acts and a square while it waits on a person, and shrink out.",
-      "summary": "The working mark for a turn or a job: three dots that load in and pulse on the loading clock, turn into a triangle while the machine acts and a square while it waits on a person, and shrink out.",
+      "firstSentence": "The working mark for a turn or a job: three dots that pulse while it loads.",
+      "summary": "The working mark for a turn or a job: three dots that pulse while it loads. They swing into a triangle while the machine acts and a square while it waits on a person, then shrink or meet at the center when the work ends.",
       "sections": [
         "Motion"
       ]
@@ -928,8 +1060,8 @@
       "name": "ProgressBar",
       "status": "draft",
       "docs": "v12-progressbar--overview",
-      "firstSentence": "An amount of work as a line, with Carbon's props: a label, the bar, helper text and a status mark at the bar's end.",
-      "summary": "An amount of work as a line, with Carbon's props: a label, the bar, helper text and a status mark at the bar's end. With no `value` it is indeterminate. It adds `variant` (neutral or hero), `pulse`, `mark` and `motion`.",
+      "firstSentence": "An amount of work shown as a line, with a label, helper text and a status mark at its end.",
+      "summary": "An amount of work shown as a line, with a label, helper text and a status mark at its end. With no value, a segment loops across the track.",
       "sections": [
         "Motion",
         "Reduced motion"
@@ -942,9 +1074,10 @@
       "name": "ProgressIndicator",
       "status": "draft",
       "docs": "v12-progressindicator--overview",
-      "firstSentence": "A task's steps on a line, drawn as line tabs.",
-      "summary": "A task's steps on a line, drawn as line tabs. Its props are Carbon's `ProgressIndicator` and `ProgressStep`, plus `reach` from `useProgressReach`. Each step has an icon, a label and an optional secondary label. The current step carries a bar on the line, and a fill runs over the complete steps. `ProgressIndicatorSkeleton` draws it loading.",
+      "firstSentence": "A task's steps on a line, each with an icon and a label.",
+      "summary": "A task's steps on a line, each with an icon and a label. A bar marks the current step and glides to the next as the line fills.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -957,8 +1090,9 @@
       "status": "draft",
       "docs": "v12-progressring--overview",
       "firstSentence": "An amount of work as a ring, for small places such as a file chip, a row or an uploader item.",
-      "summary": "An amount of work as a ring, for small places such as a file chip, a row or an uploader item. It is the Spinner's sibling, with ProgressBar's prop names: the loud arc over the Spinner's quiet base, a label and helper text. It comes in the Spinner's sizes, 16, 20, 24 and 32px, neutral or hero. With no `value` it is the Spinner.",
+      "summary": "An amount of work as a ring, for small places such as a file chip, a row or an uploader item. It is the Spinner's sibling: with no value, it is the Spinner.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -971,9 +1105,30 @@
       "status": "draft",
       "docs": "v12-props--overview",
       "firstSentence": "One name for each idea across the v12 components.",
-      "summary": "One name for each idea across the v12 components. Carbon v11's names stay where v11 has them and they fit (`size`, `type` on Tag, `labelText`, `lowContrast`, `invalidText` …). **No aliases:** one name per concept for v12, including v11 names that break the system (Tabs' `contained`, Button's `tertiary` and `ghost` kinds). The earlier names are gone, not accepted; the migration table lists each one. The shared types and the resolutions that are more than `a ?? b` are in `props.ts`, with tests beside it (`props.test.ts`).",
+      "summary": "One name for each idea across the v12 components. Carbon's names stay where they exist and fit.",
       "sections": [
+        "Naming",
         "motion"
+      ]
+    },
+    {
+      "key": "v12/radial-chart",
+      "id": "radial-chart",
+      "title": "V12/RadialChart",
+      "name": "RadialChart",
+      "status": "draft",
+      "docs": "v12-radialchart--overview",
+      "firstSentence": "Rings against a limit, in a chart card.",
+      "summary": "Rings against a limit, in a chart card. Each ring is a value against its maximum, drawn as a measured arc and, where the value is heading higher, a projected arc after it. One ring is a half ring, a gauge. More are concentric full rings with a legend beside them. At most six rings are drawn, so it stays under the ten-series cap of the other charts: there is no Other.",
+      "sections": [
+        "Data",
+        "The limit and a ring's color",
+        "Expanding",
+        "Sizes and states",
+        "Motion",
+        "Words",
+        "Accessibility",
+        "Reduced motion"
       ]
     },
     {
@@ -983,9 +1138,10 @@
       "name": "RadioButton",
       "status": "draft",
       "docs": "v12-radiobutton--overview",
-      "firstSentence": "A circle for choosing one option from a group.",
-      "summary": "A circle for choosing one option from a group. `RadioButton` and `RadioButtonGroup` take Carbon's props, plus `timeScale`. The group holds the choice, its legend and one message line; it is in a row by default. `RadioMark` is the circle and dot alone, for a control that draws a radio it doesn't own. Given its radio as `children`, it is the circle with its motion, for a control that owns one. `RadioButtonSkeleton` is the radio button while it loads.",
+      "firstSentence": "A circle for choosing one option from a group, with Carbon's props.",
+      "summary": "A circle for choosing one option from a group, with Carbon's props. Its dot grows in as the choice changes.",
       "sections": [
+        "Parts and behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -997,8 +1153,8 @@
       "name": "Recipes",
       "status": "draft",
       "docs": "v12-recipes--overview",
-      "firstSentence": "Screens put together from the parts, each for one job.",
-      "summary": "Screens put together from the parts, each for one job. A recipe fills its regions with the parts a team passes it and owns the rest: the frame, the states and the motion between them.",
+      "firstSentence": "Screens built from the parts, each for one job.",
+      "summary": "Screens built from the parts, each for one job. A recipe fills its regions with the parts a team passes it, and owns the frame, the states and the motion between them.",
       "sections": [
         "Assistant",
         "Resource index",
@@ -1013,9 +1169,13 @@
       "name": "RollText",
       "status": "draft",
       "docs": "v12-rolltext--overview",
-      "firstSentence": "A short text that rolls to its next value, like a counter: only the characters that change move.",
-      "summary": "A short text that rolls to its next value, like a counter: only the characters that change move. For a value that steps through a list, such as a slider's step, a status word or a count's label. The rules for when to use it are below; the mechanics (what stays, what rolls, the clip, the blur) are in the header of `RollText.tsx`.",
-      "sections": []
+      "firstSentence": "A short text that rolls to its next value like a counter, moving only the characters that change.",
+      "summary": "A short text that rolls to its next value like a counter, moving only the characters that change. It suits a value that steps through a list, such as a slider's step, a status word or a count's label.",
+      "sections": [
+        "Motion",
+        "Reduced motion",
+        "Accessibility"
+      ]
     },
     {
       "key": "v12/scroller",
@@ -1024,9 +1184,10 @@
       "name": "Scroller",
       "status": "draft",
       "docs": "v12-scroller--overview",
-      "firstSentence": "A floating pill per axis in place of the native scrollbar, over native scrolling on a container or the window.",
-      "summary": "A floating pill per axis in place of the native scrollbar, over native scrolling on a container or the window. The pill reads out where you are, and you can drag it or press beside it. Wheel, trackpad, touch and keys scroll natively. Size the root like any box; the viewport inside fills it and scrolls. `WindowScroller` puts the pill on the window's edge and hides the page's own scrollbar while it is mounted. The rest color is `$border-strong`, so it steps with the layer.",
+      "firstSentence": "A floating pill that replaces the native scrollbar on a container or the window, over native scrolling.",
+      "summary": "A floating pill that replaces the native scrollbar on a container or the window, over native scrolling. It shows where you are, and it can be dragged or pressed beside.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1038,9 +1199,10 @@
       "name": "Search",
       "status": "draft",
       "docs": "v12-search--overview",
-      "firstSentence": "Carbon's Search on the text input's field: a magnifier at the start, the input, and a clear button at the end.",
-      "summary": "Carbon's Search on the text input's field: a magnifier at the start, the input, and a clear button at the end. `labelText` is hidden and names the search landmark. The clear button, or Escape with a value, empties the field, calls `onChange` and `onClear`, and puts focus back in the input. It does not show when disabled or read-only. `ExpandableSearch` is its magnifier button until pressed, then grows into the field and takes focus. Emptied and left, or on Escape in an empty field, it closes back into the button; `isExpanded` holds it open. Its open width is `100%`, or `--cds-search-expanded-inline-size`. `SearchSkeleton` is the search while it loads.",
+      "firstSentence": "Carbon's Search on the text input's field: a magnifier, the input and a clear button.",
+      "summary": "Carbon's Search on the text input's field: a magnifier, the input and a clear button. An expandable form starts as a magnifier button and grows into the field when pressed.",
       "sections": [
+        "Parts and behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1052,9 +1214,10 @@
       "name": "Select",
       "status": "draft",
       "docs": "v12-select--overview",
-      "firstSentence": "Carbon's Select, a native `<select>`, on the kit's text field: a label, the field with a chevron and a status mark at its trailing edge, and one message line.",
-      "summary": "Carbon's Select, a native `<select>`, on the kit's text field: a label, the field with a chevron and a status mark at its trailing edge, and one message line. `Select` takes Carbon's props, and its options are `SelectItem` and `SelectItemGroup`. The select fills the field, so a press anywhere on it opens the list. Where the browser lets the page style the list, it is drawn in the page with the Dropdown's look; elsewhere it is the platform's own. Read-only takes focus but never opens. `inline` puts the label beside a quiet field. `SelectSkeleton` is the select while its value loads.",
+      "firstSentence": "Carbon's Select, a native select on the kit's text field, with a label, a chevron and one message line.",
+      "summary": "Carbon's Select, a native select on the kit's text field, with a label, a chevron and one message line. Where the browser allows, its list is drawn in the page with the Dropdown's look.",
       "sections": [
+        "Parts and behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1067,9 +1230,11 @@
       "status": "draft",
       "docs": "v12-selectlist--overview",
       "firstSentence": "Pick one value from a vertical list of rows.",
-      "summary": "Pick one value from a vertical list of rows. It is the content switcher's vertical sibling, on the selection kit's track, selector and keyboard model. Rows are `SelectItem`s, with an optional icon, secondary text and a trailing accessory; `SelectItemGroup` adds headings and `SelectItemDivider` a line. With no value, nothing is marked.",
+      "summary": "Pick one value from a vertical list of rows. It is the content switcher's vertical sibling: a selector glides to the row picked.",
       "sections": [
+        "Parts",
         "Motion",
+        "Keyboard",
         "Reduced motion"
       ]
     },
@@ -1080,8 +1245,8 @@
       "name": "SelectionKit",
       "status": "draft",
       "docs": "v12-selectionkit--overview",
-      "firstSentence": "What the v12 selection components (content switcher, tabs, select list, menu) share: the selection engine's hooks, the selector's faces and styles, the list model (`useSelectionList`), and `SelectionPanels`, the content a selection switches.",
-      "summary": "What the v12 selection components (content switcher, tabs, select list, menu) share: the selection engine's hooks, the selector's faces and styles, the list model (`useSelectionList`), and `SelectionPanels`, the content a selection switches. Each component imports `selection-kit.scss`; the motion comes from the motion package.",
+      "firstSentence": "What the v12 selection components share: the content switcher, tabs, select list and menu.",
+      "summary": "What the v12 selection components share: the content switcher, tabs, select list and menu. It holds the selection hooks, the selector's styles, the list model and the panels a selection switches. The options side by side, all driven by one switcher:",
       "sections": [
         "useSelectionList",
         "SelectionPanels",
@@ -1092,11 +1257,11 @@
       "key": "v12/shimmer-text",
       "id": "shimmer-text",
       "title": "V12/ShimmerText",
-      "name": "Shimmer text",
+      "name": "ShimmerText",
       "status": "draft",
       "docs": "v12-shimmertext--overview",
-      "firstSentence": "A label that shows live work: a band in the primary text sweeps through words that rest a step quieter.",
-      "summary": "A label that shows live work: a band in the primary text sweeps through words that rest a step quieter. It runs on the skeleton wave's angle.",
+      "firstSentence": "A label that shows live work: a soft band sweeps through the words, again and again.",
+      "summary": "A label that shows live work: a soft band sweeps through the words, again and again. By default the letters under the band grow heavier and stronger in color; the highlight look draws a lighter color band alone.",
       "sections": [
         "Motion"
       ]
@@ -1105,7 +1270,7 @@
       "key": "v12/side-nav",
       "id": "side-nav",
       "title": "V12/SideNav",
-      "name": "Side nav",
+      "name": "SideNav",
       "status": "draft",
       "docs": "v12-sidenav--overview",
       "firstSentence": "The app's page navigation, on the selection family's look and motion.",
@@ -1119,12 +1284,14 @@
       "key": "v12/side-panel",
       "id": "side-panel",
       "title": "V12/SidePanel",
-      "name": "Side panel",
+      "name": "SidePanel",
       "status": "draft",
       "docs": "v12-sidepanel--overview",
       "firstSentence": "A panel at the side of the page, for a task beside it.",
-      "summary": "A panel at the side of the page, for a task beside it. It has a top bar with the close button, a title block, an optional toolbar, a scrolling body and up to three footer actions. It is controlled: every way of closing calls `onRequestClose`, and only `open` closes it. `frame` sets what it stands on: flush against the edge, inset 8px from the edges, or floating over the page. With `includeOverlay` the page dims and focus stays in the panel. With `slideIn` the page makes room instead of being covered.",
+      "summary": "A panel at the side of the page, for a task beside it. It stands against the page's edge, inset from it or floating over the page, and can push the page aside to make room. The default is an overlay panel: the page dims and focus stays inside the panel. Every example here sits in a stage that fits one screen, with the panel placed inside it (`scope=\"container\"`); on a page, leave `scope` at its default to place the panel at the window's edge.",
       "sections": [
+        "Behavior",
+        "Push",
         "Motion",
         "Reduced motion"
       ]
@@ -1136,9 +1303,10 @@
       "name": "Slider",
       "status": "draft",
       "docs": "v12-slider--overview",
-      "firstSentence": "A value or a range on a line.",
-      "summary": "A value or a range on a line. `Slider` takes Carbon's API: one knob, or two with `unstable_valueUpper`, the number fields beside it, `invalid` and `warn` with one message line under it. It adds `shape` (line, track or knob), `steps` for a few named stops, `snap` and `ticks`, `fillStyle`, `knobShape`, `status`, `gradient`, `reference`, `ai` and `loading`. `SliderSkeleton` is the slider while it loads, at its own size.",
+      "firstSentence": "A value or a range on a line, with Carbon's API.",
+      "summary": "A value or a range on a line, with Carbon's API. It comes as a thin line or a track, with optional named steps, ticks and a status color.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -1150,9 +1318,31 @@
       "name": "Snap",
       "status": "draft",
       "docs": "v12-snap--overview",
-      "firstSentence": "The timing for floating surfaces by their size: a large surface takes the surface rule's duration by travel, a small one keeps the floating rule.",
-      "summary": "The timing for floating surfaces by their size: a large surface takes the surface rule's duration by travel, a small one keeps the floating rule.",
-      "sections": []
+      "firstSentence": "Timing for floating surfaces, chosen by their size.",
+      "summary": "Timing for floating surfaces, chosen by their size. A large surface takes its duration from how far it travels; a small one keeps the floating timing.",
+      "sections": [
+        "Parts",
+        "Reduced motion"
+      ]
+    },
+    {
+      "key": "v12/status-card",
+      "id": "status-card",
+      "title": "V12/StatusCard",
+      "name": "StatusCard",
+      "status": "draft",
+      "docs": "v12-statuscard--overview",
+      "firstSentence": "A card for one reading: its health, how fresh it is, where the value stands against its limits, and where it is heading.",
+      "summary": "A card for one reading: its health, how fresh it is, where the value stands against its limits, and where it is heading. It is built on the chart family's `ChartCard`, so the title, the metric and its delta, the buttons, the overflow menu, the sizes and the loading, empty and error states are that card's. It loads no chart runtime. - **Freshness:** a pill at the header's end, after the overflow menu (the card's `headerActions`): `live`, `stale`, `failed` or `paused`, each with its own mark, and the reading's age after the word. With `onAction` the pill is a button that pauses, resumes or retries. - **Readings:** the receipt strip, one bar per reading in kept slots, so a new reading never moves the others. A reading that is due and has not arrived is a dashed outline at the last value's height: the value holds, and the gap reads as a gap, not as zero. - **Meter:** the value on a track against a target and a threshold. A target is an objective; passing it is not an alarm. A threshold is a boundary; the track past it is the warning band. - **Forecast:** where the value is heading. With `forecast.points`, the forecast plot; without, a row under the status line: the projection's standing as a mark, a label, and when it gets there.",
+      "sections": [
+        "The forecast plot",
+        "A group",
+        "Motion",
+        "Reduced motion",
+        "Accessibility",
+        "Right to left",
+        "Content"
+      ]
     },
     {
       "key": "v12/status-indicator",
@@ -1161,23 +1351,27 @@
       "name": "StatusIndicator",
       "status": "draft",
       "docs": "v12-statusindicator--overview",
-      "firstSentence": "A status as a mark and a label.",
-      "summary": "A status as a mark and a label. Its props are Carbon's IconIndicator's (`kind`, `label`, `size`), plus `labels`, `labelSwap` and `variant`.",
+      "firstSentence": "A status shown as a mark and a label.",
+      "summary": "A status shown as a mark and a label. When the status changes, the mark hands off and the label swaps.",
       "sections": [
         "Motion",
-        "Reduced motion"
+        "Reduced motion",
+        "Accessibility"
       ]
     },
     {
       "key": "v12/step-flow",
       "id": "step-flow",
       "title": "V12/StepFlow",
-      "name": "Step flow",
+      "name": "StepFlow",
       "status": "draft",
       "docs": "v12-stepflow--overview",
-      "firstSentence": "A create flow in steps: a progress indicator, one step's heading and fields at a time, and Back and Next, with Submit on the last step.",
-      "summary": "A create flow in steps: a progress indicator, one step's heading and fields at a time, and Back and Next, with Submit on the last step. `StepFlow` draws it all in place. `useStepFlow` returns the flow, so its parts can go anywhere: `StepFlowProgress` for the indicator, `StepFlowBody` for the steps, and `StepFlowActions` for the buttons, or `stepFlowActions(flow)` for a tearsheet's `actions`. Back always moves. Next and Submit move only past valid steps; a step's `invalid` holds Next on it, and its `disableSubmit` disables Next or Submit. `onCancel` adds Cancel before Back. Each step is a region named by its heading. Steps stay mounted while hidden, so Back keeps what was entered. Once the old step has gone, focus moves to the new heading and the step is announced, \"Step 2 of 3: Access\" by default.",
+      "firstSentence": "A create flow in steps: a progress indicator, one step's fields at a time, and Back and Next buttons.",
+      "summary": "A create flow in steps: a progress indicator, one step's fields at a time, and Back and Next buttons. Each step slides out and the next slides in, the way the flow goes.",
       "sections": [
+        "Parts",
+        "Behavior",
+        "Accessibility",
         "Motion",
         "Reduced motion"
       ]
@@ -1190,10 +1384,12 @@
       "status": "draft",
       "docs": "v12-structuredlist--overview",
       "firstSentence": "Rows of related details in columns, read across.",
-      "summary": "Rows of related details in columns, read across. `StructuredListWrapper` holds a `StructuredListHead` and a `StructuredListBody` of `StructuredListRow`s and `StructuredListCell`s, with the roles of a table. Columns size to their content, with a hairline between rows. With `selection`, each row is a choice: a radio mark in its leading cell, and a marker on the selected row. `isCondensed` gives 8px cells; `isFlush` removes the start padding, but not with `selection`.",
+      "summary": "Rows of related details in columns, read across. As a selectable list, each row is a choice, and a marker glides to the chosen row.",
       "sections": [
+        "Parts",
         "Motion",
-        "Reduced motion"
+        "Reduced motion",
+        "Keyboard"
       ]
     },
     {
@@ -1217,9 +1413,10 @@
       "name": "Tag",
       "status": "draft",
       "docs": "v12-tag--overview",
-      "firstSentence": "A short label: a status, a kind, a count.",
-      "summary": "A short label: a status, a kind, a count. `Tag` is Carbon's read-only tag. It is content, not a control, and never answers the pointer. `SelectableTag` is a tag the person turns on and off, on the rollover. `DismissibleTag` is a tag the person can remove, with a close at its end. `TagSkeleton` is a tag while it loads. They take Carbon's props, plus `corners`, `arrive`, `show` and `timeScale` where they apply.",
+      "firstSentence": "A short label for a status, a kind or a count, with Carbon's props.",
+      "summary": "A short label for a status, a kind or a count, with Carbon's props. It can be read-only, selectable or dismissible.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -1231,9 +1428,10 @@
       "name": "TagSet",
       "status": "draft",
       "docs": "v12-tagset--overview",
-      "firstSentence": "A row of tags that fits its container.",
-      "summary": "A row of tags that fits its container. As many tags show as fit; the rest go into a \"+N\" that opens them in a popover. With more than `allTagsModalSearchThreshold` (10) in the overflow, the popover shows that many and a \"View all tags\" button, which opens a modal of every tag with a search. Each tag is a `label` and the kit Tag's props; one with `onClose` is a DismissibleTag. `maxVisible` caps the row, and `multiline` wraps it instead. `overflowType=\"tag\"` lists the overflow as tags, `default` as text. `TagSetSkeleton` is the set while it loads.",
+      "firstSentence": "A row of tags that fits its container, with the rest in a \"+N\" that opens them in a popover.",
+      "summary": "A row of tags that fits its container, with the rest in a \"+N\" that opens them in a popover. Tags reflow out, then in, as the width changes.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1246,8 +1444,9 @@
       "status": "draft",
       "docs": "v12-tearsheet--overview",
       "firstSentence": "A large sheet that rises from the bottom of the page for a task that needs room.",
-      "summary": "A large sheet that rises from the bottom of the page for a task that needs room. It has a header with a label, a title, a description and optional header actions, a navigation row, an influencer column beside a scrolling main area, and up to four footer actions. It follows `open`, and closes itself unless `onClose` returns `false`. A sheet with no actions is passive: it has a close button, and a press outside closes it. Escape closes the topmost sheet. Focus moves in on open, Tab wraps inside, and focus goes back to `launcherButtonRef`, else to what had it, as the sheet starts to leave. The page doesn't scroll while a sheet is open. `TearsheetNarrow` is centred and has no influencer, navigation or header actions. With `warm`, on by default, the sheet mounts hidden, with its content, while its launcher is hovered or focused.",
+      "summary": "A large sheet that rises from the bottom of the page for a task that needs room. It holds a header, an optional navigation row and side column, a scrolling main area and footer actions; a narrow version sits centered.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1259,9 +1458,11 @@
       "name": "TextArea",
       "status": "draft",
       "docs": "v12-textarea--overview",
-      "firstSentence": "Carbon's TextArea on the text input's field: the same label row and counter, fill, outline, status mark and message line.",
-      "summary": "Carbon's TextArea on the text input's field: the same label row and counter, fill, outline, status mark and message line. It is `rows` lines tall, 4 by default, and one row is the size's field height. It resizes vertically only; with `cols`, disabled or read-only it does not resize. The status mark sits at the top of the trailing edge, on the first line, and its room is kept, so a status never re-wraps the text. `enableCounter` with `maxCount` shows `count/maxCount` in the label row; `counterMode` counts characters or words. Read-only and disabled beat both statuses, and invalid beats warn. `TextAreaSkeleton` is the text area while it loads.",
+      "firstSentence": "A multi-line field with the text input's label, outline, status mark and message line.",
+      "summary": "A multi-line field with the text input's label, outline, status mark and message line. It can count characters or words, and resizes vertically.",
       "sections": [
+        "Behavior",
+        "Resize grip",
         "Motion",
         "Reduced motion"
       ]
@@ -1273,9 +1474,10 @@
       "name": "TextInput",
       "status": "draft",
       "docs": "v12-textinput--overview",
-      "firstSentence": "A single-line field: a label, the field with its outline and a status mark at its trailing edge, and one message line for helper text, a warning or an error.",
-      "summary": "A single-line field: a label, the field with its outline and a status mark at its trailing edge, and one message line for helper text, a warning or an error. `TextInput` takes Carbon's props. `PasswordInput` adds a toggle that shows and hides the password. `MultiFieldInput` is one field in segments, each with its own value and validation. `TextInputSkeleton` is the field while its value loads. `FieldMessage` and `FieldStatusMark` are the message line and the mark, shared with other fields.",
+      "firstSentence": "A single-line field with a label, a status mark and one message line for help, a warning or an error.",
+      "summary": "A single-line field with a label, a status mark and one message line for help, a warning or an error. Its outline steps up through hover, press and focus.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -1284,12 +1486,15 @@
       "key": "v12/theme-zone",
       "id": "theme-zone",
       "title": "V12/ThemeZone",
-      "name": "Theme zone",
+      "name": "ThemeZone",
       "status": "draft",
       "docs": "v12-themezone--overview",
-      "firstSentence": "An area of the page in a theme of its own, through Carbon's `Theme`: `light` or `dark`, `page` (no zone of its own) or `inverse` (the opposite of the theme round it).",
-      "summary": "An area of the page in a theme of its own, through Carbon's `Theme`: `light` or `dark`, `page` (no zone of its own) or `inverse` (the opposite of the theme round it). On a page in a v12 theme, `light` and `dark` are v12 light and v12 dark (the zone classes `cds--v12-light` and `cds--v12-dark`), and `inverse` inside v12 light is v12 dark, and the reverse. Elsewhere they are white and g100 (`cds--white`, `cds--g100`).",
-      "sections": []
+      "firstSentence": "An area of the page in a theme of its own: light, dark, the page's own, or the inverse of the theme around it.",
+      "summary": "An area of the page in a theme of its own: light, dark, the page's own, or the inverse of the theme around it.",
+      "sections": [
+        "Themes",
+        "Motion"
+      ]
     },
     {
       "key": "v12/tile",
@@ -1298,9 +1503,10 @@
       "name": "Tile",
       "status": "draft",
       "docs": "v12-tile--overview",
-      "firstSentence": "A surface for content, with 8px corners and 16px in, on `--cds-surface`.",
-      "summary": "A surface for content, with 8px corners and 16px in, on `--cds-surface`. `Tile` is plain and has no hover. `ClickableTile` is a link with `href`, else a button. `SelectableTile` holds a checkbox as its tab stop. `TileGroup` and `RadioTile` choose one of a set. `ExpandableTile` shows `TileAboveTheFoldContent` and opens to show `TileBelowTheFoldContent`. `TileSkeleton` is a tile while it loads. They take Carbon's props, plus `hoverSteps`, `timeScale`, `footer`, `toggleArea` and `onExpandedChange`. `decorator`, `slug`, `light`, `hasRoundedCorners`, `tileMaxHeight` and `tilePadding` are accepted and do nothing.",
+      "firstSentence": "A surface for content that can be plain, clicked, selected or expanded.",
+      "summary": "A surface for content that can be plain, clicked, selected or expanded. An expandable tile folds open to show more.",
       "sections": [
+        "Parts",
         "Motion",
         "Reduced motion"
       ]
@@ -1326,9 +1532,11 @@
       "name": "Toggle",
       "status": "draft",
       "docs": "v12-toggle--overview",
-      "firstSentence": "A switch for a setting.",
-      "summary": "A switch for a setting. It is a track with two stops, and its knob is the selection family's selector. `Toggle` takes Carbon's props: `labelText`, `labelA` and `labelB` for the state text, `size`, `toggled`, `defaultToggled`, `onToggle`, `disabled` and `readOnly`. It adds `corners`, `variant`, `mark`, `disabledReason`, `motion`, `timeScale` and `onMove`. It is a `role=\"switch\"` button, and Space and Enter flip it. `ToggleSkeleton` is the toggle while it loads.",
+      "firstSentence": "A switch for a setting: a track with two stops and a knob that glides between them.",
+      "summary": "A switch for a setting: a track with two stops and a knob that glides between them. The knob can also be dragged.",
       "sections": [
+        "Parts",
+        "Look",
         "Motion",
         "Reduced motion"
       ]
@@ -1340,9 +1548,10 @@
       "name": "Toggletip",
       "status": "draft",
       "docs": "v12-toggletip--overview",
-      "firstSentence": "A button that opens a small high-contrast panel on click, for help that holds a link or an action, where a tooltip can't.",
-      "summary": "A button that opens a small high-contrast panel on click, for help that holds a link or an action, where a tooltip can't. The parts take Carbon's props: `Toggletip`, `ToggletipLabel`, `ToggletipButton`, `ToggletipContent` and `ToggletipActions`. It is built on the kit's Popover and takes its props. A click on the button toggles it. Escape closes it and returns focus to the button; a press outside, focus leaving or the window losing focus closes it. The panel is rendered in place, so Tab goes from the button into it.",
+      "firstSentence": "A button that opens a small high-contrast panel on click, for help that holds a link or an action.",
+      "summary": "A button that opens a small high-contrast panel on click, for help that holds a link or an action. It is built on the kit's Popover, with Carbon's props.",
       "sections": [
+        "Parts and behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1369,7 +1578,7 @@
       "status": "draft",
       "docs": "v12-tooltip--overview",
       "firstSentence": "Short labels and descriptions on hover and keyboard focus.",
-      "summary": "Short labels and descriptions on hover and keyboard focus. `Tooltip`, `IconButton`, `DefinitionTooltip` and `TooltipGroup` take Carbon's props and share one look: the inverse fill, 4px corners and no caret. Escape dismisses a tooltip, and the pointer can move onto it without it leaving. Only one tooltip shows on the page at a time. A label pads 2px by 8px, on every side and placement. A description or a definition, text worth reading, wraps and pads 8px by 12px.",
+      "summary": "Short labels and descriptions on hover and keyboard focus. `Tooltip`, `IconButton`, `DefinitionTooltip` and `TooltipGroup` take Carbon's props and share one look: the toggletip's fill (the opposite theme's surface, with that theme's text, following the page's or a zone's theme while it shows), 4px corners and no caret. Escape dismisses a tooltip, and the pointer can move onto it without it leaving. Only one tooltip shows on the page at a time. A label pads 2px by 8px, on every side and placement. A description or a definition, text worth reading, wraps and pads 8px by 12px.",
       "sections": [
         "Motion",
         "Reduced motion"
@@ -1383,10 +1592,12 @@
       "status": "draft",
       "docs": "v12-treeview--overview",
       "firstSentence": "A hierarchy of nodes to open, shut and select.",
-      "summary": "A hierarchy of nodes to open, shut and select. `TreeView` holds `TreeNode`s; a node with child nodes is a parent, and its caret opens and shuts it. One node is selected, under the selection kit's selector. With `multiselect`, every row has a checkbox and there is no selector. `variant` sets the selector's style and `size` the row height. `TreeViewSkeleton` is the tree while it loads.",
+      "summary": "A hierarchy of nodes to open, shut and select. A selector glides to the chosen node, or each row has a checkbox for multiple selection.",
       "sections": [
+        "Parts",
         "Motion",
-        "Reduced motion"
+        "Reduced motion",
+        "Keyboard"
       ]
     },
     {
@@ -1396,9 +1607,10 @@
       "name": "UserAvatar",
       "status": "draft",
       "docs": "v12-useravatar--overview",
-      "firstSentence": "A person as their initials, their picture or an icon in a coloured circle, with the props of Carbon for IBM Products' `UserAvatar`.",
-      "summary": "A person as their initials, their picture or an icon in a coloured circle, with the props of Carbon for IBM Products' `UserAvatar`. The initials are the first and last name's first letters, or a single name's first two; with no name it shows the User icon, or `renderIcon`. Sizes are sm 24, md 32 (the default), lg 40 and xl 48px. The twelve colours follow the Carbon theme it sits in; `theme` names one outright. `UserAvatarSkeleton` is its loading state.",
+      "firstSentence": "A person shown as their initials, their picture or an icon in a colored circle.",
+      "summary": "A person shown as their initials, their picture or an icon in a colored circle. It takes the props of Carbon for IBM Products' UserAvatar.",
       "sections": [
+        "Behavior",
         "Motion",
         "Reduced motion"
       ]
@@ -1410,9 +1622,13 @@
       "name": "Util",
       "status": "draft",
       "docs": "v12-util--overview",
-      "firstSentence": "The helpers the v12 components share: class names, form state, the page's layer stack and focus, colour parsing, the reduced-motion getter, the visibility a looping motion pauses on, and the ref and `inert` helpers that read the same on React 18 and 19.",
-      "summary": "The helpers the v12 components share: class names, form state, the page's layer stack and focus, colour parsing, the reduced-motion getter, the visibility a looping motion pauses on, and the ref and `inert` helpers that read the same on React 18 and 19. The keyboard and screen reader helpers: - `isRtl`, `useDirection` and `inlineKey`: direction, read one way. `inlineKey(e.key, el)` hands back a horizontal arrow as it reads left to right, so one handler serves both directions. - `rovingIndex` and `useRovingTabStop`: a group of controls that is one tab stop, moved through with the arrows (by direction), Home and End. - `useAnnouncer`: a polite and an assertive live region to render, and the `announce` that writes to them.",
-      "sections": []
+      "firstSentence": "The helpers the v12 components share.",
+      "summary": "The helpers the v12 components share. They cover class names, form state, layers and focus, color, reduced motion, pausing loops when hidden, and refs and inert that work the same on React 18 and 19.",
+      "sections": [
+        "Keyboard and screen reader helpers",
+        "Other helpers",
+        "Motion"
+      ]
     }
   ]
 }

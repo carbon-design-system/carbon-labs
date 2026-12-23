@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.49.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.48.0...%40carbon-labs%2Fv12-review%400.49.0) (2026-12-23)
+
+### Bug Fixes
+
+* **v12-tearsheet:** lift stacked sheets by the distance step ([#1600](https://github.com/carbon-design-system/carbon-labs/issues/1600)) ([cffb816](https://github.com/carbon-design-system/carbon-labs/commit/cffb81617929268baec1501ba41deff2343b058a))
+
+
 # [0.48.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-review%400.47.0...%40carbon-labs%2Fv12-review%400.48.0) (2026-12-22)
 
 ### Performance Improvements

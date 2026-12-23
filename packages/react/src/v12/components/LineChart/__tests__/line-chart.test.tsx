@@ -310,3 +310,16 @@ describe('the line chart’s range selector and hover', () => {
     ).toBeGreaterThan(1);
   });
 });
+
+describe('the card’s width', () => {
+  it('is the size’s by default, and the column’s with `width="fill"`', () => {
+    mount(<LineChart {...propsOf()} />);
+    const el = () => document.querySelector<HTMLElement>('.cds-chart-card')!;
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('380px');
+    expect(el().hasAttribute('data-width')).toBe(false);
+    cleanup();
+    mount(<LineChart {...propsOf({ width: 'fill' })} />);
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('100%');
+    expect(el().getAttribute('data-width')).toBe('fill');
+  });
+});

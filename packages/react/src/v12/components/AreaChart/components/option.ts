@@ -439,6 +439,8 @@ export function areaOption(
                 fill: roleColor(skin, CHART_DESIGN.hover.washRole),
                 opacity: CHART_DESIGN.hover.wash,
               },
+              transition: ['shape'],
+              updateAnimation: travel,
             }
           : null;
       })
@@ -449,6 +451,8 @@ export function areaOption(
         type: 'line',
         shape: { x1: PLOT_PAD.left, y1: y, x2: right, y2: y },
         style: { stroke: gridColor, lineWidth: 1 },
+        transition: ['shape'],
+        updateAnimation: travel,
       };
     });
     return { type: 'group', children: [...bands, ...lines] };

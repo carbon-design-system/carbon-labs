@@ -7,18 +7,16 @@
 
 // A plot's DOM labels on a data change: each label with a `data-label` key
 // moves from where it was drawn to its new place on the marks' own travel
-// clock, so a label at a mark's end rides with the mark. A label new to the
-// data fades in on that clock. Reduced: a label that moved or changed fades
-// in place on the reduced clock. `none`: it lands at once. A resize moves
+// clock and easing, so a label at a mark's end rides with the mark. A label new to the
+// data fades in on that clock, and one the data no longer has fades out in
+// its place on it (a copy of it stays until the fade ends). Reduced: a label
+// that moved or changed fades in place on the reduced clock, and one that
+// left fades out on it. `none`: every label lands at once. A resize moves
 // nothing: only a data change travels.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import type { MotionLevel } from '@carbon-labs/v12-motion';
-import {
-  CHART_DESIGN,
-  chartCurve,
-  resolveChartMotion,
-} from '@carbon-labs/react-charts';
+import { chartRevealTokens, type MotionLevel } from '@carbon-labs/v12-motion';
+import { chartCurve, resolveChartMotion } from '@carbon-labs/react-charts';
 import type { RevealClock } from '@carbon-labs/react-charts/plot';
 
 /** Where a label was drawn, and what it said. */
@@ -26,6 +24,8 @@ interface Drawn {
   x: number;
   y: number;
   text: string;
+  /** The label itself, kept to fade out in its place if the data no longer has it. */
+  el: HTMLElement;
 }
 
 /**
@@ -54,16 +54,21 @@ export function useLabelTravel(
     }
     const changed = shown.current !== data;
     shown.current = data;
+    if (changed) {
+      // A fade still running from the last change ends with it.
+      root.querySelectorAll('[data-leaving]').forEach((gone) => gone.remove());
+    }
     const next = new Map<string, Drawn>();
     const clock = travel();
     const { fade } = resolveChartMotion('reduced');
-    const easing = chartCurve(CHART_DESIGN.motion.travel.easing).css;
+    const easing = chartCurve(chartRevealTokens.move.easing).css;
     root.querySelectorAll<HTMLElement>('[data-label]').forEach((label) => {
       const key = label.dataset.label ?? '';
       const now: Drawn = {
         x: label.offsetLeft,
         y: label.offsetTop,
         text: label.textContent ?? '',
+        el: label,
       };
       next.set(key, now);
       const was = drawn.current.get(key);
@@ -101,6 +106,36 @@ export function useLabelTravel(
         timing
       );
     });
+    // A label the data no longer has fades out where it was, on the change's clock.
+    if (changed && level !== 'none') {
+      for (const [key, was] of drawn.current) {
+        const ghost = was.el;
+        if (
+          next.has(key) ||
+          ghost.isConnected ||
+          typeof ghost.animate !== 'function'
+        ) {
+          continue;
+        }
+        // Out of the label set, so the next change doesn't read it as a label.
+        delete ghost.dataset.label;
+        ghost.dataset.leaving = '';
+        root.append(ghost);
+        const out = ghost.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          level === 'reduced'
+            ? { duration: fade.durationMs, easing: fade.css, fill: 'forwards' }
+            : {
+                duration: clock.duration,
+                delay: clock.delay,
+                easing,
+                fill: 'forwards',
+              }
+        );
+        out.onfinish = () => ghost.remove();
+        out.oncancel = () => ghost.remove();
+      }
+    }
     drawn.current = next;
   });
 }

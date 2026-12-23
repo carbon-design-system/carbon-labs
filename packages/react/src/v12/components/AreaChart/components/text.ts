@@ -305,7 +305,8 @@ export interface AreaTooltip {
  * @param x The slot's time.
  * @param format The format.
  * @param words The words.
- * @param theme The theme the keys are drawn in.
+ * @param theme The theme the series' colors are picked for: the card's.
+ * @param keyed A key's color as the tooltip's surface takes it (`chartKeyColor`).
  * @returns The heading and the rows.
  */
 export function tooltipFor(
@@ -313,7 +314,8 @@ export function tooltipFor(
   x: number,
   format: ChartFormat,
   words: AreaLabels,
-  theme: ChartTheme
+  theme: ChartTheme,
+  keyed: (color: string) => string = (color) => color
 ): AreaTooltip {
   const projected = x > model.now;
   const count = model.series.length;
@@ -321,8 +323,8 @@ export function tooltipFor(
     const ink = seriesInk(theme, count, line.index, !!line.grouped);
     return {
       swatch: projected
-        ? areaProjectedSwatch(ink)
-        : swatchSvg('solid', ink.line),
+        ? areaProjectedSwatch({ ...ink, projected: keyed(ink.projected) })
+        : swatchSvg('solid', keyed(ink.line)),
       label: line.label,
       value: valueText(value, format),
     };

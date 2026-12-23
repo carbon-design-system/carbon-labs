@@ -2518,7 +2518,10 @@
         "v12-contextualbar--overlay",
         "v12-contextualbar--toolbar",
         "v12-contextualbar--variants",
-        "v12-contextualbar--unsaved-changes"
+        "v12-contextualbar--actions-and-flush",
+        "v12-contextualbar--unsaved-changes",
+        "v12-contextualbar--in-a-column-with-gap",
+        "v12-contextualbar--in-app-shell"
       ],
       "docs": "v12-contextualbar--overview",
       "props": {
@@ -2553,6 +2556,13 @@
         "shadow": {
           "figma": "BOOLEAN"
         },
+        "inset": {
+          "figma": "VARIANT",
+          "values": [
+            "default",
+            "flush"
+          ]
+        },
         "children": {
           "figma": "SLOT"
         },
@@ -2561,6 +2571,7 @@
         }
       },
       "notMapped": [
+        "actions",
         "open",
         "originBand",
         "timeScale"
@@ -2570,11 +2581,10 @@
         "open"
       ],
       "motion": [
-        "one-ease",
+        "axial",
         "snap-in",
-        "fold-out",
+        "snap-out",
         "content",
-        "sliver-guard",
         "content-fade",
         "room",
         "dock-mask",
@@ -2583,9 +2593,9 @@
         "stillness"
       ],
       "reduced": {
-        "one-ease": "at-once",
-        "snap-in": "at-once",
-        "fold-out": "at-once",
+        "axial": "at-once",
+        "snap-in": "shorter-clock",
+        "snap-out": "shorter-clock",
         "content": "at-once",
         "content-fade": "at-once",
         "room": "at-once",
@@ -2779,14 +2789,16 @@
         "fills",
         "reveal",
         "reflow",
-        "sort-icon"
+        "sort-icon",
+        "batch-actions"
       ],
       "reduced": {
         "expanding-row": "at-once",
         "expand-all": "at-once",
         "fills": "at-once",
         "reflow": "shorter-clock",
-        "sort-icon": "at-once"
+        "sort-icon": "at-once",
+        "batch-actions": "shorter-clock"
       },
       "departures": [
         "explore: corners-prop"
@@ -13524,7 +13536,9 @@
         "v12-toolbar--vertical",
         "v12-toolbar--sizes",
         "v12-toolbar--variants",
-        "v12-toolbar--surfaces"
+        "v12-toolbar--surfaces",
+        "v12-toolbar--row",
+        "v12-toolbar--row-wrapped"
       ],
       "docs": "v12-toolbar--overview",
       "props": {

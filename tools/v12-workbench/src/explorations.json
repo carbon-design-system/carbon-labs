@@ -415,7 +415,7 @@
     {
       "kind": "proposal",
       "file": "packages/react/src/v12/components/ContextualBar/components/ContextualBar.tsx",
-      "text": "api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD"
+      "text": "api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD"
     }
   ],
   "V12/DataTable": [

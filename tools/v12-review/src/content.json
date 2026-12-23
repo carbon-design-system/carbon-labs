@@ -814,15 +814,19 @@
   },
   "V12/ContextualBar": {
     "title": "ContextualBar",
-    "summary": "A bar that appears while something is true, such as a selection or unsaved\nchanges, and goes when it isn't. It follows `open`, and `label` names its\nregion. `placement=\"inline\"`, the default, sits in the flow and opens room for\nitself, so the content below glides. `overlay` floats over the content as a pill\nand never takes room. `toolbar` lies over the first line of its positioned\ncontainer, in a toolbar row's place. It isn't sticky, takes no room, and hides\nthe row's other children while it is there. Inline and overlay bars are sticky,\n8px below `--cds-contextual-bar-top`, 3rem by default. `variant=\"tonal\"`, the\ndefault on the page, is a fill one lightness step off its backdrop, with a\nhairline. `inverse`, the default in an inset workspace, takes the page's\nopposite theme. `kind` is a status. On tonal it colors the outline, solved to\n3:1 against the fill. On inverse it fills the bar, stepped in lightness until\nthe text holds 4.5:1. A tonal bar is info unless `kind` says otherwise, and\n`null` gives none. What's in it steps up one layer. Filled and outlined controls\nin it step their corners down from the bar's, and ghost controls hover full\nround. `ContextualBar.Count` is a number that rolls, and `ContextualBar.Swap`\nswaps its content out, then in, by `swapKey`.",
+    "summary": "A bar that appears while something is true, such as a selection or unsaved\nchanges. It sits in the page's flow, floats over the content, or takes a toolbar\nrow's place.\n\nAn inline bar goes in a flex column, since a grid cannot absorb the gap the bar\nadds.",
     "sections": [
       {
+        "title": "Layout",
+        "text": "- The bar's edges line up with the rows' own inset. `inset=\"flush\"` puts it\n  across its container instead, for a padded card or a toolbar row.\n- `actions` sit at the bar's end, after what it says, and go to a line of their\n  own where the row is too narrow, from the start edge. They are held while it\n  folds away, as its content is.\n- What's in it steps up one layer.\n- Filled and outlined controls in it step their corners down from the bar's.\n  Ghost controls hover full round.\n\n| Custom property                     | Sets                                                            | Default      |\n| ----------------------------------- | --------------------------------------------------------------- | ------------ |\n| `--cds-contextual-bar-top`          | The header's height; inline and overlay bars stick 8px below it | `3rem`       |\n| `--cds-contextual-bar-inset-inline` | The bar's inset from its container's sides                      | `spacing-05` |\n| `--cds-contextual-bar-line`         | The toolbar row's height, which a toolbar bar centers on        | `3rem`       |"
+      },
+      {
         "title": "Motion",
-        "text": "- **One ease:** the bar's edges, its room and the mask round it move on one\n  clock and one curve, standard-productive, and land on the same frame. The\n  clock is the step for the farthest travel, its side edges' or its height (its\n  room's, inline). Out is one step shorter. The bar doesn't fade: it travels and\n  clips.\n- **Snap in:** it grows from its long edge nearer the press. That edge holds\n  still and the other travels away from it. It widens from 75% about the point\n  across from the press, no further from the middle than `originBand` of its\n  width. From a key, the key's target stands in for the press; with neither, the\n  middle of its top edge. Inline and at rest, its room pushes the rows down, so\n  it grows from its top edge. In a toolbar row, it grows from its bottom edge,\n  at the end on the side of the press.\n- **Fold out:** the far edge pulls back into the edge it grew from, with the\n  width held. It shows what it last showed, not the change that closed it.\n- **Content:** the row starts 8px back, against the way the bar grows, and moves\n  into place over just past the bar's clock, on entrance-productive. The soft\n  edge at the moving edge, `min(16px, h, H − h)`, reveals it. Out, it holds\n  still while the soft edge closes over it. Reopened as it folds, it goes on\n  from where it stopped.\n- **Sliver guard:** the surface's opacity is `min(1, height / 4px)` in every\n  placement, so it is opaque on every frame from 4px tall.\n- **Content fade:** its contents wait, unseen, until the bar's start edge has\n  passed them, so nothing is drawn cut. Over content, or when they wait, they\n  fade up over 40ms on a clock of 220ms or less, else 80ms. Over content they\n  fade out over the end of the fold.\n- **Room:** inline, its room opens and closes on the bar's clock and curve in\n  one layout transaction, so the content below glides. A change in its height,\n  its content wrapping onto another line or back, glides too. In a container out\n  of the flow it opens no room.\n- **Dock mask:** carried over content, what's around it fades out like a soft\n  edge: nothing shows above the bar, and the soft edge runs below it. The mask's\n  strength moves on the bar's clock, and the mask follows the moving edge.\n- **Count:** `ContextualBar.Count` rolls up as the number rises and down as it\n  falls. Its label rolls with it.\n- **Swap:** a new `swapKey` swaps the content out, then in, never overlapping.\n  Its width glides from the old content's to the new, so what follows glides\n  too. `axis` and `direction` set where the new content comes from.\n- **Stillness:** under a still pointer, nothing it comes over or uncovers lights\n  its hover until the pointer moves.\n- `timeScale` slows the snap, the room, the count and the swap together."
+        "text": "- **Entrance:** the bar grows from its long edge nearer the press or the key's\n  target, else from its top edge's middle, from no height and a fifth of its\n  width. Its height takes the whole clock, its width half.\n- **Toolbar:** in a toolbar row, it grows from its bottom edge, at the end\n  nearer the press, and its width takes the whole clock. Once it has gone, the\n  row's own contents fade back in.\n- **Exit:** the far edge collapses back into the edge it grew from, to no\n  height, a step faster, with its width held. It shows what it last showed.\n- **Fade:** the bar takes the fade standard on its opacity, in and out: 80ms in\n  and 40ms out for a bar of the usual size. It starts and ends at no height, so\n  it dissolves over its first and last frames. It has no sliver guard.\n- **Content:** from the first frame, the row moves 8px into place, landing just\n  after the bar. On exit, it holds still under the closing soft edge.\n- **Content fade:** its contents wait, unseen, until the bar's start edge has\n  passed them, then fade in. Over content, they also fade out at the end of the\n  fold.\n- **Room:** inline, its room opens, closes and changes on the bar's clock, so\n  the content below glides. In a container out of the flow, it opens no room. In\n  a flex column that spaces its items with `gap`, the room includes the gap the\n  bar adds, so the content below moves by the whole of it on the clock and never\n  by the gap in one frame. A grid's tracks cannot be smaller than nothing, so a\n  bar in a grid adds the gap at once: put it in a flex column, or outside the\n  grid.\n- **Scroll:** pressed below an inline bar, the scroll takes up its room, so the\n  rows hold still. Otherwise the room pushes the rows down, and the bar grows\n  from its top edge.\n- **Dock mask:** carried over content, nothing shows above the bar, and a soft\n  edge below it follows the moving edge.\n- **`ContextualBar.Count`:** the number rolls up as it rises and down as it\n  falls. Its label changes at once.\n- **`ContextualBar.Swap`:** a new `swapKey` fades the content out, then in,\n  never overlapping. Its width glides from the old content's to the new.\n- **Stillness:** under a still pointer, nothing the bar passes lights its hover\n  until the pointer moves.\n- `timeScale` reaches Count and Swap too."
       },
       {
         "title": "Reduced motion",
-        "text": "The bar, its room and its content are there or gone at once, and the mask with\nthem. Inline, the scroll takes up the room, so the content below holds still on\nscreen. Counts change in place, and swaps snap."
+        "text": "The bar fades in place on the reduced clock, by the fade standard. Its room,\ncontent and mask are there or gone at once. Inline, the scroll takes up the\nroom, so the content below holds still. Counts change in place, and swaps snap."
       }
     ],
     "facts": {
@@ -836,16 +840,18 @@
         "Rollover"
       ],
       "durations": [
+        "fast-00",
+        "fast-01",
         "moderate-01",
         "moderate-02"
       ],
       "unit": {
-        "files": 2,
-        "cases": 5
+        "files": 11,
+        "cases": 42
       },
       "scenes": 2,
       "a11y": 0,
-      "reduced": "at-once"
+      "reduced": "mixed"
     }
   },
   "V12/CopyButton": {
@@ -884,22 +890,25 @@
   },
   "V12/DataTable": {
     "title": "DataTable",
-    "summary": "Rows of resources in columns, with Carbon's DataTable API: its render props, its\nparts and its props. `DataTable` adds `corners`: `square`, the default, or\n`rounded`, 8px on the outer box. `Table` sits in the kit's Scroller, so a table\nwider than its container scrolls in place. Before it scrolls, cells kept on one\nline may wrap so the table fits. `TableSelectRow` and `TableSelectAll` use the\nkit's Checkbox. Select-all is checked when every selectable row in view is\nselected, and mixed when some are. A sortable `TableHeader` draws one motion\nicon for its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.\nThe toolbar, its search and the batch actions bar are Carbon's.\n`DataTableSkeleton` is the table while it loads. `DataTableReveal` is a table\nwhose body loads.",
+    "summary": "Rows of resources in columns, with Carbon's DataTable API. Rows can be sorted,\nselected and expanded, and a wide table scrolls in place.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- **Scrolling:** `Table` sits in the kit's Scroller. Cells kept on one line may\n  wrap before the table scrolls.\n- **Selection:** `TableSelectRow` and `TableSelectAll` use the kit's Checkbox.\n  Select-all is checked when every selectable row in view is selected, and mixed\n  when some are.\n- **Sorting and expanding:** a sortable `TableHeader` draws one motion icon for\n  its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.\n- **Batch actions:** `TableBatchActions` is the kit's ContextualBar, laid over\n  the toolbar row while rows are selected. Its `TableBatchAction`s are ghost\n  toolbar buttons before Cancel. In an `xs` table, two short actions such as\n  Start and Stop fit beside the count when the table is at least 350px wide; in\n  a narrower one use the default row size.\n- **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is\n  a table whose body loads."
+      },
+      {
         "title": "Motion",
-        "text": "- **Fills:** a row's hover, a selected row and a sort button change fill on the\n  rollover's clocks: in on fast-02, back on fast-01, standard-productive. A\n  selected row takes a 10% wash of the text color. Hover steps off the row's\n  fill, over a selection or a stripe too. The toolbar search has no fill at\n  rest; it takes a 5% wash on hover, on focus and once typed in, on the same\n  clocks.\n- **Sort icon:** a sortable header's icon is `SortDirection`, one icon for none,\n  ascending and descending. A click plays its change: it shrinks to a line, then\n  regrows. The unsorted icon shows only while the button is hovered or focused;\n  a sorted column's always shows.\n- **Expanding row:** the details push the rows below open, as one layout change.\n  The height opens through a soft edge of up to 16px, on moderate-01 (160ms) for\n  a 24 to 120px row, entrance-productive. The content moves 8px down into place\n  over fast-02, starting once the height is half open. Shutting is one step\n  faster, fast-02 (120ms), exit-productive, and the content holds still. A\n  toggle mid-move turns round from where it is. The content is clipped, never\n  scaled.\n- **Chevron:** `ChevronDownUpToggle`, down shut and up open, on the rollover: a\n  wash of the text color, 8% on hover and 16% on press.\n- **Expand all:** rows that open or shut together are one motion, on one clock\n  from the total travel, capped at moderate-02 (220ms) opening and 160ms\n  shutting.\n- **Reveal:** `DataTableReveal`'s header, column widths and selection column are\n  the real table from the first frame and never move. While loading, a skeleton\n  body lies over the rows' space. When the rows land, they fade in place, 30ms\n  apart, as the skeleton dissolves over them. Until then the sort buttons are\n  disabled and select-all is off.\n- **Reflow:** in `DataTableReveal`, rows with ids reflow when they change: a\n  filter, a search or a sort. Leaving rows fade where they are, on fast-01. Then\n  the rows that stay and the body's height move as one layout change, on the\n  farthest travel's clock. Then arriving rows fade in, staggered. Selection\n  follows each row's id. A new `pageKey` is not a reflow: another page's rows\n  are simply there."
+        "text": "- **Fills:** hover, selection, sort buttons and the search fade their fill in\n  and out.\n- **Sort icon:** a click shrinks it to a line, then regrows it in the new\n  direction. The unsorted icon shows only on hover or focus.\n- **Expanding row:** the details push the rows below open through a soft edge,\n  and the content drops into place. Shutting is faster and the content holds\n  still.\n- **Expand all:** rows that open or shut together move as one.\n- **Reveal:** in `DataTableReveal` the header stays put while the rows fade in\n  one after another over the dissolving skeleton. Until they land, the sort\n  buttons are disabled and select-all is off.\n- **Batch actions:** the bar grows from its base on the side of the press, and\n  its count rolls. On Cancel it folds back and the row's tools fade in.\n- **Reflow:** in `DataTableReveal`, a filter, search or sort fades out leaving\n  rows, moves the staying rows, then fades in arriving rows. Selection follows\n  each row's id.\n- **Pages:** a new `pageKey` swaps the rows without a reflow."
       },
       {
         "title": "Reduced motion",
-        "text": "Fills change at once. The sort icon changes at once. Rows open and shut at once,\nwith no soft edge; the content fades in on a shorter clock. A reflow keeps only\nits fades, on a shorter clock."
+        "text": "Fills, the sort icon and rows change at once. Expanded content, a reflow and the\nbatch actions keep only short fades."
       }
     ],
     "facts": {
       "status": "draft",
       "blocks": [
         "Loading",
-        "Stagger",
         "Soft edge",
         "Feedback",
         "Rollover"
@@ -909,8 +918,8 @@
         "fast-02"
       ],
       "unit": {
-        "files": 2,
-        "cases": 7
+        "files": 5,
+        "cases": 47
       },
       "scenes": 1,
       "a11y": 0,
@@ -1730,7 +1739,7 @@
     "sections": [
       {
         "title": "Behavior",
-        "text": "- With no provider, every component keeps its own defaults.\n- An inner provider overrides only what it sets; the rest comes from the outer\n  one.\n- Recipes set it per region, such as `compact` for a filter bar."
+        "text": "- With no provider, every component keeps its own defaults.\n- An inner provider overrides only what it sets; the rest comes from the outer\n  one.\n- Recipes set it per region, such as `compact` for a filter bar.\n- `controlSize` is taken by the controls on the control scale (buttons, fields,\n  the dropdown family, search, the content switcher; tabs take sm); a toolbar\n  row and a page header's toolbar set it. An inner provider that sets a\n  `density` replaces it, and so does a control's own `size`."
       }
     ],
     "facts": {
@@ -2822,8 +2831,8 @@
         "fast-02"
       ],
       "unit": {
-        "files": 1,
-        "cases": 5
+        "files": 2,
+        "cases": 9
       },
       "scenes": 0,
       "a11y": 0,
@@ -3183,7 +3192,7 @@
   },
   "V12/StatusCard": {
     "title": "StatusCard",
-    "summary": "A card for one reading: its health, how fresh it is, where the value stands\nagainst its limits, and where it is heading. It is built on the chart family's\n`ChartCard`, so the title, the metric and its delta, the buttons, the overflow\nmenu, the sizes and the loading, empty and error states are that card's. It\nloads no chart runtime.\n\n- **Freshness:** a pill at the header's end, after the overflow menu (the card's\n  `headerActions`): `live`, `stale`, `failed` or `paused`, each with its own\n  mark, and the reading's age after the word. With `onAction` the pill is a\n  button that pauses, resumes or retries.\n- **Readings:** the receipt strip, one bar per reading in kept slots, so a new\n  reading never moves the others. A reading that is due and has not arrived is a\n  dashed outline at the last value's height: the value holds, and the gap reads\n  as a gap, not as zero.\n- **Meter:** the value on a track against a target and a threshold. A target is\n  an objective; passing it is not an alarm. A threshold is a boundary; the track\n  past it is the warning band.\n- **Forecast:** where the value is heading. With `forecast.points`, the forecast\n  plot; without, a row under the status line: the projection's standing as a\n  mark, a label, and when it gets there.",
+    "summary": "A card for one reading: its health, how fresh it is, where the value stands\nagainst its limits, and where it is heading. It is built on the chart family's\n`ChartCard`, so the title, the metric and its delta, the buttons, the overflow\nmenu, the sizes and the loading, empty and error states are that card's. It\nloads no chart runtime.\n\n- **Freshness:** a pill at the header's end, after the overflow menu (the card's\n  `headerActions`): `live`, `stale`, `failed` or `paused`, each with its own\n  mark, and the reading's age after the word. With `onAction` the pill is a\n  button that pauses, resumes or retries.\n- **Readings:** the receipt strip, one bar per reading in kept slots, so a new\n  reading never moves the others. A reading that is due and has not arrived is a\n  dashed outline at the last value's height: the value holds, and the gap reads\n  as a gap, not as zero.\n- **Meter:** the value on a track against a target and a threshold. A target is\n  an objective; passing it is not an alarm. A threshold is a boundary; the track\n  past it is the warning band: after it for a limit, before it for a floor.\n- **Forecast:** where the value is heading. With `forecast.points`, the forecast\n  plot; without, a row under the status line: the projection's standing as a\n  mark, a label, and when it gets there.\n\n### Past the threshold\n\nColoring what is past a threshold is opt-in; without it the bars stay in the\ncard's ink.\n\n- **Meter:** set `meter.thresholdSide`, `above` for a limit or `below` for a\n  floor, and a value past `meter.threshold` draws in the warning color. The\n  threshold's line and label say where the boundary is, and the meter's text\n  names it.\n- **Readings:** set `readings.threshold` on the readings' scale, and\n  `readings.thresholdSide` (default `above`), and each reading past it draws in\n  the warning color. A dashed line across the strip marks the threshold in a v12\n  theme, and the strip's text adds the count, as in \"12 readings, the last 71.8;\n  2 past the threshold\", so the color is never the only signal.\n- **On a danger card:** with `status.kind` `danger` the card carries\n  `cds-status-card--danger`, and what is past the threshold takes the card's\n  danger color, like its status mark. In forced colors a past bar is drawn in\n  `Highlight` with an outline.",
     "sections": [
       {
         "title": "The forecast plot",
@@ -3227,8 +3236,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 5,
-        "cases": 61
+        "files": 6,
+        "cases": 75
       },
       "scenes": 0,
       "a11y": 0,
@@ -3814,15 +3823,27 @@
   },
   "V12/Toolbar": {
     "title": "Toolbar",
-    "summary": "A row or a column of controls with one tab stop. `ToolbarButton` is an action\nand `ToolbarToggle` a toggle: a ghost icon button whose label is its tooltip and\nits name, or a labelled button. `ToolbarToggleGroup` holds toggles that belong\ntogether: `single` is a selection track with one choice, `multiple` keeps each\ntoggle's own pressed fill. `ToolbarGroup` keeps controls together, and\n`ToolbarDivider` draws a hairline between them. In a row, what does not fit\nmoves into a More menu. The arrow keys move between controls, with Home and End;\nthey do not wrap unless `wrap` is set. In a single group, the arrows move focus\nwithout choosing, and Enter or Space choose.",
+    "summary": "A row or column of controls with one tab stop. In a row, controls that don't fit\nmove into a More menu.",
     "sections": [
       {
+        "title": "Parts",
+        "text": "- `ToolbarButton` is an action and `ToolbarToggle` a toggle. An icon control's\n  label is its tooltip.\n- `ToolbarToggleGroup` holds related toggles: `single` allows one choice,\n  `multiple` many.\n- `ToolbarGroup` keeps controls together, and `ToolbarDivider` separates them."
+      },
+      {
+        "title": "ToolbarRow",
+        "text": "`ToolbarRow` is the row over a table, a grid or a list: `start` holds what\nnarrows it (search, filters, a view switch) and `end` what acts on it. A narrow\nrow goes to two lines, and the wrapped group starts at the start edge. On two\nlines, a search field that is all its group holds fills its line.\n\nIts controls take `size`, `sm` (default) or `xs`, when they have no size of\ntheir own. They get it from `KitDefaults`, so it reaches the components that\ntake their size from the kit. `Toolbar` keeps its own `size`.\n\nThe size also reaches every overlay declared inside `ToolbarRow`, or inside a\n`PageHeader`'s `toolbar`: the controls of a menu, popover or modal written there\ntake it too, unless the overlay sets a density of its own. Declare an overlay\noutside the row to keep its own sizes.\n\nIt is layout only, with no role and no arrow keys. Use `Toolbar` for controls\nthat share one tab stop."
+      },
+      {
+        "title": "Keyboard",
+        "text": "- The arrow keys, Home and End move between controls. They wrap only with\n  `wrap`.\n- In a single group, the arrows move focus, and Enter or Space choose."
+      },
+      {
         "title": "Motion",
-        "text": "- **Rollover:** every control takes the rollover's matched-lightness hover and\n  press. There is no hover growth, and a press insets 1px. A motion icon plays\n  on its control's hover.\n- **Selection glide:** a single group's selector glides to the new choice on a\n  clock set by its travel, as the content switcher's does. It reaches toward a\n  press before the release, and it can be dragged.\n- **Pressed fill:** a toggle's pressed fill is the variant's selector fill. It\n  fades in on fast-02 and out on fast-01, on standard-productive.\n- **Tooltip:** icon controls share one tooltip. It shows 100ms after the pointer\n  arrives. Moving to a neighbor puts it there at once, its text changing in\n  place. It leaves fast-02 after the pointer goes.\n- **Snap mark:** when controls first move into the menu, the More button arrives\n  as the snap's mark: from half size about its center, on fast-02,\n  entrance-productive. It leaves at once. A toolbar that is already narrow when\n  it mounts simply has one.\n- **Overflow:** trailing controls leave the row and come back with no motion. A\n  group moves as one, and no divider is left before the More button. Inside a\n  layout transaction, the cut is made once, when the layout settles. In the\n  menu, buttons are items, toggles are checkable items, a single group is radio\n  items and a multiple group is a group of checkable items.\n- **Tonal:** a tonal toolbar takes its hue from where it sits."
+        "text": "- **Rollover:** controls take the rollover's hover and press.\n- **Selection:** a single group's selector glides to the new choice. It can be\n  dragged.\n- **Pressed fill:** a toggle's pressed fill fades in and out.\n- **Tooltip:** icon controls share one tooltip, which moves to a neighbor at\n  once.\n- **More button:** it grows in when controls first overflow. Controls move to\n  the menu with no motion."
       },
       {
         "title": "Reduced motion",
-        "text": "The selector does not glide, and there is no reach. The More button is there at\nonce. Tooltips show and leave at once. The pressed fill still fades."
+        "text": "The selector, the More button and tooltips change at once. The pressed fill\nstill fades."
       }
     ],
     "facts": {
@@ -3838,8 +3859,8 @@
         "fast-02"
       ],
       "unit": {
-        "files": 1,
-        "cases": 12
+        "files": 4,
+        "cases": 28
       },
       "scenes": 0,
       "a11y": 0,
@@ -4017,8 +4038,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 8,
-        "cases": 42
+        "files": 10,
+        "cases": 48
       },
       "scenes": 0,
       "a11y": 0,

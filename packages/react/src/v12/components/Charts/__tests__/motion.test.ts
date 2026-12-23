@@ -7,8 +7,8 @@
 
 import {
   cubicBezier,
+  levelClock,
   motionTokens,
-  reducedClock,
   toEasing,
 } from '@carbon-labs/v12-motion';
 import { describe, expect, it } from 'vitest';
@@ -39,7 +39,7 @@ describe('resolveChartMotion', () => {
 
   it('fades every change in place on the reduced clock', () => {
     const reduced = resolveChartMotion('reduced');
-    const fade = motionTokens.duration[m.reduced.fade] * reducedClock(true);
+    const fade = motionTokens.duration[m.reduced.fade] * levelClock('reduced');
     expect(reduced.fade.durationMs).toBe(fade);
     expect(reduced.fade.durationMs).toBeLessThan(
       motionTokens.duration[m.reduced.fade]

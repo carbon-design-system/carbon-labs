@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.35.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-recipes%400.34.0...%40carbon-labs%2Freact-recipes%400.35.0) (2026-12-22)
+
+**Note:** Version bump only for package @carbon-labs/react-recipes
+
+
+
+
+
+# [0.34.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-recipes%400.33.0...%40carbon-labs%2Freact-recipes%400.34.0) (2026-12-18)
+
+### Features
+
+* **v12-motion:** take the motion level in place of the boolean reduced ([#1593](https://github.com/carbon-design-system/carbon-labs/issues/1593)) ([7f1a349](https://github.com/carbon-design-system/carbon-labs/commit/7f1a34933d663f0733322783ae227b32106b3124))
+
+
+# [0.33.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-recipes%400.32.0...%40carbon-labs%2Freact-recipes%400.33.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-recipes
+
+
+
+
+
+# [0.32.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-recipes%400.31.0...%40carbon-labs%2Freact-recipes%400.32.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-recipes
+
+
+
+
+
 # [0.31.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-recipes%400.30.0...%40carbon-labs%2Freact-recipes%400.31.0) (2026-12-17)
 
 ### Features

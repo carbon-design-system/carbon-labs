@@ -23,6 +23,8 @@ import {
   attachRollover,
   motionTokens,
   playContentSwap,
+  useMotionPreference,
+  type MotionLevel,
 } from '@carbon-labs/v12-motion';
 import { ChevronLeft, ChevronRight } from '@carbon-labs/react-motion-icons';
 import {
@@ -58,7 +60,7 @@ import {
 } from './dates';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import './date-picker.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
 import { inertProps } from '@carbon-labs/react-util';
 
@@ -155,7 +157,10 @@ export interface CalendarProps {
   /** Bumped to move DOM focus to the focused day (the picker's Tab in). */
   focusToken: number;
   timeScale?: number;
-  reduced: boolean;
+  /** The motion level; with neither this nor `reduced`, the page's. */
+  level?: MotionLevel;
+  /** Superseded by `level`: true is `reduced`, false is `full`. */
+  reduced?: boolean;
 }
 
 /** One month's page: the month, and whether it is the one shown (the other is leaving). */
@@ -168,7 +173,16 @@ interface Page {
 const PREV_ICON = <ChevronLeft size={16} aria-hidden="true" />;
 const NEXT_ICON = <ChevronRight size={16} aria-hidden="true" />;
 
-export function Calendar(p: CalendarProps) {
+export function Calendar(props: CalendarProps) {
+  const pageLevel = useMotionPreference().level;
+  const level: MotionLevel =
+    props.level ??
+    (props.reduced === undefined
+      ? pageLevel
+      : props.reduced
+        ? 'reduced'
+        : 'full');
+  const p = { ...props, level };
   const timeScale = p.timeScale ?? 1;
   const latest = useLatest(p);
 
@@ -204,7 +218,7 @@ export function Calendar(p: CalendarProps) {
       axis: 'x',
       direction: Math.sign(key - from),
       timeScale,
-      reduced: p.reduced,
+      level: p.level,
     });
     const drop = () =>
       setPages((ps) => {
@@ -491,7 +505,7 @@ export function Calendar(p: CalendarProps) {
 /* ── a month ──────────────────────────────────────────────────────────── */
 
 interface MonthPageProps {
-  calendar: CalendarProps;
+  calendar: CalendarProps & { level: MotionLevel };
   month: Date;
   leaving: boolean;
   labelId: string;
@@ -524,8 +538,8 @@ function MonthPage({
     [onRoot, pageKey]
   );
   const timeScale = p.timeScale ?? 1;
-  const reducedRef = useLatest(p.reduced);
-  const rolloverReduced = useReducedGetter(p.reduced);
+  const levelRef = useLatest(p.level);
+  const rolloverLevel = useLevelGetter(p.level);
   const latest = useLatest(p);
   const days = monthGrid(month, p.locale.firstDayOfWeek);
   const m: SelectionMotion = {
@@ -545,7 +559,7 @@ function MonthPage({
     rootRef,
     itemSelector: ITEM,
     motion: m,
-    reduced: p.reduced,
+    level: p.level,
     getRest: () => null,
     layoutKey: String(monthKey(month)),
   });
@@ -556,7 +570,7 @@ function MonthPage({
     press: false,
     preview: style.preview,
     timeScale,
-    reduced: reducedRef,
+    level: levelRef,
   });
   // A day inside a confirmed range: the blue-contrast hover of date-picker.scss, as written (`colors: 'tokens'`):
   // matched lightness would write a gray over it, which vanishes against the band. No press, as every day:
@@ -569,9 +583,9 @@ function MonthPage({
       press: false,
       colors: 'tokens',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [rootRef, timeScale, rolloverReduced]);
+  }, [rootRef, timeScale, rolloverLevel]);
 
   /* ── the marker ────────────────────────────────────────────────────── */
 
@@ -590,7 +604,7 @@ function MonthPage({
     root: () => rootRef.current,
     sel: () => selRef.current,
     motion: () => mRef.current,
-    reduced: () => reducedRef.current,
+    reduced: () => levelRef.current !== 'full',
     current: () =>
       rootRef.current?.querySelector(`${ITEM}[aria-selected='true']`) ?? null,
   });
@@ -632,7 +646,7 @@ function MonthPage({
     // Single: a pick after another jumps (reduced: the marker's own fade in place).
     if (cal.mode !== 'range') {
       if (sel.target() === el) return;
-      if (reducedRef.current) sel.show(el);
+      if (levelRef.current !== 'full') sel.show(el);
       else jump.leave(el, () => placeRef.current());
       return;
     }
@@ -646,7 +660,7 @@ function MonthPage({
     }
     sel.hide();
     sel.show(el);
-  }, [selRef, latest, jump, leavingRef, reducedRef]);
+  }, [selRef, latest, jump, leavingRef, levelRef]);
   useLayoutEffect(() => {
     placeRef.current = place;
   }, [place]);
@@ -797,7 +811,7 @@ function MonthPage({
       aria-labelledby={labelId}
       aria-hidden={leaving || undefined}
       {...inertProps(leaving)}
-      data-reduced={p.reduced || undefined}
+      data-reduced={p.level !== 'full' || undefined}
       onKeyDown={onKeyDown}
       onPointerLeave={() => p.onHoverDay(null)}>
       <SelectionMarker />

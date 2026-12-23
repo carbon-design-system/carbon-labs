@@ -3,6 +3,41 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.277.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.276.0...%40carbon-labs%2Freact%400.277.0) (2026-12-22)
+
+### Performance Improvements
+
+* **v12:** make Intl formatters and series palettes once, and measure DataTable columns in one layout ([#1594](https://github.com/carbon-design-system/carbon-labs/issues/1594)) ([57b9e66](https://github.com/carbon-design-system/carbon-labs/commit/57b9e66810065e88d9de7338bf5849f064dc737b))
+
+
+# [0.276.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.275.0...%40carbon-labs%2Freact%400.276.0) (2026-12-21)
+
+### Bug Fixes
+
+* **storybook-demo:** send backgrounds global for Carbon Storybook 9 ([#1595](https://github.com/carbon-design-system/carbon-labs/issues/1595)) ([add541d](https://github.com/carbon-design-system/carbon-labs/commit/add541dfaaa75b86cdd117d2f2d349d187108c4b))
+
+
+# [0.275.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.274.0...%40carbon-labs%2Freact%400.275.0) (2026-12-18)
+
+### Features
+
+* **v12-motion:** take the motion level in place of the boolean reduced ([#1593](https://github.com/carbon-design-system/carbon-labs/issues/1593)) ([7f1a349](https://github.com/carbon-design-system/carbon-labs/commit/7f1a34933d663f0733322783ae227b32106b3124))
+
+
+# [0.274.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.273.0...%40carbon-labs%2Freact%400.274.0) (2026-12-18)
+
+### Features
+
+* **v12-side-panel:** play the inset panel on the side panel snap profile ([#1592](https://github.com/carbon-design-system/carbon-labs/issues/1592)) ([114cb56](https://github.com/carbon-design-system/carbon-labs/commit/114cb564ed129dbf991d91521dfc63193db9b226))
+
+
+# [0.273.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.272.0...%40carbon-labs%2Freact%400.273.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the overlays, the feedback and status components and the motion icons ([#1590](https://github.com/carbon-design-system/carbon-labs/issues/1590)) ([10e9d39](https://github.com/carbon-design-system/carbon-labs/commit/10e9d39dd1795d2b8a88d0f4e3606ab2cd422168))
+
+
 # [0.272.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact%400.271.0...%40carbon-labs%2Freact%400.272.0) (2026-12-17)
 
 ### Features

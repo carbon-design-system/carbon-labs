@@ -161,7 +161,8 @@ export function useAiFill({
   readOnly,
 }: UseAiFillOptions) {
   const t = { ...TEXT, ...aiText };
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
 
   // The value (and its scroll) before this commit: the swap's out shows it.
   const before = useRef<Before | null>(null);
@@ -246,7 +247,7 @@ export function useAiFill({
       axis: 'y',
       direction: fill ? 1 : -1,
       timeScale,
-      reduced,
+      level,
     });
     const drop = () => {
       out?.remove();

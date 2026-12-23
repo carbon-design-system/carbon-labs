@@ -5,23 +5,36 @@ import * as FullPageErrorStories from './FullPageError.stories.tsx';
 
 # FullPageError
 
-A whole page that says something went wrong: a 403, a 404, or a custom error.
-Its props are the Carbon Products FullPageError's.
+A whole page that says something went wrong: a 403, a 404, or a custom error. It
+takes the Carbon Products FullPageError's props.
 
 <Canvas of={FullPageErrorStories.Default} />
 
+<Canvas of={FullPageErrorStories.Swap} />
+
 ## Motion
 
-- The label's arrow draws: its line from the top, down and right, and its head
-  grows from the tip before the line ends.
-- The error (label and title) fades in as the head draws; then the description,
-  actions and art fade in.
+- The label's arrow draws down and right, its head growing from the tip.
+- The label and title fade in as the head draws, then the description, actions
+  and art.
 - A new error on a mounted page swaps out, then in.
-- Held still while it is off screen.
+- It holds still off screen.
 
 ## Reduced motion
 
-No drawing: the page fades in at once, on the reduced clock.
+No drawing: the page fades in.
+
+## Layout
+
+It lays out by its own width: the text and the art stack when narrow and sit
+side by side when wider. Its two breakpoints are its own, not v12's size
+classes.
+
+## Accessibility
+
+- The page is `role="main"`, and the label and title are one `h1`.
+- The arrow and the art are hidden from assistive technology.
+- `FullPageErrorArt` is the illustration alone, to set beside EmptyState's art.
 
 ## Props
 

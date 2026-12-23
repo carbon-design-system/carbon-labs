@@ -32,6 +32,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import {
+  useMotionPreference,
   usePrefersReducedMotion,
   type Selection,
 } from '@carbon-labs/v12-motion';
@@ -488,7 +489,7 @@ export function TreeView({
   // KitDefaults: the provider's density through the row scale when no `size` is given.
   const { size = 'md' } = useKitProps({ size: sizeProp }, ROW_KIT);
   const rootRef = useRef<HTMLUListElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const labelId = `cds-tree-label-${useId().replace(/:/g, '')}`;
 
   /* ── selection state: v11's — initial, then followed ─────────────────── */
@@ -643,7 +644,7 @@ export function TreeView({
     rootRef,
     itemSelector: ROW,
     motion: m,
-    reduced,
+    level,
     // The tree places its marker itself (`sync`): it can have none.
     getRest: () => null,
     layoutKey,
@@ -656,7 +657,7 @@ export function TreeView({
   });
   const resnap = useIconPixelSnap(rootRef, '.sel__face svg', layoutKey);
 
-  const reducedRef = useLatest(reduced);
+  const levelRef = useLatest(level);
   const mRef = useLatest(m);
   /**
    * The selection kit's jump (selection-kit/jump.ts): between levels the
@@ -668,7 +669,7 @@ export function TreeView({
     root: () => rootRef.current,
     sel: () => selRef.current,
     motion: () => mRef.current,
-    reduced: () => reducedRef.current,
+    reduced: () => levelRef.current !== 'full',
   });
   useItemRollover(rootRef, {
     selector: `${rolloverItems(ROW, style)}:not([data-disabled])`,
@@ -676,7 +677,7 @@ export function TreeView({
     press: m.pressColor,
     preview: style.preview,
     timeScale,
-    reduced: reducedRef,
+    level: levelRef,
   });
 
   /** Every row, in document order. */

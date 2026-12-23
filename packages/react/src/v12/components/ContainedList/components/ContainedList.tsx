@@ -22,7 +22,7 @@ import {
   type ReactNode,
 } from 'react';
 import { attachRollover } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import { ExpandableSearch, Search } from '@carbon-labs/react-search';
 import {
   useContainerCorners,
@@ -31,7 +31,7 @@ import {
 import { useFilterPresence } from './useFilterPresence';
 import './contained-list.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * ContainedList and ContainedListItem — Carbon v11's, on the kit's look
@@ -124,8 +124,8 @@ export function ContainedList({
   const labelId = `cds-contained-list-${useId().replace(/:/g, '')}-header`;
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const reduced = usePrefersReducedMotion();
-  const rolloverReduced = useReducedGetter();
+  const { level } = useMotionPreference();
+  const rolloverLevel = useLevelGetter();
 
   // v11: with a search as the action, a Search among the children is left
   // out; without one, it sits above the items (sticky under the header).
@@ -151,7 +151,7 @@ export function ContainedList({
 
   const shown = useFilterPresence(rootRef, listRef, keyed, {
     timeScale,
-    reduced,
+    level,
   });
 
   // The items' hover and press: the rollover, delegated from the list.
@@ -161,9 +161,9 @@ export function ContainedList({
     return attachRollover(root, {
       selector: '.cds-contained-list-item__content--clickable',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
 
   return (
     <div

@@ -8,6 +8,7 @@
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
 
 /* Modal — ComposedModal.tsx (the shell), parts.tsx (header, body, footer),
@@ -33,8 +34,11 @@
 
    The fields on it (`--cds-modal-field`, styles/_field-fill.scss): the standard surface's field on
    white. On g100 the raised fill sits where Carbon's field tokens are (`$field-02` is the
-   hairline's own colour), so the field
-   steps 4.2% off the fill toward the text. */
+   hairline's own color), so the field
+   steps 4.2% off the fill toward the text.
+
+   The fields' edge (`--cds-modal-field-edge`, read as `--cds-field-edge` inside): the page's,
+   named on every theme scope so a zone recomputes its own; on v12 dark, a step on the ladder (below). */
 $_field-step: color-mix(
   in oklab,
   var(--cds-modal-fill),
@@ -51,6 +55,14 @@ $_field-step: color-mix(
   --cds-modal-field: var(--cds-surface-field, #{theme.$field-02});
 }
 
+/* The page's field edges, named on every v12 theme scope, so a modal in a zone takes its zone's: a
+   zone recomputes them from its own. v12 dark's rule below outweighs it. */
+:where(#{ground.$v12-scopes}) {
+  --cds-modal-field-edge: var(--cds-field-edge);
+  --cds-modal-field-edge-hover: var(--cds-field-edge-hover);
+  --cds-modal-field-edge-press: var(--cds-field-edge-press);
+}
+
 [data-carbon-theme='g100'],
 .cds--g100,
 [data-carbon-theme='v12-dark'],
@@ -58,6 +70,18 @@ $_field-step: color-mix(
   --cds-modal-fill: var(--cds-surface-raised, #262626);
   --cds-modal-rule: var(--cds-surface-raised-rule);
   --cds-modal-field: #{$_field-step};
+}
+
+/* v12 dark's fields' edge in a modal: on the raised fill the page's edge sits 1.05:1 off the
+   field and vanishes. The fields' own rule: the step on the gray ladder's half steps nearest to
+   1.40:1 against the modal's field, gray 70–80's middle in the v12 neutral (1.47:1). */
+[data-carbon-theme='v12-dark'],
+.cds--v12-dark {
+  --cds-modal-field-edge: #{ground.family(39.42%)};
+  /* Its hover and press by the same rule from the modal's field: the ladder steps nearest 2.0 and
+     3.0:1 on it, gray 70 (1.79:1) and gray 60 (2.78:1), so each still steps off the one before. */
+  --cds-modal-field-edge-hover: #{ground.family(43.86%)};
+  --cds-modal-field-edge-press: #{ground.family(54.17%)};
 }
 
 $_surface: var(--cds-modal-fill, var(--cds-surface, #{theme.$layer-01}));
@@ -113,7 +137,7 @@ $_rule: var(
   --cds-modal-w: 84%;
   --cds-modal-max-h: 90%;
 
-  /* Placed by the component (client px, whole device px), centred. */
+  /* Placed by the component (client px, whole device px), centered. */
   position: fixed;
   /* Over its cast shadow (motion-core's floating shadow: a 9000 sibling drawn
      just before it), inside the modal's own layer. */
@@ -132,6 +156,25 @@ $_rule: var(
   /* What's inside sits on this fill; a field takes the modal's field (above). */
   --cds-surface: var(--cds-modal-fill);
   --cds-field-fill: var(--cds-modal-field);
+  /* The v12 themes' fields take the modal's edges; the v11 themes keep the page's. */
+  @include ground.v12 {
+    --cds-field-edge: var(--cds-modal-field-edge);
+    --cds-field-edge-hover: var(--cds-modal-field-edge-hover);
+    --cds-field-edge-press: var(--cds-modal-field-edge-press);
+  }
+  /* What's in it steps off its fill (styles/_ground.scss). A divider in it is the line step off the
+     fill: on the dark themes' raised fill the page's divider sits 1.1:1 off it. */
+  @include ground.ground(var(--cds-modal-fill), $paint: false);
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
+  /* Its fields are the inset quiet step off its fill, their edges the surface's ladder steps
+     (styles/_surface.scss, `fields-on-ground`), after the modal's own field and edges above. */
+  @include surface.fields-on-ground;
+
+  /* v11's share of the view, down to a whole px: centered on the pixel grid, both edges stay on it. */
+  @supports (inline-size: round(down, 10px, 1px)) {
+    inline-size: round(down, var(--cds-modal-w), 1px);
+    max-block-size: round(down, var(--cds-modal-max-h), 1px);
+  }
 
   &[data-leaving] {
     pointer-events: none;
@@ -207,6 +250,10 @@ $_rule: var(
   // @carbon-explore floating-hairline — A floating surface (a menu, a popover, a modal, a panel) stands on its fill and a 1px hairline, with no cast shadow unless one is asked for. TBD
   box-shadow: inset 0 0 0 1px $_rule;
   inset: 0;
+
+  /* In the v12 themes the line step off the fill it bounds: the ground the container publishes (the
+     raised fill on dark), 1.27:1 whatever the page behind it. The fixed rule is the fallback. */
+  @include ground.line-shadow(inset 0 0 0 1px, $_rule);
 }
 
 .cds-modal__content {
@@ -379,7 +426,7 @@ $_rule: var(
 }
 
 /* The status mark where the button's icon goes: 16px from its end, in the
-   button's colour (the check and the slash knocked out of it), the spinner's
+   button's color (the check and the slash knocked out of it), the spinner's
    base faint, as the busy Button's. */
 .cds-modal__btn-icon {
   --cds-spinner-base: color-mix(in srgb, currentColor 30%, transparent);
@@ -402,7 +449,7 @@ $_rule: var(
 .cds-modal-swap {
   position: relative;
 
-  /* While it swaps: a window on y, so content travelling in and out is cut
+  /* While it swaps: a window on y, so content traveling in and out is cut
      at its edge. At rest nothing is clipped. */
   &[data-swapping] {
     overflow-y: clip;

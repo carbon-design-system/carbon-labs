@@ -23,7 +23,7 @@ import {
   type ScrollerOptions,
   type ScrollerTrackInfo,
 } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import { useLatest } from '@carbon-labs/react-selection-kit';
 import { isPageScrollLocked, subscribePageScrollLock } from './pageScrollLock';
 import { attachScrollSoftEdge } from './softEdge';
@@ -158,9 +158,16 @@ function useScrollerEngine(
   /** Re-attach when this changes (the rails mounted). */
   attachKey: string
 ) {
-  const systemReduced = usePrefersReducedMotion();
-  const reduced = props.reduced ?? systemReduced;
-  const latest = useLatest({ ...props, reduced });
+  const { level: pageLevel } = useMotionPreference();
+  const level =
+    props.reduced === undefined
+      ? pageLevel
+      : props.reduced
+        ? pageLevel === 'none'
+          ? 'none'
+          : 'reduced'
+        : 'full';
+  const latest = useLatest({ ...props, level });
   const engine = useRef<ScrollerEngine | null>(null);
   /** Attached in this commit: it has the dials already, so the first configure is skipped (one measure, not two). */
   const fresh = useRef(false);
@@ -178,7 +185,7 @@ function useScrollerEngine(
       timeScale: p.timeScale,
       disabled: p.disabled,
       focusable: p.focusable,
-      reduced: () => latest.current.reduced,
+      level: () => latest.current.level,
       onTrackScroll: (info) => latest.current.onTrackScroll?.(info),
     };
   };
@@ -235,7 +242,7 @@ function useScrollerEngine(
     timeScale,
     disabled,
     focusable,
-    reduced,
+    level,
   ]);
   // Whatever ran this commit, the next configure is a real change.
   useLayoutEffect(() => {

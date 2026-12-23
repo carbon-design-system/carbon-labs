@@ -26,7 +26,7 @@ import {
   LOADING_MOTION,
   motionTokens,
   toEasing,
-  reducedClock,
+  levelClock,
   cubicBezier,
 } from '@carbon-labs/v12-motion';
 
@@ -35,7 +35,7 @@ import { AISkeletonText } from './Skeleton';
 import { SkeletonReveal } from './SkeletonReveal';
 import { useSkeletonWaveContext } from './SkeletonWave';
 import './skeleton.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * AITextReveal — generated text, streamed in or revealed once complete
@@ -174,13 +174,13 @@ function Chunk({
   still?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
   useLayoutEffect(() => {
     if (still) return;
     ref.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: Math.max(
         DURATION_FLOOR_MS,
-        LOADING_MOTION.contentMs * timeScale * reducedClock(reduced)
+        LOADING_MOTION.contentMs * timeScale * levelClock(level)
       ),
       easing: LOADING_MOTION.easing,
       fill: 'backwards',
@@ -289,8 +289,9 @@ function Streamed({
   className?: string;
   rise?: boolean;
 }) {
-  const { timeScale, reduced } = useFeedbackMotion();
-  const rolloverReduced = useReducedGetter(reduced);
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
+  const rolloverLevel = useLevelGetter(level);
   const { busy } = useSkeletonWaveContext();
   const id = useId();
   // Mounted at rest with its text done: that text is there, still.
@@ -309,7 +310,7 @@ function Streamed({
   const rootRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const skRef = useRef<HTMLDivElement>(null);
-  const k = timeScale * reducedClock(reduced);
+  const k = timeScale * levelClock(level);
   const fadeMs = (base: number) => Math.max(DURATION_FLOOR_MS, base * k);
 
   // A new generation (fewer chunks than shown): the old text returns into the skeleton.
@@ -517,9 +518,9 @@ function Streamed({
     return attachRollover(el, {
       selector: '.fb-ai-text__more',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
 
   // The page's busy state, until the text is complete.
   const self = useRef({});
@@ -642,8 +643,9 @@ function Completed({
   overflow: AITextOverflow;
   className?: string;
 }) {
-  const { timeScale, reduced } = useFeedbackMotion();
-  const rolloverReduced = useReducedGetter(reduced);
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
+  const rolloverLevel = useLevelGetter(level);
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLParagraphElement>(null);
@@ -698,9 +700,9 @@ function Completed({
     return attachRollover(el, {
       selector: '.fb-ai-text__more',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
   const clamped = overflow === 'clamp' && revealed && !open;
   return (
     <div

@@ -384,6 +384,35 @@ describe('the area chart', () => {
     expect(pips()[0].hasAttribute('data-projected')).toBe(true);
   });
 
+  it('keeps the pips still: they jump between readings and never animate', () => {
+    const animated: Element[] = [];
+    const proto = Element.prototype as { animate?: unknown };
+    const had = Object.prototype.hasOwnProperty.call(proto, 'animate');
+    const original = proto.animate;
+    proto.animate = function (this: Element) {
+      animated.push(this);
+      return { cancel() {}, finished: Promise.resolve(), onfinish: null };
+    };
+    try {
+      mount(propsOf(), 'full');
+      const options = screen.getAllByRole('option');
+      act(() => options[0].focus());
+      fireEvent.keyDown(options[0], { key: 'End' });
+      expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(
+        2
+      );
+      expect(
+        animated.filter((el) => el.classList.contains('cds-chart-hover__pip'))
+      ).toHaveLength(0);
+    } finally {
+      if (had) {
+        proto.animate = original;
+      } else {
+        delete proto.animate;
+      }
+    }
+  });
+
   it('dims no series on the pointer’s hover', () => {
     mount(propsOf(), 'none');
     const chart = chartOf() as unknown as {

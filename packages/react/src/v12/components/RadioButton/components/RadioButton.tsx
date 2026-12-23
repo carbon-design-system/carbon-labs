@@ -25,7 +25,7 @@ import { FieldMessage } from '@carbon-labs/react-text-input';
 import './radio-button.scss';
 import { useFormFieldState } from '@carbon-labs/react-util';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * RadioButton and RadioButtonGroup — Carbon v11's, on the selection family's
@@ -102,7 +102,7 @@ function useMarkRollover(
   off: boolean,
   timeScale: number | undefined
 ) {
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = ref.current;
     if (!node || off) return;
@@ -111,9 +111,9 @@ function useMarkRollover(
       // Its own steps (radio-button.scss), as the Checkbox's.
       colors: 'tokens',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [ref, off, timeScale, rolloverReduced]);
+  }, [ref, off, timeScale, rolloverLevel]);
 }
 
 export interface RadioButtonProps extends Omit<

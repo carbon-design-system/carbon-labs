@@ -129,11 +129,12 @@ const NO_FORMAT: ChartFormat = {};
 /** The rule's label sits this far after the rule, px. */
 const RULE_LABEL_GAP = 6;
 /**
- * How the hover's pips move: they pop in and out as a run opens and closes,
- * and slide between readings with the tooltip's glide. `pop` leaves the slide
- * out (they jump between readings); `still` leaves every pip motion out.
+ * How the hover's pips move: not at all, as the bar chart's don't. They appear
+ * and go with the hairline and jump between readings; the tooltip glides
+ * alone. `pop` would pop them in and out; `slide` would slide them between
+ * readings too.
  */
-const PIP_MOTION: ChartPipMotion = 'slide';
+const PIP_MOTION: ChartPipMotion = 'still';
 /** A value label sits this far above its gridline, px. */
 const VALUE_LABEL_GAP = 2;
 /** A region's label ends this far before the rule's label, px. */

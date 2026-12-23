@@ -5,14 +5,15 @@ import * as FeedbackStories from './Feedback.stories.tsx';
 
 # Feedback
 
-The kit's shared feedback parts, which other v12 components build on:
+The kit's shared loading and status parts, which other v12 components build on.
+
+## Parts
 
 - `Spinner`: the loader, in six sizes, neutral or hero.
-- `StatusMark`: a status's icon, with the hand-off from pending to a result.
+- `StatusMark`: a status's icon, handing off from pending to a result.
 - `CountPill`: a count whose changing digits roll.
-- `SkeletonText`, `SkeletonPlaceholder` and `SkeletonOf`: loading states,
-  pulsing on the skeleton wave; `SkeletonOf` draws a component as its own
-  skeleton.
+- `SkeletonText`, `SkeletonPlaceholder` and `SkeletonOf`: pulsing loading
+  states. `SkeletonOf` draws a component as its own skeleton.
 
 <Canvas of={FeedbackStories.SpinnerDefault} />
 
@@ -22,10 +23,10 @@ The kit's shared feedback parts, which other v12 components build on:
 
 ## Reduced motion
 
-Nothing turns: three still dots stand in for the spinner. A status is there at
-once, its glyph drawn, with no hand-off. A count's new figure fades in place on
-the reduced clock, with no roll. Skeletons do not pulse; their blocks rest at
-their peak.
+- The spinner becomes three still dots.
+- A status appears at once, with no hand-off.
+- A count's new figure fades in place, with no roll.
+- Skeletons don't pulse; they rest at full strength.
 
 ## Props
 

@@ -12,14 +12,16 @@ import * as Package from '../../index';
 import { MotionIconProvider } from '../../context/MotionIconProvider';
 
 // Every exported icon component (PascalCase function exports that aren't
-// providers). Hooks are camelCase and skipped by the regex.
+// providers or contexts). Hooks are camelCase and skipped by the regex.
 const icons = Object.entries(Package).filter(
   // A function, or a forwardRef object where React has no ref prop (React 18).
   ([name, value]) =>
     /^[A-Z]/.test(name) &&
     (typeof value === 'function' ||
       (typeof value === 'object' && value !== null)) &&
-    name !== 'MotionIconProvider'
+    name !== 'MotionIconProvider' &&
+    // A context (IconStillInPlace) isn't an icon.
+    !(typeof value === 'object' && value !== null && 'Provider' in value)
 ) as [string, React.ComponentType<Record<string, unknown>>][];
 
 // Two copies of an icon on one page must each reference their OWN masks and

@@ -11,6 +11,7 @@ import {
   distanceTokens,
   motionTokens,
   easingCss,
+  type MotionLevel,
 } from '@carbon-labs/v12-motion';
 import { disclosureTiming } from '@carbon-labs/react-disclosure';
 import { tokenMs } from '@carbon-labs/react-disclosure';
@@ -91,9 +92,18 @@ export function useSearchExpand(
   {
     expandable,
     expanded,
+    level: given,
     reduced,
-  }: { expandable: boolean; expanded: boolean; reduced: boolean }
+  }: {
+    expandable: boolean;
+    expanded: boolean;
+    /** The motion level; wins over `reduced`. */
+    level?: MotionLevel;
+    /** Superseded by `level`. */
+    reduced?: boolean;
+  }
 ): SearchExpand {
+  const level: MotionLevel = given ?? (reduced ? 'reduced' : 'full');
   // The state it last came to rest in; a change of `expanded` is moving in
   // the same render (as the disclosure's bodies), so the shut look never
   // flashes before the move starts.
@@ -177,7 +187,11 @@ export function useSearchExpand(
     }
     const to = root.getBoundingClientRect().width;
     const travel = to - from;
-    if (reduced || root.closest('[data-still]') || Math.abs(travel) < 0.5) {
+    if (
+      level !== 'full' ||
+      root.closest('[data-still]') ||
+      Math.abs(travel) < 0.5
+    ) {
       return settle();
     }
 
@@ -215,7 +229,7 @@ export function useSearchExpand(
         ms: clock,
         easing,
         reason: expanded ? 'search-expand' : 'search-collapse',
-        reduced: false,
+        level: 'full',
       }
     );
 
@@ -260,7 +274,7 @@ export function useSearchExpand(
       timer: window.setTimeout(settle, total * 2 + 250),
     };
     Promise.all([animation.finished, arrive?.finished]).then(settle, () => {});
-  }, [rootRef, expanded, expandable, reduced]);
+  }, [rootRef, expanded, expandable, level]);
 
   // Unmounting mid-move: let it go.
   useLayoutEffect(

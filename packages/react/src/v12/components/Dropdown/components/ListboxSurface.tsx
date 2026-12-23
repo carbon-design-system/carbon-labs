@@ -27,7 +27,7 @@ import {
   snapAnimations,
   snapProfileFor,
   useSnapSurface,
-  usePrefersReducedMotion,
+  useMotionPreference,
   easingCss,
   cubicBezier,
 } from '@carbon-labs/v12-motion';
@@ -417,7 +417,8 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const latest = useLatest(p);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const timeScale = p.timeScale ?? 1;
 
   const m: SelectionMotion = {
@@ -454,7 +455,7 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
   const elevation = useSurfaceShadow(p.shadow);
   const surface = useSnapSurface(surfaceRef, {
     profile: () => snapProfileFor('menu'),
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
   });
@@ -532,7 +533,7 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
     rootRef: listRef,
     itemSelector: '.sel__item',
     motion: m,
-    reduced,
+    level,
     getRest: () => null,
     layoutKey: `${renderedSig}/${size}`,
   });
@@ -795,7 +796,7 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
       el,
       sc,
       [{ blockSize: `${f.h}px` }, { blockSize: `${h1}px` }],
-      { ms: t.ms, easing, reason: 'listbox-filter', reduced }
+      { ms: t.ms, easing, reason: 'listbox-filter', level }
     );
     void transaction.finished.then(() => {
       sc.style.overflowY = '';

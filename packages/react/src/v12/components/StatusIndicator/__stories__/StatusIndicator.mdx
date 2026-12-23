@@ -5,25 +5,29 @@ import * as StatusIndicatorStories from './StatusIndicator.stories.tsx';
 
 # StatusIndicator
 
-A status as a mark and a label. Its props are Carbon's IconIndicator's (`kind`,
-`label`, `size`), plus `labels`, `labelSwap` and `variant`.
+A status shown as a mark and a label. When the status changes, the mark hands
+off and the label swaps.
+
+<Canvas of={StatusIndicatorStories.Kinds} />
 
 <Canvas of={StatusIndicatorStories.Changing} />
 
 ## Motion
 
-- **Mark:** a new kind cuts to the new mark; to and from pending, the status
-  hand-off (the spinner shrinks, the result's disc grows and its glyph draws).
-- **Label:** out, then in, 8px on y; `labelSwap="in-place"` swaps it with no
-  travel.
-- **Width:** the label's width moves to the new one's with the in. Given
-  `labels` (every label it can show), it keeps the widest one's width, so
-  nothing shifts.
-- **Pending:** the kit's spinner, held still while off screen.
+- **Mark:** a new kind cuts to the new mark. To and from pending, the spinner
+  and the result's mark hand off.
+- **Label:** it swaps out, then in. Given `labels`, the width holds the widest,
+  so nothing shifts.
 
 ## Reduced motion
 
-The new mark and label are there at once, and the width changes with them.
+The mark, label and width change at once.
+
+## Accessibility
+
+- Each kind has a mark of its own shape, so color is never the only signal.
+- The mark is hidden from assistive technology, and the label names the status.
+- There is no live region. Wrap it in one when a change should be announced.
 
 ## Props
 

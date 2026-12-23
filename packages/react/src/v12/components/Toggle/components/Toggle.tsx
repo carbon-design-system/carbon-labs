@@ -15,7 +15,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { SelectionMoveInfo } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion, watchTonal } from '@carbon-labs/v12-motion';
+import { useMotionPreference, watchTonal } from '@carbon-labs/v12-motion';
 import {
   SELECTION_KIT_MOTION,
   stretchForLength,
@@ -170,7 +170,7 @@ export function Toggle({
     stretch: stretchForLength(size === 'sm' ? 32 : 48),
     ...motion,
   };
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const trackRef = useRef<HTMLButtonElement>(null);
   const stopRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const onRef = useLatest(on);
@@ -180,7 +180,7 @@ export function Toggle({
     rootRef: trackRef,
     itemSelector: '.cds-toggle__stop',
     motion: m,
-    reduced,
+    level,
     onMove,
     getRest: () => stopRefs.current[onRef.current ? 1 : 0] ?? null,
     layoutKey: size,

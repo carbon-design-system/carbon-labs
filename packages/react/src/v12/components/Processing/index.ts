@@ -8,16 +8,22 @@
 /** Processing — the working mark: three dots pulsing on the loading clock, shifting into a triangle or a square as the work changes. */
 export { Processing } from './components/Processing';
 export type {
+  ProcessingConvergeOptions,
+  ProcessingExit,
   ProcessingHandle,
   ProcessingMode,
   ProcessingProps,
+  ProcessingShape,
   ProcessingSize,
   ProcessingVariant,
 } from './components/Processing';
 export {
   PROCESSING_MOTION,
+  PROCESSING_GEOMETRY,
   canAnimate as canAnimateProcessing,
   createProcessingEngine,
+  processingInkInset,
+  processingOffset,
   processingSetPeriods,
   processingTravelToken,
 } from './components/processingEngine';

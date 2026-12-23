@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.16.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.15.0...%40carbon-labs%2Freact-icon-motion%400.16.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
+# [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.14.0...%40carbon-labs%2Freact-icon-motion%400.15.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
+# [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.13.0...%40carbon-labs%2Freact-icon-motion%400.14.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-icon-motion
+
+
+
+
+
 # [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-icon-motion%400.12.0...%40carbon-labs%2Freact-icon-motion%400.13.0) (2026-12-17)
 
 ### Features

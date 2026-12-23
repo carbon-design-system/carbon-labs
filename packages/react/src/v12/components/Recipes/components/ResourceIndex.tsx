@@ -275,7 +275,7 @@ function useRowMove(
         a = animateLayout(root, row, frames, {
           ...own,
           reason: 'recipe-toolbar',
-          reduced: false,
+          level: 'full',
         }).animation;
       }
       move = a;

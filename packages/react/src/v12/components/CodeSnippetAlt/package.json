@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-code-snippet-alt",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "publishConfig": {
     "access": "public",
@@ -51,10 +51,12 @@
   "peerDependencies": {
     "@carbon/icons-react": "^11.0.0",
     "@carbon/react": "^1.95.0",
+    "@carbon/styles": "^1.94.0",
     "react": "^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0",
     "react-dom": "^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@carbon/styles": "^1.117.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.2",

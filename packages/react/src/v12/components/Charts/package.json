@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-charts",
-  "version": "0.14.0",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - Charts for React (v12): the chart family's shared base",
@@ -11,6 +11,12 @@
       "plot.ts"
     ],
     "size": {
+      "entries": {
+        "plot": {
+          "entry": "plot.ts",
+          "limitKb": 18
+        }
+      },
       "runtime": {
         "entry": "components/plot/runtime.ts",
         "limitKb": 160

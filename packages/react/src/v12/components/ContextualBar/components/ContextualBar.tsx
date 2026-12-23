@@ -36,7 +36,7 @@ import {
   lightnessColors,
   lightnessStep,
   playContentSwap,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
 } from '@carbon-labs/v12-motion';
 import type { SurfaceShadowOption } from '@carbon-labs/v12-motion';
@@ -822,7 +822,8 @@ function ContextualBarRoot({
 
   const dock = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   // Where along its edge it grows from (box px), read for its clock.
   const originX = useRef<number | undefined>(undefined);
   // Whether it grows up from its bottom edge (its content then comes up from below).
@@ -833,7 +834,7 @@ function ContextualBarRoot({
   const elevation = useSurfaceShadow(shadow);
   const surface = useSnapSurface(bar, {
     profile: () => barProfile(bar.current, originX.current, originBand),
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
     show: (el) => (el.style.visibility = ''),
@@ -1010,7 +1011,7 @@ function ContextualBarRoot({
       root,
       el,
       [{ marginBlockEnd: `${from}px` }, { marginBlockEnd: `${end}px` }],
-      { ms: clock.ms, easing: clock.easing, reason: 'contextual-bar', reduced }
+      { ms: clock.ms, easing: clock.easing, reason: 'contextual-bar', level }
     );
     space.current = animation;
     return animation.finished.then(
@@ -1046,7 +1047,7 @@ function ContextualBarRoot({
           ms: clock.ms,
           easing: clock.easing,
           reason: 'contextual-bar',
-          reduced,
+          level,
         }
       ).animation;
     });
@@ -1054,7 +1055,7 @@ function ContextualBarRoot({
     return () => ro.disconnect();
     // clockOf reads refs, read when it runs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inline, open, reduced]);
+  }, [inline, open, level]);
 
   /**
    * The soft edge: carried over content (stuck, or pushed on by its container's end), its
@@ -1496,7 +1497,8 @@ function ContextualBarSwap({
   const box = useRef<HTMLSpanElement>(null);
   const lastW = useRef<number | null>(null);
   const shown = useRef(current.id);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const timeScale = useContext(BarTimeScale);
 
   useLayoutEffect(() => {
@@ -1517,7 +1519,7 @@ function ContextualBarSwap({
       in: inEl,
       axis,
       direction,
-      reduced,
+      level,
       timeScale,
     });
     // While it swaps, the box is a window: the arriving content, laid out at its own width

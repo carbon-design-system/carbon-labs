@@ -33,6 +33,10 @@
  * toggling, `aria-disabled`).
  */
 import {
+  weightUnits,
+  type Weight,
+} from '@carbon-labs/motion-icons-core/engine/weight';
+import {
   LitElement,
   css,
   html,
@@ -89,7 +93,15 @@ export const pressConverter = {
     v === undefined ? null : v ? '' : 'none',
 };
 
-export const SIZES = [16, 20, 24, 32] as const;
+/** `weight`: `icon`, `pictogram`, or units on the 32 grid (anything else is the icon weight). */
+export const weightConverter = {
+  fromAttribute: (v: string | null): Weight | undefined =>
+    v === null ? undefined : v === 'icon' || v === 'pictogram' ? v : Number(v),
+  toAttribute: (v: Weight | undefined) => (v === undefined ? null : String(v)),
+};
+
+/** Carbon's icon sizes, then its pictogram sizes (for art, with `weight="pictogram"`). */
+export const SIZES = [16, 20, 24, 32, 48, 64, 80] as const;
 
 /** The properties that name the host (its accessible name picks its role). */
 export const NAMING = ['label', 'labelledBy', 'hostTitle'] as const;
@@ -159,6 +171,7 @@ export abstract class MotionIconElement extends LitElement {
   static styles: CSSResultGroup = iconStyles;
   static properties = {
     size: { type: Number, reflect: true },
+    weight: { converter: weightConverter },
     animated: { converter: animatedConverter },
     label: { attribute: 'aria-label' },
     labelledBy: { attribute: 'aria-labelledby' },
@@ -168,8 +181,15 @@ export abstract class MotionIconElement extends LitElement {
 
   // Reactive fields are `declare`d (defaults in the constructor), so a build with `useDefineForClassFields: true`
   // doesn't shadow Lit's accessors with own properties.
-  /** 16, 20, 24 or 32 (Carbon's sizes). Unset: 32, or 16 in a Carbon button's icon slot (see `drawSize`). */
+  /** 16, 20, 24 or 32 (Carbon's icon sizes), or 48, 64 or 80 (its pictogram sizes, for art). Unset: 32, or 16 in a Carbon button's icon slot (see `drawSize`). */
   declare size?: number;
+  /**
+   * The line weight: `icon` (Carbon's icons, 2 on the 32 grid), `pictogram`
+   * (Carbon's pictograms, 0.72: for an icon shown as art), or units on the 32
+   * grid. Unset: `icon`. Every line gives up the same weight about its
+   * centerline; the motion is the same.
+   */
+  declare weight?: Weight;
   /** Unset: animated unless the user prefers reduced motion. */
   declare animated?: boolean;
   /** The host's `aria-label` (read here only to pick the role). */
@@ -217,6 +237,11 @@ export abstract class MotionIconElement extends LitElement {
     return (
       sizeOf(this.size) ?? (this.getAttribute('slot') === 'icon' ? 16 : 32)
     );
+  }
+
+  /** The line weight the icon draws at, in units on the 32 grid. */
+  get drawWeight(): number {
+    return weightUnits(this.weight);
   }
 
   /**
@@ -446,6 +471,11 @@ export abstract class MotionIconElement extends LitElement {
     ) {
       this.semantic = true;
       this.updateSemantics();
+    }
+    // A new line weight is a new drawing: the controller is built again, at rest.
+    if (this.controller && changed.has('weight') && this.hasPainted) {
+      this.controller.destroy();
+      this.build();
     }
     // A size the controller doesn't draw at yet (from unset too: unset draws at 32); the first update's is already its.
     if (

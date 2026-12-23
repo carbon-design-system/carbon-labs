@@ -291,7 +291,7 @@
       "id": "loader-neutral",
       "axis": "color",
       "status": "explore",
-      "what": "Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand colour only when asked, so waiting never competes with the action.",
+      "what": "Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand color only when asked, so waiting never competes with the action.",
       "replaces": "The blue arc or fill (`$interactive`, `$button-primary`)",
       "appliesTo": [
         {
@@ -1122,8 +1122,8 @@
       "id": "code-snippet-syntax-keyword",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's keyword colour is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-blue` stands in",
+      "what": "A code snippet's keyword color is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
+      "replaces": "No syntax color; `$tag-color-blue` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1135,8 +1135,8 @@
       "id": "code-snippet-syntax-variable",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's variable colour is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-blue` stands in",
+      "what": "A code snippet's variable color is a syntax token, which Carbon does not ship; it resolves to the blue tag text for now.",
+      "replaces": "No syntax color; `$tag-color-blue` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1148,8 +1148,8 @@
       "id": "code-snippet-syntax-function",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's function colour is a syntax token, which Carbon does not ship; it resolves to the green tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-green` stands in",
+      "what": "A code snippet's function color is a syntax token, which Carbon does not ship; it resolves to the green tag text for now.",
+      "replaces": "No syntax color; `$tag-color-green` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1161,8 +1161,8 @@
       "id": "code-snippet-syntax-string",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's string colour is a syntax token, which Carbon does not ship; it resolves to orange 70 / 20, falling back to the red tag text.",
-      "replaces": "No syntax colour; `$tag-color-red` stands in",
+      "what": "A code snippet's string color is a syntax token, which Carbon does not ship; it resolves to orange 70 / 20, falling back to the red tag text.",
+      "replaces": "No syntax color; `$tag-color-red` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
@@ -1174,12 +1174,25 @@
       "id": "code-snippet-syntax-number",
       "axis": "color",
       "status": "proposal",
-      "what": "A code snippet's number colour is a syntax token, which Carbon does not ship; it resolves to the purple tag text for now.",
-      "replaces": "No syntax colour; `$tag-color-purple` stands in",
+      "what": "A code snippet's number color is a syntax token, which Carbon does not ship; it resolves to the purple tag text for now.",
+      "replaces": "No syntax color; `$tag-color-purple` stands in",
       "appliesTo": [
         {
           "in": "CodeSnippetAlt",
           "uses": ["'code-snippet-syntax-number'"]
+        }
+      ]
+    },
+    {
+      "id": "code-snippet-textbox-name",
+      "axis": "api",
+      "status": "proposal",
+      "what": "The single and multi snippet's code textbox is named by `aria-label`, else \"code-snippet\"; the \"Copy to clipboard\" default names only the inline snippet, which is its copy button.",
+      "replaces": "`aria-label` defaulting to \"Copy to clipboard\", which also names the code textbox",
+      "appliesTo": [
+        {
+          "in": "CodeSnippet",
+          "uses": ["'aria-label': ariaLabel || 'code-snippet'"]
         }
       ]
     },

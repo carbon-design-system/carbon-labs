@@ -18,7 +18,7 @@ import {
 } from 'react';
 import { motionTokens } from '@carbon-labs/v12-motion';
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
-import { useTooltipReduced } from '@carbon-labs/react-tooltip';
+import { useTooltipLevel } from '@carbon-labs/react-tooltip';
 import { RollText } from '@carbon-labs/react-roll-text';
 
 /* ============================================================================
@@ -88,7 +88,7 @@ export function useCopyFeedback(
   { feedback, description, feedbackTimeout }: CopyFeedbackOptions
 ): CopyFeedback {
   const { timeScale } = useContext(TooltipMotionContext);
-  const reduced = useTooltipReduced();
+  const reduced = useTooltipLevel() !== 'full';
   const [copied, setCopied] = useState(false);
   const [copies, setCopies] = useState(0);
   const [announcement, setAnnouncement] = useState('');

@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.29.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.28.0...%40carbon-labs%2Freact-step-flow%400.29.0) (2026-12-18)
+
+### Features
+
+* **v12-motion:** take the motion level in place of the boolean reduced ([#1593](https://github.com/carbon-design-system/carbon-labs/issues/1593)) ([7f1a349](https://github.com/carbon-design-system/carbon-labs/commit/7f1a34933d663f0733322783ae227b32106b3124))
+
+
+# [0.28.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.27.0...%40carbon-labs%2Freact-step-flow%400.28.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-step-flow
+
+
+
+
+
+# [0.27.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.26.0...%40carbon-labs%2Freact-step-flow%400.27.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the overlays, the feedback and status components and the motion icons ([#1590](https://github.com/carbon-design-system/carbon-labs/issues/1590)) ([10e9d39](https://github.com/carbon-design-system/carbon-labs/commit/10e9d39dd1795d2b8a88d0f4e3606ab2cd422168))
+
+
 # [0.26.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-step-flow%400.25.0...%40carbon-labs%2Freact-step-flow%400.26.0) (2026-12-17)
 
 **Note:** Version bump only for package @carbon-labs/react-step-flow

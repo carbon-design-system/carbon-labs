@@ -2804,12 +2804,16 @@
         "MotionLevel",
         "STAGGER",
         "bezierEase",
+        "clamp01",
         "cubicBezier",
         "distanceTokens",
+        "durationStepForDistance",
         "motionTokens",
         "reducedClock",
         "staggerSteps",
-        "toEasing"
+        "toEasing",
+        "useLatest",
+        "usePrefersReducedMotion"
       ],
       "components": [
         {
@@ -3997,6 +4001,12 @@
                   "const": 16
                 },
                 {
+                  "const": 20
+                },
+                {
+                  "const": 24
+                },
+                {
                   "const": 32
                 }
               ],
@@ -4904,7 +4914,7 @@
             },
             "aria-label": {
               "type": "string",
-              "description": "The snippet's (or the inline button's) accessible name (v11). Default \"Copy to clipboard\"."
+              "description": "The snippet's (or the inline button's) accessible name (v11). Default \"code-snippet\"; inline, \"Copy to clipboard\"."
             },
             "aria-labelledby": {
               "type": "string",
@@ -5113,7 +5123,7 @@
                   "$ref": "#/$defs/event"
                 }
               ],
-              "description": "Turns the code into coloured tokens. The built-in lexer covers the"
+              "description": "Turns the code into colored tokens. The built-in lexer covers the"
             },
             "id": {
               "type": "string"
@@ -9428,6 +9438,87 @@
           "sameAs": "SkeletonBar"
         },
         {
+          "name": "SkeletonWave",
+          "required": [],
+          "props": {
+            "angleDeg": {
+              "type": "number",
+              "description": "The sweep's direction, degrees (0 = left → right). Default 45."
+            },
+            "announce": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ],
+              "description": "Said once, politely, when the page has finished loading (every part"
+            },
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "as": {
+              "unchecked": "ElementType | undefined",
+              "description": "The root's element. Default `div`."
+            },
+            "children": {
+              "$ref": "#/$defs/node"
+            },
+            "contrast": {
+              "unchecked": "false | SkeletonContrast | undefined",
+              "description": "Each block's L* difference from its backdrop at the peak and trough. Default `SKELETON_CONTRAST` (6 / 3); false keeps the CSS's fixed opacities."
+            },
+            "groupMs": {
+              "type": "number",
+              "description": "The reveal window, ms. Default `fast-02` (120)."
+            },
+            "id": {
+              "type": "string"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "periodMs": {
+              "type": "number",
+              "description": "One pulse, peak → trough → peak, ms. Default 1000."
+            },
+            "sweepPxPerMs": {
+              "type": "number",
+              "description": "The sweep's speed across the layout, px per ms. Default 2."
+            },
+            "waveKey": {
+              "type": "number",
+              "description": "A new page load: re-arms the announcement. (It doesn't re-attach the"
+            }
+          }
+        },
+        {
           "name": "Spinner",
           "required": [],
           "props": {
@@ -9487,13 +9578,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 },
                 {
                   "const": 48
@@ -9513,7 +9604,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the arc in the host's colour. `hero`: the arc in the kit's brand (IBM blue by default; `KitDefaults brand`). Both over the neutral base. No"
+              "description": "`neutral` (default): the arc in the host's color. `hero`: the arc in the kit's brand (IBM blue by default; `KitDefaults brand`). Both over the neutral base. Not"
             }
           }
         },
@@ -9636,13 +9727,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ]
             },
@@ -9651,7 +9742,7 @@
                 "hero",
                 "neutral"
               ],
-              "description": "The pending spinner's `neutral` (default) or `hero` (the kit's brand, IBM blue by default). The status kinds keep their colours."
+              "description": "The pending spinner's `neutral` (default) or `hero` (the kit's brand, IBM blue by default). The status kinds keep their colors."
             }
           }
         },
@@ -9699,7 +9790,7 @@
                 "fill",
                 "hug"
               ],
-              "description": "`hug` (default): inline, faces centred at their content's size, swapping in place. `fill`: a block, each face filling the slot, its content travelling 16px."
+              "description": "`hug` (default): inline, faces centered at their content's size, swapping in place. `fill`: a block, each face filling the slot, its content traveling 16px."
             },
             "inDelay": {
               "type": "number",
@@ -10325,6 +10416,10 @@
             "animateTitle": {
               "type": "boolean",
               "description": "The title scrolls with the body and comes back, small, in the top bar. Default true."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Names it when there's no title."
             },
             "clearAllLabel": {
               "type": "string",
@@ -11474,7 +11569,7 @@
             },
             "onClearFinished": {
               "$ref": "#/$defs/event",
-              "description": "Clears the finished, failed and cancelled jobs."
+              "description": "Clears the finished, failed and canceled jobs."
             },
             "onClickOutside": {
               "$ref": "#/$defs/event",
@@ -11555,13 +11650,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ],
               "description": "The icon's size. Default 20 (a header button's). The count clears the mark at every size; below 20 it covers most of the pulse."
@@ -14357,16 +14452,39 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14453,16 +14571,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "status": {
               "enum": [
@@ -14495,6 +14622,20 @@
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14603,16 +14744,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -14624,6 +14774,20 @@
                 "outline"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14828,16 +14992,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -14849,6 +15022,20 @@
                 "up-right"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -14945,16 +15132,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -14966,6 +15162,20 @@
                 "up-left"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15058,16 +15268,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -15079,6 +15298,20 @@
                 "up"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15175,16 +15408,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -15196,6 +15438,20 @@
                 "right"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15326,16 +15582,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -15347,6 +15612,20 @@
                 "awake"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15439,16 +15718,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -15460,6 +15748,20 @@
                 "on"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15628,16 +15930,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -15649,6 +15960,20 @@
                 "true"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15783,16 +16108,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -15804,6 +16138,20 @@
                 "open"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -15948,16 +16296,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "status": {
               "enum": [
@@ -15987,6 +16344,20 @@
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16259,16 +16630,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -16280,6 +16660,20 @@
                 "projected"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16471,16 +16865,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "value": {
               "enum": [
@@ -16489,6 +16892,20 @@
                 "unchecked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16587,16 +17004,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -16608,6 +17034,20 @@
                 "unchecked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16706,16 +17146,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "status": {
               "enum": [
@@ -16747,6 +17196,20 @@
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16829,16 +17292,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "tone": {
               "anyOf": [
@@ -16862,6 +17334,20 @@
                 }
               ],
               "description": "Color the mark from the theme (Carbon's support tokens). `true`: each"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -16970,16 +17456,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -16991,6 +17486,20 @@
                 "unchecked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -17327,16 +17836,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -17348,6 +17866,20 @@
                 "copy"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -17906,16 +18438,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -17927,6 +18468,20 @@
                 "on"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18335,16 +18890,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -18356,6 +18920,20 @@
                 "unlink"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18468,16 +19046,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -18489,6 +19076,20 @@
                 "list"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18619,16 +19220,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -18640,6 +19250,20 @@
                 "unlocked"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18768,16 +19392,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -18789,6 +19422,20 @@
                 "menu"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -18897,16 +19544,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -18918,6 +19574,20 @@
                 "off"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19172,16 +19842,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -19199,6 +19878,20 @@
                 "default",
                 "ring"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19537,16 +20230,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -19564,6 +20266,20 @@
                 "default",
                 "outline"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19726,16 +20442,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "value": {
               "enum": [
@@ -19745,6 +20470,20 @@
                 "invalid"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -19879,16 +20618,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "toggled": {
               "type": "boolean",
@@ -19906,6 +20654,20 @@
                 "alt",
                 "default"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -20146,16 +20908,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean",
@@ -20167,6 +20938,20 @@
                 "expand"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -20496,16 +21281,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "toggled": {
               "type": "boolean"
@@ -20518,6 +21312,20 @@
                 "none"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -20679,16 +21487,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "value": {
               "enum": [
@@ -20697,6 +21514,20 @@
                 "none"
               ],
               "description": "Controlled state, by name (`'on'`/`'off'`, `'play'`/`'pause'`, …). When"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -20800,16 +21631,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
               ],
-              "description": "The icon's size in px: one of Carbon's icon sizes. Default 32."
+              "description": "The icon's size in px: one of Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`). Default 32."
             },
             "tone": {
               "enum": [
@@ -20819,6 +21659,20 @@
                 "warning"
               ],
               "description": "The pill's color: currentColor (default), or a status color from the"
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -21355,15 +22209,25 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
+                },
+                {
+                  "const": 48
+                },
+                {
+                  "const": 64
+                },
+                {
+                  "const": 80
                 }
-              ]
+              ],
+              "description": "Carbon's icon sizes, or its pictogram sizes (48, 64, 80: for art, with `weight=\"pictogram\"`)."
             },
             "value": {
               "enum": [
@@ -21374,6 +22238,20 @@
                 "quiet",
                 "up"
               ]
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "pictogram"
+                },
+                {
+                  "const": "icon"
+                }
+              ],
+              "description": "The line weight: `icon` (2 on the 32 grid, the default), `pictogram` (0.72, for an icon used as art) or grid units. Every line gives up the same weight about it"
             }
           }
         },
@@ -21995,7 +22873,7 @@
               "$ref": "#/$defs/event"
             },
             "renderIcon": {
-              "unchecked": "ComponentType<{ size?: 16 | 32 | 20 | 24 | undefined; className?: string | undefined; }> | undefined",
+              "unchecked": "ComponentType<{ size?: 16 | 20 | 24 | 32 | undefined; className?: string | undefined; }> | undefined",
               "description": "The icon. Default the motion-icons Close."
             }
           }
@@ -22273,13 +23151,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ],
               "description": "The icon's size. Default 20 (an md header button)."
@@ -23612,6 +24490,13 @@
           "name": "Processing",
           "required": [],
           "props": {
+            "exit": {
+              "enum": [
+                "converge",
+                "shrink"
+              ],
+              "description": "How `out` leaves: `shrink`, each dot in place, or `converge`, every dot to the center, gone as it arrives. Default `shrink`."
+            },
             "label": {
               "type": "string",
               "description": "Status text for assistive technology; a change is announced. Default \"Processing\"."
@@ -23633,23 +24518,40 @@
               "$ref": "#/$defs/event",
               "description": "Called when the state set by `mode` is reached. Not called for a mode"
             },
+            "shape": {
+              "enum": [
+                "circle",
+                "square"
+              ],
+              "description": "What every pulse opens into, in every mode: `circle` (a ring) or `square`. Converge's square is its own. Default `circle`."
+            },
             "size": {
               "anyOf": [
                 {
                   "const": 16
                 },
                 {
+                  "const": 20
+                },
+                {
+                  "const": 24
+                },
+                {
                   "const": 32
                 }
               ],
-              "description": "The mark's size, px: 32 (default, the standard) or 16 (the small fallback)."
+              "description": "The mark's size, px: 32 (default, the standard), 24 (compact) and 20 (small), in open rings, or 16 (the smallest fallback, solid dots)."
             },
             "variant": {
               "enum": [
                 "hero",
                 "neutral"
               ],
-              "description": "`neutral` (default): the dots in the host's colour. `hero`: in the kit's brand (IBM blue by default; `KitDefaults brand`). Not given: `KitDefaults variant`, els"
+              "description": "`neutral` (default): the dots in the host's color. `hero`: in the kit's brand (IBM blue by default; `KitDefaults brand`). Not given: `KitDefaults variant`, else"
+            },
+            "wave": {
+              "type": "boolean",
+              "description": "The wave in place of the pulse, in the line only: each dot travels up and down across its place, one after another, with no rest. Default false."
             }
           }
         }
@@ -23979,13 +24881,13 @@
                   "const": 16
                 },
                 {
-                  "const": 32
-                },
-                {
                   "const": 20
                 },
                 {
                   "const": 24
+                },
+                {
+                  "const": 32
                 }
               ],
               "description": "px: the Spinner's icon sizes, 16 (default), 20, 24 or 32."
@@ -26791,6 +27693,10 @@
             "animateTitle": {
               "type": "boolean",
               "description": "The title scrolls with the body and comes back, small, in the top bar. Default true."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Names it when there's no title."
             },
             "children": {
               "$ref": "#/$defs/node"
@@ -32941,7 +33847,14 @@
         {
           "name": "TooltipMotion",
           "required": [],
-          "props": {}
+          "props": {
+            "children": {
+              "$ref": "#/$defs/node"
+            },
+            "reduced": {
+              "type": "boolean"
+            }
+          }
         }
       ]
     },

@@ -23,7 +23,7 @@ import { iconSizeFor } from '@carbon-labs/react-props';
 import './link.scss';
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
 import { assignRef } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Link — Carbon v11's Link on the kit's look and motion.
@@ -100,9 +100,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   ref
 ) {
   const elRef = useRef<HTMLElement | null>(null);
-  const rolloverReduced = useReducedGetter(
-    useContext(TooltipMotionContext).reduced
-  );
+  const rolloverLevel = useLevelGetter(useContext(TooltipMotionContext).level);
   const setRef = useCallback(
     (el: HTMLElement | null) => {
       elRef.current = el;
@@ -118,7 +116,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     const detach = attachRollover(el, {
       selector: '.cds-link',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -126,7 +124,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       el.style.removeProperty('--cds-motion-rollover-press-color');
       el.style.removeProperty('--cds-motion-rollover-color');
     };
-  }, [disabled, timeScale, inline, visited, rolloverReduced]);
+  }, [disabled, timeScale, inline, visited, rolloverLevel]);
 
   const showIcon = Boolean(Icon) && !inline;
   const classes = [

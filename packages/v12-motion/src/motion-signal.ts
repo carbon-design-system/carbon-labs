@@ -13,6 +13,7 @@ import {
   playPaneContent as corePaneContent,
   type LayoutTransaction,
 } from '@carbon-labs/motion-core';
+import { withLevel } from './reduced-compat';
 
 /* ============================================================================
  * The motion signal: an element is about to move or resize under a script
@@ -174,9 +175,19 @@ function untilEnded(moves: Animation[]): Promise<unknown> {
 /** When the moves running on `el` now have ended. */
 const settledOf = (el: Element) => untilEnded(movesOn(el));
 
-/** carbon-motion's `playContentSwap`, signaling the content it moves. */
-export const playContentSwap: typeof coreContentSwap = (options) => {
-  const swap = coreContentSwap(options);
+/**
+ * carbon-motion's `playContentSwap`, signaling the content it moves, and
+ * taking the `reduced` it used to take (see `reduced-compat`).
+ */
+export const playContentSwap = (
+  options: Parameters<typeof coreContentSwap>[0] & {
+    /** @deprecated Pass `level`. */
+    reduced?: boolean;
+  }
+): ReturnType<typeof coreContentSwap> => {
+  const swap = coreContentSwap(
+    withLevel(options, options.in ?? options.out ?? null)
+  );
   for (const el of new Set([options.out, options.in])) {
     if (el) {
       signalMotion(el, settledOf(el));

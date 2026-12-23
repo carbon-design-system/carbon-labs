@@ -29,6 +29,7 @@ import {
   type StackSource,
   type StackSwap,
   type StackSwipe,
+  type MotionLevel,
   easingCss,
 } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
@@ -91,7 +92,7 @@ interface HostConfig {
   origin: 'top' | 'bottom' | 'center';
   /** In the page's flow: the host's height opens and closes with its item, so what's around it reflows. */
   flow: boolean;
-  reduced: () => boolean;
+  level: () => MotionLevel;
   timeScale: () => number;
 }
 
@@ -115,7 +116,7 @@ function recordFor(root: HTMLElement, cfg: HostConfig): HostRecord {
     profile: snapProfileFor('notification'),
     swipe: cfg.swipe,
     timeScale: cfg.timeScale(),
-    reduced: cfg.reduced,
+    level: cfg.level,
     onSwipe: (item) => handlers.get(item)?.onSwipe?.(),
     onExpire: (item) => handlers.get(item)?.onExpire?.(),
   });
@@ -143,8 +144,8 @@ export function StackHost({
 }: StackHostProps) {
   const ownRef = useRef<HTMLDivElement>(null);
   const ref = hostRef ?? ownRef;
-  const { reduced, timeScale } = useFeedbackMotion();
-  const reducedRef = useRef(reduced);
+  const { level, timeScale } = useFeedbackMotion();
+  const levelRef = useRef(level);
   const scaleRef = useRef(timeScale);
   const applied = useRef<{
     stack: Stack;
@@ -153,7 +154,7 @@ export function StackHost({
     profile: SnapProfile;
   } | null>(null);
   useLayoutEffect(() => {
-    reducedRef.current = reduced;
+    levelRef.current = level;
     scaleRef.current = timeScale;
     const root = ref.current;
     const rec = root ? hosts.get(root) : undefined;
@@ -186,7 +187,7 @@ export function StackHost({
       swipe,
       origin,
       flow,
-      reduced: () => reducedRef.current,
+      level: () => levelRef.current,
       timeScale: () => scaleRef.current,
     }),
     [swipe, origin, flow]
@@ -309,7 +310,7 @@ function openFlow(
   cfg: HostConfig,
   dir: 'open' | 'close'
 ): Promise<void> {
-  if (cfg.reduced()) return Promise.resolve();
+  if (cfg.level() !== 'full') return Promise.resolve();
   const h = item.offsetHeight;
   const token = durationStepForDistance(h);
   const ms = Math.max(

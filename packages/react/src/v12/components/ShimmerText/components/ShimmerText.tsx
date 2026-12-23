@@ -387,7 +387,8 @@ export function ShimmerText({
   const longSpeed = motion?.longSpeed ?? SHIMMER_TEXT.speed.long;
   const restMs = motion?.restMs ?? SHIMMER_TEXT.restMs;
   const band = motion?.band ?? SHIMMER_TEXT.band;
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const ref = useRef<HTMLElement>(null);
   // Off screen, closed or the page hidden: the pass holds, and comes back on its phase.
   const loopVis = useLoopVisibility(ref);

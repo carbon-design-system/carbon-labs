@@ -24,7 +24,7 @@ import {
 import {
   SNAP,
   useFeedbackMotion,
-  usePrefersReducedMotion,
+  useMotionPreference,
 } from '@carbon-labs/v12-motion';
 import { ghostSteps, useItemRollover } from '@carbon-labs/react-selection-kit';
 import { Close, Search as SearchIcon } from '@carbon-labs/react-motion-icons';
@@ -199,9 +199,10 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   );
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
-  const reducedRef = useRef(reduced);
-  reducedRef.current = reduced;
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
+  const levelRef = useRef(level);
+  levelRef.current = level;
   const { timeScale } = useFeedbackMotion();
 
   const expandable = !!onExpand;
@@ -214,7 +215,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
     press: false,
     preview: false,
     timeScale,
-    reduced: reducedRef,
+    level: levelRef,
     steps: ghostSteps,
     enabled: frame === 'ghost' && !disabled && !collapsed,
   });
@@ -228,7 +229,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   const { moving, rootProps } = useSearchExpand(rootRef, {
     expandable,
     expanded: !collapsed,
-    reduced,
+    level,
   });
   const open = !collapsed;
   // The field is the magnifier's hover frame, unless it can't be hovered.

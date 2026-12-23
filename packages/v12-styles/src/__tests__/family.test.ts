@@ -189,7 +189,7 @@ describe('the family tint is its own switch on fields-on-ground', () => {
 });
 
 describe('the surface and field edge tokens, and the band field, follow the source', () => {
-  // The edge tokens (surface and field fill): every one a family color at a lightness.
+  // The edge tokens (surface, field fill and the modal's): every one a family color at a lightness.
   const files: [string, string, number][] = [
     ['the surface tokens', `@use '@carbon-labs/v12-styles/scss/surface';`, 18],
     [
@@ -197,14 +197,22 @@ describe('the surface and field edge tokens, and the band field, follow the sour
       `@use '@carbon-labs/v12-styles/scss/field-fill';`,
       6,
     ],
+    ['the modal', `@use 'family-test/modal/modal';`, 3],
   ];
   for (const [name, use, count] of files) {
     it(`${name}: ${count} family colors, all at the family's hue and chroma, none left at 262`, () => {
       const was = compile(`${configured('262deg', '0.004')} ${use}`);
       const now = compile(`${configured('40deg', '0.012')} ${use}`);
+      // The modal's own (its sheet includes the surface tokens too).
+      const own = name === 'the modal' ? 'modal-' : '';
       const edges = (css: string) =>
         [
-          ...css.matchAll(/--cds-[\w-]*field-edge[\w-]*: (oklch\([^)]*\));/g),
+          ...css.matchAll(
+            new RegExp(
+              `--cds-${own}[\\w-]*field-edge[\\w-]*: (oklch\\([^)]*\\));`,
+              'g'
+            )
+          ),
         ].map((m) => m[1]);
       expect(edges(was).length).toBe(count);
       expect(edges(now).length).toBe(count);

@@ -41,7 +41,7 @@ import { Close, SettingsAdjust } from '@carbon-labs/react-motion-icons';
 import {
   attachFloatingCastShadow,
   snapFloating,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
 } from '@carbon-labs/v12-motion';
 import { PageLeavingContext } from './PageSwap';
@@ -353,8 +353,8 @@ function FloatingButton({
   const shown = request ?? kept;
   const here = !!shown;
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = !!usePrefersReducedMotion();
-  const surface = useSnapSurface(ref, { profile: snapFloating, reduced });
+  const { level } = useMotionPreference();
+  const surface = useSnapSurface(ref, { profile: snapFloating, level });
 
   useLayoutEffect(() => {
     const el = ref.current;

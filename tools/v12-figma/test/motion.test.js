@@ -38,15 +38,16 @@ const REGISTRY = [
 const BY_NAME = {
   'duration-fast-01': { value: 80 },
   'duration-fast-02': { value: 120 },
-  'easing-standard-productive': { value: [0.4, 0, 0.2, 1] },
+  'easing-standard-productive': { value: [0.3, 0, 0.45, 1] },
 };
 const LEGS = {
   in: { duration: 'fast-02', easing: 'standard-productive' },
   out: { duration: 'fast-01', easing: 'standard-productive' },
 };
+// carbon-motion 0.3.2's standard-productive: cubic-bezier(0.3, 0, 0.45, 1) (0.3.0 had 0.4, 0, 0.2, 1).
 const STANDARD = {
   token: 'easing-standard-productive',
-  bezier: [0.4, 0, 0.2, 1],
+  bezier: [0.3, 0, 0.45, 1],
 };
 
 describe('which tokens an item owns', () => {

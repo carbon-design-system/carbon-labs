@@ -22,10 +22,7 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react';
-import {
-  attachScroller,
-  usePrefersReducedMotion,
-} from '@carbon-labs/v12-motion';
+import { attachScroller, useMotionPreference } from '@carbon-labs/v12-motion';
 import {
   counterAnnouncement,
   fieldAria,
@@ -257,8 +254,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
     // The kit's scroller on the textarea itself: the pill for the native bar, and the soft edge,
     // attached the first time the text overflows (typed, set, or the field resized, or a font loads late).
-    const reduced = usePrefersReducedMotion();
-    const reducedRef = useLatest(reduced);
+    const { level } = useMotionPreference();
+    const reduced = level !== 'full';
+    const levelRef = useLatest(level);
     const checkOverflow = useRef<(() => void) | null>(null);
     useLayoutEffect(() => {
       const vp = areaRef.current;
@@ -269,7 +267,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         const engine = attachScroller(
           vp,
           { root, y: railRef.current, x: null },
-          { thickness: 4, focusable: false, reduced: () => reducedRef.current }
+          { thickness: 4, focusable: false, level: () => levelRef.current }
         );
         const stopEdge = attachScrollSoftEdge(vp, { x: false, y: true });
         stop = () => {
@@ -305,7 +303,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         unwatch();
         stop?.();
       };
-    }, [reducedRef]);
+    }, [levelRef]);
     // A value set from outside (no input event).
     useLayoutEffect(() => checkOverflow.current?.(), [value]);
 

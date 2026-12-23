@@ -213,7 +213,7 @@ function Applied({
   return (
     // The motion icons follow the level too: they read their own provider.
     <FollowKitMotion>
-      <FeedbackMotion timeScale={timeScale} reduced={level !== 'full'}>
+      <FeedbackMotion timeScale={timeScale} level={level}>
         <KitDefaults
           density={globals.density === 'default' ? undefined : globals.density}
           corners={globals.corners === 'default' ? undefined : globals.corners}>

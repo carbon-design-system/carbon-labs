@@ -3,6 +3,38 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.11.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-cone-chart%400.10.0...%40carbon-labs%2Freact-cone-chart%400.11.0) (2026-12-22)
+
+**Note:** Version bump only for package @carbon-labs/react-cone-chart
+
+
+
+
+
+# [0.10.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-cone-chart%400.9.0...%40carbon-labs%2Freact-cone-chart%400.10.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-cone-chart
+
+
+
+
+
+# [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-cone-chart%400.8.0...%40carbon-labs%2Freact-cone-chart%400.9.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-cone-chart
+
+
+
+
+
+# [0.8.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-cone-chart%400.7.0...%40carbon-labs%2Freact-cone-chart%400.8.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-cone-chart
+
+
+
+
+
 # [0.7.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-cone-chart%400.6.0...%40carbon-labs%2Freact-cone-chart%400.7.0) (2026-12-17)
 
 **Note:** Version bump only for package @carbon-labs/react-cone-chart

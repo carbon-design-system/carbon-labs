@@ -211,12 +211,16 @@
         "MotionLevel",
         "STAGGER",
         "bezierEase",
+        "clamp01",
         "cubicBezier",
         "distanceTokens",
+        "durationStepForDistance",
         "motionTokens",
         "reducedClock",
         "staggerSteps",
-        "toEasing"
+        "toEasing",
+        "useLatest",
+        "usePrefersReducedMotion"
       ],
       "source": {
         "repo": "carbon-next",

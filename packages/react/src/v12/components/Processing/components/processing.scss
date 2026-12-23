@@ -29,10 +29,12 @@
   inline-size: 100%;
 }
 
-/* Hero: the loaders' brand grade (styles/_brand.scss). On the mark itself,
-   so it wins over the host's colour. */
+/* Hero: the brand's ink, a small mark in the hue (styles/_brand.scss): the
+   loaders' grade in light themes (60), a lighter one in dark (40, where the
+   loaders' 60 is too dark for dots this small). On the mark itself, so it
+   wins over the host's color. */
 .cds-processing.cds-processing--hero {
-  color: var(--cds-hero-loader);
+  color: var(--cds-hero-ink, var(--cds-hero-loader));
 }
 
 /* Right to left: the drawing mirrors, so the stagger runs right to left and
@@ -51,7 +53,22 @@
   stroke: currentColor;
 }
 
-/* A ring scales about its own centre. */
+/* Converge: each dot's tile, a round stroked rect that starts as the ring
+   the dot was and settles to a resting dot on its way to the center; and
+   the square the dots become there, an outline in the open ring's stroke.
+   Solid at 16px, as the dots. */
+.cds-processing__tile,
+.cds-processing__square {
+  fill: none;
+  stroke: currentColor;
+}
+
+.cds-processing--solid .cds-processing__tile,
+.cds-processing--solid .cds-processing__square {
+  fill: currentColor;
+}
+
+/* A ring scales about its own center. */
 .cds-processing__ring {
   transform-box: fill-box;
   transform-origin: center;
@@ -69,7 +86,14 @@
     stroke: CanvasText;
   }
 
-  .cds-processing--solid .cds-processing__dot {
+  .cds-processing__tile,
+  .cds-processing__square {
+    stroke: CanvasText;
+  }
+
+  .cds-processing--solid .cds-processing__dot,
+  .cds-processing--solid .cds-processing__tile,
+  .cds-processing--solid .cds-processing__square {
     fill: CanvasText;
   }
 }

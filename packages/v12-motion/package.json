@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/v12-motion",
-  "version": "0.6.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - the one motion seam for v12 components",
@@ -59,10 +59,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@carbon-labs/motion-charts": "^0.3.0",
-    "@carbon-labs/motion-core": "^0.3.0",
-    "@carbon-labs/motion-gpu": "^0.3.0",
-    "@carbon-labs/motion-react": "^0.3.0"
+    "@carbon-labs/motion-charts": "^0.3.3",
+    "@carbon-labs/motion-core": "^0.3.3",
+    "@carbon-labs/motion-gpu": "^0.3.3",
+    "@carbon-labs/motion-react": "^0.3.3"
   },
   "peerDependencies": {
     "echarts": "~6.1.0",

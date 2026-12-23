@@ -34,7 +34,7 @@ import { createPortal } from 'react-dom';
 import {
   SNAP_FRAME,
   snapProfileFor,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type CastElevation,
   type SelectionRect,
@@ -300,8 +300,8 @@ function PopoverSurface({
   const seamRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const stopSoftEdge = useRef<(() => void) | null>(null);
-  const reduced = usePrefersReducedMotion();
-  const latest = useLatest({ ...p, tabTip, look, portal, reduced });
+  const { level } = useMotionPreference();
+  const latest = useLatest({ ...p, tabTip, look, portal, level });
   const mounted = useRef(false);
   const surfaceRef = useMergedRef(ref, extraRef);
   // Tied to its trigger so a scroll moves both on the same frame (`anchored.ts`).
@@ -335,7 +335,7 @@ function PopoverSurface({
         ...snapProfileFor('popover'),
         softEdge: false,
       }),
-    reduced,
+    level,
     timeScale: p.timeScale,
     shadow: p.shadow,
     show: (el) => {

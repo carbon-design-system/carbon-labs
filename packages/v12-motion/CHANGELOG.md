@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-motion%400.8.0...%40carbon-labs%2Fv12-motion%400.9.0) (2026-12-18)
+
+### Features
+
+* **v12-motion:** take the motion level in place of the boolean reduced ([#1593](https://github.com/carbon-design-system/carbon-labs/issues/1593)) ([7f1a349](https://github.com/carbon-design-system/carbon-labs/commit/7f1a34933d663f0733322783ae227b32106b3124))
+
+
+# [0.8.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-motion%400.7.0...%40carbon-labs%2Fv12-motion%400.8.0) (2026-12-18)
+
+### Features
+
+* **v12-side-panel:** play the inset panel on the side panel snap profile ([#1592](https://github.com/carbon-design-system/carbon-labs/issues/1592)) ([114cb56](https://github.com/carbon-design-system/carbon-labs/commit/114cb564ed129dbf991d91521dfc63193db9b226))
+
+
+# [0.7.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-motion%400.6.0...%40carbon-labs%2Fv12-motion%400.7.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/v12-motion
+
+
+
+
+
 # [0.6.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-motion%400.5.0...%40carbon-labs%2Fv12-motion%400.6.0) (2026-12-16)
 
 ### Features

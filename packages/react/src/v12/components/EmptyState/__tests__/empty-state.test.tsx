@@ -50,7 +50,7 @@ describe('EmptyState context', () => {
 });
 
 describe('EmptyState illustrations', () => {
-  it('each kind draws one inline SVG, decorative, with no colour of its own', () => {
+  it('each kind draws one inline SVG, decorative, with no color of its own', () => {
     for (const kind of EmptyStateKinds) {
       const html = renderToStaticMarkup(
         <EmptyState kind={kind} title="Nothing" />

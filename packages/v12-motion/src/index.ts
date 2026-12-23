@@ -24,15 +24,30 @@ export type {
   CubicBezier,
 } from '@carbon-labs/motion-core';
 
-// Reduced motion
+// Reduced motion: the page's level and the clock it sets
+export { usePrefersReducedMotion } from '@carbon-labs/motion-react';
 export {
-  usePrefersReducedMotion,
-  reducedClock,
-} from '@carbon-labs/motion-react';
+  levelAt,
+  levelClock,
+  levelFor,
+  levelFrom,
+  watchLevel,
+} from '@carbon-labs/motion-core';
+
+// The boolean `reduced`, kept for callers written before `level` (`./reduced-compat`):
+// each is carbon-motion's, also taking the `reduced` it used to take.
+export {
+  FeedbackMotion,
+  TooltipMotion,
+  animateLayout,
+  attachRollover,
+  beginLayout,
+  useFeedbackMotion,
+} from './reduced-compat';
+export type { FeedbackMotionCompat } from './reduced-compat';
 
 // Primitives
 export {
-  attachRollover,
   staggerSteps,
   staggerMsForSize,
   durationStepForDistance,
@@ -43,7 +58,6 @@ export {
   CONTENT_SWAP,
   SKELETON_WAVE,
   LOADING_MOTION,
-  animateLayout,
   stepDown,
   toEasing,
 } from '@carbon-labs/motion-core';
@@ -63,7 +77,6 @@ export {
 export type { MotionSignal } from './motion-signal';
 
 // The motion layer
-export { FeedbackMotion } from '@carbon-labs/motion-react/motion';
 export * as placement from '@carbon-labs/motion-react/motion/placement';
 export * as shadow from '@carbon-labs/motion-react/motion/shadow';
 export * as selection from '@carbon-labs/motion-react/motion/selection';
@@ -71,7 +84,7 @@ export * as selection from '@carbon-labs/motion-react/motion/selection';
 // What the workbench needs (tools/v12-workbench): the provider that forces a
 // motion level, the draft layer its clock scales the durations with, and the
 // token registry its Motion panel reads.
-export { MotionProvider } from '@carbon-labs/motion-react';
+export { MotionProvider, useMotionPreference } from '@carbon-labs/motion-react';
 export type { MotionLevel } from '@carbon-labs/motion-react';
 export { tokens, applyDraft, getDraft } from '@carbon-labs/motion-core';
 export type { Draft } from '@carbon-labs/motion-core';
@@ -215,6 +228,7 @@ export {
   snapAxisClock,
   snapClocks,
   snapCollapseAxis,
+  snapContentMove,
   snapDurationMs,
   snapEaseAt,
   snapEaseBezier,
@@ -238,6 +252,7 @@ export {
   SNAP_COMPONENTS,
   snapFloating,
   snapProfileFor,
+  snapSidePanel,
 } from '@carbon-labs/motion-core';
 
 // core primitives/stagger
@@ -256,7 +271,6 @@ export { watchTonal } from '@carbon-labs/motion-core';
 // core primitives/transaction
 export {
   afterLayout,
-  beginLayout,
   followLayout,
   holdLayout,
   inLayout,
@@ -344,8 +358,7 @@ export type {
 export { useViewSweep } from '@carbon-labs/motion-react';
 export type { UseViewSweepOptions } from '@carbon-labs/motion-react';
 
-// react motion/FeedbackMotion
-export { useFeedbackMotion } from '@carbon-labs/motion-react/motion/FeedbackMotion';
+// react motion/FeedbackMotion: `FeedbackMotion` and `useFeedbackMotion` are above
 
 // react motion/dotField
 export {
@@ -434,11 +447,10 @@ export { useStepGesture } from '@carbon-labs/motion-react/motion/toggleGesture';
 // react motion/useTooltipTrigger
 export {
   TooltipGroupContext,
-  TooltipMotion,
   TooltipMotionContext,
   chain,
   mergeRefs,
-  useTooltipReduced,
+  useTooltipLevel,
   useTooltipSurface,
   useTooltipTrigger,
 } from '@carbon-labs/motion-react/motion/useTooltipTrigger';

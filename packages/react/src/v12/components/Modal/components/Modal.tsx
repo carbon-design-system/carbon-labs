@@ -45,7 +45,7 @@ import {
  * closing calls `onRequestClose`, and only `open` closes it.
  *
  * Its look and motion are ComposedModal's (the overlay fades, the surface
- * snaps in centred and pulls back); its parts' are parts.tsx's.
+ * snaps in centered and pulls back); its parts' are parts.tsx's.
  * ========================================================================== */
 
 export interface ModalProps extends Omit<

@@ -47,6 +47,17 @@ describe('SidePanel', () => {
     expect(screen.getByRole('dialog', { name: 'Details' })).toBeTruthy();
   });
 
+  it('with no title, is named by `aria-label`', () => {
+    render(<SidePanel open aria-label="Filters" />);
+    expect(screen.getByRole('dialog', { name: 'Filters' })).toBeTruthy();
+  });
+
+  it('keeps its title as its name when `aria-label` is given too', () => {
+    render(<SidePanel open title="Details" aria-label="Filters" />);
+    const dialog = screen.getByRole('dialog', { name: 'Details' });
+    expect(dialog).not.toHaveAttribute('aria-label');
+  });
+
   it('is modal with an overlay, and not without one', () => {
     const { rerender } = render(<SidePanel open title="Details" />);
     expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-modal');

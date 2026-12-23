@@ -2,7 +2,7 @@
   "schema": "v12-figma/motion@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.3.0",
+    "carbonMotion": "0.3.3",
     "contract": "docs/v12/motion-contract.md"
   },
   "levels": [
@@ -262,7 +262,7 @@
       "value": [
         0,
         0,
-        0,
+        0.25,
         1
       ]
     },
@@ -274,7 +274,7 @@
       "value": [
         0,
         0,
-        0.2,
+        0.4,
         1
       ]
     },
@@ -284,7 +284,7 @@
       "type": "cubicBezier",
       "status": "approved",
       "value": [
-        0.8,
+        0.65,
         0,
         1,
         1
@@ -308,9 +308,9 @@
       "type": "cubicBezier",
       "status": "approved",
       "value": [
-        0.8,
+        0.55,
         0,
-        0,
+        0.2,
         1
       ]
     },
@@ -320,9 +320,9 @@
       "type": "cubicBezier",
       "status": "approved",
       "value": [
-        0.4,
+        0.3,
         0,
-        0.2,
+        0.45,
         1
       ]
     },
@@ -539,7 +539,8 @@
         "inStartsAt": "fast-02",
         "outEase": "exit-expressive",
         "inEase": "entrance-expressive",
-        "backSinkPx": 16
+        "backSinkPx": 16,
+        "recedePx": 8
       }
     },
     {
@@ -663,7 +664,7 @@
         "glowAt560": 1.6,
         "releaseAt20": 200,
         "releaseAt560": 400,
-        "releaseAt1200": 700
+        "releaseAt1200": 660
       }
     },
     {
@@ -689,9 +690,9 @@
       "type": "cubicBezier",
       "status": "exploring",
       "value": [
-        0.05,
-        0.7,
-        0.1,
+        0,
+        0,
+        0,
         1
       ]
     },
@@ -794,12 +795,7 @@
         "toOut": 0.7,
         "in": "fast-01",
         "out": "fast-01",
-        "ease": [
-          0,
-          0,
-          0.2,
-          1
-        ],
+        "ease": "entrance-productive",
         "exitEase": [
           0.4,
           0,
@@ -837,6 +833,29 @@
       }
     },
     {
+      "name": "pattern-snap-side-panel",
+      "css": null,
+      "type": "carbon-motion.snap-profile",
+      "status": "exploring",
+      "value": {
+        "from": 0.25,
+        "fromX": 0,
+        "fromY": 0,
+        "toOut": 0,
+        "in": "moderate-01",
+        "out": "fast-02",
+        "ease": "entrance-productive",
+        "exitEase": "exit-productive",
+        "blinkOff": true,
+        "exitMode": "collapse",
+        "collapseAxis": "x",
+        "timing": "axial",
+        "contentOffset": 0,
+        "contentLead": "larger",
+        "contentDistance": 16
+      }
+    },
+    {
       "name": "pattern-snap-surface",
       "css": null,
       "type": "carbon-motion.snap-profile",
@@ -853,7 +872,7 @@
         "collapseAxis": "auto",
         "timing": "axial",
         "contentLead": "larger",
-        "contentDistance": 16
+        "contentDistance": 32
       }
     },
     {
@@ -1181,68 +1200,68 @@
       "name": "surface-contextual",
       "css": "--cds-motion-surface-contextual",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 120,
         "delay": 0,
         "timingFunction": [
           0,
           0,
-          0,
+          0.25,
           1
         ],
-        "css": "120ms cubic-bezier(0, 0, 0, 1)"
+        "css": "120ms cubic-bezier(0, 0, 0.25, 1)"
       }
     },
     {
       "name": "surface-disclosure",
       "css": "--cds-motion-surface-disclosure",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 160,
         "delay": 0,
         "timingFunction": [
           0,
           0,
-          0.2,
+          0.4,
           1
         ],
-        "css": "160ms cubic-bezier(0, 0, 0.2, 1)"
+        "css": "160ms cubic-bezier(0, 0, 0.4, 1)"
       }
     },
     {
       "name": "surface-expand",
       "css": "--cds-motion-surface-expand",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 220,
         "delay": 0,
         "timingFunction": [
-          0.4,
+          0.3,
           0,
-          0.2,
+          0.45,
           1
         ],
-        "css": "220ms cubic-bezier(0.4, 0, 0.2, 1)"
+        "css": "220ms cubic-bezier(0.3, 0, 0.45, 1)"
       }
     },
     {
       "name": "surface-invoke",
       "css": "--cds-motion-surface-invoke",
       "type": "transition",
-      "status": "promoted",
+      "status": "approved",
       "value": {
         "duration": 220,
         "delay": 0,
         "timingFunction": [
-          0.8,
+          0.55,
           0,
-          0,
+          0.2,
           1
         ],
-        "css": "220ms cubic-bezier(0.8, 0, 0, 1)"
+        "css": "220ms cubic-bezier(0.55, 0, 0.2, 1)"
       }
     }
   ],
@@ -1284,15 +1303,75 @@
       "entry": null
     },
     {
-      "name": "reducedClock",
+      "name": "levelAt",
       "kind": "function",
-      "from": "@carbon-labs/motion-react",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "levelClock",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "levelFor",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "levelFrom",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "watchLevel",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
+      "name": "FeedbackMotion",
+      "kind": "component",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "TooltipMotion",
+      "kind": "component",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "animateLayout",
+      "kind": "function",
+      "from": "./reduced-compat",
       "entry": null
     },
     {
       "name": "attachRollover",
       "kind": "function",
-      "from": "@carbon-labs/motion-core",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "beginLayout",
+      "kind": "function",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "useFeedbackMotion",
+      "kind": "hook",
+      "from": "./reduced-compat",
+      "entry": null
+    },
+    {
+      "name": "FeedbackMotionCompat",
+      "kind": "type",
+      "from": "./reduced-compat",
       "entry": null
     },
     {
@@ -1328,12 +1407,6 @@
     {
       "name": "LOADING_MOTION",
       "kind": "constant",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
-      "name": "animateLayout",
-      "kind": "function",
       "from": "@carbon-labs/motion-core",
       "entry": null
     },
@@ -1392,12 +1465,6 @@
       "entry": null
     },
     {
-      "name": "FeedbackMotion",
-      "kind": "component",
-      "from": "@carbon-labs/motion-react/motion",
-      "entry": null
-    },
-    {
       "name": "placement",
       "kind": "namespace",
       "from": "@carbon-labs/motion-react/motion/placement",
@@ -1418,6 +1485,12 @@
     {
       "name": "MotionProvider",
       "kind": "component",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "useMotionPreference",
+      "kind": "hook",
       "from": "@carbon-labs/motion-react",
       "entry": null
     },
@@ -1938,6 +2011,12 @@
       "entry": null
     },
     {
+      "name": "snapContentMove",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
       "name": "snapDurationMs",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
@@ -2040,6 +2119,12 @@
       "entry": null
     },
     {
+      "name": "snapSidePanel",
+      "kind": "function",
+      "from": "@carbon-labs/motion-core",
+      "entry": null
+    },
+    {
       "name": "STAGGER",
       "kind": "constant",
       "from": "@carbon-labs/motion-core",
@@ -2077,12 +2162,6 @@
     },
     {
       "name": "afterLayout",
-      "kind": "function",
-      "from": "@carbon-labs/motion-core",
-      "entry": null
-    },
-    {
-      "name": "beginLayout",
       "kind": "function",
       "from": "@carbon-labs/motion-core",
       "entry": null
@@ -2376,12 +2455,6 @@
       "entry": null
     },
     {
-      "name": "useFeedbackMotion",
-      "kind": "hook",
-      "from": "@carbon-labs/motion-react/motion/FeedbackMotion",
-      "entry": null
-    },
-    {
       "name": "DOT_BEHAVIORS",
       "kind": "constant",
       "from": "@carbon-labs/motion-react/motion/dotField",
@@ -2652,12 +2725,6 @@
       "entry": null
     },
     {
-      "name": "TooltipMotion",
-      "kind": "component",
-      "from": "@carbon-labs/motion-react/motion/useTooltipTrigger",
-      "entry": null
-    },
-    {
       "name": "TooltipMotionContext",
       "kind": "component",
       "from": "@carbon-labs/motion-react/motion/useTooltipTrigger",
@@ -2676,7 +2743,7 @@
       "entry": null
     },
     {
-      "name": "useTooltipReduced",
+      "name": "useTooltipLevel",
       "kind": "hook",
       "from": "@carbon-labs/motion-react/motion/useTooltipTrigger",
       "entry": null
@@ -3204,9 +3271,9 @@
               "easing": {
                 "token": "easing-standard-productive",
                 "bezier": [
-                  0.4,
+                  0.3,
                   0,
-                  0.2,
+                  0.45,
                   1
                 ]
               }
@@ -3217,9 +3284,9 @@
               "easing": {
                 "token": "easing-standard-productive",
                 "bezier": [
-                  0.4,
+                  0.3,
                   0,
-                  0.2,
+                  0.45,
                   1
                 ]
               }
@@ -3303,6 +3370,7 @@
             "pattern-snap-floating",
             "pattern-snap-mark",
             "pattern-snap-notification",
+            "pattern-snap-side-panel",
             "pattern-snap-surface",
             "pattern-snap-tooltip"
           ]
@@ -3389,12 +3457,16 @@
         "MotionLevel",
         "STAGGER",
         "bezierEase",
+        "clamp01",
         "cubicBezier",
         "distanceTokens",
+        "durationStepForDistance",
         "motionTokens",
         "reducedClock",
         "staggerSteps",
-        "toEasing"
+        "toEasing",
+        "useLatest",
+        "usePrefersReducedMotion"
       ]
     },
     {
@@ -3554,9 +3626,9 @@
               "easing": {
                 "token": "easing-standard-productive",
                 "bezier": [
-                  0.4,
+                  0.3,
                   0,
-                  0.2,
+                  0.45,
                   1
                 ]
               }
@@ -3567,9 +3639,9 @@
               "easing": {
                 "token": "easing-standard-productive",
                 "bezier": [
-                  0.4,
+                  0.3,
                   0,
-                  0.2,
+                  0.45,
                   1
                 ]
               }
@@ -3845,18 +3917,18 @@
             "easing": {
               "token": "easing-standard-productive",
               "bezier": [
-                0.4,
+                0.3,
                 0,
-                0.2,
+                0.45,
                 1
               ]
             },
             "leadCurve": {
               "token": "pattern-selection-lead-curve",
               "bezier": [
-                0.05,
-                0.7,
-                0.1,
+                0,
+                0,
+                0,
                 1
               ]
             }
@@ -4375,6 +4447,7 @@
             "pattern-snap-floating",
             "pattern-snap-mark",
             "pattern-snap-notification",
+            "pattern-snap-side-panel",
             "pattern-snap-surface",
             "pattern-snap-tooltip"
           ]
@@ -4989,7 +5062,7 @@
       "items": [
         {
           "item": "floating-snap",
-          "reduced": null,
+          "reduced": "shorter-clock",
           "tokens": []
         },
         {
@@ -4999,7 +5072,7 @@
         },
         {
           "item": "status-hand-off",
-          "reduced": null,
+          "reduced": "at-once",
           "tokens": []
         },
         {
@@ -5024,7 +5097,7 @@
         },
         {
           "item": "toast",
-          "reduced": null,
+          "reduced": "shorter-clock",
           "tokens": []
         }
       ],
@@ -5504,6 +5577,7 @@
             "pattern-snap-floating",
             "pattern-snap-mark",
             "pattern-snap-notification",
+            "pattern-snap-side-panel",
             "pattern-snap-surface",
             "pattern-snap-tooltip"
           ]
@@ -6054,6 +6128,7 @@
             "pattern-snap-floating",
             "pattern-snap-mark",
             "pattern-snap-notification",
+            "pattern-snap-side-panel",
             "pattern-snap-surface",
             "pattern-snap-tooltip"
           ]
@@ -6130,6 +6205,16 @@
           "tokens": []
         },
         {
+          "item": "square-shape",
+          "reduced": null,
+          "tokens": []
+        },
+        {
+          "item": "wave",
+          "reduced": null,
+          "tokens": []
+        },
+        {
           "item": "swing",
           "reduced": null,
           "tokens": []
@@ -6150,12 +6235,22 @@
           "tokens": []
         },
         {
+          "item": "converge",
+          "reduced": null,
+          "tokens": []
+        },
+        {
           "item": "wiggle",
           "reduced": null,
           "tokens": []
         },
         {
           "item": "out",
+          "reduced": null,
+          "tokens": []
+        },
+        {
+          "item": "converge-exit",
           "reduced": null,
           "tokens": []
         },
@@ -6524,9 +6619,9 @@
               "easing": {
                 "token": "easing-standard-productive",
                 "bezier": [
-                  0.4,
+                  0.3,
                   0,
-                  0.2,
+                  0.45,
                   1
                 ]
               }
@@ -6537,9 +6632,9 @@
               "easing": {
                 "token": "easing-standard-productive",
                 "bezier": [
-                  0.4,
+                  0.3,
                   0,
-                  0.2,
+                  0.45,
                   1
                 ]
               }
@@ -7290,6 +7385,7 @@
             "pattern-snap-floating",
             "pattern-snap-mark",
             "pattern-snap-notification",
+            "pattern-snap-side-panel",
             "pattern-snap-surface",
             "pattern-snap-tooltip"
           ]
@@ -8100,18 +8196,18 @@
             "easing": {
               "token": "easing-standard-productive",
               "bezier": [
-                0.4,
+                0.3,
                 0,
-                0.2,
+                0.45,
                 1
               ]
             },
             "leadCurve": {
               "token": "pattern-selection-lead-curve",
               "bezier": [
-                0.05,
-                0.7,
-                0.1,
+                0,
+                0,
+                0,
                 1
               ]
             }
@@ -8169,6 +8265,7 @@
             "pattern-snap-floating",
             "pattern-snap-mark",
             "pattern-snap-notification",
+            "pattern-snap-side-panel",
             "pattern-snap-surface",
             "pattern-snap-tooltip"
           ]

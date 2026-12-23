@@ -13,7 +13,7 @@ import {
   type StatusIndicatorKind,
 } from '@carbon-labs/react-status-indicator';
 import { ThemeZone } from '@carbon-labs/react-theme-zone';
-import { cx, useReducedGetter } from '@carbon-labs/react-util';
+import { cx, useLevelGetter } from '@carbon-labs/react-util';
 import { attachRollover, useFeedbackMotion } from '@carbon-labs/v12-motion';
 import type { StatusCardFreshness, StatusCardFreshnessState } from './types';
 
@@ -69,7 +69,7 @@ export function FreshnessPill({
   const label = freshness.label ?? FRESHNESS_LABEL[state];
   const zoneRef = useRef<HTMLElement>(null);
   const { timeScale } = useFeedbackMotion();
-  const reduced = useReducedGetter();
+  const level = useLevelGetter();
   const control = onAction != null;
 
   useEffect(() => {
@@ -80,9 +80,9 @@ export function FreshnessPill({
     return attachRollover(zone, {
       selector: '.cds-status-card__pill--control',
       timeScale,
-      reduced,
+      level,
     });
-  }, [control, timeScale, reduced]);
+  }, [control, timeScale, level]);
 
   const content = (
     <StatusIndicator

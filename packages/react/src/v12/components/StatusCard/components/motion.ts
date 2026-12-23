@@ -60,9 +60,9 @@ export function motionLevelAt(
  * @returns The getter.
  */
 export function useStatusMotion(): (el: Element | null) => StatusMotion {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level: page, timeScale } = useFeedbackMotion();
   return useStableCallback((el: Element | null) => {
-    const level = motionLevelAt(el, reduced);
+    const level = motionLevelAt(el, page !== 'full');
     return { level, chart: resolveChartMotion(level), timeScale };
   });
 }

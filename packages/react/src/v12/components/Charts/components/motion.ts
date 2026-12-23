@@ -16,8 +16,8 @@ import {
   cubicBezier,
   distanceTokens,
   DURATION_FLOOR_MS,
+  levelClock,
   motionTokens,
-  reducedClock,
   STAGGER,
   staggerSteps,
   toEasing,
@@ -147,10 +147,7 @@ export function resolveChartMotion(level: MotionLevel = 'full'): ChartMotion {
   const fadeMs =
     level === 'none'
       ? 0
-      : Math.max(
-          DURATION_FLOOR_MS,
-          timeOf(m.reduced.fade) * reducedClock(level === 'reduced')
-        );
+      : Math.max(DURATION_FLOOR_MS, timeOf(m.reduced.fade) * levelClock(level));
   const fade = { ...fadeCurve, durationMs: fadeMs };
   if (level !== 'full') {
     const atStart = () => 0;

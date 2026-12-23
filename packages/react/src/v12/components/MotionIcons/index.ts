@@ -19,6 +19,7 @@ export type {
   MotionIconHandle,
   MotionIconRef,
 } from './types';
+export { IconStillInPlace } from './utils/frameIcon';
 export type { StateIconProps, VariantProps } from './utils/frameIcon';
 
 // Status-capable icons: the 26 that take a status (or a count) on their own export,

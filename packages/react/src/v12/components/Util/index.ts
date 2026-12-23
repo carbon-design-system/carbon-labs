@@ -20,5 +20,6 @@ export * from './components/quiet-steps';
 export * from './components/reducedMotion';
 export * from './components/ref';
 export * from './components/roving';
+export * from './components/scrollAnchoring';
 export * from './components/stableCallback';
 export * from './components/themeWatch';

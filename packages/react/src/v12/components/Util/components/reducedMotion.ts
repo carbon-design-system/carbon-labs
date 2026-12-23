@@ -7,6 +7,7 @@
 
 import {
   usePrefersReducedMotion,
+  useMotionLevelAt,
   useMotionPreference,
   type MotionLevel,
 } from '@carbon-labs/v12-motion';
@@ -17,11 +18,16 @@ import { useStableCallback } from './stableCallback';
 export type ReducedOverride = boolean | undefined | (() => boolean | undefined);
 
 /** A stable getter for a driver attached once (a rollover's `reduced`; use `useLevelGetter` for its `level`): the override, else the
- *  MotionProvider, else the OS. A getter override is read on each call. */
-export function useReducedGetter(override?: ReducedOverride): () => boolean {
+ *  level at `el` (the page's with no element). A getter override is read on each call. */
+export function useReducedGetter(
+  override?: ReducedOverride
+): (el?: Element | null) => boolean {
   const reduced = usePrefersReducedMotion();
+  const levelAt = useMotionLevelAt();
   return useStableCallback(
-    () => (typeof override === 'function' ? override() : override) ?? reduced
+    (el?: Element | null) =>
+      (typeof override === 'function' ? override() : override) ??
+      (el ? levelAt(el) !== 'full' : reduced)
   );
 }
 
@@ -35,16 +41,21 @@ export type LevelOverride =
   | (() => MotionLevel | boolean | undefined);
 
 /** A stable getter for a driver attached once (a rollover's `level`): the override, else the
- *  MotionProvider, else the OS. A getter override is read on each call. */
-export function useLevelGetter(override?: LevelOverride): () => MotionLevel {
+ *  MotionProvider, else the OS, lowered by a `data-motion-level` above `el` (pass the driver's
+ *  root; with no element it is the page's). A getter override is read on each call. */
+export function useLevelGetter(
+  override?: LevelOverride
+): (el?: Element | null) => MotionLevel {
   const { level: page } = useMotionPreference();
-  return useStableCallback(() => {
+  const levelAt = useMotionLevelAt();
+  return useStableCallback((el?: Element | null) => {
     const given = typeof override === 'function' ? override() : override;
     if (given === undefined) {
-      return page;
+      return el ? levelAt(el) : page;
     }
     if (typeof given === 'boolean') {
-      return given ? (page === 'none' ? 'none' : 'reduced') : 'full';
+      const here = el ? levelAt(el) : page;
+      return given ? (here === 'none' ? 'none' : 'reduced') : 'full';
     }
     return given;
   });

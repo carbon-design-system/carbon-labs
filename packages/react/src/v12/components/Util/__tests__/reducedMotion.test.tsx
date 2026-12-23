@@ -11,7 +11,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MotionProvider } from '@carbon-labs/v12-motion';
 import {
+  useLevelGetter,
   useReducedGetter,
+  type LevelOverride,
   type ReducedOverride,
 } from '../components/reducedMotion';
 
@@ -62,5 +64,53 @@ describe('useReducedGetter', () => {
     expect(get()).toBe(false);
     value = undefined;
     expect(get()).toBe(true);
+  });
+});
+
+/** Renders the hook (under a provider at `level`, or none) and hands back its level getter. */
+function levelGetterFor(override: LevelOverride, level?: Level) {
+  let got: (() => string) | undefined;
+  function Probe() {
+    got = useLevelGetter(override);
+    return null;
+  }
+  renderToStaticMarkup(
+    level ? (
+      <MotionProvider level={level}>
+        <Probe />
+      </MotionProvider>
+    ) : (
+      <Probe />
+    )
+  );
+  return got!;
+}
+
+describe('useLevelGetter', () => {
+  it('follows the provider, none included', () => {
+    expect(levelGetterFor(undefined, 'full')()).toBe('full');
+    expect(levelGetterFor(undefined, 'reduced')()).toBe('reduced');
+    expect(levelGetterFor(undefined, 'none')()).toBe('none');
+  });
+
+  it('takes a level override over the provider', () => {
+    expect(levelGetterFor('full', 'none')()).toBe('full');
+    expect(levelGetterFor('none', 'full')()).toBe('none');
+  });
+
+  it('reads a boolean override as a reduced prop: true is reduced (none where the page is), false is full', () => {
+    expect(levelGetterFor(true, 'full')()).toBe('reduced');
+    expect(levelGetterFor(true, 'none')()).toBe('none');
+    expect(levelGetterFor(false, 'none')()).toBe('full');
+  });
+
+  it('reads a getter override on each call, and defers to the provider when it gives undefined', () => {
+    let value: 'none' | boolean | undefined = 'none';
+    const get = levelGetterFor(() => value, 'reduced');
+    expect(get()).toBe('none');
+    value = false;
+    expect(get()).toBe('full');
+    value = undefined;
+    expect(get()).toBe('reduced');
   });
 });

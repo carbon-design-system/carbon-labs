@@ -24,6 +24,8 @@
  *            Written per status as `--cds-slider-<status>`; the support color
  *            is the theme's own token, read where the slider is (so it
  *            follows `<Theme>`). The line's status fill takes it.
+ *            Both read in any CSS color space (the seam's color parser),
+ *            one outside sRGB mapped into it, hue and lightness held.
  *            Exception: warning on a light surface keeps Carbon's yellow
  *            (1.7:1 on white)
  *   when     on mount (before paint), and whenever a
@@ -39,6 +41,7 @@
  * ========================================================================== */
 
 import { onThemeChange } from '@carbon-labs/react-util';
+import { parseColor } from '@carbon-labs/v12-motion';
 
 export type SolvedStatus = 'success' | 'warning' | 'error' | 'info';
 
@@ -48,20 +51,61 @@ export const STATUS_CONTRAST = 3;
 type Rgba = [number, number, number, number];
 let ctx: CanvasRenderingContext2D | null = null;
 
-/** Any CSS color (rgb(), hex, oklch(), color(srgb …)) → sRGB bytes and alpha, through a 1px canvas. */
-function rgba(css: string): Rgba | null {
-  ctx ??= document
-    .createElement('canvas')
-    .getContext('2d', { willReadFrequently: true });
-  if (!ctx || !css) {
-    return null;
+/**
+ * A color as the browser serializes it: a 1px canvas's `fillStyle`, read back (`#rrggbb` for one
+ * in sRGB, its own space's function otherwise). Not a color: transparent, as the canvas reader
+ * took it, or with `strict` empty. Outside a browser: empty.
+ */
+function serialized(css: string, strict = false): string {
+  if (typeof document === 'undefined') {
+    return '';
   }
-  ctx.clearRect(0, 0, 1, 1);
+  ctx ??= document.createElement('canvas').getContext('2d');
+  if (!ctx) {
+    return '';
+  }
   ctx.fillStyle = '#0000';
   ctx.fillStyle = css;
-  ctx.fillRect(0, 0, 1, 1);
-  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-  return [r!, g!, b!, a! / 255];
+  const out = String(ctx.fillStyle);
+  if (strict) {
+    // Text the canvas refuses leaves the last fill as it was: a second, different one shows it.
+    ctx.fillStyle = '#fff';
+    ctx.fillStyle = css;
+    if (String(ctx.fillStyle) !== out) {
+      return '';
+    }
+  }
+  return out;
+}
+
+/** sRGB written as hsl() or hwb(): the browser's own bytes for it, rounded as it rounds them. */
+const LEGACY = /^(?:hsla?|hwb)\(/i;
+
+/**
+ * Any CSS color → sRGB bytes and alpha, read by carbon-motion's color parser: hex, rgb(), hsl(),
+ * hwb(), lab(), lch(), oklab(), oklch() and color() (display-p3, rec2020 and the rest), so
+ * `color-mix()` as browsers compute it too. One outside sRGB is mapped into it in OKLab, chroma
+ * reduced with its lightness and hue held. Text the parser can't read (a named color, or
+ * `color-mix()` still as written in a custom property) is read as the browser serializes it.
+ * Alpha in 1/255 steps, and a transparent color's bytes 0, as a canvas's pixel held them.
+ * Text that isn't a color reads as transparent, as the canvas reader read it; with `strict`, null.
+ */
+function rgba(css: string, strict = false): Rgba | null {
+  if (!css) {
+    return null;
+  }
+  const c =
+    (LEGACY.test(css) ? parseColor(serialized(css, strict)) : null) ??
+    parseColor(css) ??
+    parseColor(serialized(css, strict));
+  if (!c) {
+    return null;
+  }
+  const a = Math.round(c[3] * 255) / 255;
+  if (a <= 0) {
+    return [0, 0, 0, 0];
+  }
+  return [Math.round(c[0]), Math.round(c[1]), Math.round(c[2]), a];
 }
 
 const hex = ([r, g, b]: Rgba) =>
@@ -72,6 +116,26 @@ export function cssHex(css: string): string | null {
   const c = rgba(css.trim());
   return c && c[3] >= 0.999 ? hex(c) : null;
 }
+
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+/**
+ * A color's sRGB bytes: `#rrggbb` read as it is; any other CSS color through the parser. Text
+ * that isn't a color gives NaN, as it always did, so a contrast with it is NaN.
+ */
+const bytesOf = (color: string): Rgb => {
+  if (HEX6.test(color)) {
+    return [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)) as Rgb;
+  }
+  const c = rgba(color.trim(), true);
+  return c ? [c[0], c[1], c[2]] : [NaN, NaN, NaN];
+};
+
+/** Any CSS color as `#rrggbb` (alpha dropped): `#rrggbb`, or text that isn't a color, as it is. */
+const toHex = (color: string): string => {
+  const c = HEX6.test(color) ? null : rgba(color.trim(), true);
+  return c ? hex(c) : color;
+};
 
 /* ── the chart family's lightness step (CIELAB L*, hue kept) ── */
 
@@ -142,21 +206,21 @@ function lightnessStep(
   surface: 'light' | 'dark',
   delta: number
 ): string {
-  const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)) as Rgb;
-  const [l, a, b] = rgbToLab(rgb);
+  const [l, a, b] = rgbToLab(bytesOf(color));
   const away = surface === 'light' ? -1 : 1;
   const room = away < 0 ? l - DARK_FLOOR : 100 - l;
   const dir = room >= delta ? away : -away;
   return hex([...labToRgb([l + dir * delta, a, b]), 1]);
 }
 
-const luminance = (h: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const s = parseInt(h.slice(i, i + 2), 16) / 255;
+const luminance = (color: string) => {
+  const [r, g, b] = bytesOf(color).map((v) => {
+    const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 };
+/** The WCAG contrast of two colors: `#rrggbb`, or any CSS color the parser reads; NaN when either isn't a color. */
 export const contrastRatio = (a: string, b: string) => {
   const [x, y] = [luminance(a), luminance(b)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
@@ -167,7 +231,8 @@ const isLight = (surface: string) => luminance(surface) >= 0.184;
 
 const solved = new Map<string, string>();
 
-/** The solved color: `base` stepped away from `surface` by the fewest L* that reach `ratio`, 3:1 by default (hex in, hex out). */
+/** The solved color: `base` stepped away from `surface` by the fewest L* that reach `ratio`, 3:1 by default
+ *  (`#rrggbb` in, or any CSS color the parser reads; `#rrggbb` out). A base that isn't a color comes back as it is. */
 export function solveStatusColor(
   base: string,
   surface: string,
@@ -179,9 +244,10 @@ export function solveStatusColor(
     return hit;
   }
   const side = isLight(surface) ? 'light' : 'dark';
-  let c = base;
+  const start = toHex(base);
+  let c = start;
   for (let d = 1; d <= 60 && contrastRatio(c, surface) < ratio; d++) {
-    c = lightnessStep(base, side, d);
+    c = lightnessStep(start, side, d);
   }
   solved.set(key, c);
   return c;

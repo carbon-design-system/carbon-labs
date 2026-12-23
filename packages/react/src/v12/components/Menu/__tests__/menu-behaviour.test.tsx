@@ -89,7 +89,7 @@ describe('Menu roles', () => {
     expect(item('Rename')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('has checkbox and radio rows, a labelled group and a separator', async () => {
+  it('has checkbox and radio rows, a labeled group and a separator', async () => {
     render(
       <Harness>
         <MenuItemSelectable label="Show grid" defaultSelected />

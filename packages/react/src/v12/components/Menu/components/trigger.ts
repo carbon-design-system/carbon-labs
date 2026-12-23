@@ -19,10 +19,11 @@ import {
   useTooltipTrigger,
   type SelectionMoveInfo,
 } from '@carbon-labs/v12-motion';
-import type {
-  SelectionLoadingProps,
-  TooltipAlign,
-  TooltipAlignDeprecated,
+import {
+  useTipTheme,
+  type SelectionLoadingProps,
+  type TooltipAlign,
+  type TooltipAlignDeprecated,
 } from '@carbon-labs/react-selection-kit';
 import {
   TOOLTIP_LEAVE_LABEL_MS,
@@ -111,7 +112,11 @@ export function useTriggerTooltip(o: {
     onPointerDown: H;
   };
 }) {
-  const { props: trigger, tooltip } = useTooltipTrigger({
+  const {
+    props: trigger,
+    tooltip,
+    id: tipId,
+  } = useTooltipTrigger({
     label: o.label,
     align: o.align,
     autoAlign: o.autoAlign,
@@ -120,6 +125,8 @@ export function useTriggerTooltip(o: {
     closeOnActivation: true,
     disabled: o.off,
   });
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(tipId);
   // A trigger that comes under a resting pointer shows no tooltip until it moves.
   const gated = useStillTrigger(trigger);
   // One stable ref: the tooltip's only records the element.

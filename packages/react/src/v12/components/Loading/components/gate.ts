@@ -57,7 +57,7 @@ export interface LoadingGate {
   cancel(): void;
   /** What to show now. */
   readonly view: LoadingView;
-  /** Whether work is running (started, not yet finished or cancelled). */
+  /** Whether work is running (started, not yet finished or canceled). */
   readonly running: boolean;
   /** Change the timings; they apply from the next start (or the next wait). */
   set(options: Pick<LoadingGateOptions, 'showAfterMs' | 'minVisibleMs'>): void;

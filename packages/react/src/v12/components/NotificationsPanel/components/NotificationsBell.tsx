@@ -20,7 +20,7 @@ import {
  *
  *   count     motion-icons' `Notification` with `count` and `tone`: its pip
  *             (and, at 32px, the count's pill) in `--cds-support-error`,
- *             v11's badge colour
+ *             v11's badge color
  *   dnd       `doNotDisturb`: the bell takes its
  *             off drawing, motion-icons' `NotificationOffToggle`, on that
  *             icon's own motion: turned on, the pip goes and the slash draws

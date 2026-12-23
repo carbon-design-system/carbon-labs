@@ -407,10 +407,12 @@ describe('contrast', () => {
  * Every untoned frame of every warning transition, at every size, for every process icon, and an action's hand-off
  * to a warning (Copy, Save, Printer): hashed without the "!" key (always empty untoned), 13,458 frames. Filling
  * the toned warning leaves every untoned frame as it was; a change to the motion tokens, the status clocks or the
- * pending mark moves frames, and the digest is taken again with it.
+ * pending mark moves frames, and the digest is taken again with it. (Taken again for @carbon-labs/motion-core
+ * 0.3.2's easing curves; on 0.3.0's the digest was
+ * c953b6166b7ae98520b602f06eeca075d87bd296d8e45c901b0a2589bd579845.)
  */
 const UNTONED_DIGEST =
-  'c953b6166b7ae98520b602f06eeca075d87bd296d8e45c901b0a2589bd579845';
+  '89795157c9a31a6b16d663be636c71480b26ff532a8b5ccd8e2ec97ff875a123';
 
 describe('untoned, nothing changed', () => {
   it('every frame of every warning transition and hand-off is byte-identical to before', async () => {

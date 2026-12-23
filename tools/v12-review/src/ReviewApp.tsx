@@ -15,7 +15,8 @@
 // the workbench's, applied by its WorkbenchFrame, and kept in this browser.
 // The header and the nav stay dark (v12 dark); the theme pick, v12 light or
 // v12 dark, is the workspace's, and the page's, so what the stories portal to
-// the body follows it too.
+// the body follows it too. A switch reveals the new theme from the press (the
+// view sweep).
 // The fold toggle sits below the nav, at the foot of its column. Folded, the
 // nav is a strip of a search button at its top and the toggle at its foot:
 // the filter's field folds into the button, its magnifier moving to the
@@ -38,6 +39,7 @@ import {
   SideNavLink,
 } from '@carbon-labs/react-side-nav';
 import { ContentSwitcher, Switch } from '@carbon-labs/react-content-switcher';
+import { Button } from '@carbon-labs/react-button';
 import { IconButton } from '@carbon-labs/react-tooltip';
 import {
   AsleepAwakeToggle,
@@ -46,6 +48,7 @@ import {
   Settings as Gear,
 } from '@carbon-labs/react-motion-icons';
 import { Link } from '@carbon-labs/react-link';
+import { attachViewSweepWarmup, useViewSweep } from '@carbon-labs/v12-motion';
 import { WorkbenchFrame } from '@carbon-labs/v12-workbench';
 import type { WorkbenchGlobals } from '@carbon-labs/v12-workbench';
 import { entriesOf, groupsOf, hrefOf, usePicks, useRoute } from './model';
@@ -80,6 +83,11 @@ export function ReviewApp({ stories }: ReviewAppProps) {
     [entries]
   );
   const entry = route.page === 'component' ? bySlug.get(route.slug) : undefined;
+  // The pages in the nav's order, Home first: it sets which way a page change goes.
+  const order = useMemo(
+    () => ['home', ...groups.flatMap((g) => g.entries.map((e) => e.name))],
+    [groups]
+  );
 
   // A page's stories load as the page change begins, while the page shown goes out.
   useEffect(() => {
@@ -132,7 +140,8 @@ export function ReviewApp({ stories }: ReviewAppProps) {
         {/* A page's floating settings button: the app's, beside the swap, so it doesn't move with the page. */}
         <FloatingSettings theme={picks.theme}>
           <PageSwap
-            id={route.page === 'home' ? 'home' : (entry?.name ?? 'not-found')}>
+            id={route.page === 'home' ? 'home' : (entry?.name ?? 'not-found')}
+            order={order}>
             {route.page === 'home' ? (
               <Home groups={groups} />
             ) : entry ? (
@@ -221,6 +230,53 @@ const PICKS: {
   },
 ];
 
+/**
+ * The motion picks a reviewer reaches for most, one click each in the header
+ * (the gear holds all of them): the slow clock (0.25x), reduced motion (the
+ * shorter clock) and motion at once. Each is a toggle: pressed, the pick is
+ * set; pressed again, it goes back to the 1x clock or to the system's motion
+ * setting. Reduced and At once are the two reduced-motion picks, so one
+ * pressed lets the other go.
+ */
+function MotionPills({
+  picks,
+  onPicks,
+}: {
+  picks: WorkbenchGlobals;
+  onPicks: (next: Partial<WorkbenchGlobals>) => void;
+}) {
+  const slow = picks.clock === '0.25';
+  const shorter = picks.reducedMotion === 'shorter-clock';
+  const once = picks.reducedMotion === 'at-once';
+  return (
+    <span className="v12r-pills" role="group" aria-label="Motion">
+      <Button
+        size="sm"
+        variant={slow ? 'filled' : 'outlined'}
+        aria-pressed={slow}
+        onClick={() => onPicks({ clock: slow ? '1' : '0.25' })}>
+        Slow 0.25x
+      </Button>
+      <Button
+        size="sm"
+        variant={shorter ? 'filled' : 'outlined'}
+        aria-pressed={shorter}
+        onClick={() =>
+          onPicks({ reducedMotion: shorter ? 'system' : 'shorter-clock' })
+        }>
+        Reduced
+      </Button>
+      <Button
+        size="sm"
+        variant={once ? 'filled' : 'outlined'}
+        aria-pressed={once}
+        onClick={() => onPicks({ reducedMotion: once ? 'system' : 'at-once' })}>
+        At once
+      </Button>
+    </span>
+  );
+}
+
 function ReviewHeader({
   picks,
   onPicks,
@@ -230,6 +286,14 @@ function ReviewHeader({
 }) {
   const mark = useRef<HTMLSpanElement>(null);
   useMarkFavicon(mark);
+  // The theme switch reveals the new theme from the press (the view sweep),
+  // warmed when the pointer or focus first reaches it.
+  const sweep = useViewSweep();
+  const themeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const button = themeButton.current;
+    return button ? attachViewSweepWarmup(button) : undefined;
+  }, []);
   return (
     <Header
       aria-label="v12 review"
@@ -245,6 +309,7 @@ function ReviewHeader({
       product="v12 review"
       actions={
         <>
+          <MotionPills picks={picks} onPicks={onPicks} />
           <Settings
             label="Density, corners, motion, clock and direction"
             title="Settings"
@@ -278,6 +343,7 @@ function ReviewHeader({
             ))}
           </Settings>
           <IconButton
+            ref={themeButton}
             frame="ghost"
             size="lg"
             corners="full"
@@ -287,10 +353,15 @@ function ReviewHeader({
                 ? 'Switch to v12 dark'
                 : 'Switch to v12 light'
             }
-            onClick={() =>
-              onPicks({
-                theme: picks.theme === 'v12-light' ? 'v12-dark' : 'v12-light',
-              })
+            onClick={(e) =>
+              void sweep(
+                () =>
+                  onPicks({
+                    theme:
+                      picks.theme === 'v12-light' ? 'v12-dark' : 'v12-light',
+                  }),
+                e
+              )
             }>
             <AsleepAwakeToggle
               size={20}

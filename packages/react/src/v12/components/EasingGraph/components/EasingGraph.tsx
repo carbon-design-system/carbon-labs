@@ -22,7 +22,7 @@ import {
 } from '@carbon-labs/v12-motion';
 import { MultiFieldInput } from '@carbon-labs/react-text-input';
 import './easing-graph.scss';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * EasingGraph — a cubic-bezier as a graph: progress (up) over time (across),
@@ -103,7 +103,7 @@ export function EasingGraph({
   const [drafts, setDrafts] = useState<(string | undefined)[]>([]);
   const setDraft = (i: number, text: string | undefined) =>
     setDrafts((d) => Object.assign([...d], { [i]: text }));
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
 
   // The house rollover on the handles.
   useEffect(() => {
@@ -113,9 +113,9 @@ export function EasingGraph({
       selector: '.cds-easing-graph__handle',
       // Its own colors, all the plot's fill: the fill never brightens (easing-graph.scss).
       colors: 'tokens',
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [editable, rolloverReduced]);
+  }, [editable, rolloverLevel]);
 
   const set = (handle: 0 | 1, x: number, y: number) => {
     const next = [...value] as CubicBezier;

@@ -9,6 +9,7 @@
 
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -22,7 +23,11 @@ import {
   type ReactNode,
 } from 'react';
 import { Add, Subtract } from '@carbon-labs/react-motion-icons';
-import { motionTokens, usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import {
+  evaluateCurve,
+  motionTokens,
+  usePrefersReducedMotion,
+} from '@carbon-labs/v12-motion';
 import {
   fieldAria,
   hasText,
@@ -36,6 +41,7 @@ import {
   mergeRefs,
 } from '@carbon-labs/react-tooltip';
 import { RollText } from '@carbon-labs/react-roll-text';
+import { HeldReel } from './HeldReel';
 import { FieldMessage } from '@carbon-labs/react-text-input';
 import { FieldStatusMark } from '@carbon-labs/react-text-input';
 import { formatNumber, parseNumber } from './numberFormat';
@@ -60,7 +66,7 @@ import {
  * NumberInput — Carbon v11's NumberInput on the kit's text field.
  * ============================================================================
  *
- * v11's props and behaviour: `id`, `label`, `hideLabel`, `helperText`,
+ * v11's props and behavior: `id`, `label`, `hideLabel`, `helperText`,
  * `size` (xs 24 · sm 32 · md 40 · lg 48), `min` / `max` / `step` (1) /
  * `stepStartValue` (0), `value` / `defaultValue` (0 for `type="number"`,
  * NaN for `"text"`), `allowEmpty`, `invalid` + `invalidText` (a value
@@ -90,9 +96,20 @@ import {
  *             two). Their icons are motion-icons' Subtract and Add; each
  *             button is its icon's frame, so the icon plays on its hover
  *   the value a step (a stepper, ↑ / ↓, or a value set from outside) rolls
- *             the number to its next value with the kit's RollText: up as it
- *             rises, down as it falls, only the digits that change. Typing
- *             never rolls. Under reduced motion the number changes at once
+ *             the last digit to its next value with the kit's RollText: up
+ *             as the number rises, down as it falls, through a window with a
+ *             soft edge top and bottom. The other digits cut to their new
+ *             value on the frame they change. Typing never rolls.
+ *             Under reduced motion the number changes at once
+ *   hold      `repeatOnHold`: holding a stepper or ↑ / ↓ steps at once, then,
+ *             after slow-01, repeats as one smooth acceleration: the time
+ *             per step eases from moderate-01 to half a frame (two steps a
+ *             display frame) over eight steps, landing exactly on min or max
+ *             (`NUMBER_INPUT_REPEAT`); from the first repeat the last digit is
+ *             one strip moving at the run's rate (HeldReel.tsx), landing on
+ *             moderate-03 when released; released on pointer up, leaving the
+ *             button, key up or blur, and stopped at min or max. Reduced
+ *             motion: the same steps, without the roll
  * ========================================================================== */
 
 export type NumberInputSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -198,11 +215,11 @@ export interface NumberInputProps
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   /** `rounded` (8px, default), `full` or `square`, as the text input's. */
   corners?: 'full' | 'rounded' | 'square';
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `inset` (default) its fill and hairline; `ghost` neither at rest, for a field a header or toolbar frames. */
   frame?: FieldFrame;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
-  /** `neutral` (default): a greyscale selected edge. `hero`: blue, for expressive fields. */
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
+  /** `neutral` (default): a grayscale selected edge. `hero`: blue, for expressive fields. */
   variant?: FieldVariant;
   /** Errors (and warnings) arrive late: while typing, after a pause or on blur. Default true. */
   lateErrors?: boolean;
@@ -214,7 +231,49 @@ export interface NumberInputProps
   statusBeat?: boolean;
   /** Slow motion for the value's roll and the steppers. Default 1. */
   timeScale?: number;
+  // @carbon-proposal api: number-input-repeat-on-hold — Holding a stepper (or ↑ / ↓) keeps the number stepping: after a pause it repeats, faster the longer it is held. TBD
+  /** Holding a stepper, or ↑ / ↓, keeps stepping: after a pause it repeats, speeding up, until released. Default false. */
+  repeatOnHold?: boolean;
 }
+
+/**
+ * Repeat on hold, as one acceleration: the pause before the first repeat,
+ * then the time per step easing from `from` down to `to` over `topSteps`
+ * (two steps every display frame at full speed) across `rampSteps` steps on
+ * the `ease` curve. Steps come at most once a `to` (one frame): where a step
+ * takes less, a tick moves by more than one (two at full speed), never past
+ * min or max. From the first repeat the last digit is one strip of figures
+ * moving at the run's rate (HeldReel.tsx), and a release lands it on `settle`
+ * with the `settleEase` entrance, from the speed it has. Duration and easing
+ * tokens by name, read with the field's `timeScale`; there is no hold or
+ * repeat token of its own.
+ */
+export const NUMBER_INPUT_REPEAT = {
+  delay: 'slow-01',
+  from: 'moderate-01',
+  to: 'frame',
+  topSteps: 2,
+  rampSteps: 8,
+  ease: 'standard-productive',
+  settle: 'moderate-03',
+  settleEase: 'entrance-productive',
+} as const;
+
+/** The time per step after `n` steps, ms (before `timeScale`): from `from` to a `to` shared by `topSteps`. */
+export function repeatInterval(n: number): number {
+  const { from, to, topSteps, rampSteps, ease } = NUMBER_INPUT_REPEAT;
+  const a = motionTokens.duration[from];
+  const b = motionTokens.duration[to] / topSteps;
+  return (
+    a +
+    (b - a) *
+      evaluateCurve(motionTokens.easing[ease], Math.min(n / rampSteps, 1))
+  );
+}
+
+/** A tick's length, ms (before `timeScale`): a step's time, but never under a frame. */
+export const repeatTick = (n: number) =>
+  Math.max(repeatInterval(n), motionTokens.duration[NUMBER_INPUT_REPEAT.to]);
 
 /** `disableWheel`: the wheel is held while the field has focus (one function, so it can be removed). */
 const preventWheel = (e: WheelEvent) => e.preventDefault();
@@ -297,6 +356,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       messagePlacement = 'gap',
       statusBeat = false,
       timeScale = 1,
+      repeatOnHold = false,
       aiState,
       aiSuggestion,
       onRevert,
@@ -352,19 +412,39 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const reduced = usePrefersReducedMotion();
     const [roll, setRoll] = useState(0);
     const [rolling, setRolling] = useState(false);
+    // A held run's last digit, one strip (HeldReel): the figure it started from and its
+    // way, and the run's rate (steps a millisecond; null once released, so it lands).
+    const [reel, setReel] = useState<{ from: string; dir: 1 | -1 } | null>(
+      null
+    );
+    const [reelRate, setReelRate] = useState<number | null>(null);
+    const reelSettled = useCallback(() => {
+      setReel(null);
+      setRolling(false);
+    }, []);
     const startRoll = () => {
       if (reduced) return;
       setRolling(true);
       setRoll((n) => n + 1);
     };
     const stopRoll = () => setRolling(false);
+    const rollRef = useRef<HTMLSpanElement>(null);
     useEffect(() => {
-      if (!rolling) return;
-      // RollText's clock (moderate-01), slowed with `timeScale`.
+      // A held run's strip says when it has landed (`reelSettled`).
+      if (!rolling || reel) return;
+      // RollText's clock (moderate-01), slowed with `timeScale`, and on until the roll is still.
       const ms = motionTokens.duration['moderate-01'] * timeScale + 40;
-      const id = window.setTimeout(() => setRolling(false), ms);
+      let id = 0;
+      const done = () => {
+        const moving = rollRef.current
+          ?.getAnimations({ subtree: true })
+          .some((a) => a.playState === 'running');
+        if (moving) id = window.setTimeout(done, 40);
+        else setRolling(false);
+      };
+      id = window.setTimeout(done, ms);
       return () => window.clearTimeout(id);
-    }, [roll, rolling, timeScale]);
+    }, [roll, rolling, reel, timeScale]);
 
     // The controlled value: v11 syncs it in an effect; here, as it renders.
     const [seenControlled, setSeenControlled] = useState(controlledValue);
@@ -407,6 +487,22 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const report = (state: NumberInputState) => setReported(state.value);
 
     const shownText = type === 'number' ? String(value ?? '') : inputValue;
+    // Only the last digit rolls (the place a step moves); the text before and after it, the
+    // other digits included, cuts to its new value on the frame it changes.
+    const lastDigit = shownText.search(/\d(?=\D*$)/);
+    const [rollBefore, rollDigit, rollAfter] =
+      lastDigit < 0
+        ? [shownText, '', '']
+        : [
+            shownText.slice(0, lastDigit),
+            shownText[lastDigit],
+            shownText.slice(lastDigit + 1),
+          ];
+    // The figure on screen, for a held run's strip to start from.
+    const shownDigit = useRef(rollDigit);
+    useEffect(() => {
+      shownDigit.current = rollDigit;
+    });
     const shownNumber = type === 'number' ? Number(value) : numberValue;
 
     /* ── status ────────────────────────────────────────────────────────── */
@@ -490,7 +586,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
 
     const handleStep = (
       event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLInputElement>,
-      direction: 'up' | 'down'
+      direction: 'up' | 'down',
+      // A held run's tick may move more than one step; it stops at min or max (the clamp).
+      count = 1
     ): NumberInputState | undefined => {
       const input = inputRef.current;
       if (!input) return;
@@ -503,7 +601,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         else if ((min && min < 0 && max && max > 0) || (!max && !min) || max)
           raw = direction === 'up' ? 1 : -1;
         else if ((min && min > 0 && max && max > 0) || min) raw = min!;
-      } else raw = direction === 'up' ? current + step : current - step;
+      } else
+        raw =
+          direction === 'up' ? current + step * count : current - step * count;
       const precision = Math.max(
         decimalPlaces(Number.isNaN(current) ? 0 : current),
         decimalPlaces(step)
@@ -522,7 +622,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         setInputValue(formatted);
         previousNumberValue.current = parsed;
       }
-      if (String(next) !== String(current)) startRoll();
+      stepMoved.current = String(next) !== String(current);
+      if (stepMoved.current) startRoll();
       report(state);
       onChange?.(event, state);
       return state;
@@ -532,9 +633,94 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       e: MouseEvent<HTMLButtonElement>,
       direction: 'up' | 'down'
     ) => {
+      // A pointer's hold already stepped (on the press); the click reports it.
+      if (repeatOnHold && heldByPointer.current && e.detail > 0) {
+        heldByPointer.current = false;
+        onClick?.(e, lastHoldState.current);
+        return;
+      }
       const state = handleStep(e, direction);
       onClick?.(e, state);
     };
+
+    /* ── repeat on hold ────────────────────────────────────────────────── */
+
+    // A press steps at once; held past the delay it repeats, a step faster every few repeats,
+    // until the pointer is released or leaves, the key is released, or the field loses focus.
+    // It stops at min or max. Reduced motion: the steps, without the roll (startRoll).
+    const stepMoved = useRef(false);
+    const stepRef = useRef(handleStep);
+    stepRef.current = handleStep;
+    const hold = useRef<{ timer: number; key?: string } | null>(null);
+    const heldByPointer = useRef(false);
+    const lastHoldState = useRef<NumberInputState | undefined>(undefined);
+    // One function for the life of the field, so the listeners it adds come off again.
+    const stopHold = useCallback(function stop() {
+      if (!hold.current) return;
+      window.clearTimeout(hold.current.timer);
+      hold.current = null;
+      setReelRate(null);
+      window.removeEventListener('blur', stop);
+      document.removeEventListener('pointerup', stop);
+      document.removeEventListener('pointercancel', stop);
+    }, []);
+    const startHold = (
+      event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLInputElement>,
+      direction: 'up' | 'down',
+      key?: string
+    ) => {
+      stopHold();
+      setReel(null);
+      lastHoldState.current = handleStep(event, direction);
+      if (!stepMoved.current) return;
+      // Steps taken, and the share of a step owed (a tick shorter than a step's time is a frame,
+      // so it carries what the frame owes into the next one).
+      let repeats = 0;
+      let owed = 0;
+      const tick = () => {
+        const tickMs = repeatTick(repeats);
+        owed += tickMs / repeatInterval(repeats);
+        const count = Math.max(1, Math.floor(owed + 1e-6));
+        owed -= count;
+        const ms = tickMs * timeScale;
+        // The first repeat starts the strip, from the figure on screen.
+        if (repeats === 0 && !reduced)
+          setReel({
+            from: shownDigit.current,
+            dir: direction === 'up' ? 1 : -1,
+          });
+        setReelRate(1 / (repeatInterval(repeats) * timeScale));
+        lastHoldState.current = stepRef.current(event, direction, count);
+        repeats += count;
+        if (!stepMoved.current) stopHold();
+        else if (hold.current) hold.current.timer = window.setTimeout(tick, ms);
+      };
+      hold.current = {
+        key,
+        timer: window.setTimeout(
+          tick,
+          motionTokens.duration[NUMBER_INPUT_REPEAT.delay] * timeScale
+        ),
+      };
+      window.addEventListener('blur', stopHold);
+      if (!key) {
+        document.addEventListener('pointerup', stopHold);
+        document.addEventListener('pointercancel', stopHold);
+      }
+    };
+    // Unmounting mid-hold: the timer and the listeners go with it.
+    useEffect(() => stopHold, [stopHold]);
+    const holdProps = (direction: 'up' | 'down') =>
+      repeatOnHold
+        ? {
+            onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+              if (e.button !== 0 || steppersOff) return;
+              heldByPointer.current = true;
+              startHold(e, direction);
+            },
+            onPointerLeave: stopHold,
+          }
+        : {};
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
       // ↑ / ↓ step (v11 does this for type="text"; here for both, so the step rolls).
@@ -544,15 +730,24 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         (e.key === 'ArrowUp' || e.key === 'ArrowDown')
       ) {
         e.preventDefault();
-        handleStep(e, e.key === 'ArrowUp' ? 'up' : 'down');
+        const direction = e.key === 'ArrowUp' ? 'up' : 'down';
+        // Repeat on hold: the field's own repeat, not the keyboard's.
+        if (!repeatOnHold) handleStep(e, direction);
+        else if (!e.repeat || hold.current?.key !== e.key)
+          startHold(e, direction, e.key);
       }
       onKeyDown?.(e);
+    };
+    const handleKeyUp = (e: KeyboardEvent<HTMLInputElement>) => {
+      if (hold.current?.key === e.key) stopHold();
+      onKeyUp?.(e);
     };
 
     const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
       // Always: `disableWheel` may have turned off while the field had focus. A no-op when
       // it is not added (one function).
       e.target.removeEventListener('wheel', preventWheel);
+      stopHold();
       setFocus(null);
       late.onBlur();
       let parsedForBlur: number | undefined;
@@ -703,7 +898,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
               min={min}
               onClick={onClick}
               onChange={handleOnChange}
-              onKeyUp={onKeyUp}
+              onKeyUp={handleKeyUp}
               onKeyDown={handleKeyDown}
               onFocus={handleFocus}
               onBlur={handleBlur}
@@ -716,14 +911,41 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             />
             {/* The number as it rolls, over the input's own text (hidden while it rolls). */}
             <span
+              ref={rollRef}
               className="cds-number-input__roll"
               aria-hidden="true"
               data-on={rolling || undefined}>
-              <RollText
-                text={shownText}
-                order={Number.isNaN(shownNumber) ? 0 : shownNumber}
-                timeScale={timeScale}
-              />
+              <span className="cds-number-input__digits">
+                {rollBefore}
+                {reel ? (
+                  <HeldReel
+                    from={reel.from}
+                    digit={rollDigit}
+                    dir={reel.dir}
+                    rate={reelRate}
+                    settleMs={
+                      motionTokens.duration[NUMBER_INPUT_REPEAT.settle] *
+                      timeScale
+                    }
+                    settleEase={
+                      motionTokens.easing[NUMBER_INPUT_REPEAT.settleEase] as [
+                        number,
+                        number,
+                        number,
+                        number,
+                      ]
+                    }
+                    onSettled={reelSettled}
+                  />
+                ) : (
+                  <RollText
+                    text={rollDigit}
+                    order={Number.isNaN(shownNumber) ? 0 : shownNumber}
+                    timeScale={timeScale}
+                  />
+                )}
+                {rollAfter}
+              </span>
             </span>
             <span className="cds-text-input__trail">
               <span className="cds-text-input__mark-slot">
@@ -743,6 +965,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
                       label={decLabel || iconDescription}
                       disabled={steppersOff}
                       tabIndex={-1}
+                      {...holdProps('down')}
                       onClick={(e) =>
                         handleStepperClick(
                           e as MouseEvent<HTMLButtonElement>,
@@ -761,6 +984,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
                       label={incLabel || iconDescription}
                       disabled={steppersOff}
                       tabIndex={-1}
+                      {...holdProps('up')}
                       onClick={(e) =>
                         handleStepperClick(
                           e as MouseEvent<HTMLButtonElement>,

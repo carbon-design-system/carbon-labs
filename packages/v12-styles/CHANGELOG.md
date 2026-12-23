@@ -3,6 +3,72 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.21.0...%40carbon-labs%2Fv12-styles%400.22.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/v12-styles
+
+
+
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.20.0...%40carbon-labs%2Fv12-styles%400.21.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/v12-styles
+
+
+
+
+
+# [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.19.0...%40carbon-labs%2Fv12-styles%400.20.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the overlays, the feedback and status components and the motion icons ([#1590](https://github.com/carbon-design-system/carbon-labs/issues/1590)) ([10e9d39](https://github.com/carbon-design-system/carbon-labs/commit/10e9d39dd1795d2b8a88d0f4e3606ab2cd422168))
+
+
+# [0.19.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.18.0...%40carbon-labs%2Fv12-styles%400.19.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the foundations, fields, popovers and menus, and the controls and lists ([#1589](https://github.com/carbon-design-system/carbon-labs/issues/1589)) ([dcf95c2](https://github.com/carbon-design-system/carbon-labs/commit/dcf95c2e99d1cf9a6a6bf734d41ffe13b5b6286e))
+
+
+# [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.17.0...%40carbon-labs%2Fv12-styles%400.18.0) (2026-12-17)
+
+### Features
+
+* **v12-styles:** add the ink, secondary and shimmer partials and extend the ground, surface and rollover ones ([#1587](https://github.com/carbon-design-system/carbon-labs/issues/1587)) ([0576981](https://github.com/carbon-design-system/carbon-labs/commit/0576981ee2841b7a90c4e0376f3ae0c649f3e26c))
+
+
+# [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.16.0...%40carbon-labs%2Fv12-styles%400.17.0) (2026-12-16)
+
+### Features
+
+* **v12-motion:** move to carbon-motion 0.3.0 and add the motion signal ([#1585](https://github.com/carbon-design-system/carbon-labs/issues/1585)) ([82ba357](https://github.com/carbon-design-system/carbon-labs/commit/82ba357aae452f51dba661f1febc4b627215336e))
+
+
+# [0.16.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.15.0...%40carbon-labs%2Fv12-styles%400.16.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/v12-styles
+
+
+
+
+
+# [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.14.0...%40carbon-labs%2Fv12-styles%400.15.0) (2026-12-09)
+
+### Features
+
+* **v12-dot-matrix:** add the DotMatrix chart ([#1569](https://github.com/carbon-design-system/carbon-labs/issues/1569)) ([5b34938](https://github.com/carbon-design-system/carbon-labs/commit/5b34938b4c3bf07b90979064eee4d99add07092b))
+
+
+# [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.13.0...%40carbon-labs%2Fv12-styles%400.14.0) (2026-12-08)
+
+### Features
+
+* **v12-styles:** add grounds and steps ([#1576](https://github.com/carbon-design-system/carbon-labs/issues/1576)) ([1a4870c](https://github.com/carbon-design-system/carbon-labs/commit/1a4870ccb96d9d879905122d6b05f6feebfd1b7b))
+
+
 # [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-styles%400.12.0...%40carbon-labs%2Fv12-styles%400.13.0) (2026-11-12)
 
 ### Bug Fixes

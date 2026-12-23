@@ -320,7 +320,8 @@ export function StepFlowBody({
   const flow = internal(f);
   const motion = useFeedbackMotion();
   const scale = timeScale ?? motion.timeScale;
-  const reduced = motion.reduced;
+  const level = motion.level;
+  const reduced = level !== 'full';
   const box = useRef<HTMLDivElement>(null);
   const panes = useRef<(HTMLElement | null)[]>([]);
   const lastH = useRef<number | null>(null);
@@ -390,7 +391,7 @@ export function StepFlowBody({
       axis: 'x',
       direction: rtl ? -dir : dir,
       timeScale: scale,
-      reduced,
+      level,
     });
 
     let alive = true;

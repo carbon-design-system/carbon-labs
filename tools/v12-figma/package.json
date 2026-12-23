@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/v12-figma",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - the code side of the v12 design sync: tokens, components, motion and docs as snapshots a design file is checked against",
@@ -23,6 +23,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@carbon/themes": "^11.83.0",
     "storybook": "^9.1.2",
     "typescript": "^5.7.2"
   },

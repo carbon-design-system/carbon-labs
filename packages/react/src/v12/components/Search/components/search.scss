@@ -6,6 +6,7 @@
 //
 
 @use '@carbon/react/scss/theme';
+@use '@carbon-labs/v12-styles/scss/rollover' as *;
 
 /* Search — the kit's search. The field is
    the text input's (text-input.scss, by class: `.cds-text-input`,
@@ -20,7 +21,7 @@
                                    the text `--tf-gap` after it (the
                                    spacing standard); an expandable search's is
                                    a ghost IconButton, the field's height
-                                   square, its glyph centred as an icon
+                                   square, its glyph centered as an icon
                                    button's is
          .cds-search__clip          the rest of the field; clips, under a
                                    soft trailing edge while it moves
@@ -51,6 +52,31 @@ $reduced-clock: var(--cds-motion-reduced-clock, 0.5);
   /* The fill fades in and out with an expandable search's opening and
      closing (it doesn't change otherwise). */
   transition: background-color $fast-01 $standard;
+}
+
+/* ── ghost ─────────────────────────────────────────────────────────────── */
+
+/* `frame="ghost"` (no fill or hairline at rest, text-input.scss) hovers as
+   the side nav's ghost filter does: the rows' rollover, its matched-lightness
+   tint solved off what the field stands on (Search.tsx), on the field's
+   corner, with no press and no hover hairline. Focused, the focus edge shows
+   and the tint goes. Disabled and shut (expandable) have none. */
+.cds-search.cds-text-input--ghost:not(
+    .cds-search--collapsed,
+    .cds-text-input--disabled
+  )
+  > .cds-search__field {
+  @include rollover($press-inset: 0px);
+  --rollover-hover: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.cds-search.cds-search.cds-text-input--ghost
+  > .cds-search__field:not([data-focus]):hover::after {
+  --tf-edge: transparent;
+}
+
+.cds-search.cds-text-input--ghost > .cds-search__field[data-focus]::before {
+  --cds-motion-rollover-hover: 0;
 }
 
 /* ── the magnifier ─────────────────────────────────────────────────────── */
@@ -209,7 +235,7 @@ $reduced-clock: var(--cds-motion-reduced-clock, 0.5);
 /* ── the input ─────────────────────────────────────────────────────────── */
 
 /* The magnifier's box is the text's indent (v11: the field's height). The
-   text sits where the text input's does: the line box centred, no optical
+   text sits where the text input's does: the line box centered, no optical
    lift, as the text input's. */
 .cds-search .cds-search__input {
   padding: 0;
@@ -245,13 +271,13 @@ $reduced-clock: var(--cds-motion-reduced-clock, 0.5);
 }
 
 /* The tooltip's wrapper is a flex box, so the button sits at the slot's
-   centre (an inline-block wrapper took the line's height and put it 1px high at xs). */
+   center (an inline-block wrapper took the line's height and put it 1px high at xs). */
 .cds-search__clear-slot .cds-icon-tooltip {
   display: flex;
 }
 
 /* Arriving: the snap's mark — opaque from the first frame at half size,
-   growing about its centre (`SNAP.mark`: fast-02, entrance-productive;
+   growing about its center (`SNAP.mark`: fast-02, entrance-productive;
    the root writes its values). Leaving: one step faster, fast-01,
    exit-productive, back to half size and fading; hidden once it's gone. */
 .cds-search__clear.cds-icon-btn {
@@ -318,7 +344,7 @@ $reduced-clock: var(--cds-motion-reduced-clock, 0.5);
 /* No travel, no scale: open or shut at once, the content fading in on the
    reduced clock; the clear button fades on it. */
 .cds-search[data-reduced] {
-  /* The field's fill and edge, and the magnifier's colour: the reduced clock. */
+  /* The field's fill and edge, and the magnifier's color: the reduced clock. */
   > .cds-search__field,
   .cds-search__magnifier--button.cds-icon-btn {
     transition-duration: calc(#{$fast-01} * #{$reduced-clock});

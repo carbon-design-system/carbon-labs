@@ -22,6 +22,7 @@
  * switcher and its rollover button, so the package never imports an app.
  */
 import React, { createContext, useContext } from 'react';
+import { Scroller } from '@carbon-labs/react-scroller';
 import { PROCESS_STATUSES } from '../icons/statusIcons';
 import type { CountPlacement, ProcessStatus, Tone } from '../utils/statusLayer';
 
@@ -55,13 +56,14 @@ const field: React.CSSProperties = {
   verticalAlign: 'top',
 };
 const fieldLabel: React.CSSProperties = { margin: 0, whiteSpace: 'nowrap' };
-// Content switchers size to their options (Carbon's default is full width, equal segments); on a narrow screen a long one scrolls sideways, like Carbon tabs.
+// Content switchers size to their options (Carbon's default is full width, equal segments); on a narrow screen a long one scrolls sideways in the kit's Scroller, like Carbon tabs.
+const switcherScroll: React.CSSProperties = {
+  display: 'inline-flex',
+  maxInlineSize: '100%',
+};
 const switcher: React.CSSProperties = {
   display: 'flex',
   inlineSize: 'auto',
-  maxInlineSize: '100%',
-  overflowX: 'auto',
-  scrollbarWidth: 'none',
 };
 const segment: React.CSSProperties = { inlineSize: 'auto', flex: '0 0 auto' };
 
@@ -201,24 +203,26 @@ export function Switcher<T>({
     );
   }
   return (
-    <span
-      className="cds--content-switcher cds--content-switcher--sm cds--layout--size-sm"
-      style={switcher}>
-      {options.map(([v, l]) => {
-        const on = v === value;
-        return (
-          <button
-            key={l}
-            type="button"
-            aria-pressed={on}
-            className={`cds--content-switcher-btn${on ? ' cds--content-switcher--selected' : ''}`}
-            style={segment}
-            onClick={() => onChange(v)}>
-            <span className="cds--content-switcher__label">{l}</span>
-          </button>
-        );
-      })}
-    </span>
+    <Scroller axis="x" focusable={false} style={switcherScroll}>
+      <span
+        className="cds--content-switcher cds--content-switcher--sm cds--layout--size-sm"
+        style={switcher}>
+        {options.map(([v, l]) => {
+          const on = v === value;
+          return (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={on}
+              className={`cds--content-switcher-btn${on ? ' cds--content-switcher--selected' : ''}`}
+              style={segment}
+              onClick={() => onChange(v)}>
+              <span className="cds--content-switcher__label">{l}</span>
+            </button>
+          );
+        })}
+      </span>
+    </Scroller>
   );
 }
 

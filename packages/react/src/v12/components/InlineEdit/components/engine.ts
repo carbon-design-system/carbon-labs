@@ -14,6 +14,7 @@ import {
   SNAP,
   type ContentSwap,
   type DurationToken,
+  type MotionLevel,
 } from '@carbon-labs/v12-motion';
 
 /* InlineEdit's motion, apart from React: the swap between the value and its
@@ -80,7 +81,7 @@ export interface EditSwapOptions {
   /** Marks that snap in as the face arrives: the save and cancel buttons. */
   marks?: HTMLElement[];
   timeScale: number;
-  reduced: boolean;
+  level: MotionLevel;
 }
 
 export interface EditSwap {
@@ -98,8 +99,9 @@ export function playEditSwap({
   from,
   marks = [],
   timeScale,
-  reduced,
+  level,
 }: EditSwapOptions): EditSwap {
+  const reduced = level !== 'full';
   const to = { w: box.offsetWidth, h: box.offsetHeight };
   const travel = boxTravel(from, to);
   let move: Animation | null = null;
@@ -119,7 +121,7 @@ export function playEditSwap({
         ms: resizeMs(travel, timeScale),
         easing: bezier('standard-productive'),
         reason: 'inline-edit',
-        reduced,
+        level,
       }
     ).animation;
   }
@@ -130,7 +132,7 @@ export function playEditSwap({
     direction: 1,
     distance: 0,
     timeScale,
-    reduced,
+    level,
   });
   const snaps: Animation[] = [];
   if (!reduced) {

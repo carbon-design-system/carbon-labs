@@ -157,20 +157,39 @@ export const Alignments = {
   ),
 };
 
-/** In a line of text: the button keeps a 16px box, so the line keeps its height. */
+/** Type sizes for the in-text story: font size and line height, px. */
+const TEXT_SIZES = [
+  [12, 16],
+  [14, 18],
+  [14, 20],
+  [16, 24],
+  [20, 28],
+] as const;
+
+/** In a line of text, at each type size: the button sits on the middle of the line, and the line keeps its height. */
 export const InText = {
   render: () => (
-    <div style={{ padding: '32px 160px 200px', maxInlineSize: 720 }}>
-      <p style={{ margin: 0 }}>
-        Each bucket keeps 30 days of versions{' '}
-        <Toggletip align="bottom">
-          <ToggletipButton label="Show version information" />
-          <ToggletipContent>
-            A version is saved each time a file changes.
-          </ToggletipContent>
-        </Toggletip>{' '}
-        unless its policy says otherwise.
-      </p>
+    <div
+      style={{
+        display: 'grid',
+        gap: 24,
+        padding: '32px 160px 200px',
+        maxInlineSize: 720,
+      }}>
+      {TEXT_SIZES.map(([size, line]) => (
+        <p
+          key={`${size}-${line}`}
+          style={{ margin: 0, fontSize: size, lineHeight: `${line}px` }}>
+          Each bucket keeps 30 days of versions{' '}
+          <Toggletip align="bottom">
+            <ToggletipButton label="Show version information" />
+            <ToggletipContent>
+              A version is saved each time a file changes.
+            </ToggletipContent>
+          </Toggletip>{' '}
+          unless its policy says otherwise.
+        </p>
+      ))}
     </div>
   ),
 };

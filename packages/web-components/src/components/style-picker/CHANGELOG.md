@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.37.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fwc-style-picker%400.36.0...%40carbon-labs%2Fwc-style-picker%400.37.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/wc-style-picker
+
+
+
+
+
 # [0.36.0](https://github.com/carbon-design-system/carbon-labs/compare/@carbon-labs/wc-style-picker@0.35.0...@carbon-labs/wc-style-picker@0.36.0) (2026-07-20)
 
 

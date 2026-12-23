@@ -15,6 +15,7 @@
 @use '@carbon/react/scss/utilities/component-tokens';
 @use '@carbon/react/scss/utilities/custom-property';
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 
 /* Tag — `Tag.tsx`. The app's status pill, as a component: the same pill, the
@@ -49,6 +50,13 @@
       padding-inline-start: 0.25rem;
     }
   }
+}
+
+/* The gray tag, in the v12 themes: the secondary step off the ground it sits on (as the secondary
+   Button's fill), solved on the tag itself. Only the gray one: the others paint their own fill
+   after this, and the fixed fill above is the fallback. */
+.cds-tag--gray {
+  @include ground.paint(background-color, ground.step(secondary), null);
 }
 
 .cds-tag--md {
@@ -117,7 +125,7 @@
    fallback. Carbon's zones (`<Theme>`) emit them per theme; the app's dark
    mode (`[data-carbon-theme='g100']`, styles/index.scss) and the v12 dark page
    get them here. */
-/* The keys quoted: bare, `red` and the rest are Sass colours, not names. */
+/* The keys quoted: bare, `red` and the rest are Sass colors, not names. */
 @each $color
   in (
     'red',
@@ -175,6 +183,12 @@
     transparent
   );
   --rollover-stroke: var(--cds-surface-rule, #dddddd);
+
+  /* In the v12 themes the outline is the line step off the ground the tag sits on, at rest: the
+     selected and toned looks keep their own strokes. */
+  &:not(.cds-tag--selected, .cds-tag--toned) {
+    @include ground.paint(--rollover-stroke, ground.step(line), null);
+  }
 
   border: 0;
   margin: 0;
@@ -310,7 +324,7 @@
    The Tag with a close at its end. A trailing control inside a tag or chip
    sits on the inset, as a field's clear button does: the text in from the start as the Tag's,
    the close's glyph as far in from the end (`--_tag-pad`); it hovers and
-   presses as a circle centred on its glyph, the tag's height across (a tag
+   presses as a circle centered on its glyph, the tag's height across (a tag
    has no track inset), whatever the tag's corners. Text to glyph is the
    tag's gap, 4px (an icon's, a decorator's), or the circle's padding where
    that is more (lg). The close is the family's ghost IconButton: the

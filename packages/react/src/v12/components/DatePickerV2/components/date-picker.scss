@@ -342,7 +342,7 @@ $standard: var(--cds-motion-easing-standard-productive);
    (gray 100 on white, gray 10 on g100): on the surface 16.5
    · 13.8:1, on the band 12.1 · 10.7:1, beside the
    blue 3.6:1 (light) and 4.6:1 (dark). It fills its half of the
-   4px gap, where the band and the neighbours' own paint stop, so nothing
+   4px gap, where the band and the neighbors' own paint stop, so nothing
    covers it, and the grid's clip margin (4px) keeps it at the edges. A
    border, not a shadow, so forced colors keep it. It fades in with the
    marker's arrival (fast-02) and out on fast-01; reduced, on half that. */
@@ -381,12 +381,12 @@ $standard: var(--cds-motion-easing-standard-productive);
   --rollover-shadow: inset 0 0 0 2px var(--sel-off-hover);
 }
 
-/* In-range day hover: the rollover's standard rounded behaviour
+/* In-range day hover: the rollover's standard rounded behavior
    (hover → press → release, press shrink) with a blue-contrast tint —
-   the neutral grey disappears against the band.
+   the neutral gray disappears against the band.
    Double the band's share (44%) gives a step clearly richer than the band,
    clearly lighter than the selector. These days' rollover reads it as written
-   (Calendar.tsx: `colors: 'tokens'`); matched lightness would write a grey
+   (Calendar.tsx: `colors: 'tokens'`); matched lightness would write a gray
    over it, so the tint would never show. A press on a day picks it (it
    becomes an end and the selector arrives), so no day has a pressed state of
    its own. Ends (aria-selected) use the kit's hero rollover. */
@@ -501,8 +501,9 @@ $standard: var(--cds-motion-easing-standard-productive);
 }
 
 /* A marked day's tooltip (the kit's): its events, a line each, after a pip
-   of the kind in the inverse support colors, rimmed as the day's pips are
-   (halfway to the tooltip's text). The wrapper stays out of the grid. Hidden
+   of the kind in the support colors of the tooltip's own theme (the opposite
+   of the page's), rimmed as the day's pips are (halfway to the tooltip's
+   text). The wrapper stays out of the grid. Hidden
    while a range is dragged (it would cover the row above) and on a month
    that's leaving. */
 .cds-calendar .cds-calendar__tip.cds-tooltip {
@@ -527,30 +528,30 @@ $standard: var(--cds-motion-easing-standard-productive);
 }
 
 .cds-calendar__event-pip {
-  --_pip: #{theme.$icon-inverse};
+  --_pip: #{theme.$icon-primary};
 
   flex: none;
   border-radius: 50%;
   background: var(--_pip);
   block-size: 6px;
   box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--_pip) 50%, #{theme.$text-inverse});
+    color-mix(in srgb, var(--_pip) 50%, #{theme.$text-primary});
   inline-size: 6px;
 
   &[data-kind='error'] {
-    --_pip: #{theme.$support-error-inverse};
+    --_pip: #{theme.$support-error};
   }
 
   &[data-kind='warning'] {
-    --_pip: #{theme.$support-warning-inverse};
+    --_pip: #{theme.$support-warning};
   }
 
   &[data-kind='success'] {
-    --_pip: #{theme.$support-success-inverse};
+    --_pip: #{theme.$support-success};
   }
 
   &[data-kind='info'] {
-    --_pip: #{theme.$support-info-inverse};
+    --_pip: #{theme.$support-info};
   }
 }
 

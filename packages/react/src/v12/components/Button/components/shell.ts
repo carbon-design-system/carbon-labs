@@ -16,7 +16,7 @@ import { quietSteps } from '@carbon-labs/react-util';
 import './button.scss';
 import './button-shell.scss';
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * The button shell — one button shape divided into cells
@@ -149,9 +149,7 @@ export function useShellRollover(
   timeScale = 1,
   quiet = false
 ): void {
-  const rolloverReduced = useReducedGetter(
-    useContext(TooltipMotionContext).reduced
-  );
+  const rolloverLevel = useLevelGetter(useContext(TooltipMotionContext).level);
   useEffect(() => {
     const root = ref.current;
     if (!root) {
@@ -161,7 +159,7 @@ export function useShellRollover(
       selector: '.cds-btn-cell',
       timeScale,
       steps: quiet ? quietSteps() : undefined,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -172,5 +170,5 @@ export function useShellRollover(
         el.style.removeProperty('--cds-motion-rollover-label');
       }
     };
-  }, [ref, key, timeScale, quiet, rolloverReduced]);
+  }, [ref, key, timeScale, quiet, rolloverLevel]);
 }

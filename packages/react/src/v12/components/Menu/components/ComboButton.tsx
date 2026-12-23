@@ -122,7 +122,7 @@ export interface ComboButtonProps
   // @carbon-proposal api: button-axes — Button splits the old kinds into `kind` (the role), `variant` (outlined, tonal) and `frame` (ghost, none), so each prop says one thing. TBD
   /** The role: `primary` (default) or `secondary`. */
   kind?: ComboButtonKind;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** The treatment: `filled` (default), the role's fill; `outlined` (v11's tertiary) or `tonal` (the quieter look, the shell's standard surface). */
   variant?: ComboButtonVariant;
   /** The menu's treatment (Menu's `variant`): `inverse` (default), `tonal`, `outlined`. */

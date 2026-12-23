@@ -328,9 +328,10 @@ describe.each(WANDS)('%s', (name, geo, art) => {
     for (let t = 0; t <= LEAVE; t += 4) {
       check(geo({ h: 1 - HOVER_EASE(t / LEAVE), entering: 0 }));
     }
-    // Left: Carbon's own 3.24 at rest; top right 2.55 at 100ms; top left 1.87, as
-    // the wand arrives before that sparkle starts.
-    [3.243, 2.554, 1.867].forEach((want, i) =>
+    // Left: Carbon's own 3.24 at rest; top right 2.58 at 100ms; top left 1.87, as
+    // the wand arrives before that sparkle starts. (The top right was 2.55 on the
+    // entrance curve cubic-bezier(0, 0, 0.2, 1); its 0.4 control point gives 2.58.)
+    [3.243, 2.582, 1.867].forEach((want, i) =>
       expect(least[i], `sparkle ${i}`).toBeCloseTo(want, 2)
     );
   });

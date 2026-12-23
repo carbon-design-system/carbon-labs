@@ -220,7 +220,7 @@ export const OnTileWithLayer: Story = {
 /**
  * Left: Carbon's `MenuItem` with its own `shortcut` strings, as Carbon's Menu
  * story writes them. Right: the same items with `KeyboardShortcut kind="plain"`
- * in the `shortcut` slot. The type and colour should be identical, at rest and
+ * in the `shortcut` slot. The type and color should be identical, at rest and
  * on hover.
  *
  * `MenuItem.shortcut` is typed `string` today, so the right-hand menu casts and

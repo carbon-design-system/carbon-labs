@@ -137,7 +137,7 @@ export const Columns = {
       <div
         style={{
           resize: 'horizontal',
-          overflow: 'auto',
+          overflow: 'hidden',
           inlineSize: 560,
           minInlineSize: 240,
           maxInlineSize: '100%',

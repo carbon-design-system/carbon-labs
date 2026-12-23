@@ -378,7 +378,8 @@ const decorators = [
     }, [theme, dir, ownPicks]);
 
     React.useLayoutEffect(() => {
-      document.documentElement.lang = locale;
+      // No build declares a `locale` global; English is the stories' language.
+      document.documentElement.lang = locale || 'en';
       if (!ownPicks) document.documentElement.dir = dir;
       // Need to set random key to recalculate Popover coordinates
       setRandomKey(Math.floor(Math.random() * 10));

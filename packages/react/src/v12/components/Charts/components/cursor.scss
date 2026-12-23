@@ -1,0 +1,50 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/theme';
+@use '@carbon-labs/v12-styles/scss/corners';
+
+/* MarkCursor (MarkCursor.tsx): a layer over the plot. It takes no pointer,
+   so the plot's own hover works under it. Each column is a focus target with
+   no paint of its own; the ring shows where the focus is. A column's place
+   and the ring's are set by the component, from the plot's geometry. */
+
+.cds-chart-cursor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cds-chart-cursor__columns {
+  position: absolute;
+  inset: 0;
+}
+
+.cds-chart-cursor__column {
+  position: absolute;
+  inset-block: 0;
+  outline: none;
+}
+
+/* The lane's ring, inside the column. Its move between columns is the
+   component's, on the motion tokens. */
+.cds-chart-cursor__ring {
+  position: absolute;
+  border-radius: corners.$mark;
+  inset-block: 0;
+  outline: 2px solid theme.$text-primary;
+  outline-offset: -2px;
+  visibility: hidden;
+
+  &[data-shown] {
+    visibility: visible;
+  }
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}

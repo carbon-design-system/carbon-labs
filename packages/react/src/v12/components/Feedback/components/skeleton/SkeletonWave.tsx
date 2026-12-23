@@ -30,6 +30,7 @@ import {
   SKELETON_WAVE_ATTR,
   motionTokens,
   type ArrivalGroup,
+  type MotionLevel,
   type SkeletonContrast,
   type SkeletonWaveOptions,
 } from '@carbon-labs/v12-motion';
@@ -83,7 +84,7 @@ export function useSkeletonWaveContext(): WaveContext {
 /** The wave's options at the family's motion settings (slow motion stretches the pulse and the sweep). */
 export function waveOptions(
   timeScale: number,
-  reduced: boolean,
+  level: MotionLevel,
   own: Partial<SkeletonWaveOptions> = {}
 ): SkeletonWaveOptions {
   // The defaults are the wave's pattern token (core SKELETON_WAVE), read when used.
@@ -100,7 +101,7 @@ export function waveOptions(
     periodMs: Math.max(1, periodMs * timeScale),
     sweepPxPerMs: sweepPxPerMs / timeScale,
     entranceMs: Math.max(1, entranceMs * timeScale),
-    reduced: () => reduced,
+    level: () => level,
   };
 }
 
@@ -149,33 +150,41 @@ export function SkeletonWave({
   ...rest
 }: SkeletonWaveProps) {
   const ref = useRef<HTMLElement | null>(null);
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
 
   // `contrast` by value: an inline object is a new one each render.
   const contrastOff = contrast === false;
   const contrastPeak = contrast === false ? undefined : contrast?.peak;
   const contrastTrough = contrast === false ? undefined : contrast?.trough;
   // Before the first paint: the blocks' entrance (from 0) starts on the frame they first show, never
-  // after a frame of them whole.
+  // after a frame of them whole. In a microtask, after the commit's layout effects: a shell above
+  // that settles its layout in its own (its size class) runs after this one, and each block's
+  // place on the sweep is read from the settled layout.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    return attachSkeletonWaveRoot(
-      el,
-      waveOptions(timeScale, reduced, {
-        periodMs,
-        sweepPxPerMs,
-        angleDeg,
-        contrast: contrastOff
-          ? false
-          : contrastPeak === undefined || contrastTrough === undefined
-            ? undefined
-            : { peak: contrastPeak, trough: contrastTrough },
-      })
-    );
+    const options = waveOptions(timeScale, level, {
+      periodMs,
+      sweepPxPerMs,
+      angleDeg,
+      contrast: contrastOff
+        ? false
+        : contrastPeak === undefined || contrastTrough === undefined
+          ? undefined
+          : { peak: contrastPeak, trough: contrastTrough },
+    });
+    let detach: (() => void) | null = null;
+    let gone = false;
+    queueMicrotask(() => {
+      if (!gone) detach = attachSkeletonWaveRoot(el, options);
+    });
+    return () => {
+      gone = true;
+      detach?.();
+    };
   }, [
     timeScale,
-    reduced,
+    level,
     periodMs,
     sweepPxPerMs,
     angleDeg,
@@ -227,10 +236,15 @@ export function SkeletonWave({
       if (announceRef.current) setMessage(announceRef.current);
     }
   }, []);
-  // A new waveKey is a new page load: the announcement re-arms (the next
-  // report clears the old message, so the same words are said again).
+  // A new waveKey is a new page load: the announcement re-arms (the old
+  // message clears, so the same words are said again). Parts that went busy
+  // in the same commit reported first (their effects run before this one):
+  // the new load is already under way.
   useLayoutEffect(() => {
-    load.current = 'idle';
+    if (parts.current.size > 0) {
+      load.current = 'loading';
+      setMessage('');
+    } else load.current = 'idle';
   }, [waveKey]);
   const busy = outerBusy ?? ownBusy;
   const ctx = useMemo(() => ({ group, busy }), [group, busy]);
@@ -264,13 +278,13 @@ export function useSkeletonBlocks(
   ref: RefObject<HTMLElement | null>,
   shape?: string | number | boolean
 ) {
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    return attachSkeletonFallback(el, waveOptions(timeScale, reduced));
+    return attachSkeletonFallback(el, waveOptions(timeScale, level));
     // `shape`: the element `ref` points at changed (a one-line skeleton became a paragraph).
-  }, [ref, timeScale, reduced, shape]);
+  }, [ref, timeScale, level, shape]);
   // Each skeleton holds its own blocks' pulse off screen, its own wave's or a root's: a long page's
   // blocks below the fold hold while the root's on screen. They come back on the wave's phase.
   useLoopVisibility(ref);

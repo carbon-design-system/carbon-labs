@@ -33,9 +33,13 @@ import type {
   WorkbenchGlobals,
 } from '@carbon-labs/v12-workbench';
 import { FRAMED } from './categories';
+import { contentHeightOf, frameHeightOf } from './frame-height';
+import type { FrameHeight } from './frame-height';
 import {
+  captionOf,
   controlsOf,
   hrefOf,
+  motionLineOf,
   propsOf,
   slugOf,
   storyDescription,
@@ -288,6 +292,8 @@ export function ComponentPage({
     return { subtitle: sub, details: sub ? summary.slice(1) : summary };
   }, [entry.text?.summary]);
 
+  const motion = motionLineOf(entry.text);
+
   return (
     <div className="v12r-page">
       <PageTop
@@ -323,6 +329,11 @@ export function ComponentPage({
             </Tabs>
           ) : undefined
         }>
+        {motion ? (
+          <p className="v12r-motion-line">
+            <span className="v12r-motion-line__label">Motion</span> {motion}
+          </p>
+        ) : null}
         {details.length ? (
           <div className="v12r-header-text v12r-prose">
             <Blocks items={details} />
@@ -354,6 +365,8 @@ export function ComponentPage({
                     <Framed
                       title={`${entry.title}: ${storyTitle(exp, s.storyName)}`}
                       src={storyFrameUrl(id, { ...picks })}
+                      // How tall it needs to be: the story's say, then its file's.
+                      height={frameHeightOf(s.parameters, meta?.parameters)}
                       // The first one runs as the page opens; the others on request.
                       live={live.includes(id) || (!live.length && i === 0)}
                       onLoad={() =>
@@ -368,12 +381,19 @@ export function ComponentPage({
                       }
                     />
                   ) : (
-                    <InPage
-                      name={entry.name}
-                      story={s}
-                      settings={i === 0}
-                      fullscreen={s.parameters?.layout === 'fullscreen'}
-                    />
+                    <Lazy
+                      // The first as the page opens; the others as they near the screen.
+                      now={
+                        i === 0 || window.location.hash.endsWith(slugOf(exp))
+                      }
+                      fullscreen={s.parameters?.layout === 'fullscreen'}>
+                      <InPage
+                        name={entry.name}
+                        story={s}
+                        settings={i === 0}
+                        fullscreen={s.parameters?.layout === 'fullscreen'}
+                      />
+                    </Lazy>
                   )}
                 </StorySection>
               );
@@ -448,6 +468,7 @@ function StorySection({
   fullScreen?: string;
   children: ReactNode;
 }) {
+  const caption = captionOf(description);
   return (
     <section id={`story-${anchor}`} className="v12r-section">
       <div className="v12r-section__head">
@@ -463,9 +484,15 @@ function StorySection({
           </Link>
         </span>
       </div>
-      {description ? (
+      {caption.line ? (
         <div className="v12r-section__text v12r-prose">
-          <Markdown text={description} />
+          <p>{inline(caption.line)}</p>
+          {caption.more ? (
+            <details className="v12r-section__more">
+              <summary>More</summary>
+              <Markdown text={caption.more} />
+            </details>
+          ) : null}
         </div>
       ) : null}
       {children}
@@ -496,6 +523,54 @@ class Contained extends Component<
       this.props.children
     );
   }
+}
+
+/** How far ahead of the screen a story mounts, so it is there before it is seen. */
+const MOUNT_AHEAD = '900px 0px';
+
+/**
+ * Mounts a story as it nears the screen, and keeps it mounted (so what is set
+ * in it stays). Until then, the stage's room, empty: a page of stories no
+ * longer mounts every one of them as it opens (a page of twenty was most of
+ * its cost, in nodes, listeners and animations). Where there is no observer
+ * (a test), it mounts at once.
+ */
+function Lazy({
+  now,
+  fullscreen,
+  children,
+}: {
+  now: boolean;
+  fullscreen: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(
+    now || typeof IntersectionObserver === 'undefined'
+  );
+  useEffect(() => {
+    const el = ref.current;
+    if (mounted || !el) {
+      return undefined;
+    }
+    const watch = new IntersectionObserver(
+      (seen) => {
+        if (seen.some((e) => e.isIntersecting)) {
+          setMounted(true);
+        }
+      },
+      { rootMargin: MOUNT_AHEAD }
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [mounted]);
+  return mounted ? (
+    <>{children}</>
+  ) : (
+    <div ref={ref} className="v12r-story v12r-story--waiting" aria-hidden>
+      <div className={`v12r-stage${fullscreen ? ' v12r-stage--full' : ''}`} />
+    </div>
+  );
 }
 
 /**
@@ -552,21 +627,90 @@ function InPage({
   );
 }
 
-/** A story in a frame of its own, loaded on request. */
+/** A content-fit frame's height until its story has mounted and been measured. */
+const FIT_START = 160;
+
+/**
+ * The height a frame fits to its story's content: read from the story's own
+ * document (the frame is the same origin) once its root has something in it,
+ * then kept as the content resizes. Null until then, or when the document
+ * can't be read.
+ */
+function useFitHeight(
+  frame: React.RefObject<HTMLIFrameElement>,
+  on: boolean,
+  src: string
+): number | null {
+  const [fit, setFit] = useState<number | null>(null);
+  useEffect(() => {
+    if (!on) {
+      return;
+    }
+    let observer: ResizeObserver | undefined;
+    let watching: Element | null = null;
+    const measure = () => {
+      const doc = frame.current?.contentDocument;
+      if (!doc) {
+        return;
+      }
+      const next = contentHeightOf(doc);
+      if (next !== null) {
+        setFit((f) => (f === next ? f : next));
+      }
+      const root = doc.getElementById('storybook-root');
+      if (root && root !== watching && root.firstElementChild) {
+        watching = root;
+        observer = new ResizeObserver(measure);
+        observer.observe(root);
+      }
+    };
+    // The story mounts after the frame's own load: look until it has.
+    const timer = window.setInterval(() => {
+      try {
+        measure();
+      } catch {
+        // A frame that isn't ours to read keeps its starting height.
+      }
+      if (watching) {
+        window.clearInterval(timer);
+      }
+    }, 200);
+    return () => {
+      window.clearInterval(timer);
+      observer?.disconnect();
+    };
+  }, [frame, on, src]);
+  return fit;
+}
+
+/**
+ * A story in a frame of its own, loaded on request. `height` is what the
+ * story asks for: pixels, or its content's height; none, the window's.
+ */
 function Framed({
   title,
   src,
   live,
   onLoad,
+  height,
 }: {
   title: string;
   src: string;
   live: boolean;
   onLoad: () => void;
+  height?: FrameHeight;
 }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const fit = useFitHeight(frame, live && height === 'content', src);
+  const size =
+    height === 'content'
+      ? { blockSize: fit ?? FIT_START }
+      : height
+        ? { blockSize: height }
+        : undefined;
   if (!live) {
     return (
-      <div className="v12r-frame v12r-frame--idle">
+      <div className="v12r-frame v12r-frame--idle" style={size}>
         <Button size="sm" variant="outlined" onClick={onLoad}>
           Load the example
         </Button>
@@ -577,7 +721,15 @@ function Framed({
       </div>
     );
   }
-  return <iframe className="v12r-frame" title={title} src={src} />;
+  return (
+    <iframe
+      ref={frame}
+      className="v12r-frame"
+      title={title}
+      src={src}
+      style={size}
+    />
+  );
 }
 
 /* ── settings ───────────────────────────────────────────────────────────── */

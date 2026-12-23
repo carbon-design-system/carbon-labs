@@ -6,10 +6,18 @@
  */
 
 import { Button } from '@carbon-labs/react-button';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { RadioButton, RadioButtonGroup } from '@carbon-labs/react-radio-button';
 import { Checkbox } from '@carbon-labs/react-checkbox';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
-import { useMenuTrigger } from '@carbon-labs/v12-motion';
+import {
+  animateLayout,
+  durationStepForDistance,
+  easingCss,
+  motionTokens,
+  useMenuTrigger,
+  usePrefersReducedMotion,
+} from '@carbon-labs/v12-motion';
 import {
   Copy,
   Cut,
@@ -22,7 +30,6 @@ import {
   TrashCan,
 } from '@carbon-labs/react-motion-icons';
 import {
-  ComboButton,
   Menu,
   MenuButton,
   MenuItem,
@@ -32,7 +39,7 @@ import {
   MenuItemSelectable,
   OverflowMenu,
 } from '../index';
-import type { ComboButtonProps, MenuAlignment, MenuProps } from '../index';
+import type { MenuAlignment, MenuProps } from '../index';
 import mdx from './Menu.mdx';
 
 const ALIGNMENTS: MenuAlignment[] = [
@@ -55,7 +62,6 @@ export default {
     MenuItemDivider,
     MenuButton,
     OverflowMenu,
-    ComboButton,
   },
   tags: ['alpha'],
   parameters: {
@@ -76,7 +82,6 @@ export default {
         'tooltip',
         'hover',
         'press-and-release',
-        'busy',
         'focus',
       ],
       reduced: {
@@ -90,9 +95,8 @@ export default {
         tooltip: 'at-once',
         hover: 'at-once',
         'press-and-release': 'at-once',
-        busy: 'at-once',
       },
-      states: ['closed', 'open', 'loading', 'disabled', 'busy'],
+      states: ['closed', 'open', 'loading', 'disabled'],
     },
   },
   argTypes: {
@@ -179,31 +183,45 @@ export const Default = {
   },
 };
 
-/** MenuButton: a labelled button that only opens a menu. Its chevron turns while the menu shows. */
+/** MenuButton: a labeled button that only opens a menu. Its chevron turns while the menu shows. At the menu's default size (md) and 8px corners, as the other examples. */
 export const WithMenuButton = {
   render: () => (
     <div style={stage}>
-      <MenuButton label="Actions">
+      <MenuButton label="Actions" size="md" corners="rounded">
         <MenuItem label="Duplicate" />
         <MenuItem label="Move to folder" />
         <MenuItem label="Archive" />
       </MenuButton>
-      <MenuButton label="Secondary" kind="secondary">
+      <MenuButton
+        label="Secondary"
+        kind="secondary"
+        size="md"
+        corners="rounded">
         <MenuItem label="Duplicate" />
         <MenuItem label="Move to folder" />
         <MenuItem label="Archive" />
       </MenuButton>
-      <MenuButton label="Outlined" variant="outlined" menuVariant="outlined">
+      <MenuButton
+        label="Outlined"
+        variant="outlined"
+        menuVariant="outlined"
+        size="md"
+        corners="rounded">
         <MenuItem label="Duplicate" />
         <MenuItem label="Move to folder" />
         <MenuItem label="Archive" />
       </MenuButton>
-      <MenuButton label="Tonal" variant="tonal" menuVariant="tonal">
+      <MenuButton
+        label="Tonal"
+        variant="tonal"
+        menuVariant="tonal"
+        size="md"
+        corners="rounded">
         <MenuItem label="Duplicate" />
         <MenuItem label="Move to folder" />
         <MenuItem label="Archive" />
       </MenuButton>
-      <MenuButton label="Ghost" frame="ghost" size="md">
+      <MenuButton label="Ghost" frame="ghost" size="md" corners="rounded">
         <MenuItem label="Duplicate" />
         <MenuItem label="Move to folder" />
         <MenuItem label="Archive" />
@@ -255,94 +273,6 @@ export const Corners = {
       </MenuButton>
     </div>
   ),
-};
-
-/** ComboButton: a primary action, and a chevron that opens a menu of related actions. ↓, Enter or Space on the chevron open the menu on its first row, ↑ on its last. */
-export const WithComboButton = {
-  args: {
-    label: 'Save',
-    kind: 'primary',
-    variant: 'filled',
-    size: 'lg',
-    disabled: false,
-    busy: false,
-  },
-  argTypes: {
-    kind: { control: 'inline-radio', options: ['primary', 'secondary'] },
-    variant: {
-      control: 'inline-radio',
-      options: ['filled', 'outlined', 'tonal'],
-    },
-  },
-  render: (args: ComboButtonProps) => (
-    <div style={stage}>
-      <ComboButton {...args}>
-        <MenuItem label="Save as draft" />
-        <MenuItem label="Save and close" />
-        <MenuItem label="Save a copy" />
-      </ComboButton>
-    </div>
-  ),
-};
-
-/** ComboButton's looks: primary and secondary, filled, outlined and tonal. The seam between the cells follows the look. */
-export const ComboButtonLooks = {
-  render: () => (
-    <div style={{ display: 'grid', gap: 8 }}>
-      {(['primary', 'secondary'] as const).map((kind) => (
-        <div key={kind} style={{ ...stage, padding: '16px 120px' }}>
-          {(['filled', 'outlined', 'tonal'] as const).map((variant) => (
-            <ComboButton
-              key={variant}
-              label="Save"
-              kind={kind}
-              variant={variant}
-              size="md">
-              <MenuItem label="Save as draft" />
-              <MenuItem label="Save and close" />
-            </ComboButton>
-          ))}
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-/** ComboButton's sizes: xs 24, sm 32, md 40 and lg 48. An xs button opens an sm menu. */
-export const ComboButtonSizes = {
-  render: () => (
-    <div style={stage}>
-      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <ComboButton key={size} label="Save" size={size}>
-          <MenuItem label="Save as draft" />
-          <MenuItem label="Save and close" />
-        </ComboButton>
-      ))}
-    </div>
-  ),
-};
-
-/** Click Save: the action shows a spinner while it runs, and the chevron is disabled. */
-export const ComboButtonBusy = {
-  render: function ComboButtonBusyStory() {
-    const [busy, setBusy] = useState(false);
-    useEffect(() => {
-      if (!busy) {
-        return;
-      }
-      const t = window.setTimeout(() => setBusy(false), 1500);
-      return () => window.clearTimeout(t);
-    }, [busy]);
-    return (
-      <div style={stage}>
-        <ComboButton label="Save" busy={busy} onClick={() => setBusy(true)}>
-          <MenuItem label="Save as draft" />
-          <MenuItem label="Save and close" />
-          <MenuItem label="Save a copy" />
-        </ComboButton>
-      </div>
-    );
-  },
 };
 
 /** A MenuItem with MenuItems inside opens a submenu, one level deep: on hover, →, or Enter. ← and Escape go back. */
@@ -551,4 +481,111 @@ export const Loading = {
       </div>
     );
   },
+};
+
+/** How the moving example moves its trigger. */
+type Move = 'all' | 'jump' | 'transition' | 'script';
+
+const MOVES: Move[] = ['all', 'jump', 'transition', 'script'];
+
+/** How far it moves, px; the clock follows the distance. */
+const TRAVEL = 160;
+
+/**
+ * Moves what it holds every 1.6s: `jump` re-renders it elsewhere,
+ * `transition` eases its margin (CSS), `script` grows the space before it
+ * with the seam's `animateLayout`, nothing else changing. `all` takes turns.
+ */
+function MovingRow({
+  id,
+  children,
+}: {
+  id: string;
+  children: React.ReactNode;
+}) {
+  const reduced = usePrefersReducedMotion();
+  const space = useRef<HTMLSpanElement>(null);
+  const [move, setMove] = useState<Move>('all');
+  const [still, setStill] = useState(false);
+  const [far, setFar] = useState(false);
+  const [eased, setEased] = useState(false);
+  const turn = useRef(0);
+  const ms = motionTokens.duration[durationStepForDistance(TRAVEL)];
+  const ease = easingCss('standard-productive');
+  useEffect(() => {
+    if (still) return;
+    const timer = window.setInterval(() => {
+      const kinds: Move[] =
+        move === 'all' ? ['jump', 'transition', 'script'] : [move];
+      const kind = kinds[turn.current++ % kinds.length];
+      const el = space.current;
+      if (kind === 'script' && el) {
+        const from = el.offsetWidth;
+        const to = from ? 0 : TRAVEL;
+        const { animation } = animateLayout(
+          el,
+          el,
+          [{ inlineSize: `${from}px` }, { inlineSize: `${to}px` }],
+          { ms, easing: ease, reason: 'moving-example' }
+        );
+        void animation.finished.then(
+          () => (el.style.inlineSize = `${to}px`),
+          () => {}
+        );
+        return;
+      }
+      setEased(kind === 'transition' && !reduced);
+      setFar((f) => !f);
+    }, 1600);
+    return () => window.clearInterval(timer);
+  }, [move, still, reduced, ms, ease]);
+  return (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <RadioButtonGroup
+        name={`${id}-move`}
+        legendText="Move"
+        orientation="horizontal"
+        valueSelected={move}
+        onChange={(v) => setMove(v as Move)}>
+        {MOVES.map((m) => (
+          <RadioButton key={m} value={m} id={`${id}-move-${m}`} labelText={m} />
+        ))}
+      </RadioButtonGroup>
+      <Checkbox
+        id={`${id}-still`}
+        labelText="Hold still"
+        checked={still}
+        onChange={(_e, { checked }) => setStill(checked)}
+      />
+      <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+        <span
+          ref={space}
+          aria-hidden="true"
+          style={{ flex: 'none', inlineSize: 0 }}
+        />
+        <div
+          style={{
+            marginInlineStart: far ? TRAVEL : 0,
+            transition: eased ? `margin-inline-start ${ms}ms ${ease}` : 'none',
+          }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The menu stays on its trigger while the trigger moves: open it, and pick a kind of move. */
+export const MovingTrigger = {
+  render: () => (
+    <div style={{ ...stage, justifyContent: 'flex-start' }}>
+      <MovingRow id="menu-moving">
+        <MenuButton label="Actions">
+          <MenuItem label="Duplicate" />
+          <MenuItem label="Move to folder" />
+          <MenuItem label="Archive" />
+        </MenuButton>
+      </MovingRow>
+    </div>
+  ),
 };

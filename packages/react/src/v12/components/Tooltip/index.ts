@@ -32,9 +32,10 @@ export type {
 export type { TooltipGroupProps } from './components/TooltipGroup';
 export {
   TooltipMotion,
-  useTooltipReduced,
+  useTooltipLevel,
   mergeRefs,
 } from '@carbon-labs/v12-motion';
+export { useTooltipReduced } from './components/useTooltipReduced';
 export type {
   TooltipTriggerOptions,
   TooltipTriggerProps,

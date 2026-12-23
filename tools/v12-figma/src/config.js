@@ -31,6 +31,7 @@ export const SOURCES = {
   contract: 'docs/v12/motion-contract.md',
   storybookMain: 'packages/react/.storybook/main.js',
   motionTokens: 'node_modules/@carbon-labs/motion-core/generated/tokens.js',
+  rolloverStyles: 'packages/v12-styles/src/styles/_rollover.scss',
   motionCss: 'node_modules/@carbon-labs/motion-core/generated/tokens.css',
   motionPackage: 'node_modules/@carbon-labs/motion-core/package.json',
   carbonThemes: 'node_modules/@carbon/themes/package.json',

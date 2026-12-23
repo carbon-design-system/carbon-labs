@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/motion-icons-core",
-  "version": "0.2.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - the motion icons' engine and every icon's spec, framework-free",
@@ -42,7 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@carbon-labs/motion-core": "^0.1.1",
+    "@carbon-labs/motion-core": "^0.3.3",
     "@carbon/icons": "^11.89.0 || ^12.0.0"
   },
   "devDependencies": {

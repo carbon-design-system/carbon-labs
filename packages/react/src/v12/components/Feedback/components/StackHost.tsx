@@ -29,6 +29,7 @@ import {
   type StackSource,
   type StackSwap,
   type StackSwipe,
+  type MotionLevel,
   easingCss,
 } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
@@ -51,9 +52,9 @@ import type { NodeRef } from '@carbon-labs/react-util';
  * Out, the floating-surface standard (as the Menu's exit): the far edge
  * folds back into the top center the toast grew from, the content still
  * under the clip, its last 30% fading, on exit-productive, not a mirror of
- * the entrance; the fold ends where the toast came from. Kept on the
- * stack's own clock, `fast-02` (the card's is `fast-01`), so an inline
- * notification's place closes with it.
+ * the entrance; the fold ends where the toast came from. It enters on
+ * `fast-02` (the notification's floor) and leaves one step faster, on
+ * `fast-01`, so an inline notification's place closes with it.
  */
 export const FEEDBACK_SNAP: SnapProfile = {
   ...SNAP.floating,
@@ -91,7 +92,7 @@ interface HostConfig {
   origin: 'top' | 'bottom' | 'center';
   /** In the page's flow: the host's height opens and closes with its item, so what's around it reflows. */
   flow: boolean;
-  reduced: () => boolean;
+  level: () => MotionLevel;
   timeScale: () => number;
 }
 
@@ -115,7 +116,7 @@ function recordFor(root: HTMLElement, cfg: HostConfig): HostRecord {
     profile: snapProfileFor('notification'),
     swipe: cfg.swipe,
     timeScale: cfg.timeScale(),
-    reduced: cfg.reduced,
+    level: cfg.level,
     onSwipe: (item) => handlers.get(item)?.onSwipe?.(),
     onExpire: (item) => handlers.get(item)?.onExpire?.(),
   });
@@ -143,8 +144,8 @@ export function StackHost({
 }: StackHostProps) {
   const ownRef = useRef<HTMLDivElement>(null);
   const ref = hostRef ?? ownRef;
-  const { reduced, timeScale } = useFeedbackMotion();
-  const reducedRef = useRef(reduced);
+  const { level, timeScale } = useFeedbackMotion();
+  const levelRef = useRef(level);
   const scaleRef = useRef(timeScale);
   const applied = useRef<{
     stack: Stack;
@@ -153,7 +154,7 @@ export function StackHost({
     profile: SnapProfile;
   } | null>(null);
   useLayoutEffect(() => {
-    reducedRef.current = reduced;
+    levelRef.current = level;
     scaleRef.current = timeScale;
     const root = ref.current;
     const rec = root ? hosts.get(root) : undefined;
@@ -186,7 +187,7 @@ export function StackHost({
       swipe,
       origin,
       flow,
-      reduced: () => reducedRef.current,
+      level: () => levelRef.current,
       timeScale: () => scaleRef.current,
     }),
     [swipe, origin, flow]
@@ -309,7 +310,7 @@ function openFlow(
   cfg: HostConfig,
   dir: 'open' | 'close'
 ): Promise<void> {
-  if (cfg.reduced()) return Promise.resolve();
+  if (cfg.level() !== 'full') return Promise.resolve();
   const h = item.offsetHeight;
   const token = durationStepForDistance(h);
   const ms = Math.max(

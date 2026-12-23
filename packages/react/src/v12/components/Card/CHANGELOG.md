@@ -3,6 +3,84 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.30.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.29.0...%40carbon-labs%2Freact-card%400.30.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
+# [0.29.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.28.0...%40carbon-labs%2Freact-card%400.29.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
+# [0.28.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.27.0...%40carbon-labs%2Freact-card%400.28.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
+# [0.27.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.26.0...%40carbon-labs%2Freact-card%400.27.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the foundations, fields, popovers and menus, and the controls and lists ([#1589](https://github.com/carbon-design-system/carbon-labs/issues/1589)) ([dcf95c2](https://github.com/carbon-design-system/carbon-labs/commit/dcf95c2e99d1cf9a6a6bf734d41ffe13b5b6286e))
+
+
+# [0.26.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.25.0...%40carbon-labs%2Freact-card%400.26.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
+# [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.24.0...%40carbon-labs%2Freact-card%400.25.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
+# [0.24.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.23.0...%40carbon-labs%2Freact-card%400.24.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
+# [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.22.0...%40carbon-labs%2Freact-card%400.23.0) (2026-12-09)
+
+### Features
+
+* **v12-dot-matrix:** add the DotMatrix chart ([#1569](https://github.com/carbon-design-system/carbon-labs/issues/1569)) ([5b34938](https://github.com/carbon-design-system/carbon-labs/commit/5b34938b4c3bf07b90979064eee4d99add07092b))
+
+
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.21.0...%40carbon-labs%2Freact-card%400.22.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.20.0...%40carbon-labs%2Freact-card%400.21.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-card
+
+
+
+
+
 # [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-card%400.19.0...%40carbon-labs%2Freact-card%400.20.0) (2026-12-01)
 
 **Note:** Version bump only for package @carbon-labs/react-card

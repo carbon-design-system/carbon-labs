@@ -5,44 +5,83 @@ import * as ProcessingStories from './Processing.stories.tsx';
 
 # Processing
 
-The working mark for a turn or a job: three dots that load in and pulse on the
-loading clock, turn into a triangle while the machine acts and a square while it
-waits on a person, and shrink out.
+The working mark for a turn or a job: three dots that pulse while it loads. They
+swing into a triangle while the machine acts and a square while it waits on a
+person, then shrink or meet at the center when the work ends.
 
 <Canvas of={ProcessingStories.Default} />
 
+<Canvas of={ProcessingStories.SquareShape} />
+
+<Canvas of={ProcessingStories.Sizes} />
+
 ## Motion
 
-| Pattern             | Where                           | Values                                                                                                                                                            |
-| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Load-in             | On mount, or any mode after out | Each dot grows in over slow-01, fast-02 apart, entrance-expressive, joining the running pulse at once                                                             |
-| Pulse               | Every formation                 | In sets, dots 250ms apart; each swells 225ms, entrance-expressive, and settles 600ms, standard-productive; then 175ms quiet. A set is 1500ms, the square's 1750ms |
-| Swing               | A change of mode                | One clockwise swing on arcs, 150° into a shape, at least 90° into the line; dots fast-00 apart, longest arc first, standard-productive                            |
-| Swing clock         | By the longest arc              | Under 8 units moderate-03, under 12 slow-01, under 16 slow-02, else slow-03; the same time at every size                                                          |
-| Spin                | Triangle, square                | One revolution in 8 loading periods, clockwise                                                                                                                    |
-| Square's fourth dot | Into the square                 | Grows in as the others swing; into or out of the square the dots finish their set first                                                                           |
-| Wiggle              | The handle, any formation       | Each dot bobs over slow-01, moderate-02 apart, standard-expressive: 6 units up from the line, 3 out from a shape's centre                                         |
-| Out                 | `out`, or the handle            | Each dot shrinks over fast-01, fast-00 apart, exit-expressive                                                                                                     |
-| Shared clock        | Every mark on a page            | Pulse and spin read one page clock, so marks pulse and turn together; off screen they hold                                                                        |
-| Interruption        | A request mid-swing             | Swings on clockwise from where the dots are, never back; out interrupts at once                                                                                   |
-| Reduced motion      | Every change                    | Each mode's still picture; out hides the dots at once; the wiggle does nothing                                                                                    |
+- **Load-in:** each dot grows in, one after another, and joins the running pulse
+  at once.
+- **Pulse:** the dots swell and settle in turn, in sets with a short rest. Every
+  mark on a page reads one clock, so they pulse together; off screen they hold.
+- **Square shape:** each pulse opens into a square instead of a ring. In a shape
+  each square turns to face its neighbors. A dot takes a new shape at its next
+  rest.
+- **Wave:** in the line only, each dot travels up and down across its place, a
+  third of a loop behind the one before. A shape, the wiggle or converge holds
+  it off.
+- **Mode change:** the dots swing clockwise on arcs, longest arc first, in about
+  the same time at every size. Into the square, a fourth dot grows in.
+- **Spin:** the triangle and the square turn slowly clockwise.
+- **Converge:** the dots meet at the center and become one outlined square (a
+  circle with the square shape). It grows, holds and shrinks; then the dots move
+  back out to their formation.
+- **Wiggle:** each dot bobs in turn, up from the line or out from a shape's
+  center.
+- **Out:** each dot shrinks in place, one after another. With the converge exit,
+  the dots travel to the center and are gone as they arrive.
+- **Interruption:** a request mid-swing swings on clockwise from where the dots
+  are, never back. Out interrupts at once.
+- **Reduced motion:** each mode shows its still picture. Out hides the dots at
+  once, the wiggle does nothing, and converge shows the square, then the still
+  picture.
 
 ## Props beyond Carbon's
 
-| Prop        | What it does                                                                                                                                        |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`      | Loading, triangle, square or out; a change is one swing from where the dots are. Default loading.                                                   |
-| `loop`      | Whether the pulse repeats. Off runs one cycle, then shrinks out. Default on.                                                                        |
-| `label`     | The live region's text, read out when it changes. Default "Processing".                                                                             |
-| `size`      | 32px, the standard, or 16px, the small fallback with solid dots. Default 32.                                                                        |
-| `variant`   | Neutral, the host's colour, or hero, the kit's brand. Not given: the kit's default, else neutral.                                                   |
-| `onModeEnd` | Called when the mode is reached; not for a mode replaced before it landed.                                                                          |
-| `ref`       | The handle: `triggerLoading`, `triggerTriangle`, `triggerSquare`, `triggerWiggle`, `triggerOut`. Each resolves true once landed, false if replaced. |
+| Prop        | What it does                                                        |
+| ----------- | ------------------------------------------------------------------- |
+| `mode`      | `loading`, `triangle`, `square` or `out`. Default `loading`.        |
+| `shape`     | What each pulse opens into: `circle` or `square`. Default `circle`. |
+| `exit`      | How `out` leaves: `shrink` or `converge`. Default `shrink`.         |
+| `wave`      | The wave instead of the pulse, in the line only. Default off.       |
+| `loop`      | Off runs one cycle, then shrinks out. Default on.                   |
+| `label`     | The live region's text, announced when it changes.                  |
+| `size`      | 32 (default), 24, 20 or 16px. 16px is solid.                        |
+| `variant`   | `neutral`, the text color, or `hero`, the brand's ink.              |
+| `onModeEnd` | Called when the mode is reached; not for a mode replaced first.     |
+| `ref`       | The handle's `trigger…` methods. Each resolves true once it lands.  |
 
-### Behaviour
+### Handle
 
-- The dots take the text colour where they sit.
+- `triggerLoading`, `triggerTriangle`, `triggerSquare` and `triggerOut` go to
+  that mode. Each resolves false if replaced.
+- `triggerWiggle` bobs the dots once.
+- `triggerConverge({ hold, into })` meets at the center and comes back.
+  `hold: false` shrinks the square once grown; `into` sends the dots out into
+  that mode's formation.
+
+### Sizes
+
+- 32px is the standard, with every edge on whole pixels. 24 and 20px are the
+  32px drawing scaled. 16px is solid, on its own grid.
+- Use 20px where a 16px icon sits in a text row, such as a status row or an
+  extra-small pill. Use 16px only where the mark must fit a 16px box with
+  nothing around it.
+- A size change starts the mark again.
+- `processingInkInset(size, side)` gives how far the resting line sits inside
+  the box, for a host that spaces by the dots.
+
+### Behavior
+
+- The dots take the text color where they sit.
 - Right to left, the drawing mirrors: the stagger runs right to left and the
-  spin turns counter-clockwise.
-- Its clocks are the loading clock's and the tokens', so it has no `motion`
-  prop.
+  spin turns counterclockwise.
+- It has no `motion` prop: its timing comes from the loading clock and the
+  motion tokens.

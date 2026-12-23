@@ -38,7 +38,7 @@ import {
 } from './Tile';
 import './tile.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * ExpandableTile, TileAboveTheFoldContent, TileBelowTheFoldContent —
@@ -294,16 +294,16 @@ function useToggleRollover(
   ref: React.RefObject<HTMLElement | null>,
   timeScale: number | undefined
 ) {
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
     return attachRollover(node, {
       selector: '.cds-kit-tile__toggle',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [ref, timeScale, rolloverReduced]);
+  }, [ref, timeScale, rolloverLevel]);
 }
 
 /** A fold's moves: under the tile's container, so a set of tiles moving in one commit is one motion. */

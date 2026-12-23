@@ -23,6 +23,7 @@ clabs-global-header-hybrid-ipaas {
   --clabs-global-header-link-color: var(--cds-link-primary);
   --clabs-global-header-link-hover: var(--cds-link-primary-hover);
   --clabs-global-header-border-color: var(--cds-border-subtle);
+  --clabs-global-header-interactive-color: var(--cds-border-interactive);
   @include theme.theme(themes.$g100);
 }
 

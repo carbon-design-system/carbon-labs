@@ -10,7 +10,7 @@ import {
   DURATION_FLOOR_MS,
   LOADING_MOTION,
   SKELETON_WAVE,
-  reducedClock,
+  levelClock,
 } from '@carbon-labs/v12-motion';
 import { BASE_DURATIONS, BASE_EASINGS, REGISTRY } from './baseline';
 import type { ReducedBehavior, V12Parameters } from './constants';
@@ -160,7 +160,7 @@ export function motionReport(
       describeMotion(item, params?.reduced?.[item])
     ),
     states: params?.states ?? [],
-    reducedClock: reducedClock(true),
+    reducedClock: levelClock('reduced'),
     floorMs: DURATION_FLOOR_MS,
   };
 }

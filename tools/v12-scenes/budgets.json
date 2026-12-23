@@ -1,0 +1,241 @@
+{
+  "baseline": [
+    "v12-link--default",
+    "v12-tag--default",
+    "v12-util--default",
+    "v12-kitdefaults--default"
+  ],
+  "pageLevel": [
+    "V12/AppShell",
+    "V12/Catalog",
+    "V12/ChatShell",
+    "V12/Experiences",
+    "V12/RecipeRenderer",
+    "V12/Recipes",
+    "V12/Review",
+    "V12/Scenes",
+    "V12/StepFlow"
+  ],
+  "rest": {
+    "settleMs": 1500,
+    "windowMs": 2000,
+    "slices": 4
+  },
+  "counts": {
+    "rest.resizeObservers": {
+      "component": 4,
+      "page": 16
+    },
+    "rest.mutationObservers": {
+      "component": 4,
+      "page": 20
+    },
+    "rest.framesPerSecond": 0,
+    "rest.layoutsPerSecond": 0,
+    "hover.readsPerMove": 6,
+    "hover.renders": 0,
+    "typing.forcedLayoutsPerKey": 1,
+    "overlay.closedWindowListeners": 0,
+    "overlay.openForcedLayouts": 16,
+    "overlay.openReads": 300,
+    "overlay.openCommits": 6,
+    "overlay.growth": 0
+  },
+  "minimums": {
+    "overlay.opened": 1
+  },
+  "times": {
+    "overlay.firstOpenMs": {
+      "warn": 60
+    },
+    "overlay.openScriptMs4x": {
+      "warn": 100,
+      "fail": 150
+    },
+    "overlay.animationRatio4x": {
+      "warn": 1.5
+    }
+  },
+  "allowances": [
+    {
+      "target": "v12-catalog--feedback-and-status",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "shows running indicators (Loading, Processing, ShimmerText) that keep animating at rest, and the page lays out every frame"
+    },
+    {
+      "target": "v12-jobstray--default",
+      "metric": "rest.framesPerSecond",
+      "max": 61,
+      "reason": "a running job keeps the tray indicator on the motion-icons engine frame loop"
+    },
+    {
+      "target": "v12-jobstray--default",
+      "metric": "rest.layoutsPerSecond",
+      "max": 63,
+      "reason": "a running job keeps the tray indicator on the motion-icons engine frame loop, which sets inline styles every frame"
+    },
+    {
+      "target": "v12-jobstray--indicator",
+      "metric": "rest.framesPerSecond",
+      "max": 61,
+      "reason": "a running job keeps the tray indicator on the motion-icons engine frame loop"
+    },
+    {
+      "target": "v12-jobstray--indicator",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "a running job keeps the tray indicator on the motion-icons engine frame loop, which sets inline styles every frame"
+    },
+    {
+      "target": "v12-motion-icons-web-components-examples--status",
+      "metric": "rest.framesPerSecond",
+      "max": 61,
+      "reason": "a pending status mark runs the motion-icons engine frame loop at rest"
+    },
+    {
+      "target": "v12-motion-icons-web-components-examples--status",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "a pending status mark runs the motion-icons engine frame loop at rest, which sets inline styles every frame"
+    },
+    {
+      "target": "v12-notification--update-in-place",
+      "metric": "rest.framesPerSecond",
+      "max": 61,
+      "reason": "a pending status mark runs the motion-icons engine frame loop at rest while the upload is pending"
+    },
+    {
+      "target": "v12-notification--update-in-place",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "a pending status mark runs the motion-icons engine frame loop at rest while the upload is pending, which sets inline styles every frame"
+    },
+    {
+      "target": "v12-progressbar--indeterminate",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "the indeterminate track animates registered custom properties that place the bar, so it lays out every frame"
+    },
+    {
+      "target": "v12-progressbar--statuses",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "its indeterminate bar animates registered custom properties that place the bar, so it lays out every frame"
+    },
+    {
+      "target": "v12-turnstatus--reply-status",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "the working turn keeps its Processing indicator and ShimmerText animating at rest, and the page lays out every frame"
+    },
+    {
+      "target": "v12-turnstatus--working",
+      "metric": "rest.layoutsPerSecond",
+      "max": 61,
+      "reason": "the working turn keeps its Processing indicator and ShimmerText animating at rest, and the page lays out every frame"
+    },
+    {
+      "target": "v12-turnstatus--reply-status",
+      "metric": "rest.resizeObservers",
+      "max": 11,
+      "reason": "each reply step observes its own size to animate its height, one ResizeObserver per step"
+    },
+    {
+      "target": "v12-steplist--reply-steps",
+      "metric": "rest.resizeObservers",
+      "max": 10,
+      "reason": "each reply step observes its own size to animate its height, one ResizeObserver per step"
+    },
+    {
+      "target": "v12-datatable--default",
+      "metric": "rest.mutationObservers",
+      "max": 5,
+      "reason": "the table watches its content and scroller, on top of the scroller and soft-edge observers"
+    },
+    {
+      "target": "v12-filterpanel--default",
+      "metric": "rest.resizeObservers",
+      "max": 5,
+      "reason": "a scroller with soft edges, a size-class observer and a header that remeasures on resize"
+    },
+    {
+      "target": "v12-filterpanel--default",
+      "metric": "rest.mutationObservers",
+      "max": 7,
+      "reason": "a scroller with soft edges and selection roots, each watching its children and text direction"
+    },
+    {
+      "target": "v12-motion-icons-gallery--gallery",
+      "metric": "rest.mutationObservers",
+      "max": 5,
+      "reason": "its lists are selection roots, each watching its children and text direction"
+    },
+    {
+      "target": "hover/side-nav",
+      "metric": "hover.readsPerMove",
+      "max": 11.64,
+      "reason": "the selection kit measures every item on each move and the rollover reads the backdrop color through computed styles"
+    },
+    {
+      "target": "hover/tree-view",
+      "metric": "hover.readsPerMove",
+      "max": 8.13,
+      "reason": "the selection kit measures the rows on each move and the rollover reads the backdrop color through computed styles"
+    },
+    {
+      "target": "hover/button-sets",
+      "metric": "hover.readsPerMove",
+      "max": 6.83,
+      "reason": "each button rollover reads its rect and offset size and the backdrop color through computed styles on each move"
+    },
+    {
+      "target": "typing/side-nav-filter",
+      "metric": "typing.forcedLayoutsPerKey",
+      "max": 1.5,
+      "reason": "filtering updates the list and measures it again in the same task, which forces a layout on most keys but not all of them, depending on whether a frame landed in between; three runs measured 1.14 to 1.29 per key, so 1.5 holds with a little room"
+    },
+    {
+      "target": "overlay/modal",
+      "metric": "overlay.closedWindowListeners",
+      "max": 3,
+      "reason": "the closed modal keeps its window keydown, pointerdown and resize listeners"
+    },
+    {
+      "target": "overlay/about-modal",
+      "metric": "overlay.closedWindowListeners",
+      "max": 3,
+      "reason": "the closed modal keeps its window keydown, pointerdown and resize listeners"
+    },
+    {
+      "target": "overlay/tearsheet",
+      "metric": "overlay.closedWindowListeners",
+      "max": 1,
+      "reason": "the closed tearsheet keeps a window resize listener"
+    },
+    {
+      "target": "overlay/tooltip",
+      "metric": "overlay.closedWindowListeners",
+      "max": 2,
+      "reason": "the closed tooltip keeps window pointerdown and pointermove listeners"
+    },
+    {
+      "target": "overlay/notifications-panel",
+      "metric": "overlay.closedWindowListeners",
+      "max": 4,
+      "reason": "the closed panel keeps window pointerdown, pointermove, scroll and resize listeners"
+    },
+    {
+      "target": "overlay/jobs-tray",
+      "metric": "overlay.closedWindowListeners",
+      "max": 4,
+      "reason": "the closed tray keeps window pointerdown, pointermove, scroll and resize listeners"
+    },
+    {
+      "target": "overlay/jobs-tray",
+      "metric": "overlay.growth",
+      "max": 7,
+      "reason": "each open adds ResizeObservers, MutationObservers and document listeners that its close does not release"
+    }
+  ]
+}

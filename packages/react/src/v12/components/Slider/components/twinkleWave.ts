@@ -32,7 +32,7 @@ import {
  *   shimmer   while they are there, every dot swells and brightens, then
  *             shrinks and dims, on top of the field's own twinkle: three slow
  *             sines of its own (`PERIODS`, each ±15% by dot), phases hashed
- *             from its place, so neighbours are unrelated and no front can be
+ *             from its place, so neighbors are unrelated and no front can be
  *             followed
  *   reduced   the dots come and go at once and hold still
  *

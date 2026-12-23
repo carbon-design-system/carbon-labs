@@ -11,13 +11,13 @@ import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
 import { ShimmerText, playShimmerReveal } from '../index';
 import mdx from './ShimmerText.mdx';
 
-// Under reduced motion the label is plain text in its host's colour and the
+// Under reduced motion the label is plain text in its host's color and the
 // reveal shows the words at once: every pattern lands at once.
 const PATTERNS = [
   'pass',
   'speed',
   'band',
-  'colours',
+  'colors',
   'start',
   'wave',
   'active-off',
@@ -72,4 +72,15 @@ function Working(args: { children?: string }) {
 export const Default = {
   args: { children: 'Reading the attached files' },
   render: (args) => <Working {...args} />,
+};
+
+/** `look="highlight"`: a color band alone, the weight unchanged, beside the default weight band. */
+export const Highlight = {
+  args: { children: 'Reading the attached files' },
+  render: (args: { children?: string }) => (
+    <div style={{ display: 'grid', gap: '1rem', justifyItems: 'start' }}>
+      <ShimmerText look="highlight">{args.children}</ShimmerText>
+      <ShimmerText>{args.children}</ShimmerText>
+    </div>
+  ),
 };

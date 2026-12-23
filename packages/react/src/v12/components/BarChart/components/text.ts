@@ -1,0 +1,355 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// What the bar chart says: each slot's label, a position in words for the
+// keyboard cursor, the plot's summary for its name, and the tooltip's rows.
+
+import {
+  CHART_DESIGN,
+  chartFill,
+  formatChartNumber,
+  formatChartX,
+  OTHER_WORD,
+  roleColor,
+  seriesName,
+  swatchSvg,
+  type ChartFormat,
+  type ChartSeries,
+  type ChartSkin,
+  type ChartTheme,
+} from '@carbon-labs/react-charts';
+import {
+  fillPitch,
+  solidFillColor,
+  type ChartHoverRow,
+} from '@carbon-labs/react-charts/plot';
+import { marksAt, type BarMark, type BarModel } from './model';
+import { fillKeyOf } from './option';
+import type { BarLabels } from './types';
+
+/** The words a chart writes, in English. */
+export const BAR_LABELS: BarLabels = {
+  now: 'Now',
+  projected: 'Projected',
+  range: 'Likely range',
+  target: 'Target',
+  basisNow: 'now',
+  basisProjected: 'projected',
+  span: (low, high) => `${low} to ${high}`,
+  heading: (label, basis) => `${label} · ${basis}`,
+  legend: (title) => `${title}, series`,
+  empty: 'No data',
+  other: OTHER_WORD,
+  otherCount: (count) => `${count} series`,
+};
+
+/**
+ * The words a chart writes: the given ones over the English.
+ *
+ * @param labels The given words.
+ * @returns Every word.
+ */
+export function barLabels(labels?: Partial<BarLabels>): BarLabels {
+  return labels ? { ...BAR_LABELS, ...labels } : BAR_LABELS;
+}
+
+/**
+ * A series as it is read aloud: the group says how many series it holds.
+ *
+ * @param series The series.
+ * @param words The words.
+ * @returns The name.
+ */
+export function nameOf(
+  series: ChartSeries | undefined,
+  words: BarLabels
+): string {
+  return series ? seriesName(series, words.other, words.otherCount) : '';
+}
+
+/**
+ * A slot's label: its category, or its x through the format.
+ *
+ * @param model The model.
+ * @param slot The slot.
+ * @param format The format.
+ * @param categories The category labels.
+ * @returns The label.
+ */
+export function slotLabel(
+  model: BarModel,
+  slot: number,
+  format: ChartFormat,
+  categories?: readonly string[]
+): string {
+  const x = model.slots[slot];
+  if (x == null) {
+    return '';
+  }
+  if (categories) {
+    return categories[x] ?? String(x);
+  }
+  return formatChartX(x, format);
+}
+
+/**
+ * A value through the format.
+ *
+ * @param value The value.
+ * @param format The format.
+ * @returns The text.
+ */
+export function valueText(value: number, format: ChartFormat): string {
+  return formatChartNumber(value, format.value, format.locale);
+}
+
+/**
+ * A mark's value in words: its value, or its range when it is drawn as one.
+ *
+ * @param mark The mark.
+ * @param format The format.
+ * @returns The text.
+ */
+function markValue(
+  mark: BarMark,
+  format: ChartFormat,
+  words: BarLabels
+): string {
+  if (mark.shape === 'range') {
+    return words.span(valueText(mark.lo, format), valueText(mark.hi, format));
+  }
+  return valueText(mark.point.y, format);
+}
+
+/**
+ * A keyboard position in words: the slot, the series, the value and its
+ * basis.
+ *
+ * @param model The model.
+ * @param slot The slot.
+ * @param seriesId The series.
+ * @param format The format.
+ * @param words The words.
+ * @param categories The category labels.
+ * @returns The sentence.
+ */
+export function describePosition(
+  model: BarModel,
+  slot: number,
+  seriesId: string,
+  format: ChartFormat,
+  words: BarLabels,
+  categories?: readonly string[]
+): string {
+  const label = slotLabel(model, slot, format, categories);
+  const at = marksAt(model, slot);
+  // At a slot where a projection continues a measured bar, the series' last
+  // part names it: the projection, the latest the reader can reach.
+  const own = at.filter((m) => m.seriesId === seriesId);
+  const mark = own[own.length - 1] ?? at[0];
+  if (!mark) {
+    return label;
+  }
+  const series = nameOf(model.series[mark.series], words);
+  const measuredPart = own.length > 1 ? own[0] : null;
+  const parts = [
+    label,
+    series,
+    measuredPart ? valueText(measuredPart.point.y, format) : '',
+    markValue(mark, format, words),
+  ];
+  if (mark.projected) {
+    parts.push(words.basisProjected);
+  } else if (slot === model.split - 1) {
+    parts.push(words.basisNow);
+  }
+  return parts.filter(Boolean).join(', ');
+}
+
+/**
+ * The plot's accessible name: what the data shows, start to end.
+ *
+ * @param model The model.
+ * @param format The format.
+ * @param words The words.
+ * @param categories The category labels.
+ * @returns The sentence.
+ */
+export function plotSummary(
+  model: BarModel,
+  format: ChartFormat,
+  words: BarLabels,
+  categories?: readonly string[]
+): string {
+  const label = (slot: number) => slotLabel(model, slot, format, categories);
+  const sentences: string[] = [];
+  for (const s of model.series) {
+    const own = model.marks.filter((m) => m.seriesId === s.id);
+    const measured = own.filter((m) => !m.projected);
+    const projected = own.filter((m) => m.projected);
+    if (measured.length) {
+      const first = measured[0];
+      const last = measured[measured.length - 1];
+      sentences.push(
+        `${nameOf(s, words)}, ${words.span(label(first.slot), label(last.slot))}: ${words.span(
+          valueText(first.point.y, format),
+          valueText(last.point.y, format)
+        )}.`
+      );
+    }
+    if (projected.length) {
+      sentences.push(
+        `${words.projected}: ${projected
+          .map((m) => `${label(m.slot)} ${markValue(m, format, words)}`)
+          .join(', ')}.`
+      );
+    }
+  }
+  if (model.reference) {
+    sentences.push(
+      `${model.reference.label}: ${valueText(model.reference.value, format)}.`
+    );
+  }
+  return sentences.join(' ');
+}
+
+/** The colors a tooltip's keys are drawn in. */
+export interface TooltipInk {
+  skin: ChartSkin;
+  theme: ChartTheme;
+  /** A series' measured color. */
+  measured: (series: number) => string;
+  /** A series' projected texture color, where it has its own. */
+  projected?: (series: number) => string;
+}
+
+/** A slot's tooltip: its heading and its rows. */
+export interface BarTooltip {
+  heading: string;
+  rows: ChartHoverRow[];
+}
+
+/**
+ * A slot's tooltip: its label and basis, then a row per mark and the
+ * reference's row.
+ *
+ * @param model The model.
+ * @param slot The slot.
+ * @param format The format.
+ * @param words The words.
+ * @param ink The colors.
+ * @param categories The category labels.
+ * @returns The heading and the rows, or null for a slot with no marks.
+ */
+export function tooltipFor(
+  model: BarModel,
+  slot: number,
+  format: ChartFormat,
+  words: BarLabels,
+  ink: TooltipInk,
+  categories?: readonly string[]
+): BarTooltip | null {
+  const at = marksAt(model, slot);
+  if (!at.length) {
+    return null;
+  }
+  const { skin, theme, measured } = ink;
+  const projectedInk = roleColor(skin, CHART_DESIGN.color.projected);
+  const fill = chartFill(fillKeyOf(model), theme === 'dark');
+  const pitch = fillPitch(fill);
+  // A slot's basis, where every mark in it shares one.
+  const allProjected = at.every((m) => m.projected);
+  const basis = allProjected
+    ? words.basisProjected
+    : slot === model.split - 1
+      ? words.basisNow
+      : '';
+  const name = slotLabel(model, slot, format, categories);
+  const head = basis ? words.heading(name, basis) : name;
+
+  const rows: ChartHoverRow[] = [];
+  for (const mark of at) {
+    const series = model.series[mark.series]?.label ?? '';
+    const { low, high } = mark.point;
+    const range =
+      low != null && high != null
+        ? words.span(valueText(low, format), valueText(high, format))
+        : null;
+    if (!mark.projected) {
+      rows.push({
+        swatch: swatchSvg(
+          mark.shape === 'pill' ? 'pill' : 'bar',
+          measured(mark.series)
+        ),
+        label: series,
+        value: valueText(mark.point.y, format),
+      });
+    } else if (mark.shape === 'range') {
+      // The drawn mark is the range: that row takes its key, and the
+      // value, not drawn, an empty one.
+      rows.push({
+        swatch: swatchSvg('none', projectedInk),
+        label: words.projected,
+        value: valueText(mark.point.y, format),
+      });
+      if (range) {
+        rows.push({
+          swatch: swatchSvg('solidBand', projectedInk, {
+            fill: solidFillColor(fill, projectedInk, skin.layer) ?? undefined,
+            pitch,
+          }),
+          label: words.range,
+          value: range,
+        });
+      }
+    } else {
+      rows.push({
+        swatch: swatchSvg(
+          'dots',
+          ink.projected?.(mark.series) ?? projectedInk,
+          {
+            pitch,
+            area: 'bar',
+          }
+        ),
+        label: model.series.length > 1 ? series : words.projected,
+        value: valueText(mark.point.y, format),
+      });
+      if (range && model.layout === 'single') {
+        rows.push({
+          swatch: swatchSvg('none', projectedInk),
+          label: words.range,
+          value: range,
+        });
+      }
+    }
+  }
+  const target = model.target.find((t) => t.slot === slot);
+  if (target) {
+    rows.push({
+      swatch: swatchSvg(
+        'dashed',
+        roleColor(skin, CHART_DESIGN.color.reference),
+        {
+          dash: '2 2',
+          width: 2,
+        }
+      ),
+      label: words.target,
+      value: valueText(target.value, format),
+    });
+  }
+  if (model.reference) {
+    const color = roleColor(skin, CHART_DESIGN.color.reference);
+    rows.push({
+      swatch: swatchSvg('dashed', color, { dash: '2 2', width: 2 }),
+      label: model.reference.label,
+      value: valueText(model.reference.value, format),
+    });
+  }
+  return { heading: head, rows };
+}

@@ -3564,7 +3564,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/react-contextual-bar@workspace:packages/react/src/v12/components/ContextualBar":
+"@carbon-labs/react-contextual-bar@workspace:*, @carbon-labs/react-contextual-bar@workspace:packages/react/src/v12/components/ContextualBar":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-contextual-bar@workspace:packages/react/src/v12/components/ContextualBar"
   dependencies:
@@ -3615,12 +3615,14 @@ __metadata:
   dependencies:
     "@carbon-labs/react-checkbox": "workspace:*"
     "@carbon-labs/react-contained-list": "workspace:*"
+    "@carbon-labs/react-contextual-bar": "workspace:*"
     "@carbon-labs/react-disclosure": "workspace:*"
     "@carbon-labs/react-feedback": "workspace:*"
     "@carbon-labs/react-kit-defaults": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
     "@carbon-labs/react-scroller": "workspace:*"
     "@carbon-labs/react-selection-kit": "workspace:*"
+    "@carbon-labs/react-toolbar": "workspace:*"
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
@@ -5483,10 +5485,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/react-toolbar@workspace:packages/react/src/v12/components/Toolbar":
+"@carbon-labs/react-toolbar@workspace:*, @carbon-labs/react-toolbar@workspace:packages/react/src/v12/components/Toolbar":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-toolbar@workspace:packages/react/src/v12/components/Toolbar"
   dependencies:
+    "@carbon-labs/react-button": "workspace:*"
+    "@carbon-labs/react-kit-defaults": "workspace:*"
     "@carbon-labs/react-menu": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
     "@carbon-labs/react-selection-kit": "workspace:*"

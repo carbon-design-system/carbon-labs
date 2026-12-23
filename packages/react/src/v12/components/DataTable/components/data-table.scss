@@ -7,9 +7,11 @@
 
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/spacing' as *;
+@use '@carbon/styles/scss/utilities/visually-hidden' as *;
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* DataTable — `index.ts`. Carbon v11's DataTable on the kit's standard
  * surface (styles/_surface.scss): the side nav's quieter fill and stroke, the
@@ -43,10 +45,14 @@
 /* In an inset workspace, its own (`--cds-table-*`, app-shell.scss): the rows nearest the workspace. */
 $_surface: var(--cds-table-fill, var(--cds-surface, #{theme.$layer-01}));
 $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
-$_raised: var(
+$_raised-fixed: var(
   --cds-table-raised,
   var(--cds-surface-raised, #{theme.$layer-accent-01})
 );
+/* The raised row (the header, a sort button, a stripe): in the v12 themes the quiet step off the
+   cells' fill (`--_dt-raised`, below), so it reads on every surface the table sits on; elsewhere the
+   fixed raised step above. */
+$_raised: var(--_dt-raised);
 $_step: var(--cds-text-primary, #161616);
 
 /* Over v11's row rules: its most specific (the zebra's selected first row)
@@ -56,6 +62,39 @@ $_t: 'table.cds--data-table.cds--data-table.cds--data-table.cds--data-table';
 .cds--data-table-header,
 .cds--table-toolbar {
   background: $_surface;
+}
+
+/* The table paints its cells' fill and publishes it as the ground (styles/_ground.scss), so what's
+   in it steps off the cells, not off the page or the card round the table. */
+.cds--data-table-header,
+.cds--table-toolbar,
+.cds--data-table {
+  @include ground.ground($_surface, $paint: false);
+}
+
+/* The raised row: the quiet step off the cells (v12), after the fixed raised step. */
+.cds--data-table {
+  @include ground.paint(
+    --_dt-raised,
+    ground.step(quiet, $_surface),
+    $_raised-fixed
+  );
+}
+
+/* The header is a ground of its own, for the sort buttons and select-all in it. */
+.cds--data-table thead {
+  @include ground.ground($_raised, $paint: false);
+}
+
+/* An off toggle on the table: the quiet surface's step (styles/_surface.scss), as the table paints the
+   surface under its title, its toolbar and its rows; and no page state colors on it, so a neutral
+   control in a cell steps off the surface (`states-on-surface`). */
+.cds--data-table-header,
+.cds--table-toolbar,
+.cds--data-table {
+  --cds-toggle-off: var(--cds-toggle-off-01);
+
+  @include surface.states-on-surface;
 }
 
 .cds--data-table {
@@ -124,8 +163,10 @@ $_t: 'table.cds--data-table.cds--data-table.cds--data-table.cds--data-table';
     background: $_surface;
   }
 
-  /* The row: its fill (the surface, or a stripe) and its state's wash. */
+  /* The row: its fill (the surface, or a stripe) and its state's wash; what's in it steps off that
+     fill (styles/_ground.scss). */
   tbody tr {
+    @include ground.ground(var(--cds-row-fill), $paint: false);
     --cds-row-fill: #{$_surface};
     --cds-row-wash: 0%;
     --cds-row: color-mix(
@@ -170,10 +211,14 @@ $_t: 'table.cds--data-table.cds--data-table.cds--data-table.cds--data-table';
 }
 
 /* The cells: the row's color; the dividers (none in zebra: each line is the
-   row's own color, as v11's zebra draws its borders in the stripe's). */
+   row's own color, as v11's zebra draws its borders in the stripe's). In the
+   v12 themes a divider is the line step off the cells' fill (styles/_ground.scss);
+   the edge round the table keeps the surface's. */
 #{$_t} {
+  @include ground.paint(--_dt-line, ground.step(line, $_surface), $_divider);
+
   thead th {
-    border-block-end: 1px solid $_divider;
+    border-block-end: 1px solid var(--_dt-line);
   }
 
   tbody tr,
@@ -182,8 +227,8 @@ $_t: 'table.cds--data-table.cds--data-table.cds--data-table.cds--data-table';
   }
 
   tbody tr > :is(td, th) {
-    border-block-end-color: $_divider;
-    border-block-start-color: $_divider;
+    border-block-end-color: var(--_dt-line);
+    border-block-start-color: var(--_dt-line);
   }
 
   /* (The lines on the fill's clock, so a hover doesn't flash a line.) */
@@ -287,7 +332,7 @@ $_out: var(--cds-motion-duration-fast-01)
    hover, while focused and once typed in.
 
    v11's toolbar button is a full-height square at the edge; the kit's Button
-   keeps its own shape (a pill), so it sits inside the band, centred, and its
+   keeps its own shape (a pill), so it sits inside the band, centered, and its
    end lines up with the table's inline padding (16px: the title, the cells,
    the search's icon at the start), not 8px from the edge, where the pill's
    curve reads as cut off. The search takes the room left and can shrink; the
@@ -318,6 +363,173 @@ $_out: var(--cds-motion-duration-fast-01)
   &:focus,
   &:not(:placeholder-shown) {
     background: color-mix(in srgb, #{$_step} 5%, #{$_surface});
+  }
+}
+
+/* ── 24px rows (`xs`) ────────────────────────────────────────────────── */
+
+/* A row is 24px with a control or a tag in it, whatever size that is given
+   (a density's `lg`, a button's own default). The table's own row cells: an
+   expanded row's panel is free content, and keeps the sizes in it. */
+.cds--data-table.cds--data-table--xs > * > tr:not(.cds-table-expanded) > * {
+  /* A control is 24px: its own box its 24px target. It is drawn into the
+     cell's 2px padding and the row's 1px line, so it adds nothing to the
+     row; its focus ring stays the control's own. */
+  .cds-btn,
+  .cds-btn-shell,
+  .cds-icon-btn:not(.cds-dismissible-tag__close):not(.cds-text-input__toggle),
+  .cds-menu-trigger,
+  .cds--btn,
+  .cds--overflow-menu {
+    margin-block: -0.125rem -0.1875rem;
+    vertical-align: top;
+  }
+
+  /* The kit's controls take the size through their own variables. */
+  .cds-btn,
+  .cds-btn-shell {
+    --btn-h: 1.5rem;
+  }
+
+  .cds-icon-btn:not(.cds-dismissible-tag__close):not(.cds-text-input__toggle) {
+    --icon-btn-size: 1.5rem;
+    --icon-btn-icon: 1rem;
+  }
+
+  /* A ghost's fill sits in from its box by the kit's inset at this size. */
+  .cds-icon-btn--ghost:not(.cds-toolbar__ctl):not(.cds-text-input__toggle):not(
+      .cds-dismissible-tag__close
+    ),
+  .cds-icon-btn--danger--ghost:not(.cds-toolbar__ctl):not(
+      .cds-text-input__toggle
+    ):not(.cds-dismissible-tag__close) {
+    --icon-btn-inset: 2px;
+  }
+
+  .cds-menu-trigger {
+    --cds-trigger-h: 1.5rem;
+  }
+
+  .cds-menu-trigger--icon {
+    --cds-trigger-inset: 2px;
+  }
+
+  .cds-toolbar {
+    --cds-tb-h: 1.5rem;
+  }
+
+  /* Carbon's own. */
+  .cds--btn,
+  .cds--overflow-menu {
+    align-items: center;
+    block-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding-block: 0;
+  }
+
+  .cds--btn--icon-only {
+    justify-content: center;
+    padding: 0;
+    inline-size: 1.5rem;
+  }
+
+  /* A tooltip's wrapper around an icon button (the overflow menu, copy) sits
+     on the text baseline, which makes the row 27px: at the top, it adds
+     nothing. */
+  .cds--icon-tooltip {
+    vertical-align: top;
+  }
+
+  /* A checkbox with a label of its own keeps v11's 2px above and below, drawn
+     into the cell's as a control is. The selection column's is as it was. */
+  &:not(.cds--table-column-checkbox) .cds-checkbox__row {
+    margin-block: -0.1875rem -0.125rem;
+  }
+
+  /* Every toggle is the small one (16px): a 24px track's focus ring would not
+     fit the row, and the cell would clip it. Its target is 24px. */
+  .cds-toggle,
+  .cds--toggle {
+    vertical-align: top;
+  }
+
+  .cds-toggle {
+    margin-block-start: 0.0625rem;
+
+    .cds-toggle__track::after {
+      position: absolute;
+      content: '';
+      inset: -0.25rem 0;
+    }
+  }
+
+  .cds-toggle--md {
+    --tg-w: 32px;
+    --tg-h: 16px;
+    --tg-inset: 2px;
+    --tg-knob: 12px;
+    --tg-mark: 3px;
+    --tg-press-x: 1;
+    --tg-press-y: 1;
+  }
+
+  .cds-toggle--outlined.cds-toggle--md .cds-toggle__track {
+    --tg-inset: 3px;
+    --tg-knob: 10px;
+  }
+
+  .cds--toggle__switch {
+    block-size: 1rem;
+    inline-size: 2rem;
+
+    &::before {
+      block-size: 0.625rem;
+      inline-size: 0.625rem;
+    }
+  }
+
+  .cds--toggle__switch--checked::before {
+    transform: translateX(1rem);
+  }
+
+  /* A link's ring, 1px closer: the cell would clip it. */
+  .cds-link:focus-visible {
+    outline-offset: 1px;
+  }
+
+  .cds--toggle__label {
+    margin-block: -0.125rem -0.1875rem;
+  }
+
+  .cds--toggle__appearance {
+    align-items: center;
+    min-block-size: 1.5rem;
+  }
+
+  /* A 20px tag (`md`, the default) would make the row 25px on its own
+     baseline, and a larger one more: every one is the `md`. A small one
+     (18px) fits as it is. */
+  .cds-tag--md,
+  .cds-tag--lg,
+  .cds--tag {
+    block-size: 1.25rem;
+    margin-block: -0.0625rem;
+    min-block-size: 1.25rem;
+    vertical-align: top;
+  }
+
+  .cds-tag--lg:not(.cds-tag--rounded):not(.cds-tag--square) {
+    --_tag-pad: 0.625rem;
+  }
+
+  .cds-tag--lg.cds-dismissible-tag {
+    --_tag-h: 1.25rem;
+  }
+
+  /* The row's expand button is 24px already: into the line under it. */
+  .cds-table-expand__button {
+    margin-block-end: -0.0625rem;
+    vertical-align: top;
   }
 }
 
@@ -419,15 +631,30 @@ $_out: var(--cds-motion-duration-fast-01)
    when there is none), its fills clipped to it, and the parts in its corners
    concentric with it (inner = outer − inset; they sit at inset 0, so 8px
    too): the header row's end cells and their sort buttons, whose focus ring
-   then follows the corner, and the last row's end cells. */
+   then follows the corner, and the last row's end cells.
+   A round corner needs a whole outline: the box's hairline goes all the way
+   round, over what's in it (a layer above its parts), so the header's and
+   the rows' fills never cover its sides and leave only a top and a bottom
+   line, which would imply square corners (the quiet surface standard: fill
+   and hairline). */
 .cds-data-table--rounded {
   --cds-table-radius: #{corners.$in};
 
+  position: relative;
   overflow: clip;
-
   border-radius: var(--cds-table-radius);
-  box-shadow: inset 0 0 0 1px
-    var(--cds-surface-divider, #{theme.$border-subtle-01});
+  isolation: isolate;
+
+  &::before {
+    position: absolute;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px
+      var(--cds-surface-divider, #{theme.$border-subtle-01});
+    content: '';
+    inset: 0;
+    pointer-events: none;
+  }
 }
 
 /* The Table's Scroller in a rounded TableContainer takes the corners it
@@ -477,42 +704,122 @@ $_out: var(--cds-motion-duration-fast-01)
   }
 }
 
-/* A toolbar at the top of the box: its search and the batch bar's ends. */
+/* A toolbar at the top of the box: its search's start corner. */
 .cds-data-table--rounded > .cds--table-toolbar:first-child {
   border-start-end-radius: var(--cds-table-radius);
   border-start-start-radius: var(--cds-table-radius);
 
   .cds--toolbar-content
     > :first-child
-    :is(.cds--search-input, .cds--search-magnifier),
-  .cds--batch-summary {
+    :is(.cds--search-input, .cds--search-magnifier) {
     border-start-start-radius: var(--cds-table-radius);
   }
+}
 
-  .cds--action-list > :last-child {
-    border-start-end-radius: var(--cds-table-radius);
+/* The batch actions (TableBatchActions, batch.tsx) are a ContextualBar over
+   the toolbar row's line: the row's own height, 2rem in a small toolbar. */
+.cds--table-toolbar--sm {
+  --cds-contextual-bar-line: 2rem;
+}
+
+/* A 24px toolbar (an `xs` table's): the bar is the toolbar's 24px, one line
+   with 24px controls, so it never covers the column header under it. The
+   count and Cancel stay whole; the actions between them take the room left,
+   and what doesn't fit scrolls (batch.tsx). A count so long that it would
+   leave the actions no room is cut short instead. */
+.cds--table-toolbar--xs {
+  --cds-contextual-bar-line: 1.5rem;
+
+  .cds-data-table__batch .cds-contextual-bar__bar {
+    --cds-contextual-bar-inset: 0px;
+    --cds-contextual-bar-pad: 0.5rem;
+  }
+
+  .cds-data-table__batch .cds-contextual-bar__row {
+    flex-wrap: nowrap;
+    block-size: 1.5rem;
+    column-gap: 0.5rem;
+  }
+
+  .cds-data-table__batch .cds-contextual-bar__count {
+    overflow: hidden;
+    flex: 0 1 auto;
+    /* Room inside the clip for the digits' roll, which runs past the line. */
+    margin-block: -0.2em;
+    min-inline-size: 0;
+    padding-block: 0.2em;
+    text-overflow: ellipsis;
+  }
+
+  /* Never less than a window an action can show in, the divider and Cancel. */
+  .cds-data-table__batch-actions {
+    flex: 1 1 0;
+    min-inline-size: 6rem;
+  }
+
+  .cds-data-table__batch-actions .cds-toolbar {
+    --cds-tb-h: 1.5rem;
+
+    flex: 1 1 auto;
+  }
+
+  /* The window's unit: the room the divider and Cancel leave. */
+  .cds-data-table__batch-actions .cds-toolbar > .cds-toolbar__unit:first-child {
+    display: flex;
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .cds-data-table__batch-scroll {
+    /* A shorter faded edge than a table's: the window can be a few actions
+       wide at most. */
+    --cds-motion-soft-edge: 8px;
+
+    display: flex;
+    overflow: auto hidden;
+    flex: 1;
+    align-items: center;
+    gap: var(--cds-tb-gap);
+    min-inline-size: 0;
+    scrollbar-width: none;
+  }
+
+  /* The actions sit at the window's end while they fit. */
+  .cds-data-table__batch-scroll > :first-child {
+    margin-inline-start: auto;
+  }
+
+  .cds-data-table__batch-actions .cds-icon-btn.cds-toolbar__ctl {
+    --icon-btn-size: 1.5rem;
+  }
+
+  /* A labeled action keeps to its one line. */
+  .cds-data-table__batch-actions .cds-icon-btn.cds-toolbar__ctl--text {
+    display: inline-flex;
+    block-size: 1.5rem;
+    inline-size: auto;
   }
 }
 
-/* The batch bar's actions (Carbon's TableBatchAction and its Cancel) are
-   v12 buttons: pills, 32px, centred in the bar, a little in from each
-   other, rather than v11's flat 48px blocks. */
-.cds--batch-actions .cds--action-list {
-  align-items: center;
-  gap: $spacing-02;
-  padding-inline-end: $spacing-03;
+/* The bar's actions sit at its end, and at the start edge on a line of their own where the row
+   wraps: a shared line's free space is the count's end margin, never a margin of theirs. */
+.cds-data-table__batch .cds-contextual-bar__count {
+  margin-inline-end: auto;
 }
 
-.cds--batch-actions .cds--action-list .cds--btn {
+.cds-data-table__batch-actions {
+  display: flex;
   align-items: center;
-  align-self: center;
-  border-radius: corners.$full;
-  block-size: 32px;
-  min-block-size: 32px;
-  padding-block: 0;
 }
 
-/* Carbon's rule between the actions and Cancel: the pills' gap does it. */
-.cds--batch-actions .cds--batch-summary__cancel::before {
-  display: none;
+/* A danger action's description (batch.tsx): read out, never seen. */
+.cds-data-table__assistive {
+  @include visually-hidden;
+}
+
+/* The scrolling window (batch.tsx) has a box only in a 24px toolbar: in any
+   other the actions lie straight in the toolbar. */
+.cds-data-table__batch-actions .cds-toolbar > .cds-toolbar__unit:first-child,
+.cds-data-table__batch-scroll {
+  display: contents;
 }

@@ -27,7 +27,8 @@ Tab stop.
 
 - **Hover:** a glow of the matched-lightness hover color under the pointer, in
   on fast-02 and out on fast-01.
-- **Size:** the button grows 1px on hover and presses 1px in from its rest edge.
+- **Size:** the button doesn't grow on hover, and presses 1px in from its rest
+  edge, by pointer, key or touch.
 - **Press and release:** the flat pressed color while held. On release, the
   pressed color recedes from the release point as a soft circle. A press dragged
   off the button is cancelled; dragged back on, still held, it presses again.
@@ -45,11 +46,28 @@ Tab stop.
   clipped to the cell, with no growth or press-in.
 - **ButtonSkeleton:** it pulses on the page's skeleton wave.
 
+## Growth on hover
+
+A button doesn't grow on hover. To make one grow, set `--rollover-expand` on it.
+The surface then grows that far past every edge, and a press returns it to rest
+instead of pressing in.
+
+```css
+.grows-on-hover {
+  --rollover-expand: 1px;
+}
+```
+
+```jsx
+<Button className="grows-on-hover">Add item</Button>
+```
+
 ## Reduced motion
 
-The glow, the 1px growth and the press still show, at once. The release circle
-and a toned label's step land at once. A motion icon is a still drawing and does
-not play. Busy swaps at once, and the spinner is its still dots.
+The glow and the press still show, at once, and so does a growth you opted into.
+The release circle and a toned label's step land at once. A motion icon is a
+still drawing and does not play. Busy swaps at once, and the spinner is its
+still dots.
 
 ## Props
 

@@ -58,7 +58,8 @@ import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
  *
  *   hover     the rollover: a glow of the matched-lightness hover color
  *             under the pointer (fast-02 in, fast-01 out)
- *   size      grows 1px on hover and presses 1px in from its rest edge
+ *   size      presses 1px in from its rest edge; no growth on hover unless
+ *             `--rollover-expand` is set on it (the opt-in)
  *   press     the flat pressed color while held; the release circle opens
  *             from the release point. The coloured outline and ghost kinds
  *             hover and press in tints of their own colour (toned), the
@@ -362,6 +363,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(
           wrapperClasses={wrapperClasses}
           timeScale={timeScale}
           className={[
+            'cds-btn--icon-only',
             corners !== 'rounded' && `cds-btn-corners--${corners}`,
             (size === 'xl' || size === '2xl') && `cds-btn-icon-only--${size}`,
             className,

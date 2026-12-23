@@ -118,6 +118,7 @@
       "summary": "An action's trigger, with Carbon's Button props. `kind` is the role: primary, secondary or danger. `variant` is the treatment: filled, outlined or tonal. `frame` is what it stands on: inset, ghost, or none for a text button; it wins over `variant`. Buttons are pills by default. `busy` shows a spinner in the icon's place while an action runs. The package also exports `ButtonSet`, `ButtonSkeleton` and `ButtonGrid`, a set of equal actions in one shell with one Tab stop.",
       "sections": [
         "Motion",
+        "Growth on hover",
         "Reduced motion"
       ]
     },

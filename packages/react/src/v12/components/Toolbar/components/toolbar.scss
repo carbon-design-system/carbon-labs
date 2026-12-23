@@ -8,6 +8,7 @@
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/react-selection-kit/scss/selector-glow' as *;
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* The toolbar: what the selection kit (a track) and the ghost icon button don't
    cover. */
@@ -93,6 +94,15 @@
   --cds-tb-raised: #{theme.$layer-02};
   --cds-tb-on-fill: var(--cds-tb-raised);
   --cds-tb-on-outline: #{theme.$border-subtle-01};
+
+  /* A pressed toggle's hairline, in the v12 themes: the line step off the pressed fill it bounds
+     (solved here, where the fill is named, after the fixed `$border-subtle-01`), as an outlined
+     selector's is. */
+  @include ground.paint(
+    --cds-tb-on-outline,
+    ground.step(line, var(--cds-tb-on-fill)),
+    null
+  );
 }
 
 /* Outline-led (the kit's default): the fill halfway from the track's layer up. */
@@ -136,6 +146,15 @@
   }
 }
 
+/* It paints its own fill and sits in the layer zone it makes (`cds--layer-two`, or three), and a layer
+   zone publishes that layer's ground (styles/_grounds.scss), which is not the fill this paints:
+   a rule or divider solved off it would land 1.18:1 off the fill on a dark page (1.08:1 in a dark
+   modal) instead of 1.27:1. So it publishes the fill it paints. Two classes, so it outweighs the
+   layer zone's ground wherever the sheets load. */
+.cds-toolbar.cds-toolbar--surface {
+  @include ground.ground(var(--cds-tb-surface), $paint: false);
+}
+
 .cds-toolbar--surface-l1 {
   --cds-tb-surface: #{theme.$layer-02};
   --cds-tb-surface-edge: #{theme.$border-subtle-02};
@@ -146,8 +165,11 @@
   --cds-tb-surface-edge: #{theme.$border-subtle-03};
 }
 
+/* The hairline: the line step off the fill the surface paints and publishes, in the v12 themes
+   (the fixed edge is the fallback: the rule on the quiet surface, `$border-subtle-02` and `-03` a
+   layer up). */
 .cds-toolbar--surface-outlined {
-  box-shadow: inset 0 0 0 1px var(--cds-tb-surface-edge);
+  @include ground.line-shadow(inset 0 0 0 1px, var(--cds-tb-surface-edge));
 }
 
 .cds-toolbar--surface.cds-toolbar--square {
@@ -189,6 +211,9 @@
   background: theme.$border-subtle;
   block-size: calc(var(--cds-tb-h) / 2);
   inline-size: 1px;
+
+  /* In the v12 themes the line step off the ground it sits on: the surface's fill, or the page's. */
+  @include ground.paint(background-color, ground.step(line), null, CanvasText);
 }
 
 /* ── controls ─────────────────────────────────────────────────────────── */
@@ -217,7 +242,7 @@
   border-radius: calc(var(--cds-tb-h) / 2 + var(--cds-tb-gap));
 }
 
-/* A labelled control: the same ghost button, sized by its text (the kit's
+/* A labeled control: the same ghost button, sized by its text (the kit's
    switch padding and icon gap). */
 .cds-toolbar__ctl--text {
   @include type-style('body-compact-01');
@@ -309,6 +334,18 @@
 
 .cds-toolbar__track {
   flex: none;
+}
+
+/* An outlined group's hairline, in the v12 themes: the line step off the selector's own fill,
+   toward the ink, on every ground (the content switcher's, `SelectionKit/_track.scss`). The
+   kit's fixed `$border-subtle-01` is the fallback: it sat 1.38:1 off the selector on a light
+   ground and 1.21:1 on a dark modal. */
+.cds-toolbar__track.sel--outlined {
+  @include ground.paint(
+    --sel-outline,
+    ground.step(line, var(--sel-selector)),
+    null
+  );
 }
 
 /* The chosen radio is the selector's, as the kit's `aria-selected` switch is: no hover

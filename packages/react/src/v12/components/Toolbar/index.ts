@@ -17,6 +17,8 @@ export type {
   ToolbarToggleProps,
   ToolbarActionEvent,
 } from './components/ToolbarButton';
+export { ToolbarRow } from './components/ToolbarRow';
+export type { ToolbarRowProps } from './components/ToolbarRow';
 export { ToolbarToggleGroup } from './components/ToolbarToggleGroup';
 export type {
   ToolbarToggleGroupProps,

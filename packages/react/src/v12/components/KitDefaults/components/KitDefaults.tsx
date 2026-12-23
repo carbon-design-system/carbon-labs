@@ -24,9 +24,9 @@ import '@carbon-labs/v12-styles/scss/_grounds.scss';
  *             nav's and the tree's, sm 26 · md 32 · lg 40; the table
  *             sm · md · lg; Tag sm 18 · md 20 · lg 32). The maps are below
  *   controlSize  xs (24px) · sm (32px): one size for a row's controls (a
- *             toolbar row, a page header's toolbar), before the density. Only
- *             the controls on the control scale take it (`CONTROL_SIZES`); an
- *             inner provider that sets a density replaces it
+ *             toolbar row's), before the density. Only the controls on the
+ *             control scale take it (`CONTROL_SIZES`); an inner provider that
+ *             sets a density replaces it
  *   tableSize  xs (24px rows) · sm · md · lg · xl: the row size of the tables
  *             inside (DataTable, DataTableReveal, DataTableSkeleton), before
  *             the density. Pagination keeps the density's size; an inner

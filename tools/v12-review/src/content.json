@@ -1739,7 +1739,7 @@
     "sections": [
       {
         "title": "Behavior",
-        "text": "- With no provider, every component keeps its own defaults.\n- An inner provider overrides only what it sets; the rest comes from the outer\n  one.\n- Recipes set it per region, such as `compact` for a filter bar.\n- `controlSize` is taken by the controls on the control scale (buttons, fields,\n  the dropdown family, search, the content switcher; tabs take sm); a toolbar\n  row and a page header's toolbar set it. An inner provider that sets a\n  `density` replaces it, and so does a control's own `size`."
+        "text": "- With no provider, every component keeps its own defaults.\n- An inner provider overrides only what it sets; the rest comes from the outer\n  one.\n- Recipes set it per region, such as `compact` for a filter bar.\n- `controlSize` is taken by the controls on the control scale (buttons, fields,\n  the dropdown family, search); a toolbar row (`ToolbarRow`) sets it. An inner\n  provider that sets a `density` replaces it, and so does a control's own\n  `size`."
       }
     ],
     "facts": {
@@ -2763,8 +2763,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 1,
-        "cases": 4
+        "files": 2,
+        "cases": 6
       },
       "scenes": 0,
       "a11y": 0,
@@ -3831,7 +3831,7 @@
       },
       {
         "title": "ToolbarRow",
-        "text": "`ToolbarRow` is the row over a table, a grid or a list: `start` holds what\nnarrows it (search, filters, a view switch) and `end` what acts on it. A narrow\nrow goes to two lines, and the wrapped group starts at the start edge. On two\nlines, a search field that is all its group holds fills its line.\n\nIts controls take `size`, `sm` (default) or `xs`, when they have no size of\ntheir own. They get it from `KitDefaults`, so it reaches the components that\ntake their size from the kit. `Toolbar` keeps its own `size`.\n\nThe size also reaches every overlay declared inside `ToolbarRow`, or inside a\n`PageHeader`'s `toolbar`: the controls of a menu, popover or modal written there\ntake it too, unless the overlay sets a density of its own. Declare an overlay\noutside the row to keep its own sizes.\n\nIt is layout only, with no role and no arrow keys. Use `Toolbar` for controls\nthat share one tab stop."
+        "text": "`ToolbarRow` is the row over a table, a grid or a list: `start` holds what\nnarrows it (search, filters, a view switch) and `end` what acts on it. A narrow\nrow goes to two lines, and the wrapped group starts at the start edge. On two\nlines, a search field that is all its group holds fills its line.\n\nIts controls take `size`, `sm` (default) or `xs`, when they have no size of\ntheir own. They get it from `KitDefaults`, so it reaches the components that\ntake their size from the kit. `Toolbar` keeps its own `size`.\n\nThe size also reaches every overlay declared inside `ToolbarRow`: the controls\nof a menu, popover or modal written there take it too, unless the overlay sets a\ndensity of its own. Declare an overlay outside the row to keep its own sizes.\n\nIt is layout only, with no role and no arrow keys. Use `Toolbar` for controls\nthat share one tab stop."
       },
       {
         "title": "Keyboard",

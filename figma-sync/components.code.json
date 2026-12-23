@@ -2520,8 +2520,7 @@
         "v12-contextualbar--variants",
         "v12-contextualbar--actions-and-flush",
         "v12-contextualbar--unsaved-changes",
-        "v12-contextualbar--in-a-column-with-gap",
-        "v12-contextualbar--in-app-shell"
+        "v12-contextualbar--in-a-column-with-gap"
       ],
       "docs": "v12-contextualbar--overview",
       "props": {

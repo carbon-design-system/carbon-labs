@@ -144,7 +144,7 @@ import './contextual-bar.scss';
  *            paints the same shape in its backdrop instead (`back`), moving
  *            with the bar on every frame, its soft edge below coming in on
  *            the scroll's own timeline. Its side of the scroll has no edge:
- *            the Scroller's (`softEdge.ts`) or the app shell's (`data-stuck`)
+ *            the Scroller's (`softEdge.ts`)
  *   parts     `children`, what it says, then `actions` at its end (on a
  *            line of their own, from the start edge, where the row is too
  *            narrow).
@@ -943,8 +943,7 @@ function unfade(root: HTMLElement) {
 
 /**
  * Stuck to its scroll's top (`data-stuck`): `page` for the document's scroll, `scroller` for an
- * element's, so a frame round the page (an app shell's workspace) drops its own top soft edge
- * only for a bar stuck to the page's scroll.
+ * element's.
  */
 function stick(dock: HTMLElement, to: 'page' | 'scroller' | null) {
   if (to) {

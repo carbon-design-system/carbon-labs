@@ -6,7 +6,7 @@
  */
 
 import React, { useState, type ReactNode } from 'react';
-import { spacing05, spacing07 } from '@carbon/layout';
+import { spacing05 } from '@carbon/layout';
 import { Button } from '@carbon-labs/react-button';
 import { Checkbox } from '@carbon-labs/react-checkbox';
 import {
@@ -24,7 +24,6 @@ import {
   ToolbarButton,
   ToolbarDivider,
 } from '@carbon-labs/react-toolbar';
-import { AppShell, Header } from '@carbon-labs/react-app-shell';
 import { Scroller } from '@carbon-labs/react-scroller';
 import { Search } from '@carbon-labs/react-search';
 import { Select, SelectItem } from '@carbon-labs/react-select';
@@ -560,49 +559,6 @@ export const InAColumnWithGap = {
           </Button>
         </div>
       </div>
-    );
-  },
-};
-
-const PARAGRAPH =
-  'The page goes on below the bar. Scroll it: the bar docks under the header, the page fading out beneath it, and nothing shows above it.';
-
-/** Inline, first in an app shell's inset workspace, the page scrolling: it docks under the header, 8px into the workspace. */
-export const InAppShell = {
-  parameters: { layout: 'fullscreen' },
-  render: function InAppShellStory() {
-    const [open, setOpen] = useState(true);
-    return (
-      <AppShell
-        frame="inset"
-        mainTheme="inverse"
-        mainProps={{ style: { padding: spacing07 } }}
-        header={<Header aria-label="Example" name="Example" product="Shell" />}>
-        <ContextualBar label="Draft" open={open}>
-          <span>Draft · 1 change</span>
-          <span style={end}>
-            <Button size="sm" frame="none" onClick={() => setOpen(false)}>
-              Discard
-            </Button>
-          </span>
-        </ContextualBar>
-        <div style={{ display: 'grid', gap: 16 }}>
-          <h1 style={{ margin: 0 }}>A page</h1>
-          <div style={controls}>
-            <Button
-              size="sm"
-              variant="outlined"
-              onClick={() => setOpen((o) => !o)}>
-              {open ? 'Hide the bar' : 'Show the bar'}
-            </Button>
-          </div>
-          {Array.from({ length: 40 }, (_, i) => (
-            <p key={i} style={text}>
-              {PARAGRAPH}
-            </p>
-          ))}
-        </div>
-      </AppShell>
     );
   },
 };

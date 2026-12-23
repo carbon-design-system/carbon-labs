@@ -6,16 +6,134 @@
 //
 
 @use '@carbon/react/scss/theme';
+@use '@carbon/react/scss/colors' as c;
+@use 'ground';
 
 /* The field fill: the one fill under every field container (the text, password and number inputs,
    the multi-field input, Search, the Dropdown / ComboBox / MultiSelect and Select fields, the date
    and time pickers) and the easing graph's plot.
 
    On the page it is Carbon's `$field`: `$field-01`, and `$field-02` inside Carbon's `Layer`, as
-   v11 has it. A step off `--cds-surface` would land off the panel colour, not the page (the theme
+   v11 has it. A step off `--cds-surface` would land off the panel color, not the page (the theme
    scopes name `--cds-surface` too): #e9e9e9 on white, the `$border-subtle` hairline 1.09:1 off it.
    On a kit surface (a card, a tile, a panel, a
    modal) the surface names the fill for the fields on it, `--cds-field-fill`
    (`surface.fields-on-surface`, styles/_surface.scss): one Carbon field token off the surface, so
-   the field still reads on the card. */
+   the field still reads on the card. In the v12 themes the surface's fill and edges are the steps off
+   its ground (`surface.fields-on-ground`): the fixed fill here stays for white, g10, g90 and g100, and
+   without relative color. */
 $field-fill: var(--cds-field-fill, #{theme.$field});
+
+/* A read-only field's edge at rest. It has no fill, so the edge is its whole boundary and is read off the
+   ground the field sits on (`--cds-ground`: the page, a card, a modal, a tearsheet, its influencer, the
+   contained list's band): the line step, 1.27:1 on every ground in the v12 themes (the ladder step off the
+   field's fill reached 1.16:1 off a dark modal and 1.20:1 off a light influencer, and 1.64:1 off the light
+   page). `$property` is the custom property the field draws its edge from (`--tf-edge`, the text input's;
+   `--ts-edge`, the time picker select's; `--mf-rest`, a multi-field segment's). It follows the fixed edge
+   already set (the ladder's rest step), which stays in white, g10, g90 and g100 and without relative
+   color. Hover and press are the ladder's, as before. */
+@mixin readonly-edge($property: --tf-edge) {
+  @include ground.paint($property, ground.step(line), null);
+}
+
+/* The field family's steps per theme, one set of contrast targets for every theme (fill 1.10:1 off
+   the page; the outline 1.40, 2.0 and 3.0:1 off the fill at rest, hover and press; the v12 themes' fill is
+   1.14:1 off the page and off every ground, `ground.inset-step`), each step the
+   nearest on Carbon's gray ramp in half steps: a palette gray, or the middle of two neighbors (in
+   srgb), as the page bases are (white–gray 10's and black–gray 100's, _surface.scss). The v12 themes
+   draw them in the v12 neutral at the half step's OKLCH lightness, as their bases do. Read by the
+   field's outline ladder (text-input.scss); a theme without them falls back to Carbon's
+   `$border-subtle` and `$border-strong`. The fill is `$field`, re-solved with each base
+   (_surface.scss): v12 light's on gray 10–20's middle, gray 100's on gray 100, v12 dark's the step
+   above the page (#1a1b1d).
+
+     step           target   v12 light      v12 dark       gray 10        gray 100
+     fill / page    1.10     1.14           1.14           1.10 (white)   1.09
+     edge at rest   1.40     1.43 g30       1.30 g80–90    1.32 g20       1.37 g80–90
+     edge hover     2.0      1.99 g40       1.82 g70–80    2.01 g30–40    1.89 g70–80
+     edge press     3.0      2.78 g50       2.78 g60–70    2.81 g40–50    2.88 g60–70
+
+   (measured; the edges against the fill.) Selected (the accent, 2px) and the error's edge keep their
+   own tokens.
+
+   The AI tone (a value the assistant filled): one blue, its steps on Carbon's blue ramp in half
+   steps by the same rule, nearest to the same targets (the fill about 1.05:1 off the page, as blue
+   10 is off the light one; the outline 1.40, 2.0 and 3.0 off the fill; selected, the accent, 4.5).
+   Dark's fill is a blue below blue 100 on the ramp (its hue, the chroma scaled with the lightness:
+   OKLCH 19%).
+
+     step          v12 light, white   gray 10          v12 dark, gray 100
+     fill / page   1.05 blue 10       1.09 blue 10–20  1.05 OKLCH 19%
+     edge at rest  1.36 blue 20–30    1.42 blue 30     1.42 blue 80–90
+     edge hover    2.14 blue 40       1.96 blue 40     1.99 blue 70–80
+     edge press    3.04 blue 50       2.78 blue 50     2.99 blue 60–70
+     selected      4.55 blue 60       4.16 blue 60     4.51 blue 50–60
+
+   (measured against the fill.) */
+[data-carbon-theme='v12-light'],
+.cds--v12-light {
+  /* Gray 30, 40 and 50 in the v12 neutral. */
+  --cds-field-edge: #{ground.family(82.66%)};
+  --cds-field-edge-hover: #{ground.family(73.16%)};
+  --cds-field-edge-press: #{ground.family(64.34%)};
+}
+
+[data-carbon-theme='v12-dark'],
+.cds--v12-dark {
+  /* Gray 80–90's, 70–80's and 60–70's middles in the v12 neutral. Rest is 1.30:1 off the page's field,
+     gray 80 1.49 (a tie, 0.004 apart off 1.40); it stays gray 80–90's, which a v11 zone in a v12 dark page
+     inherits. */
+  --cds-field-edge: #{ground.family(30.92%)};
+  --cds-field-edge-hover: #{ground.family(39.42%)};
+  --cds-field-edge-press: #{ground.family(49.26%)};
+}
+
+[data-carbon-theme='g10'],
+.cds--g10 {
+  --cds-field-edge: #{c.$gray-20};
+  --cds-field-edge-hover: color-mix(in srgb, #{c.$gray-30}, #{c.$gray-40});
+  --cds-field-edge-press: color-mix(in srgb, #{c.$gray-40}, #{c.$gray-50});
+}
+
+[data-carbon-theme='g100'],
+.cds--g100 {
+  --cds-field-edge: color-mix(in srgb, #{c.$gray-80}, #{c.$gray-90});
+  --cds-field-edge-hover: color-mix(in srgb, #{c.$gray-70}, #{c.$gray-80});
+  --cds-field-edge-press: color-mix(in srgb, #{c.$gray-60}, #{c.$gray-70});
+}
+
+:root,
+[data-carbon-theme='white'],
+[data-carbon-theme='v12-light'],
+.cds--white,
+.cds--v12-light {
+  --cds-field-ai-fill: #{c.$blue-10};
+  --cds-field-ai-edge: color-mix(in srgb, #{c.$blue-20}, #{c.$blue-30});
+  --cds-field-ai-hover: #{c.$blue-40};
+  --cds-field-ai-press: #{c.$blue-50};
+  --cds-field-ai-selected: #{c.$blue-60};
+}
+
+/* Gray 10's page is blue 10's own lightness: the fill a half step down. */
+[data-carbon-theme='g10'],
+.cds--g10 {
+  --cds-field-ai-fill: color-mix(in srgb, #{c.$blue-10}, #{c.$blue-20});
+  --cds-field-ai-edge: #{c.$blue-30};
+  --cds-field-ai-hover: #{c.$blue-40};
+  --cds-field-ai-press: #{c.$blue-50};
+  --cds-field-ai-selected: #{c.$blue-60};
+}
+
+[data-carbon-theme='g90'],
+[data-carbon-theme='g100'],
+[data-carbon-theme='v12-dark'],
+.cds--g90,
+.cds--g100,
+.cds--v12-dark {
+  // @carbon-proposal token: blue-110 — A blue below blue 100 on the blue ramp (its hue, chroma scaled with lightness, OKLCH 19%) for the dark AI field fill, as far off the dark page as blue 10 is off the light one. TBD
+  --cds-field-ai-fill: oklch(19% 0.0881 262.03deg);
+  --cds-field-ai-edge: color-mix(in srgb, #{c.$blue-80}, #{c.$blue-90});
+  --cds-field-ai-hover: color-mix(in srgb, #{c.$blue-70}, #{c.$blue-80});
+  --cds-field-ai-press: color-mix(in srgb, #{c.$blue-60}, #{c.$blue-70});
+  --cds-field-ai-selected: color-mix(in srgb, #{c.$blue-50}, #{c.$blue-60});
+}

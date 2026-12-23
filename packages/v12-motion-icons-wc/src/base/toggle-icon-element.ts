@@ -46,7 +46,9 @@
 import type { PropertyValues } from 'lit';
 import {
   FrameController,
+  ICON_WEIGHT,
   insideControl,
+  weighted,
   knownState,
   type DrawingSpec,
   type Shapes,
@@ -136,9 +138,11 @@ export abstract class ToggleIconElement<
       : s;
   }
 
-  /** The drawing as the engine runs it. */
+  /** The drawing as the engine runs it (at the line weight asked for). */
   protected spec(): StateSpec<S> {
-    return engineSpec(this.drawing()) as unknown as StateSpec<S>;
+    const spec = engineSpec(this.drawing()) as unknown as StateSpec<S>;
+    const w = this.drawWeight;
+    return w === ICON_WEIGHT ? spec : weighted(spec, w);
   }
 
   /** The mute state, for an icon that has one (VolumeLevelToggle: mute). */
@@ -174,6 +178,10 @@ export abstract class ToggleIconElement<
   }
 
   protected still(): Still | undefined {
+    // Carbon's art is at Carbon's weight: at another, the rest geometry is the still drawing.
+    if (this.drawWeight !== ICON_WEIGHT) {
+      return undefined;
+    }
     const d = this.drawing();
     const state = this.current();
     if (d.kind === 'toggle') {

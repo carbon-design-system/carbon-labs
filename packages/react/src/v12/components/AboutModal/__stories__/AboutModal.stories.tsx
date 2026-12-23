@@ -47,9 +47,12 @@ const stage = {
   gap: 16,
   flexWrap: 'wrap' as const,
   alignItems: 'flex-start',
-  padding: 32,
-  minBlockSize: 320,
+  padding: 24,
+  minBlockSize: 120,
 };
+
+/** How tall a story's frame is in the review app: the tallest modal it opens, with room around it. */
+const FRAME = 420;
 
 const text = { margin: 0 };
 
@@ -91,6 +94,7 @@ const LINKS = [
 
 /** Press the button to open the modal. The close button, Escape or a press outside closes it. */
 export const Default = {
+  parameters: { v12: { frameHeight: 340 } },
   args: {
     title: 'Example Studio',
     copyrightText: COPYRIGHT,
@@ -125,75 +129,11 @@ export const Default = {
   },
 };
 
-/** A row of links under the content. */
-export const WithLinks = {
-  render: function WithLinksStory() {
-    const [open, setOpen] = useState(false);
-    return (
-      <div style={stage}>
-        <Button size="sm" variant="outlined" onClick={() => setOpen(true)}>
-          About this product
-        </Button>
-        <AboutModal
-          open={open}
-          title="Example Studio"
-          logo={<Logo />}
-          content={CONTENT}
-          links={LINKS}
-          copyrightText={COPYRIGHT}
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
-      </div>
-    );
-  },
-};
-
 const LEGAL = Array.from(
-  { length: 6 },
+  { length: 5 },
   (_, i) =>
-    `Clause ${i + 1}. The software is provided as is, without warranty of any kind. You may use it under the terms of the license that came with it.`
+    `Clause ${i + 1}. The software is provided as is, without warranty of any kind.`
 );
-
-/** One additional information item shows as a block under the content. Long text scrolls with the body. */
-export const LegalText = {
-  render: function LegalTextStory() {
-    const [open, setOpen] = useState(false);
-    const info: AboutModalInfo[] = [
-      {
-        label: 'License',
-        content: (
-          <div style={{ display: 'grid', gap: 8 }}>
-            {LEGAL.map((p) => (
-              <p key={p} style={text}>
-                {p}
-              </p>
-            ))}
-          </div>
-        ),
-      },
-    ];
-    return (
-      <div style={stage}>
-        <Button size="sm" variant="outlined" onClick={() => setOpen(true)}>
-          About this product
-        </Button>
-        <AboutModal
-          open={open}
-          title="Example Studio"
-          logo={<Logo />}
-          content={CONTENT}
-          additionalInfo={info}
-          copyrightText={COPYRIGHT}
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
-      </div>
-    );
-  },
-};
 
 const TABS: AboutModalInfo[] = [
   {
@@ -205,7 +145,7 @@ const TABS: AboutModalInfo[] = [
     content: (
       <p style={text}>
         This product includes open source components. Each one keeps its own
-        license, listed in the notices file.
+        license.
       </p>
     ),
   },
@@ -220,22 +160,64 @@ const TABS: AboutModalInfo[] = [
   },
 ];
 
-/** Several additional information items show as tabs. The marker glides between them and the panels swap out, then in. */
-export const WithTabs = {
-  render: function WithTabsStory() {
+const LEGAL_INFO: AboutModalInfo[] = [
+  {
+    label: 'License',
+    content: (
+      <div style={{ display: 'grid', gap: 8 }}>
+        {LEGAL.map((p) => (
+          <p key={p} style={text}>
+            {p}
+          </p>
+        ))}
+      </div>
+    ),
+  },
+];
+
+type Extra = 'links' | 'legal' | 'tabs';
+
+/** What each button adds under the content. */
+const EXTRAS: { key: Extra; label: string }[] = [
+  { key: 'links', label: 'With links' },
+  { key: 'legal', label: 'With legal text' },
+  { key: 'tabs', label: 'With tabs' },
+];
+
+/**
+ * The parts under the content, one button each. Links show as a row. One
+ * additional information item shows as a block, and long text scrolls with the
+ * body. Several items show as tabs: the marker glides between them and the
+ * panels swap out, then in.
+ */
+export const Variants = {
+  parameters: { v12: { frameHeight: FRAME } },
+  render: function VariantsStory() {
     const [open, setOpen] = useState(false);
+    const [extra, setExtra] = useState<Extra>('links');
     return (
       <div style={stage}>
-        <Button size="sm" variant="outlined" onClick={() => setOpen(true)}>
-          About this product
-        </Button>
+        {EXTRAS.map((e) => (
+          <Button
+            size="sm"
+            variant="outlined"
+            key={e.key}
+            onClick={() => {
+              setExtra(e.key);
+              setOpen(true);
+            }}>
+            {e.label}
+          </Button>
+        ))}
         <AboutModal
           open={open}
           title="Example Studio"
           logo={<Logo />}
           content={CONTENT}
-          links={LINKS}
-          additionalInfo={TABS}
+          links={extra === 'legal' ? undefined : LINKS}
+          additionalInfo={
+            extra === 'legal' ? LEGAL_INFO : extra === 'tabs' ? TABS : undefined
+          }
           copyrightText={COPYRIGHT}
           onClose={() => {
             setOpen(false);

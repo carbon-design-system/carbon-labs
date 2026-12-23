@@ -65,7 +65,7 @@ export type ButtonRole = 'primary' | 'secondary' | 'danger';
  * `$text-primary` label). `filled` is the one word the kit adds for the
  * button (none of inverse · tonal · outlined · hero is the role's fill: a
  * secondary's gray stays dark on the dark themes, so it isn't inverse, and
- * primary's blue is Carbon's action colour, not the hero brand); it's named
+ * primary's blue is Carbon's action color, not the hero brand); it's named
  * here and in `BUTTON_DEFAULTS` only, so renaming it is a type-checked sweep.
  */
 export type ButtonVariant = 'filled' | 'outlined' | 'tonal';

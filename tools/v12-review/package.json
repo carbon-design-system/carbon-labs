@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/v12-review",
-  "version": "0.33.0",
+  "version": "0.48.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - the v12 review app: every v12 component's stories, motion and props in one app, built from the components themselves",
@@ -46,6 +46,7 @@
     "@carbon-labs/react-toggle": "workspace:*",
     "@carbon-labs/react-tooltip": "workspace:*",
     "@carbon-labs/v12-motion": "workspace:*",
+    "@carbon-labs/v12-styles": "workspace:*",
     "@carbon-labs/v12-workbench": "workspace:*",
     "@carbon/react": "^1.118.0"
   },

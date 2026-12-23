@@ -198,4 +198,45 @@ describe('Popover (anchored form)', () => {
     await screen.findByRole('dialog');
     expect(root().style.overflow).toBe('');
   });
+
+  it('follows its anchor when the anchor moves on its own', async () => {
+    const at = { left: 100, top: 120 };
+    const spy = vi
+      .spyOn(HTMLButtonElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLButtonElement) {
+        const { left, top } =
+          this.textContent === 'Anchor' ? at : { left: 0, top: 0 };
+        return DOMRect.fromRect({ x: left, y: top, width: 40, height: 20 });
+      });
+    try {
+      function Mark() {
+        const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+        return (
+          <>
+            <button ref={setAnchor}>Anchor</button>
+            <Popover open={anchor !== null} anchor={anchor} label="Reading">
+              <p>12.4</p>
+            </Popover>
+          </>
+        );
+      }
+      render(<Mark />);
+      await screen.findByRole('dialog');
+      const surface = document.querySelector<HTMLElement>('.cds-popover')!;
+      await waitFor(() => expect(surface.style.left).not.toBe(''));
+      const before = {
+        left: parseFloat(surface.style.left),
+        top: parseFloat(surface.style.top),
+      };
+      // No scroll and no resize: the anchor moves, as a chart's mark does.
+      at.left += 200;
+      at.top += 50;
+      await waitFor(() =>
+        expect(parseFloat(surface.style.left)).toBe(before.left + 200)
+      );
+      expect(parseFloat(surface.style.top)).toBe(before.top + 50);
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

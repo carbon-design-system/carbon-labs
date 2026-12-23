@@ -7,7 +7,10 @@
 
 // A series key as a small SVG, drawn as its mark looks: a line, a dashed
 // line, a band, a bar, a pill, a texture sample or a solid band with dotted
-// edges. Legends and tooltips write it into their rows. 14 by 8 px.
+// edges; or emptied to an outline, for a series switched off. Legends and
+// tooltips write it into their rows. 14 by 8 px. A key's marks take
+// `--cds-chart-swatch-weight` more stroke where it is set (a legend chip's
+// focus); unset, they are drawn as given.
 
 /** What a key draws. */
 export type SwatchKind =
@@ -18,7 +21,8 @@ export type SwatchKind =
   | 'dots'
   | 'pill'
   | 'none'
-  | 'solidBand';
+  | 'solidBand'
+  | 'outline';
 
 /** A key's options. */
 export interface SwatchOptions {
@@ -33,7 +37,7 @@ export interface SwatchOptions {
   pitch?: number;
   /** Square cells in place of dots. */
   cells?: boolean;
-  /** A texture sample's footprint: the bar key's 8 by 8, or the band key's 14 by 6. */
+  /** A texture sample's or an outline's footprint: the bar key's 8 by 8, or the band key's 14 by 6. */
   area?: 'bar' | 'band';
   /** A wash of the color under the marks, at this alpha. */
   tint?: number;
@@ -41,8 +45,33 @@ export interface SwatchOptions {
   fill?: string;
 }
 
+/** The custom property a key's added stroke is read from, px. */
+export const SWATCH_WEIGHT_PROPERTY = '--cds-chart-swatch-weight';
+
 const OPEN =
-  '<svg width="14" height="8" aria-hidden="true" style="vertical-align:middle;margin:0 6px 2px 0">';
+  '<svg width="14" height="8" aria-hidden="true" style="vertical-align:middle;margin-block-end:var(--cds-chart-swatch-margin-block-end,2px);margin-inline-end:var(--cds-chart-swatch-margin-inline-end,6px);overflow:visible">';
+
+const WEIGHT = `var(${SWATCH_WEIGHT_PROPERTY}, 0px)`;
+
+/**
+ * A line's stroke, widened by the key's weight.
+ *
+ * @param width The stroke, px.
+ * @returns The `stroke-width` attribute, and the style that adds the weight.
+ */
+const stroked = (width: number): string =>
+  `stroke-width="${width}" style="stroke-width:calc(${width}px + ${WEIGHT})"`;
+
+/**
+ * A filled mark's outline in its own color, as wide as the key's weight:
+ * none at rest.
+ *
+ * @param color The color.
+ * @param alpha The fill's alpha.
+ * @returns The `stroke` attributes, and the style that sets the width.
+ */
+const outlined = (color: string, alpha = 1): string =>
+  `stroke="${color}"${alpha < 1 ? ` stroke-opacity="${num(alpha)}"` : ''} stroke-width="0" style="stroke-width:${WEIGHT}"`;
 
 /**
  * A number for SVG, at three places at most.
@@ -75,12 +104,17 @@ export function swatchSvg(
   color: string,
   opts: SwatchOptions = {}
 ): string {
+  if (kind === 'outline') {
+    const [x, y, w, h] =
+      opts.area === 'bar' ? [3.5, 0.5, 7, 7] : [0.5, 1.5, 13, 5];
+    return `${OPEN}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${color}" stroke-width="1" /></svg>`;
+  }
   if (kind === 'solidBand') {
     const mark = num(opts.mark ?? 2);
     const pitch = num(Math.max(opts.pitch ?? 3, mark));
     const r = mark / 2;
     const edge = (y: number) =>
-      `<line x1="${r}" y1="${y}" x2="${14 - r}" y2="${y}" stroke="${color}" stroke-width="${mark}" stroke-dasharray="0 ${pitch}" stroke-linecap="round" />`;
+      `<line x1="${r}" y1="${y}" x2="${14 - r}" y2="${y}" stroke="${color}" ${stroked(mark)} stroke-dasharray="0 ${pitch}" stroke-linecap="round" />`;
     const body = opts.fill
       ? `fill="${opts.fill}"`
       : filled(color, opts.opacity ?? 0.3);
@@ -89,7 +123,7 @@ export function swatchSvg(
   if (kind === 'dots' || kind === 'pill' || kind === 'none') {
     let body = '';
     if (kind === 'pill') {
-      body = `<rect x="1" y="1" width="12" height="6" rx="3" fill="${color}" />`;
+      body = `<rect x="1" y="1" width="12" height="6" rx="3" fill="${color}" ${outlined(color)} />`;
     }
     if (kind === 'dots') {
       const mark = opts.mark ?? 2;
@@ -117,16 +151,16 @@ export function swatchSvg(
       const tint = opts.tint
         ? `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" ${filled(color, opts.tint)} />`
         : '';
-      body = `${tint}<g ${filled(color, opts.opacity ?? 1)}>${marks.join('')}</g>`;
+      body = `${tint}<g ${filled(color, opts.opacity ?? 1)} ${outlined(color, opts.opacity ?? 1)}>${marks.join('')}</g>`;
     }
     return `${OPEN}${body}</svg>`;
   }
   const shape =
     kind === 'band'
-      ? `<rect x="0" y="1" width="14" height="6" ${filled(color, 0.22)} />`
+      ? `<rect x="0" y="1" width="14" height="6" ${filled(color, 0.22)} ${outlined(color, 0.22)} />`
       : kind === 'bar'
-        ? `<rect x="3" y="0" width="8" height="8" fill="${color}" />`
-        : `<line x1="0" y1="4" x2="14" y2="4" stroke="${color}" stroke-width="${opts.width ?? 2}"` +
+        ? `<rect x="3" y="0" width="8" height="8" fill="${color}" ${outlined(color)} />`
+        : `<line x1="0" y1="4" x2="14" y2="4" stroke="${color}" ${stroked(opts.width ?? 2)}` +
           (kind === 'dashed'
             ? ` stroke-dasharray="${opts.dash ?? '4 2'}"`
             : '') +

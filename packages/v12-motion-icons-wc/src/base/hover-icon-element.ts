@@ -15,6 +15,8 @@
  */
 import {
   FrameController,
+  ICON_WEIGHT,
+  weighted,
   type HoverIconSpec,
   type Shapes,
 } from '@carbon-labs/motion-icons-core/engine';
@@ -29,9 +31,15 @@ export abstract class HoverIconElement extends MotionIconElement {
     return (this.constructor as typeof HoverIconElement).spec;
   }
 
+  /** Whether it draws at a line weight other than Carbon's (`weight` asks). */
+  protected get atWeight(): boolean {
+    return this.drawWeight !== ICON_WEIGHT;
+  }
+
   protected createController(painter: (shapes: Shapes) => void) {
+    const spec = engineSpec(this.iconSpec);
     const c = new FrameController(
-      engineSpec(this.iconSpec),
+      this.atWeight ? weighted(spec, this.drawWeight) : spec,
       painter,
       this.drawSize,
       'rest'
@@ -41,7 +49,8 @@ export abstract class HoverIconElement extends MotionIconElement {
   }
 
   protected still() {
-    return this.iconSpec.static;
+    // Carbon's art is at Carbon's weight: at another, the rest geometry is the still drawing.
+    return this.atWeight ? undefined : this.iconSpec.static;
   }
 
   protected onMotionChange() {

@@ -1,0 +1,20 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+/* Ink shares: how far into its box a glyph's ink starts, as a share of the box (measured from the
+   ink box, the same at every size). Text-to-icon gaps are measured ink to ink, so a gap takes the
+   icon's share of its size off the space between the boxes: a field's value to its chevron and a
+   listbox option's text to its check are both spacing-03 (8px) of air between the inks.
+
+     --cds-ink-check         Checkmark                     2px into 16px
+     --cds-ink-chevron       ChevronDownToggle (the field's)  3.35px into 16px
+     --cds-ink-chevron-down  ChevronDown (Select's)         3px into 16px */
+:root {
+  --cds-ink-check: 0.125;
+  --cds-ink-chevron: 0.2094;
+  --cds-ink-chevron-down: 0.1875;
+}

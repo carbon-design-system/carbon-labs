@@ -53,6 +53,8 @@ describe('the root entry', { timeout: 30_000 }, () => {
       format: 'esm',
       platform: 'browser',
       logLevel: 'silent',
+      // Packages stay at their installed paths, as the tests resolve them.
+      preserveSymlinks: true,
       external: ['react', 'react-dom', 'react/*', 'react-dom/*'],
       plugins: [
         {
@@ -85,15 +87,78 @@ describe('the root entry', { timeout: 30_000 }, () => {
     ).toEqual([]);
   });
 
+  it('takes the legend and the cursor without the selection kit root', async () => {
+    // The two rove through the kit's `./list`, never its root, which sets the
+    // selection font on import. Taken alone from this root, as a bundler
+    // shakes it, they carry the list model and not the kit's root.
+    const result = await build({
+      stdin: {
+        contents:
+          "import { SeriesLegend, MarkCursor, useSeriesLegend } from './index';\n" +
+          'console.log(SeriesLegend, MarkCursor, useSeriesLegend);',
+        resolveDir: fileURLToPath(new URL('..', import.meta.url)),
+        loader: 'ts',
+      },
+      bundle: true,
+      write: false,
+      metafile: true,
+      format: 'esm',
+      platform: 'browser',
+      logLevel: 'silent',
+      external: ['react', 'react-dom', 'react/*', 'react-dom/*'],
+      plugins: [
+        {
+          name: 'styles',
+          setup(b) {
+            b.onResolve({ filter: /\.s?css$/ }, (args) => ({
+              path: args.path,
+              namespace: 'style',
+            }));
+            b.onLoad({ filter: /.*/, namespace: 'style' }, () => ({
+              contents: '',
+              loader: 'js',
+            }));
+          },
+        },
+      ],
+    });
+    const [output] = Object.values(result.metafile.outputs);
+    const kit = Object.keys(output.inputs).filter((p) =>
+      p.includes('SelectionKit/')
+    );
+    expect(kit.some((p) => p.endsWith('SelectionKit/es/list.js'))).toBe(true);
+    expect(kit.filter((p) => p.endsWith('SelectionKit/es/index.js'))).toEqual(
+      []
+    );
+  });
+
   it('loads none of the four packages at run time', async () => {
     const root = await import('../index');
     expect(root.CHART_DESIGN.layout.sm.width).toBe(380);
     expect(typeof root.resolveChartMotion).toBe('function');
+    // The legend and the keyboard cursor are in the root, and draw no plot.
+    expect(typeof root.useSeriesLegend).toBe('function');
+    expect(root.SeriesLegend).toBeTruthy();
+    expect(root.MarkCursor).toBeTruthy();
     expect([...loaded]).toEqual([]);
   });
 
-  it('keeps the plot entry apart', async () => {
-    const plot = await import('../plot');
-    expect(Object.keys(plot)).toEqual([]);
+  it('keeps the plot’s files out of its graph', async () => {
+    const result = await build({
+      entryPoints: [fileURLToPath(new URL('../index.ts', import.meta.url))],
+      bundle: true,
+      write: false,
+      metafile: true,
+      format: 'esm',
+      platform: 'browser',
+      logLevel: 'silent',
+      packages: 'external',
+      loader: { '.scss': 'empty' },
+    });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs.some((p) => p.endsWith('components/design.ts'))).toBe(true);
+    expect(
+      inputs.filter((p) => /(?:^|\/)(?:plot\.ts|components\/plot\/)/.test(p))
+    ).toEqual([]);
   });
 });

@@ -18,7 +18,6 @@ export interface Mark {
   kind: MarkKind;
   /** Its file, from the repository's root. */
   file: string;
-  line: number;
   /** The mark's text after `@carbon-explore` or `@carbon-proposal`. */
   text: string;
 }
@@ -67,14 +66,14 @@ export function explorationsFor(
 
 /**
  * Where a mark is, as the panel shows it: its file from the components
- * folder, and its line.
+ * folder.
  *
  * @param mark The mark.
- * @returns `Button/components/button.scss:254`.
+ * @returns `Button/components/button.scss`.
  */
 export function markPlace(mark: Mark): string {
   const file = mark.file.startsWith(COMPONENTS_DIR)
     ? mark.file.slice(COMPONENTS_DIR.length)
     : mark.file;
-  return `${file}:${mark.line}`;
+  return file;
 }

@@ -34,7 +34,7 @@ import { createPortal } from 'react-dom';
 import {
   SNAP_FRAME,
   snapProfileFor,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type CastElevation,
   type SelectionRect,
@@ -53,8 +53,9 @@ import { clientRect, useLatest } from '@carbon-labs/react-selection-kit';
 import { useStableCallback } from '@carbon-labs/react-util';
 import { floatingOrSurface } from '@carbon-labs/react-snap';
 import { playSoftEdge } from './soft-edge';
-import { isComposing } from '@carbon-labs/react-util';
+import { isComposing, onThemeChange } from '@carbon-labs/react-util';
 import { useFloatingMount, useFloatingPresence } from './useFloatingPresence';
+import { anchorBox, anchorNameFor, tieAnchor, writePlace } from './anchored';
 import {
   inverseTheme,
   themeZoneAt,
@@ -116,10 +117,12 @@ import './popover.scss';
  *            hairline while it's open, so the two read as one shape (a 1px
  *            seam of the fill covers the surface's hairline under it)
  *   look     the floating standard (`--cds-surface`, `--cds-surface-divider`
- *            hairline) in every variant, 16px corners (`corners="square"`:
- *            none); `variant="inverse"` (v11's `highContrast`): the same surface
+ *            hairline) in every variant, 8px corners as every surface
+ *            anchored to its trigger (`corners="square"`: none); `variant="inverse"` (v11's `highContrast`): the same surface
  *            in the opposite theme (white ↔ g100), its contents a
- *            layer up; `border={false}` / `outline={false}` drops the
+ *            layer up; the theme follows the trigger's while it is open (a
+ *            page theme applied after it opened, a switch while it shows);
+ *            `border={false}` / `outline={false}` drops the
  *            hairline; `backgroundToken="background"` fills with the page's
  *            `$background`
  *   shadow   none by default (the kit's default, `KitDefaults shadow`);
@@ -173,9 +176,9 @@ export interface PopoverProps extends Omit<
   /** The snap's origin, client px: the press that opened it. Default the press on the trigger, else its center. */
   origin?: { x: number; y: number } | null;
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
-  /** `rounded` (16px, default) or `square`. */
+  /** `rounded` (8px, default) or `square`. */
   corners?: 'rounded' | 'square';
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** The look: `outlined` (default), `tonal` (no hairline), `inverse` (the opposite theme: v11's `highContrast`). */
   variant?: 'inverse' | 'tonal' | 'outlined';
   /** The hairline. Default on, except `tonal` and `inverse`. */
@@ -297,10 +300,29 @@ function PopoverSurface({
   const seamRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const stopSoftEdge = useRef<(() => void) | null>(null);
-  const reduced = usePrefersReducedMotion();
-  const latest = useLatest({ ...p, tabTip, look, portal, reduced });
+  const { level } = useMotionPreference();
+  const latest = useLatest({ ...p, tabTip, look, portal, level });
   const mounted = useRef(false);
   const surfaceRef = useMergedRef(ref, extraRef);
+  // Tied to its trigger so a scroll moves both on the same frame (`anchored.ts`).
+  const anchorName = anchorNameFor(useId());
+  const tied = useRef<{ el: HTMLElement; untie: () => void } | null>(null);
+  /** Ties the trigger, and gives its box in the surface's containing block (`off`, its origin) for `writePlace`. */
+  const tie = (el: HTMLElement, off: { x: number; y: number }) => {
+    if (tied.current?.el !== el) {
+      tied.current?.untie();
+      tied.current = { el, untie: tieAnchor(el, anchorName) };
+    }
+    const box = anchorBox(el);
+    return { name: anchorName, left: box.left - off.x, top: box.top - off.y };
+  };
+  useEffect(
+    () => () => {
+      tied.current?.untie();
+      tied.current = null;
+    },
+    []
+  );
   // Portalled, it leaves its trigger's brand zone: the layer carries the brand (as KitPortal's container does).
   usePortalBrand(layerRef, p.anchor, { enabled: portal, hold: !open });
 
@@ -313,7 +335,7 @@ function PopoverSurface({
         ...snapProfileFor('popover'),
         softEdge: false,
       }),
-    reduced,
+    level,
     timeScale: p.timeScale,
     shadow: p.shadow,
     show: (el) => {
@@ -339,21 +361,49 @@ function PopoverSurface({
     writeZone(layer, theme);
   };
 
+  // While open, the theme follows the trigger's: a page or zone theme set
+  // after it opened (a page that applies its theme once mounted, so a
+  // surface open from the start read none) or switched while it shows.
+  useEffect(() => {
+    if (!open) return;
+    let stop: (() => void) | undefined;
+    const watch = () => {
+      const a = latest.current.anchor();
+      if (!a) return false;
+      stop = onThemeChange(a, applyTheme);
+      applyTheme();
+      return true;
+    };
+    // The v11 form's container has no ref until its commit is done.
+    const raf = watch() ? 0 : requestAnimationFrame(() => void watch());
+    return () => {
+      cancelAnimationFrame(raf);
+      stop?.();
+    };
+    // applyTheme reads everything through `latest`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   /** A tab tip's seam: the trigger's width, 1px in, over the surface's hairline under it. */
   const placeSeam = (
     pl: PopoverPlacement,
     size: { w: number; h: number },
     off: { x: number; y: number },
-    a: SelectionRect
+    a: SelectionRect,
+    tied: Parameters<typeof writePlace>[3]
   ) => {
     const c = seamRef.current;
     if (!c) return;
     const side = pl.align.split('-')[0]!;
     const l = Math.max(pl.left, a.l + 1);
     const r = Math.min(pl.left + size.w, a.r - 1);
-    c.style.left = `${l - off.x}px`;
     c.style.width = `${Math.max(0, r - l)}px`;
-    c.style.top = `${(side === 'bottom' ? pl.top : pl.top + size.h - 1) - off.y}px`;
+    writePlace(
+      c,
+      l - off.x,
+      (side === 'bottom' ? pl.top : pl.top + size.h - 1) - off.y,
+      tied
+    );
   };
 
   /** Where it goes, at its size, on whole device px; a tab tip's seam with it. */
@@ -394,10 +444,10 @@ function PopoverSurface({
     const px = (n: number) => Math.round(n * dpr) / dpr;
     pl.left = px(pl.left);
     pl.top = px(pl.top);
-    el.style.left = `${pl.left - off.x}px`;
-    el.style.top = `${pl.top - off.y}px`;
+    const tied = tie(a, off);
+    writePlace(el, pl.left - off.x, pl.top - off.y, tied);
     el.dataset.placement = pl.align;
-    if (o.tabTip) placeSeam(pl, size, off, box);
+    if (o.tabTip) placeSeam(pl, size, off, box, tied);
     o.onPlaced?.(pl.align);
   };
 
@@ -451,7 +501,9 @@ function PopoverSurface({
 
   // Its lifecycle (`useFloatingPresence`): open, close, and while open it
   // follows its trigger — scrolling (anything but its own content) and
-  // resizing re-place it, and its shadow with it, once a frame.
+  // resizing re-place it, and its shadow with it, once a frame; so does its
+  // anchor moving on its own (a re-render, a layout change, an animation),
+  // on the frame it moves, with no motion of its own.
   useFloatingPresence(surface, {
     open,
     enter: () => {
@@ -527,6 +579,8 @@ function PopoverSurface({
         place();
         surface.syncShadow();
       },
+      anchor: () => latest.current.anchor(),
+      own: () => layerRef.current,
     },
   });
 

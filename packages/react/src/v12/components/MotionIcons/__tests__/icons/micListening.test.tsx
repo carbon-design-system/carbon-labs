@@ -16,9 +16,9 @@ import { cover, coverCarbon, delta, flatten, grid, runs } from './markRaster';
 
 /**
  * MicrophoneListeningToggle (toggle/micListening.ts), from its geometry:
- * off rests on Carbon's microphone at every size; the pills are 2px
- * outlines wherever they are outlined (at rest, at any level, through the
- * loop); nothing leaves the 36×36 box; the `level` prop never reaches the
+ * off rests on Carbon's microphone at every size; the pills are solid, 4
+ * wide and spread out (at rest, at any level, through the loop); nothing
+ * leaves the 36×36 box; the `level` prop never reaches the
  * svg; with animation off each state draws its still. The engine side (the
  * swap's order, the level followed, reduced motion) is the core's
  * test/micListening.test.ts.
@@ -60,34 +60,45 @@ describe('MicrophoneListeningToggle', () => {
     }
   });
 
-  it('draws three pills, each a 2px outline, at rest, at any level and through the loop', () => {
+  it('draws three solid pills, 4 wide and 6 apart, at rest, at any level and through the loop', () => {
     for (const v of [undefined, 0, 0.5, 1]) {
       for (const l of [0, 0.3, 0.7]) {
         const pills = geo({ p: 1, l, w: 1, v }).pills;
-        // Across the middle: each pill's two sides, 2px each, a 2px hole between.
-        const across = runs(pills, [2, 16], [30, 16]);
-        expect(across, `v${v} l${l}`).toHaveLength(6);
-        across.forEach((r) => expect(r).toBeCloseTo(2, 1));
-        // Down the center pill: its top and bottom, 2px each.
-        const down = runs(pills, [16, 1], [16, 31]);
-        expect(down, `v${v} l${l}`).toHaveLength(2);
-        down.forEach((r) => expect(r).toBeCloseTo(2, 1));
+        // Across the middle: three solid runs, 4 wide, with 6 between them.
+        const across = runs(pills, [1, 16], [31, 16]);
+        expect(across, `v${v} l${l}`).toHaveLength(3);
+        across.forEach((r) => expect(r).toBeCloseTo(4, 1));
+        // Down the center pill: one solid run.
+        expect(runs(pills, [16, 1], [16, 31]), `v${v} l${l}`).toHaveLength(1);
       }
     }
   });
 
-  it('grows with the level: the center pill 12 tall at rest, 24 at full level', () => {
+  it('grows with the level: the center pill 10 tall at rest, 30 at full level with the crest on it', () => {
+    // The crest reaches the center pill (the second from the left) at l = 0.66.
     const tall = (v: number) => {
-      const ys = pts(geo({ p: 1, l: 0.25, w: 1, v }).pills.d)
+      const ys = pts(geo({ p: 1, l: 0.66, w: 1, v }).pills.d)
         .filter(([x]) => x > 13 && x < 19)
         .map(([, y]) => y);
       return Math.max(...ys) - Math.min(...ys);
     };
-    expect(tall(0)).toBeCloseTo(12, 1);
-    expect(tall(1)).toBeGreaterThan(22);
-    expect(tall(1)).toBeLessThanOrEqual(24 + 1e-3);
-    expect(tall(0.5)).toBeGreaterThan(tall(0));
-    expect(tall(0.5)).toBeLessThan(tall(1));
+    expect(tall(0)).toBeCloseTo(10, 1);
+    expect(tall(1)).toBeCloseTo(30, 1);
+    expect(tall(0.1)).toBeGreaterThan(10 + 0.33 * 20);
+    // Speech moves them: near the top at 0.3, full by 0.4.
+    expect(tall(0.3)).toBeGreaterThan(27);
+    expect(tall(0.3)).toBeGreaterThan(tall(0.15) + 3);
+    expect(tall(0.4)).toBeCloseTo(30, 1);
+    expect(tall(0.5)).toBeLessThan(tall(1) + 1e-6);
+  });
+
+  it('rests 10 tall at the 16px dictation button, its ends on whole pixels at 2x', () => {
+    const ys = pts(geo({ p: 1 }, 16).pills.d).map(([, y]) => y);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(10, 6);
+    for (const y of [Math.min(...ys), Math.max(...ys)]) {
+      // 16px: half a pixel a unit, so a whole pixel at 2x is a whole unit.
+      expect(Math.abs(y - Math.round(y))).toBeLessThan(1e-6);
+    }
   });
 
   it('stays inside the 36×36 box at every sampled frame (the change, the loop, hover)', () => {

@@ -40,7 +40,7 @@
 
 // Plain: exactly what Carbon's MenuItem does with its shortcut hint. Its
 // `__shortcut` div sets nothing but `display: flex`, and inherits the type
-// (body-compact-01) and colour ($text-secondary, $text-primary on hover) of
+// (body-compact-01) and color ($text-secondary, $text-primary on hover) of
 // the menu item. Inheriting is how this matches it in every state.
 .#{$prefix}--keyboard-shortcut--plain {
   color: inherit;
@@ -70,10 +70,10 @@
   padding-inline: $spacing-02;
   text-align: center;
 
-  // Centre the caps, not the line box. A 12px Plex cap sits about 0.8px below
+  // Center the caps, not the line box. A 12px Plex cap sits about 0.8px below
   // the middle of its 16px line (4.6px above, 3.0px below), and a browser puts
   // the baseline on a whole pixel, so it cannot be nudged into place. Trimming
-  // the box to the cap height and padding it to $spacing-05 centres the caps
+  // the box to the cap height and padding it to $spacing-05 centers the caps
   // exactly, at the same 16px. Where `text-box` is unsupported the key keeps
   // its line box, as before.
   @supports (text-box: trim-both cap alphabetic) {
@@ -85,7 +85,7 @@
 // Inside Carbon's high-contrast popover (Tooltip, DefinitionTooltip, IconButton's
 // label), the ground is $background-inverse, not the page's layer. The keycap is
 // a chip one step past that ground, darker in both polarities, and draws no
-// border. $text-inverse is the popover's own text colour. Plain needs nothing:
+// border. $text-inverse is the popover's own text color. Plain needs nothing:
 // it inherits the popover's $text-inverse.
 .#{$prefix}--popover--high-contrast
   .#{$prefix}--keyboard-shortcut--keycap

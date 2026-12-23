@@ -11,6 +11,7 @@
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ground';
 
 /* CodeSnippet — v11's CodeSnippet on the kit's quiet surface
    (CodeSnippet.tsx).
@@ -33,7 +34,8 @@
 $_soft: var(--cds-motion-soft-edge, 16px);
 
 /* The code's fill: a well, not a field, so it reads apart from a text input,
-   and quiet.
+   and quiet. (In the v12 themes the paragraph below sets it: a step off its ground.
+   This one describes the fixed fill every other theme keeps.)
 
    A field is a fill and an outline, and the outline carries its every state
    (hover, press, focus, error: the field ladder). A snippet has no outline
@@ -45,13 +47,25 @@ $_soft: var(--cds-motion-soft-edge, 16px);
    g100; white has no room above the field, so its code goes one
    step past it (#efefef). Single, multi and inline all take it. Set
    `--cds-snippet-fill` to change it for one snippet. */
+
+/* In the v12 themes the well is a step off the ground it sits on (styles/_ground.scss): the quiet
+   step, away from the ink as a field is, and toward it where the ground leaves no room (a near-black
+   page), so it reads on the page, a card and a modal alike (1.14:1; the fixed fill was 1.04 to 1.33).
+   It is a ground itself, for the code and its buttons, and its fill reads that step
+   (`--_snippet-well`); elsewhere the fill is the fixed `--cds-surface-code`. `--cds-snippet-fill`
+   is still the one to set. */
 .cds-snippet,
 .cds-snippet-inline {
   --cds-snippet-fill: var(--cds-surface-code);
 }
 
 .cds-snippet {
+  @include ground.ground(inset, var(--cds-surface-code), $paint: false);
+  @include ground.v12 {
+    --_snippet-well: var(--cds-ground);
+  }
   @include type-style('code-01');
+  --cds-snippet-fill: var(--_snippet-well, var(--cds-surface-code));
 
   position: relative;
   box-sizing: border-box;
@@ -73,7 +87,7 @@ $_soft: var(--cds-motion-soft-edge, 16px);
 }
 
 /* The scroller: the kit's Scroller, its pill over the code. Its keyboard
-   ring is the family's (2px in the text colour, inside the edge), at the
+   ring is the family's (2px in the text color, inside the edge), at the
    snippet's corners. */
 .cds-snippet__scroller {
   border-radius: inherit;

@@ -8,15 +8,16 @@
 // The family's motion, from token names to times and easing functions. Every
 // value comes through the motion seam: durations from its tokens, curves from
 // its easings. At the reduced level each change fades in place on the reduced
-// clock; at `none` it lands at once.
+// clock; at `none` it lands at once. The level is the page's
+// `data-motion-level` where one is set, else the reduced setting.
 
 import {
   bezierEase,
   cubicBezier,
   distanceTokens,
   DURATION_FLOOR_MS,
+  levelClock,
   motionTokens,
-  reducedClock,
   STAGGER,
   staggerSteps,
   toEasing,
@@ -110,6 +111,30 @@ export function chartCurve(ref: ChartEasing | 'linear'): ChartCurve {
 }
 
 /**
+ * The motion level at an element: the nearest `data-motion-level`, as the
+ * motion tokens' stylesheet reads it, else the reduced setting.
+ *
+ * @param el The element; the page when there is none.
+ * @param reduced The reduced setting, from `usePrefersReducedMotion`.
+ * @returns The level.
+ */
+export function chartMotionLevel(
+  el: Element | null | undefined,
+  reduced: boolean
+): MotionLevel {
+  const from =
+    el ?? (typeof document === 'undefined' ? null : document.documentElement);
+  const set = from
+    ?.closest('[data-motion-level]')
+    ?.getAttribute('data-motion-level');
+  return set === 'full' || set === 'reduced' || set === 'none'
+    ? set
+    : reduced
+      ? 'reduced'
+      : 'full';
+}
+
+/**
  * The family's motion at a motion level.
  *
  * @param level `full`, `reduced` (a fade in place on the reduced clock) or
@@ -122,10 +147,7 @@ export function resolveChartMotion(level: MotionLevel = 'full'): ChartMotion {
   const fadeMs =
     level === 'none'
       ? 0
-      : Math.max(
-          DURATION_FLOOR_MS,
-          timeOf(m.reduced.fade) * reducedClock(level === 'reduced')
-        );
+      : Math.max(DURATION_FLOOR_MS, timeOf(m.reduced.fade) * levelClock(level));
   const fade = { ...fadeCurve, durationMs: fadeMs };
   if (level !== 'full') {
     const atStart = () => 0;

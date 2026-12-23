@@ -10,9 +10,10 @@ import { reactToggle } from '../../runtime';
 import { MicrophoneListeningToggleSpec } from '@carbon-labs/motion-icons-core/icons/toggle/micListening';
 
 /**
- * Microphone ⇄ listening: Carbon's microphone (`off`) and three outlined
- * pills (`listening`, toggled). The microphone shrinks to a dot, then three
- * dots open into pills that rise and fall with the voice (`level`).
+ * Microphone ⇄ listening: Carbon's microphone (`off`) and three solid pills
+ * (`listening`, toggled). The microphone shrinks to a dot, then three dots
+ * stretch into pills that rise and fall with the voice (`level`), a wave
+ * running through them left to right.
  */
 export const MicrophoneListeningToggle = /* @__PURE__ */ reactToggle(
   MicrophoneListeningToggleSpec

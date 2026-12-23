@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@carbon-labs/react-button';
 import { Checkbox } from '@carbon-labs/react-checkbox';
 import { TextInput } from '@carbon-labs/react-text-input';
@@ -222,6 +222,68 @@ export const Anchored = {
               Save
             </Button>
           </form>
+        </Popover>
+      </div>
+    );
+  },
+};
+
+/** Where the reading's mark sits on its track, %: a new reading every 2s. */
+const READINGS = [12, 64, 38, 88, 24, 72];
+
+/**
+ * The anchored form on a mark that moves on its own, as a chart's mark does
+ * with new data. Open it from the mark: it stays on the mark as the mark
+ * moves, on the same frame.
+ */
+export const MovingAnchor = {
+  render: function MovingAnchorStory() {
+    const [open, setOpen] = useState(false);
+    const [mark, setMark] = useState<HTMLElement | null>(null);
+    const [at, setAt] = useState(0);
+    useEffect(() => {
+      const id = setInterval(
+        () => setAt((i) => (i + 1) % READINGS.length),
+        2000
+      );
+      return () => clearInterval(id);
+    }, []);
+    return (
+      <div style={{ ...stage, display: 'block' }}>
+        <div
+          style={{
+            position: 'relative',
+            blockSize: 32,
+            borderBlockEnd: '1px solid var(--cds-border-subtle)',
+          }}>
+          <button
+            ref={setMark}
+            type="button"
+            className="popover-story-mark"
+            aria-label={`Reading ${READINGS[at]}`}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            style={{
+              position: 'absolute',
+              insetBlockStart: 8,
+              insetInlineStart: `calc(${READINGS[at]}% - 8px)`,
+              inlineSize: 16,
+              blockSize: 16,
+              padding: 0,
+              border: 0,
+              borderRadius: '50%',
+              background: 'var(--cds-interactive)',
+              cursor: 'pointer',
+            }}
+          />
+        </div>
+        <Popover
+          open={open}
+          anchor={mark}
+          label="Reading"
+          align="top"
+          onRequestClose={() => setOpen(false)}>
+          <span style={body}>Reading {READINGS[at]}</span>
         </Popover>
       </div>
     );

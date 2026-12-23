@@ -48,7 +48,7 @@ export const STATUS_INDICATOR_KINDS: readonly StatusIndicatorKind[] = [
   'unknown',
 ];
 
-/** Each kind's mark: a shape of its own, so colour is never the only signal. */
+/** Each kind's mark: a shape of its own, so color is never the only signal. */
 export const STATUS_INDICATOR_MARK: Record<
   StatusIndicatorKind,
   StatusMarkKind
@@ -84,7 +84,7 @@ export interface StatusIndicatorProps extends Omit<
   labels?: readonly string[];
   /** A new label travels (8px up and out, then up from below) or swaps in place. Default travel; in place with `labels`. */
   labelSwap?: 'travel' | 'in-place';
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** Pending's spinner: neutral, or hero (the kit's brand). Default neutral. */
   variant?: SpinnerVariant;
 }
@@ -101,7 +101,8 @@ export function StatusIndicator({
   className,
   ...rest
 }: StatusIndicatorProps) {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const slotRef = useRef<HTMLSpanElement>(null);
   // The label shown, and the one leaving (out then in); `swaps` keys the faces.
   const [faces, setFaces] = useState<{
@@ -146,7 +147,7 @@ export function StatusIndicator({
       direction: 1,
       distance: travel,
       timeScale,
-      reduced: false,
+      level: 'full',
     });
     const from = lastWidth.current;
     const to = Math.max(

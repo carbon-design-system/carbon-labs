@@ -18,7 +18,7 @@ import { attachRollover } from '@carbon-labs/v12-motion';
 import type { TagCorners, TagSize, TagType } from './Tag';
 import './tag.scss';
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * SelectableTag — Carbon v11's SelectableTag: a tag the person turns on and
@@ -84,9 +84,7 @@ export function SelectableTag({
   ...rest
 }: SelectableTagProps) {
   const el = useRef<HTMLButtonElement>(null);
-  const rolloverReduced = useReducedGetter(
-    useContext(TooltipMotionContext).reduced
-  );
+  const rolloverLevel = useLevelGetter(useContext(TooltipMotionContext).level);
 
   useEffect(() => {
     const node = el.current;
@@ -97,9 +95,9 @@ export function SelectableTag({
       // rest would be the page's gray.
       colors: 'tokens',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [disabled, timeScale, rolloverReduced]);
+  }, [disabled, timeScale, rolloverLevel]);
 
   return (
     <button

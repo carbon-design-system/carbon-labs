@@ -27,7 +27,7 @@ import {
   snapAnimations,
   snapProfileFor,
   useSnapSurface,
-  usePrefersReducedMotion,
+  useMotionPreference,
   easingCss,
   cubicBezier,
 } from '@carbon-labs/v12-motion';
@@ -70,6 +70,15 @@ import './dropdown.scss';
  * (`aria-activedescendant`).
  * ============================================================================
  *
+ *   corners    the 8px corner standard, whatever the field's: a pill field's
+ *              list is 8px too, its options' text under the pill's value
+ *   scroll     the kit's Scroller, its pill always shown while the list
+ *              overflows; its track starts and ends at the rows' inset, clear
+ *              of the frame's corner; while the list overflows the rows end
+ *              clear of the pill (the scroller's inset, its hover thickness
+ *              and the inset again); the soft edge reaches only the
+ *              scroller's inset, so a row in full view is never faded, a
+ *              selected one included
  *   surface    the Menu's: the snap's container model from the trigger (the
  *              press point, or the field's center from the keyboard, clamped
  *              to the list's near edge), out by folding the far edge back
@@ -189,7 +198,7 @@ export interface ListboxSurfaceProps {
   followPointer?: boolean;
   size: SelectionSize;
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
-  /** `full`: the list of a pill field is a pill too, its rows and frame fully rounded. Otherwise the list's own 8px. */
+  /** `full`: the list of a pill field. Its frame and rows keep the 8px corner standard; its options' text lines up under the pill's value. */
   corners?: 'full';
   /** `bottom` (default) or `top`: the side it opens on, flipping when there's no room. */
   direction?: 'top' | 'bottom';
@@ -408,7 +417,8 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const latest = useLatest(p);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const timeScale = p.timeScale ?? 1;
 
   const m: SelectionMotion = {
@@ -420,7 +430,8 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
   const style = resolveSelectionStyle(
     {
       size,
-      corners: p.corners,
+      // The 8px corner standard, whatever the field's corners.
+      corners: undefined,
       selectedWeight: false,
       orientation: 'vertical',
       highlight: true,
@@ -444,7 +455,7 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
   const elevation = useSurfaceShadow(p.shadow);
   const surface = useSnapSurface(surfaceRef, {
     profile: () => snapProfileFor('menu'),
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
   });
@@ -522,7 +533,7 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
     rootRef: listRef,
     itemSelector: '.sel__item',
     motion: m,
-    reduced,
+    level,
     getRest: () => null,
     layoutKey: `${renderedSig}/${size}`,
   });
@@ -583,7 +594,10 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
   /* ── arrive and leave ──────────────────────────────────────────────── */
 
   // Its lifecycle (`useFloatingPresence`): open, close, and while open it
-  // follows the field through scrolls and resizes, once a frame.
+  // follows the field through scrolls and resizes, once a frame, and the
+  // field moving for any other reason (a re-render, a layout change, an
+  // animation), on the frame it moves. A move during its own motion (the
+  // snap in, a content change's layout) is placed once that ends.
   useFloatingPresence(surface, {
     open,
     enter: () => {
@@ -606,10 +620,20 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
       ignore: (e) => e.type === 'scroll' && e.target === scrollerRef.current,
       reflow: () => {
         const el = surfaceRef.current;
-        if (el && !snapAnimations(el).length && !inLayout(el)) {
+        if (el) {
           place(el);
           surface.syncShadow();
         }
+      },
+      anchor: () => latest.current.anchor,
+      // Its portal: its rows, its shadow and its own motion.
+      own: () => surfaceRef.current?.parentElement ?? null,
+      settling: () => {
+        const el = surfaceRef.current;
+        if (!el) return null;
+        // Its own layout change (a filter's out, move, in), not a page's.
+        const tx = inLayout(el);
+        return tx && el.contains(tx.root) ? tx.finished : snapAnimations(el);
       },
     },
   });
@@ -649,7 +673,7 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
 
   /**
    * The change's own animations cut (the surface's, but never its snap; the
-   * scroller's; every row's), each read before any is cancelled: one style
+   * scroller's; every row's), each read before any is canceled: one style
    * flush, not one per row (`settleItems`).
    */
   const settleOwn = (
@@ -772,7 +796,7 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
       el,
       sc,
       [{ blockSize: `${f.h}px` }, { blockSize: `${h1}px` }],
-      { ms: t.ms, easing, reason: 'listbox-filter', reduced }
+      { ms: t.ms, easing, reason: 'listbox-filter', level }
     );
     void transaction.finished.then(() => {
       sc.style.overflowY = '';
@@ -927,8 +951,8 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
         'cds-menu',
         `cds-menu--${style.variant}`,
         `cds-menu--${size}`,
-        p.corners === 'full' && 'cds-menu--full',
         'cds-listbox',
+        p.corners === 'full' && 'cds-listbox--pill-field',
         multiple && 'cds-listbox--multiple',
         p.className,
       ]
@@ -944,6 +968,8 @@ function ListboxBody(p: ListboxSurfaceProps & { onExited: () => void }) {
         className="cds-listbox__scroller"
         viewportClassName="cds-listbox__viewport"
         viewportRef={scrollerRef}
+        // The pill shows whenever the list overflows, not only while it moves.
+        visibility="always"
         focusable={false}
         reduced={reduced}
         timeScale={timeScale}>

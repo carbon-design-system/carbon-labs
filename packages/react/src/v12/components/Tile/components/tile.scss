@@ -9,6 +9,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/text-pairs';
 @use '@carbon-labs/v12-styles/scss/corners';
 
@@ -21,6 +22,9 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
 .cds-kit-tile {
   @include type-style('body-compact-01');
   @include surface.fields-on-surface;
+  /* What's in it steps off its fill (styles/_ground.scss): a divider in it is the line step off it. */
+  @include ground.ground($_surface, $paint: false);
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
 
   /* The surface any ghost selection inside the tile stands on. */
   --sel-ghost-page: #{$_surface};
@@ -164,6 +168,10 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
 .cds-kit-tile--radio,
 .cds-kit-tile--selectable {
   --rollover-stroke: var(--cds-surface-rule, #{theme.$border-subtle-01});
+
+  /* In the v12 themes the line step off the tile's own fill (the ground it publishes). Hover and
+     press follow, and keep their own strokes. */
+  @include ground.paint(--rollover-stroke, ground.step(line), null);
 
   &:hover {
     // @carbon-explore hover-ring-by-content — A surface holding controls hovers with a 1px inset ring and keeps its fill; a text-only surface keeps the fill. TBD

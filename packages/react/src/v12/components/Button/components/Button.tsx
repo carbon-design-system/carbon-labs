@@ -39,7 +39,7 @@ import { Spinner } from '@carbon-labs/react-feedback';
 import { useBusySwap } from '@carbon-labs/react-loading';
 import './button.scss';
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -271,8 +271,8 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(
     );
 
     const elRef = useRef<HTMLElement | null>(null);
-    const rolloverReduced = useReducedGetter(
-      useContext(TooltipMotionContext).reduced
+    const rolloverLevel = useLevelGetter(
+      useContext(TooltipMotionContext).level
     );
     const setRef = useCallback(
       (el: HTMLElement | null) => {
@@ -300,7 +300,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(
         timeScale,
         // Neutral: the quiet card hover's steps, as the shell's neutral cells.
         steps: look === 'neutral' ? quietSteps() : undefined,
-        reduced: rolloverReduced,
+        level: rolloverLevel,
       });
       return () => {
         detach();
@@ -309,7 +309,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(
         el.style.removeProperty('--cds-motion-rollover-color');
         el.style.removeProperty('--cds-motion-rollover-label');
       };
-    }, [live, look, node, rolloverReduced, timeScale]);
+    }, [live, look, node, rolloverLevel, timeScale]);
 
     // Busy: the icon (or a label-only button's label) and the spinner take turns, out then in.
     // An icon with its own pending motion doesn't swap; it is matched by name, not imported.

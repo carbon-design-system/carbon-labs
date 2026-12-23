@@ -310,7 +310,8 @@ const Row = memo(function Row({
   total: number;
 }) {
   const shared = useContext(Shared)!;
-  const { reduced } = useFeedbackMotion();
+  const { level } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const [open, setOpen] = useState(() => shared.open.get(event.id) ?? false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const body = useDisclosureBody(bodyRef, open, shared.moves, reduced);
@@ -497,7 +498,8 @@ export function ActivityFeed({
   className,
   ...rest
 }: ActivityFeedProps) {
-  const { reduced } = useFeedbackMotion();
+  const { level } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const viewport = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const today = useToday();
@@ -811,9 +813,9 @@ export function ActivityFeed({
         axis: 'y',
         direction: 1,
         timeScale,
-        reduced,
+        level,
       });
-  }, [selected, timeScale, reduced]);
+  }, [selected, timeScale, level]);
 
   /* ── the break under a stuck day title ───────────────────────────────── */
 

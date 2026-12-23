@@ -312,7 +312,7 @@ describe('KeyboardShortcut', () => {
           <svg aria-hidden="true" />
         </IconButton>
       );
-      // The button is labelled by the tooltip content (aria-labelledby), and
+      // The button is labeled by the tooltip content (aria-labelledby), and
       // its computed name reads the words once and no glyph.
       const button = screen.getByRole('button', { name });
       const labelledBy = button.getAttribute('aria-labelledby');

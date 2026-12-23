@@ -29,22 +29,31 @@ its own module:
 ```
 
 `anchor-inset`, `brand`, `corners`, `field-fill`, `ghost` (uses `rollover`),
-`ground`, `grounds` (uses `ground`), `rollover`, `skeleton`, `surface`,
-`tertiary`, `text-pairs`, `tile-art`. They read motion from the `--cds-motion-*`
-custom properties, so a page that uses them loads
-`@carbon-labs/v12-motion/tokens.css`. The index does not forward them.
+`rollover`, `shimmer`, `skeleton`, `surface`, `tertiary`, `text-pairs`,
+`tile-art`. They read motion from the `--cds-motion-*` custom properties, so a
+page that uses them loads `@carbon-labs/v12-motion/tokens.css`. The index does
+not forward them.
 
 ### Shared mixins
 
 - `focus`: the focus ring. `focus-ring($inside)` is the declarations: 2px of
   `$text-primary` 2px outside the box, or, inside a filled control, 2px of
-  `currentColor` 4px in; `Highlight` in forced colours. `focus-visible` puts it
+  `currentColor` 4px in; `Highlight` in forced colors. `focus-visible` puts it
   on `:focus-visible`, and `focus-within` on a wrapper whose control has it.
 - `state`: `hover`, `active`, `disabled`, `invalid` and `warn`, each wrapping
   its rules. Disabled is `:is(:disabled, [aria-disabled='true'])`, and hover and
   active skip it; invalid reads `[aria-invalid='true']` and warn `[data-warn]`.
   `invalid(true)` and `warn(true)` style a wrapper whose control carries the
   state.
+- `rollover`: `rollover-state-neutral` gives a neutral control (a row, a list
+  item, a ghost control on the page) the color system's state colors for its
+  rollover: hover `$state-hover`, press `$state-active`, selected
+  `$state-selected`. `surface` sets them on the page (`--rollover-page-*`); a
+  kit surface, a Carbon layer zone and a component that paints the quiet surface
+  itself unset them (`state`'s `states-on-surface`, forwarded by `surface` and
+  part of `fields-on-surface`), so a control there, or in a theme without the
+  tokens, keeps the rollover's derived colors. Filled controls have no state
+  tokens yet.
 - `surface`: `hairline($line, $edge)`, the standard hairline. Round the box
   (`all`, the default) it is an inset box shadow; on one logical edge, a border.
   `$line` is `rule`, `divider` or `raised-rule`.

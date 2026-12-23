@@ -8,6 +8,24 @@ import * as IllustrationsStories from './Illustrations.stories.tsx';
 Line drawings in isometric projection for empty states and tiles, drawn with
 hidden lines and no fills.
 
+## Parts
+
+- `isoAt` sets the projection about a ground point, and `box`, `prism`, `ring`,
+  `closed`, `keyhole` and `hull` build the layers.
+- `HiddenLines` draws the layers back to front as paths, less what later layers
+  hide. It renders only `path` elements, so the caller supplies the `svg`.
+
+<Canvas of={IllustrationsStories.Default} />
+
+## Motion
+
+None. The drawings are still.
+
+## Accessibility
+
+`HiddenLines` renders no `svg` of its own, so the caller names the drawing or
+hides it with `aria-hidden`.
+
 ## Props
 
 <ArgTypes of={IllustrationsStories} />

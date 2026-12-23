@@ -39,7 +39,7 @@ import {
  *            for its edge's 2px travel, `fast-02`, entrance-productive
  *   draw     then the check or the slash draws on along its path, the way
  *            it's drawn (the check from its short arm, the slash from the top
- *            left): a cover over the glyph in the disc's colour retreats. The
+ *            left): a cover over the glyph in the disc's color retreats. The
  *            step for the path's length in px: `fast-02` at 16–32px (9–19px)
  *   reduced  the status at once, its glyph drawn: nothing shrinks or grows
  *   slow     every clock × the time scale
@@ -103,12 +103,12 @@ export function playHandoffOut(
   const circles = [...loader.querySelectorAll('circle')].filter(
     (c) => radius(c) > 3
   );
-  // The outer ring's centreline diameter, px: the line stays, so its edge moves by the scale alone.
-  const centre = Math.max(0, ...circles.map(radius)) * 2 * unit;
-  if (centre <= STATUS_HANDOFF.shrinkPx) {
+  // The outer ring's centerline diameter, px: the line stays, so its edge moves by the scale alone.
+  const center = Math.max(0, ...circles.map(radius)) * 2 * unit;
+  if (center <= STATUS_HANDOFF.shrinkPx) {
     return [];
   }
-  const s = (centre - STATUS_HANDOFF.shrinkPx) / centre;
+  const s = (center - STATUS_HANDOFF.shrinkPx) / center;
   const opts: KeyframeAnimationOptions = {
     duration: ms(handoffSteps(0).out, timeScale),
     easing: curve('exit-productive'),

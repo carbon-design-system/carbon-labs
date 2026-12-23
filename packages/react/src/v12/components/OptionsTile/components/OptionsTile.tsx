@@ -26,7 +26,7 @@ import {
   snapFadeFor,
   type CubicBezier,
 } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionPreference, type MotionLevel } from '@carbon-labs/v12-motion';
 import {
   ChevronDownUpToggle,
   Locked,
@@ -40,11 +40,11 @@ import {
 import { HOLD_ID, tokenMs, transitionOf } from '@carbon-labs/react-disclosure';
 import { usePreviousCommit } from '@carbon-labs/react-feedback';
 import { KitDefaults } from '@carbon-labs/react-kit-defaults';
-import { quietSteps } from '@carbon-labs/react-util';
+import { quietLineSteps } from '@carbon-labs/react-util';
 import { Toggle } from '@carbon-labs/react-toggle';
 import './options-tile.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * OptionsTile — Carbon for IBM Products' OptionsTile, prop for prop, on the
@@ -172,7 +172,8 @@ export function OptionsTile({
   const headingId = `options-tile-heading-${uid}`;
   const bodyId = `options-tile-body-${uid}`;
   const toggleId = `options-tile-toggle-${uid}`;
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const expandable = children != null && children !== false;
 
   // IBM Products': the state starts at `open` and follows it when it
@@ -326,18 +327,19 @@ export function OptionsTile({
     };
   }, [fadeFirst]);
 
-  // The heading's rollover: the tiles' quiet steps, off the tile's surface.
-  const rolloverReduced = useReducedGetter();
+  // The heading's rollover: the quiet steps inside lines, off the tile's
+  // surface, so the divider under an open heading stays a step stronger than its press.
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = headRef.current;
     if (!node || !expandable) return;
     return attachRollover(node, {
       selector: '.cds-options-tile__heading',
-      steps: quietSteps(),
+      steps: quietLineSteps(),
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [expandable, timeScale, rolloverReduced]);
+  }, [expandable, timeScale, rolloverLevel]);
 
   // Shutting with focus inside the body: focus goes to the heading.
   useLayoutEffect(() => {
@@ -400,7 +402,7 @@ export function OptionsTile({
           <span ref={lineContentRef} className="cds-disclosure__content">
             <SwapSlot
               swapKey={shownText ? keyOf(shown.status, shown.text) : 'none'}
-              reduced={reduced}
+              level={level}
               timeScale={scale}
               axis={toggleChanged ? 'x' : 'y'}
               // The side the new words come from, inline: on, the knob went
@@ -443,8 +445,10 @@ export function OptionsTile({
             type="button"
             id={headingId}
             className="cds-options-tile__heading"
-            // The switch over its end: a fill would take the track's step to about 1:1.
-            data-rollover-surface={enabled !== undefined ? 'ring' : undefined}
+            // A ring, not a fill: the divider under an open heading leaves no
+            // room for a fill hover that reads, and a switch's track would
+            // take a fill's step to about 1:1. The press keeps its fill.
+            data-rollover-surface="ring"
             aria-expanded={open}
             aria-controls={bodyId}
             data-motion-icon-frame=""
@@ -598,7 +602,7 @@ interface Shown {
 function SwapSlot({
   swapKey,
   children,
-  reduced,
+  level,
   timeScale,
   axis = 'y',
   direction = 1,
@@ -606,7 +610,7 @@ function SwapSlot({
 }: {
   swapKey: string;
   children: ReactNode;
-  reduced: boolean;
+  level: MotionLevel;
   timeScale: number;
   axis?: 'x' | 'y';
   direction?: number;
@@ -642,7 +646,7 @@ function SwapSlot({
       direction: rtl ? -direction : direction,
       distance,
       timeScale,
-      reduced,
+      level,
     });
     let live = true;
     const done = () => live && setLeaving(null);

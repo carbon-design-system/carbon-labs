@@ -19,7 +19,7 @@ import './feedback.scss';
 /* ============================================================================
  * The swap slot — one place whose content changes, out then in
  * (carbon-motion's `playContentSwap`): a progress bar's status icon, a
- * progress step's icon (in place), a region's content (travelling).
+ * progress step's icon (in place), a region's content (traveling).
  *
  *   key       `swapKey` names what is shown. A new key keeps the old face in
  *             the slot until it has left, then the new one comes in. Faces
@@ -46,7 +46,7 @@ import './feedback.scss';
  *             at once
  *   first     the first face is simply there: no entrance
  *   fit       `hug` (default) or `fill`, the kit's `fit`.
- *             `hug`: inline, each face centred and no larger than
+ *             `hug`: inline, each face centered and no larger than
  *             its content, for a mark or a label. `fill`: a block, the
  *             container's width, and each face a block that fills it, for a
  *             region's content (a table, a panel). `hug` swaps in place,
@@ -70,7 +70,7 @@ export interface SwapSlotProps {
   inDelay?: number;
   /** How the new face arrives: a fade (default), or through the shimmer's band (its reveal). */
   enter?: 'fade' | 'reveal';
-  /** `hug` (default): inline, faces centred at their content's size, swapping in place. `fill`: a block, each face filling the slot, its content travelling 16px. */
+  /** `hug` (default): inline, faces centered at their content's size, swapping in place. `fill`: a block, each face filling the slot, its content traveling 16px. */
   fit?: 'hug' | 'fill';
   /** `fill`'s way: 1 (default), the new face comes up from below; -1, down from above. */
   direction?: 1 | -1;
@@ -95,7 +95,8 @@ export function SwapSlot({
   className,
   faceClassName,
 }: SwapSlotProps) {
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const isEmpty = empty ?? (children == null || children === false);
   // `current` is the face as its key arrived with it: it leaves with what it showed.
   const [state, setState] = useState<{
@@ -201,7 +202,7 @@ export function SwapSlot({
       direction: fit === 'fill' ? direction : 1,
       distance,
       timeScale,
-      reduced,
+      level,
     });
     const delay = reduced ? 0 : Math.max(swap.wait, inDelay * timeScale);
     // A snap's in has finished: a delay would re-arm it, showing the new face early.

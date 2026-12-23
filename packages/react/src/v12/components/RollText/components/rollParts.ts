@@ -50,8 +50,12 @@ const LETTERS = /^\p{L}+$/u;
 const NEGATION =
   /(?<!\p{L})(?:not|no|never|none|without|cannot)(?!\p{L})|n['’]t(?!\p{L})/giu;
 
-/** The parts of `a` → `b`: the still ones, and the ones that change. A conceptual change is one part that changes. */
-export function rollParts(a: string, b: string): RollPart[] {
+/**
+ * The parts of `a` → `b`: the still ones, and the ones that change. A conceptual change is one part that changes.
+ * `anyStill`: any still part keeps the rest from rolling whole (a held run of numbers: 129 → 130
+ * keeps the 1); otherwise at least half the text must stay.
+ */
+export function rollParts(a: string, b: string, anyStill = false): RollPart[] {
   const whole = [{ from: a, to: b }];
   if (negations(a) !== negations(b)) {
     return whole;
@@ -97,7 +101,9 @@ export function rollParts(a: string, b: string): RollPart[] {
     (n, p) => n + ('still' in p ? p.still.length : 0),
     0
   );
-  return still * 2 >= Math.max(a.length, b.length) && still > 0 ? parts : whole;
+  return still > 0 && (anyStill || still * 2 >= Math.max(a.length, b.length))
+    ? parts
+    : whole;
 }
 
 /** The text's negations, in order, in lower case. */
@@ -145,7 +151,7 @@ function isInflected(x: string, y: string) {
   return long.startsWith(short);
 }
 
-/** Drops empty parts and joins neighbours of a kind. */
+/** Drops empty parts and joins neighbors of a kind. */
 function tidy(parts: RollPart[]): RollPart[] {
   const out: RollPart[] = [];
   for (const p of parts) {

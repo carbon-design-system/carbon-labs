@@ -20,7 +20,7 @@ import {
   SNAP,
   SNAP_FRAME,
   playContentSwap,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
   type SnapProfile,
 } from '@carbon-labs/v12-motion';
@@ -59,6 +59,7 @@ import './jobs-tray.scss';
 import { cx } from '@carbon-labs/react-util';
 import { isComposing } from '@carbon-labs/react-util';
 import { inertProps } from '@carbon-labs/react-util';
+import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * JobsTray: background jobs in a panel from the header.
@@ -80,6 +81,8 @@ export type JobStatus =
   | 'running'
   | 'finished'
   | 'failed'
+  | 'canceled'
+  /** @deprecated Use `'canceled'`; still accepted, read as `'canceled'`. */
   | 'cancelled';
 
 export interface Job {
@@ -93,9 +96,9 @@ export interface Job {
   status: JobStatus;
   /** Why it failed. */
   error?: string;
-  /** It can be cancelled while queued or running. Default true. */
+  /** It can be canceled while queued or running. Default true. */
   cancelable?: boolean;
-  /** It can be retried once failed or cancelled. Default true. */
+  /** It can be retried once failed or canceled. Default true. */
   retryable?: boolean;
 }
 
@@ -108,7 +111,7 @@ export interface JobsTrayProps {
   onClickOutside?: () => void;
   onCancel?: (job: Job) => void;
   onRetry?: (job: Job) => void;
-  /** Clears the finished, failed and cancelled jobs. */
+  /** Clears the finished, failed and canceled jobs. */
   onClearFinished?: () => void;
   /** A job that ends while closed shows a quiet toast, when a ToastStack is above. Default true. */
   toast?: boolean;
@@ -127,18 +130,47 @@ export interface JobsTrayProps {
   className?: string;
 }
 
-/** Each status as the kit's status words and marks. */
-export const JOB_STATUS: Record<
-  JobStatus,
-  { kind: StatusIndicatorKind; label: string; bar: ProgressBarStatus }
-> = {
+/** A job's status, the old spelling `'cancelled'` read as `'canceled'`. */
+type Status = Exclude<JobStatus, 'cancelled'>;
+const statusOf = (j: Job): Status =>
+  j.status === 'cancelled' ? 'canceled' : j.status;
+
+interface JobStatusLook {
+  kind: StatusIndicatorKind;
+  label: string;
+  bar: ProgressBarStatus;
+}
+const STATUS: Record<Status, JobStatusLook> = {
   queued: { kind: 'not-started', label: 'Queued', bar: 'active' },
   running: { kind: 'pending', label: 'In progress', bar: 'active' },
   finished: { kind: 'success', label: 'Done', bar: 'finished' },
   failed: { kind: 'error', label: 'Failed', bar: 'error' },
-  cancelled: { kind: 'not-started', label: 'Cancelled', bar: 'error' },
+  canceled: { kind: 'not-started', label: 'Canceled', bar: 'error' },
 };
-const LABELS = Object.values(JOB_STATUS).map((s) => s.label);
+
+/** Each status as the kit's status words and marks. */
+export const JOB_STATUS: Record<Status, JobStatusLook> & {
+  /** @deprecated Use `JOB_STATUS.canceled`. */
+  readonly cancelled: JobStatusLook;
+} = { ...STATUS, cancelled: STATUS.canceled };
+const LABELS = Object.values(STATUS).map((s) => s.label);
+
+let warnedCancelled = false;
+/** Once, in development: the old spelling `cancelled` in a job's status or `statusLabels`. */
+function useCancelledWarning(
+  jobs: readonly Job[],
+  labels?: Partial<Record<JobStatus, string>>
+) {
+  const old =
+    jobs.some((j) => j.status === 'cancelled') || labels?.cancelled != null;
+  useEffect(() => {
+    if (!old || warnedCancelled || !IN_DEVELOPMENT) return;
+    warnedCancelled = true;
+    console.warn(
+      "JobsTray: `cancelled` is deprecated; use the status 'canceled' (and `statusLabels.canceled`)."
+    );
+  }, [old]);
+}
 
 /** Still working: queued or running. */
 export const jobActive = (j: Job) =>
@@ -158,6 +190,7 @@ export function JobsTray(props: JobsTrayProps) {
     props.open ? themeOf(props.triggerButtonRef?.current) : undefined
   );
   const { brand } = useKitDefaults();
+  useCancelledWarning(props.jobs, props.statusLabels);
   useEndToasts(props.jobs, props.open, props.toast ?? true, props.statusLabels);
   if (!present || typeof document === 'undefined') return null;
   return createPortal(
@@ -243,7 +276,8 @@ function TrayBody({
 }: JobsTrayProps & { onExited: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
+  const reduced = level !== 'full';
   const id = `cds-jobs-${useId().replace(/:/g, '')}`;
   const latest = useLatest({
     triggerButtonRef,
@@ -336,18 +370,18 @@ function TrayBody({
         axis: 'y',
         direction: 1,
         timeScale,
-        reduced,
+        level,
       });
     }
     hadRows.current = entries.length > 0;
-  }, [entries.length, timeScale, reduced]);
+  }, [entries.length, timeScale, level]);
 
   /* ── the surface: the snap from its trigger ──────────────────────────── */
 
   const elevation = useSurfaceShadow(shadow);
   const surface = useSnapSurface(ref, {
     profile: () => floatingOrSurface(ref.current, PROFILE),
-    reduced,
+    level,
     timeScale,
     shadow: elevation,
   });
@@ -428,9 +462,12 @@ function TrayBody({
   // tray first.
   const holdFocus = () => ref.current?.focus({ preventScroll: true });
   const finished = entries.some((e) => !e.leaving && !jobActive(e.job));
-  const label = (s: JobStatus) => statusLabels?.[s] ?? JOB_STATUS[s].label;
+  const label = (s: Status) =>
+    statusLabels?.[s] ??
+    (s === 'canceled' ? statusLabels?.cancelled : undefined) ??
+    STATUS[s].label;
   const labels = statusLabels
-    ? (Object.keys(JOB_STATUS) as JobStatus[]).map(label)
+    ? (Object.keys(STATUS) as Status[]).map(label)
     : LABELS;
 
   return (
@@ -474,7 +511,7 @@ function TrayBody({
                   key={job.id}
                   job={job}
                   leaving={leaving}
-                  statusLabel={label(job.status)}
+                  statusLabel={label(statusOf(job))}
                   labels={labels}
                   cancelLabel={cancelLabel}
                   retryLabel={retryLabel}
@@ -518,11 +555,12 @@ function JobRow({
   onRetry?: (job: Job) => void;
   timeScale: number;
 }) {
-  const s = JOB_STATUS[job.status];
+  const status = statusOf(job);
+  const s = STATUS[status];
   const active = jobActive(job);
   const canCancel = active && (job.cancelable ?? true) && !!onCancel;
   const canRetry =
-    (job.status === 'failed' || job.status === 'cancelled') &&
+    (status === 'failed' || status === 'canceled') &&
     (job.retryable ?? true) &&
     !!onRetry;
   // Done, the bar sits full; queued, empty; running, its value (none: indeterminate).
@@ -537,7 +575,7 @@ function JobRow({
       className="cds-jobs__job"
       role="listitem"
       data-job={job.id}
-      data-status={job.status}
+      data-status={status}
       data-leaving={leaving || undefined}
       {...inertProps(leaving)}>
       <div className="cds-jobs__job-content">

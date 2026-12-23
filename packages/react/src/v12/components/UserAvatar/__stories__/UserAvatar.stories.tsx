@@ -91,7 +91,7 @@ const row = {
   flexWrap: 'wrap' as const,
 };
 
-/** One avatar: the initials of `name` in a coloured circle. */
+/** One avatar: the initials of `name` in a colored circle. */
 export const Default = {
   args: {
     name: 'Sample User',
@@ -168,7 +168,7 @@ export const Sizes = {
   ),
 };
 
-/** The twelve colours: orders 7 to 12 are the first six hues a grade deeper. */
+/** The twelve colors: orders 7 to 12 are the first six hues a grade deeper. */
 export const Colors = {
   render: () => (
     <div style={row}>

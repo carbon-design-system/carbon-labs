@@ -41,7 +41,7 @@ import {
 import { useLatest } from '@carbon-labs/react-selection-kit';
 import './accordion.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Accordion and AccordionItem: headings that open and shut the content under
@@ -317,16 +317,16 @@ export function AccordionItem({
   // The rollover on the heading (attached on its wrapper, so a nested
   // accordion's headings are their own).
   const levelRef = useRef<HTMLHeadingElement>(null);
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = levelRef.current;
     if (!node) return;
     return attachRollover(node, {
       selector: '.cds-accordion__heading',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [rolloverReduced, timeScale]);
+  }, [rolloverLevel, timeScale]);
 
   const onClick = (event: MouseEvent<HTMLButtonElement>) => {
     const next = !isOpen;

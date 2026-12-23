@@ -14,10 +14,7 @@ import {
   type ElementType,
   type HTMLAttributes,
 } from 'react';
-import {
-  playContentSwap,
-  usePrefersReducedMotion,
-} from '@carbon-labs/v12-motion';
+import { playContentSwap, useMotionPreference } from '@carbon-labs/v12-motion';
 import { User } from '@carbon-labs/react-motion-icons';
 import { Tooltip } from '@carbon-labs/react-tooltip';
 import type {
@@ -128,7 +125,7 @@ export function UserAvatar({
   className,
   ...rest
 }: UserAvatarProps) {
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const fallbackRef = useRef<HTMLSpanElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   // Which image is showing (its URL), once it has loaded.
@@ -161,7 +158,7 @@ export function UserAvatar({
       axis: 'y',
       direction: 1,
       timeScale,
-      reduced,
+      level,
     });
     setShown(image);
   };

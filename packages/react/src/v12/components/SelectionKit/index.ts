@@ -98,6 +98,7 @@ export type {
 } from './components/loading';
 // The mixed rule: a parent checkbox's state from its children's (the tree, the data table's and MultiSelect's select-all).
 export { mixedCheckbox, mixedState, mixedToggleTo } from './components/mixed';
+export { applyTipTheme, useTipTheme } from './components/tipTheme';
 export type { MixedState } from './components/mixed';
 
 // The names other v12 packages take from this package's files.

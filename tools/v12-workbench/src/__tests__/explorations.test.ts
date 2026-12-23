@@ -32,27 +32,44 @@ describe('the explorations map', () => {
       {
         kind: 'explore',
         file: 'a.scss',
-        line: 2,
         text: 'radius-x — A corner. TBD',
       },
       {
         kind: 'proposal',
         file: 'a.scss',
-        line: 3,
         text: 'token: fill-x — A fill. TBD',
       },
     ]);
+  });
+
+  it('does not change when a mark moves to another line', () => {
+    const marks = (text: string) => marksIn(text, 'a.scss');
+    const readme = (text: string) => proposalsIn(text, 'README.md');
+    const mark = '// @carbon-explore radius-x — A corner. TBD';
+    expect(marks(`\n\n.a {}\n${mark}\n`)).toEqual(marks(`${mark}\n`));
+    expect(readme('# X\n\n\n- api: a — One.\n')).toEqual(
+      readme('- api: a — One.\n')
+    );
+    // The committed map holds no line, so it cannot go stale on a shift.
+    const held = JSON.parse(readFileSync(MAP_PATH, 'utf8')) as Record<
+      string,
+      object[]
+    >;
+    for (const list of Object.values(held)) {
+      for (const entry of list) {
+        expect(Object.keys(entry).sort()).toEqual(['file', 'kind', 'text']);
+      }
+    }
   });
 
   it('reads a proposals README, one proposal per item, wrapped lines joined', () => {
     const text =
       '# X proposals\n\n- api: a — One.\n- api: b — Two\n  lines. TBD\n';
     expect(proposalsIn(text, 'README.md')).toEqual([
-      { kind: 'proposal', file: 'README.md', line: 3, text: 'api: a — One.' },
+      { kind: 'proposal', file: 'README.md', text: 'api: a — One.' },
       {
         kind: 'proposal',
         file: 'README.md',
-        line: 4,
         text: 'api: b — Two lines. TBD',
       },
     ]);
@@ -68,13 +85,11 @@ describe('the explorations panel data', () => {
         {
           kind: 'proposal' as const,
           file,
-          line: 9,
           text: 'token: fill-x — A fill.',
         },
         {
           kind: 'explore' as const,
           file,
-          line: 4,
           text: 'radius-x — A corner.',
         },
       ],
@@ -84,9 +99,7 @@ describe('the explorations panel data', () => {
     expect(groups[0].marks.map((m) => m.text)).toEqual([
       'radius-x — A corner.',
     ]);
-    expect(markPlace(groups[0].marks[0])).toBe(
-      'Widget/components/widget.scss:4'
-    );
+    expect(markPlace(groups[0].marks[0])).toBe('Widget/components/widget.scss');
   });
 
   it('gives no groups to a story with no marks', () => {

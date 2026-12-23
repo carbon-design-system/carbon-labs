@@ -5,10 +5,18 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Checkbox } from '@carbon-labs/react-checkbox';
 import { Button } from '@carbon-labs/react-button';
 import { RadioButton, RadioButtonGroup } from '@carbon-labs/react-radio-button';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
+import {
+  animateLayout,
+  durationStepForDistance,
+  easingCss,
+  motionTokens,
+  usePrefersReducedMotion,
+} from '@carbon-labs/v12-motion';
 import {
   ComboBox,
   ComboBoxSkeleton,
@@ -397,7 +405,7 @@ export const Inline = {
   ),
 };
 
-/** The three corners. A pill field opens a fully rounded list. */
+/** The three corners. Every list takes the 8px corner standard, whatever its field's; a pill field's options line up under its value. */
 export const Corners = {
   render: () => (
     <div style={form}>
@@ -415,6 +423,46 @@ export const Corners = {
   ),
 };
 
+const MANY = Array.from({ length: 24 }, (_, i) => `Option ${i + 1}`);
+
+/** Lists from pill fields, long enough to scroll: the Dropdown, the ComboBox and the MultiSelect. Each list is 8px, its track clear of the corner, its rows clear of the pill, and only the scroller's inset fades. */
+export const ListsFromPillFields = {
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 240px)',
+        gap: 32,
+        padding: '0 16px 320px',
+      }}>
+      <Dropdown
+        id="pill-dropdown"
+        titleText="Dropdown"
+        label="Choose"
+        items={MANY}
+        initialSelectedItem={MANY[7]}
+        corners="full"
+      />
+      <ComboBox
+        id="pill-combo-box"
+        titleText="ComboBox"
+        placeholder="Type or choose"
+        items={MANY}
+        initialSelectedItem={MANY[7]}
+        corners="full"
+      />
+      <MultiSelect
+        id="pill-multi-select"
+        titleText="MultiSelect"
+        label="Choose"
+        items={MANY}
+        initialSelectedItems={[MANY[7]]}
+        corners="full"
+      />
+    </div>
+  ),
+};
+
 /** The forms while their values load: the label, field and chevron are drawn, and the value is a bar. */
 export const Skeleton = {
   render: () => (
@@ -422,6 +470,117 @@ export const Skeleton = {
       <DropdownSkeleton titleText="Region" skeletonValue="Highlands" />
       <ComboBoxSkeleton titleText="Team" skeletonValue="Platform" />
       <MultiSelectSkeleton titleText="Regions" skeletonValue="Choose regions" />
+    </div>
+  ),
+};
+
+/** How the moving example moves its trigger. */
+type Move = 'all' | 'jump' | 'transition' | 'script';
+
+const MOVES: Move[] = ['all', 'jump', 'transition', 'script'];
+
+/** How far it moves, px; the clock follows the distance. */
+const TRAVEL = 160;
+
+/**
+ * Moves what it holds every 1.6s: `jump` re-renders it elsewhere,
+ * `transition` eases its margin (CSS), `script` grows the space before it
+ * with the seam's `animateLayout`, nothing else changing. `all` takes turns.
+ */
+function MovingRow({
+  id,
+  children,
+}: {
+  id: string;
+  children: React.ReactNode;
+}) {
+  const reduced = usePrefersReducedMotion();
+  const space = useRef<HTMLSpanElement>(null);
+  const [move, setMove] = useState<Move>('all');
+  const [still, setStill] = useState(false);
+  const [far, setFar] = useState(false);
+  const [eased, setEased] = useState(false);
+  const turn = useRef(0);
+  const ms = motionTokens.duration[durationStepForDistance(TRAVEL)];
+  const ease = easingCss('standard-productive');
+  useEffect(() => {
+    if (still) return;
+    const timer = window.setInterval(() => {
+      const kinds: Move[] =
+        move === 'all' ? ['jump', 'transition', 'script'] : [move];
+      const kind = kinds[turn.current++ % kinds.length];
+      const el = space.current;
+      if (kind === 'script' && el) {
+        const from = el.offsetWidth;
+        const to = from ? 0 : TRAVEL;
+        const { animation } = animateLayout(
+          el,
+          el,
+          [{ inlineSize: `${from}px` }, { inlineSize: `${to}px` }],
+          { ms, easing: ease, reason: 'moving-example' }
+        );
+        void animation.finished.then(
+          () => (el.style.inlineSize = `${to}px`),
+          () => {}
+        );
+        return;
+      }
+      setEased(kind === 'transition' && !reduced);
+      setFar((f) => !f);
+    }, 1600);
+    return () => window.clearInterval(timer);
+  }, [move, still, reduced, ms, ease]);
+  return (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <RadioButtonGroup
+        name={`${id}-move`}
+        legendText="Move"
+        orientation="horizontal"
+        valueSelected={move}
+        onChange={(v) => setMove(v as Move)}>
+        {MOVES.map((m) => (
+          <RadioButton key={m} value={m} id={`${id}-move-${m}`} labelText={m} />
+        ))}
+      </RadioButtonGroup>
+      <Checkbox
+        id={`${id}-still`}
+        labelText="Hold still"
+        checked={still}
+        onChange={(_e, { checked }) => setStill(checked)}
+      />
+      <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+        <span
+          ref={space}
+          aria-hidden="true"
+          style={{ flex: 'none', inlineSize: 0 }}
+        />
+        <div
+          style={{
+            marginInlineStart: far ? TRAVEL : 0,
+            transition: eased ? `margin-inline-start ${ms}ms ${ease}` : 'none',
+          }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The list stays on its field while the field moves: open it, and pick a kind of move. */
+export const MovingField = {
+  render: () => (
+    // Clear of the page's edge, where the list would be held in.
+    <div style={{ ...form, maxInlineSize: 'none', paddingInline: 32 }}>
+      <MovingRow id="dropdown-moving">
+        <div style={{ inlineSize: 240 }}>
+          <Dropdown
+            id="dropdown-moving"
+            titleText="Region"
+            label="Choose a region"
+            items={REGIONS}
+          />
+        </div>
+      </MovingRow>
     </div>
   ),
 };

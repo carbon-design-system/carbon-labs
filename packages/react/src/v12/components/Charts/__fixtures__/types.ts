@@ -110,7 +110,13 @@ export interface DotMatrixData {
 export interface ConeMultiple {
   label: string;
   points: ChartPoint[];
-  cone: { low: number; high: number };
+  /**
+   * The range projected from the last point to the horizon: `low` and
+   * `high` at the horizon, `mid` the projection itself (the range's middle,
+   * except where the range is cut at the domain's floor), `at` the horizon's
+   * time. A range with no `at` ends one reading step past the last point.
+   */
+  cone: { low: number; high: number; mid?: number; at?: number };
   kind?: ChartKind;
 }
 

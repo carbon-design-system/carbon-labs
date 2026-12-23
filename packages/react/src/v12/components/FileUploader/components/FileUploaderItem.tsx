@@ -17,7 +17,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from 'react';
-import { playContentSwap } from '@carbon-labs/v12-motion';
+import { playContentSwap, type MotionLevel } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
 import {
   Close,
@@ -137,7 +137,7 @@ function swapInPlace(
   out: HTMLElement | null,
   incoming: HTMLElement,
   timeScale: number,
-  reduced: boolean
+  level: MotionLevel
 ) {
   return playContentSwap({
     out,
@@ -146,7 +146,7 @@ function swapInPlace(
     direction: 1,
     distance: 0,
     timeScale,
-    reduced,
+    level,
   });
 }
 
@@ -168,7 +168,8 @@ export function FileUploaderItem({
   ...other
 }: FileUploaderItemProps) {
   void _onAddFiles;
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   const generatedId = useId();
   const id = uuid || generatedId;
   const errorId = `${generatedId}-error`;
@@ -256,7 +257,7 @@ export function FileUploaderItem({
     const outEl = faces.leaving
       ? slot.querySelector<HTMLElement>(`[data-face="${faces.leaving}"]`)
       : null;
-    const swap = swapInPlace(outEl, inEl, timeScale, reduced);
+    const swap = swapInPlace(outEl, inEl, timeScale, level);
     const key = faces.key;
     const done = () =>
       setFaces((f) => (f.key === key ? { ...f, leaving: null } : f));

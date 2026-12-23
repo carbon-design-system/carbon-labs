@@ -14,10 +14,10 @@
 
 /* ProgressBar (ProgressBar.tsx). The label above, the line, the helper
  * text below. The line is the loaders', as thin: a quiet base and a loud
- * fill in the loaders' colours
+ * fill in the loaders' colors
  * (_loader-color.scss): neutral (default), `$icon-primary`; hero, the fill
  * in the kit's brand (styles/_brand.scss, IBM blue unless a brand zone says
- * otherwise); success and error in their support colours. Every one of
+ * otherwise); success and error in their support colors. Every one of
  * them over the neutral base. The two are
  * knocked out from each other by a gap of 2× the stroke, every end round.
  *
@@ -81,7 +81,7 @@ $loader-size: (
 
 .cds-progress-bar {
   --_bar: #{theme.$icon-primary};
-  // @carbon-explore loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand colour only when asked, so waiting never competes with the action. TBD
+  // @carbon-explore loader-neutral — Loaders (the spinner, the ring and the bar) draw in the neutral ink over a gray base by default, and take the brand color only when asked, so waiting never competes with the action. TBD
   --cds-loader-base: var(--cds-loader-neutral-base);
   /* Tokens, a host's to set on the bar or any ancestor: the base's color
      (`--cds-progress-bar-base`, default the loaders' neutral base, as the
@@ -131,7 +131,7 @@ $loader-size: (
 
 /* The status icon's place: 16px, reserved only while it shows something.
    One place in every example, the same for error and success: the icon's
-   end on the bar's end, centred on the label row, 17px above the line's top
+   end on the bar's end, centered on the label row, 17px above the line's top
    edge, at either size, with a label or without, with helper text or
    without. Indented sets the text in, not the icon (below); inline, with
    the line gone, has the icon at the bar's end on its one row (below); a
@@ -228,7 +228,7 @@ $loader-size: (
 }
 
 /* The fill alone grows, down from the track's top (its top edge held with the base's): a whole px of
-   growth stays on whole pixels, where a centred growth would put the line on half pixels. */
+   growth stays on whole pixels, where a centered growth would put the line on half pixels. */
 .cds-progress-bar__bar {
   /* stylelint-disable-next-line csstools/use-logical -- the mirrored track's shares are physical */
   right: calc(var(--cds-progress-bar-r) * 100%);
@@ -297,7 +297,7 @@ $loader-size: (
 .cds-progress-bar--reduced.cds-progress-bar--indeterminate {
   .cds-progress-bar__track {
     --_seg: clamp(4px, 6%, 24px);
-    /* Half a segment and the gap: the base's window round each segment's centre. */
+    /* Half a segment and the gap: the base's window round each segment's center. */
     --_win: calc(var(--_seg) / 2 + var(--_gap));
   }
 

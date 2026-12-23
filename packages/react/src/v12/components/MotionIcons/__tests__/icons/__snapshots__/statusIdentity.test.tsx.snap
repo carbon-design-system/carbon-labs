@@ -46,10 +46,10 @@ exports[`no status: the icons as they were > Calendar: the same painted SVG at r
 
 exports[`no status: the icons as they were > Chat: the same geometry at every hover frame, entering and leaving, at every size 1`] = `
 {
-  "16": "09c1de9d8f838a33",
-  "20": "09c1de9d8f838a33",
-  "24": "09c1de9d8f838a33",
-  "32": "09c1de9d8f838a33",
+  "16": "b0bebfdcf02914ae",
+  "20": "b0bebfdcf02914ae",
+  "24": "b0bebfdcf02914ae",
+  "32": "b0bebfdcf02914ae",
 }
 `;
 
@@ -178,10 +178,10 @@ exports[`no status: the icons as they were > Copy: the same painted SVG at rest,
 
 exports[`no status: the icons as they were > DataBase: the same geometry at every hover frame, entering and leaving, at every size 1`] = `
 {
-  "16": "32e0f51ea1c6428f",
-  "20": "32e0f51ea1c6428f",
-  "24": "32e0f51ea1c6428f",
-  "32": "32e0f51ea1c6428f",
+  "16": "31bdb22f9761d83f",
+  "20": "31bdb22f9761d83f",
+  "24": "31bdb22f9761d83f",
+  "32": "31bdb22f9761d83f",
 }
 `;
 
@@ -530,10 +530,10 @@ exports[`no status: the icons as they were > Settings: the same painted SVG at r
 
 exports[`no status: the icons as they were > Share: the same geometry at every hover frame, entering and leaving, at every size 1`] = `
 {
-  "16": "60060e5e2a1e5e7f",
-  "20": "60060e5e2a1e5e7f",
-  "24": "60060e5e2a1e5e7f",
-  "32": "60060e5e2a1e5e7f",
+  "16": "bd44758f604b2515",
+  "20": "bd44758f604b2515",
+  "24": "bd44758f604b2515",
+  "32": "bd44758f604b2515",
 }
 `;
 

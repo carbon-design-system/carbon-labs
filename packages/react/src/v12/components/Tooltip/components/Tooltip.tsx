@@ -19,6 +19,7 @@ import {
 } from 'react';
 import { SNAP_EXIT_FADE_ATTR } from '@carbon-labs/v12-motion';
 import {
+  useTipTheme,
   type TooltipAlign,
   type TooltipAlignDeprecated,
 } from '@carbon-labs/react-selection-kit';
@@ -48,8 +49,10 @@ import { TOOLTIP_LEAVE_TEXT_MS } from './delays';
  *
  * In the kit:
  *
- *   look      the selection kit's tooltip (`.sel__tip`): `$background-inverse`,
- *             4px corners (the ladder's small surface), no caret; a label in the compact look, a
+ *   look      the selection kit's tooltip (`.sel__tip`): the toggletip's fill,
+ *             the floating surface in the opposite theme with that theme's
+ *             text (`useTipTheme`), 4px corners (the ladder's small
+ *             surface), no caret; a label in the compact look, a
  *             description wrapping at v11's 18rem
  *   motion    the snap: in from the pointer (from the trigger from the
  *             keyboard), growing over fast-01, its text riding it on fast-01;
@@ -92,7 +95,7 @@ export interface TooltipProps extends Omit<
   label?: ReactNode;
   /** Default 300 (v11). */
   leaveDelayMs?: number;
-  /** The outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s). */
+  /** The outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s). */
   outline?: boolean;
   /**
    * The snap exit's fade (the fade standard). Default true, every snap exit's
@@ -124,7 +127,11 @@ export function Tooltip({
   exitFade = true,
   ...rest
 }: TooltipProps) {
-  const { props: trigger, tooltip } = useTooltipTrigger({
+  const {
+    props: trigger,
+    tooltip,
+    id: tipId,
+  } = useTooltipTrigger({
     label,
     description,
     align,
@@ -136,6 +143,8 @@ export function Tooltip({
     closeOnActivation,
     outline,
   });
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(tipId);
 
   // A hover that arrives under a pointer that has not moved waits for it to move (tooltip/still.ts).
   const gated = useStillTrigger(trigger);
@@ -160,7 +169,7 @@ export function Tooltip({
       onBlur: on('onBlur'),
       onClick: on('onClick'),
       onKeyDown: on('onKeyDown'),
-      // The child's own labelling wins (v11).
+      // The child's own labeling wins (v11).
       'aria-labelledby': cp['aria-labelledby'] ?? trigger['aria-labelledby'],
       'aria-describedby': cp['aria-describedby'] ?? trigger['aria-describedby'],
       'data-tooltip-trigger': trigger['data-tooltip-trigger'],

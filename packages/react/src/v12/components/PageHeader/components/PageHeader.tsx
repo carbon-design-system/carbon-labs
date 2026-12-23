@@ -1691,7 +1691,7 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
             ms: Math.max(DURATION_FLOOR_MS, t.ms),
             easing: `cubic-bezier(${t.ease.join(', ')})`,
             reason: 'page-header-refit',
-            reduced: false,
+            level: 'full',
           }
         );
         header.dataset.phResizing = '';

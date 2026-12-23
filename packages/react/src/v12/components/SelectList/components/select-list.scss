@@ -7,6 +7,7 @@
 
 @use '@carbon/react/scss/theme';
 @use '@carbon/react/scss/type' as *;
+@use '@carbon-labs/react-selection-kit/scss/track';
 
 /* Only what the selection kit doesn't cover: a row's content, group headings and dividers, and
  * the list with nothing selected. */
@@ -26,6 +27,17 @@
 
 .sl .sel__face {
   padding-inline: var(--sl-pad);
+}
+
+/* An inset list's track is the family's (`_track.scss`): in the v12 themes the quiet step off the
+   ground it sits on, and a ground, so its tonal and outlined selectors step off it. Without
+   relative color, today's track: the surface's own color (in a <Layer>, the layer's). */
+.sel.sl:not(.sel--ghost) {
+  @include track.on-ground-with-selectors(var(--cds-surface, #{theme.$layer}));
+}
+
+#{track.$layer-scopes} .sel.sl:not(.sel--ghost) {
+  @include track.on-ground(theme.$layer);
 }
 
 /* ── rows ─────────────────────────────────────────────────────────────── */
@@ -118,6 +130,11 @@
   block-size: 1px;
   margin-block: calc(0.5 * var(--sel-inset));
   margin-inline: calc(-1 * var(--sel-reach));
+}
+
+/* On an inset list's track, in the v12 themes, the line step off the track (`_track.scss`). */
+.sel.sl:not(.sel--ghost) .sl__divider {
+  @include track.divider-on-ground;
 }
 
 /* ── nothing selected ─────────────────────────────────────────────────── */

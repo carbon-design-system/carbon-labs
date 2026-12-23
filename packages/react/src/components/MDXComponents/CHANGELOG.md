@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.30.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmdx-components%400.29.0...%40carbon-labs%2Fmdx-components%400.30.0) (2026-12-21)
+
+### Bug Fixes
+
+* **storybook-demo:** send backgrounds global for Carbon Storybook 9 ([#1595](https://github.com/carbon-design-system/carbon-labs/issues/1595)) ([add541d](https://github.com/carbon-design-system/carbon-labs/commit/add541dfaaa75b86cdd117d2f2d349d187108c4b))
+
+
 # [0.29.0](https://github.com/carbon-design-system/carbon-labs/compare/@carbon-labs/mdx-components@0.28.0...@carbon-labs/mdx-components@0.29.0) (2026-07-29)
 
 

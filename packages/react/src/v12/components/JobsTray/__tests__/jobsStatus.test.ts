@@ -20,7 +20,7 @@ describe('jobsStatus', () => {
   });
   it('is error once none is at work and any failed, else success if any finished', () => {
     expect(jobsStatus(jobs('finished', 'failed'))).toBe('error');
-    expect(jobsStatus(jobs('finished', 'cancelled'))).toBe('success');
+    expect(jobsStatus(jobs('finished', 'canceled'))).toBe('success');
   });
   it('reads status, not progress: a job at work with or without progress, queued ones too', () => {
     const mixed: Job[] = [
@@ -34,9 +34,9 @@ describe('jobsStatus', () => {
     );
     expect(jobsStatus(mixed.slice(2))).toBe('success');
   });
-  it('is none with no jobs, or only cancelled ones', () => {
+  it('is none with no jobs, or only canceled ones', () => {
     expect(jobsStatus([])).toBeUndefined();
-    expect(jobsStatus(jobs('cancelled'))).toBeUndefined();
+    expect(jobsStatus(jobs('canceled'))).toBeUndefined();
   });
 });
 

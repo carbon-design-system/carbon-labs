@@ -22,6 +22,7 @@ import { attachRollover } from '@carbon-labs/v12-motion';
 import {
   useIconPixelSnap,
   useLatest,
+  useTipTheme,
   type TooltipAlign,
   type TooltipAlignDeprecated,
 } from '@carbon-labs/react-selection-kit';
@@ -39,7 +40,7 @@ import { resolveButtonLook, type ButtonRole } from '@carbon-labs/react-props';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import './tooltip.scss';
 import { TOOLTIP_LEAVE_LABEL_MS } from './delays';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * IconButton — Carbon v11's IconButton: an icon-only button whose `label` is
@@ -57,11 +58,15 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  * In the kit:
  *
  *   hover     the rollover (one hover and press for every control): a glow
- *             under the pointer, the surface grown 1px on hover and pressed
- *             1px in from rest (both), the release circle;
+ *             under the pointer, no growth (an opt-in: set `--rollover-expand`
+ *             on it), the surface pressed 1px in from rest, the release
+ *             circle;
  *             Carbon's button tokens as rest colors, matched-lightness hover
- *             and press; tertiary, danger--tertiary and danger--ghost are
- *             toned: tints of their own colour, the icon a Carbon step
+ *             and press; secondary, in the v12 themes, the text Button's
+ *             quiet fill and ink (`secondary-quiet`), so the two match
+ *             (without the grounds sheet or style queries, Carbon's fill);
+ *             tertiary, danger--tertiary and danger--ghost are
+ *             toned: tints of their own color, the icon a Carbon step
  *             from the backdrop, kept at 4.5:1 (the rollover's
  *             `rollover-tone`); the
  *             plain ghost's neutral icon keeps the neutral wash
@@ -112,10 +117,10 @@ export interface IconButtonProps extends Omit<
   // @carbon-proposal api: button-axes — Button splits the old kinds into `kind` (the role), `variant` (outlined, tonal) and `frame` (ghost, none), so each prop says one thing. TBD
   /** The role: `primary` (default, v11), `secondary`, `danger`. */
   kind?: IconButtonKind;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** The treatment: `filled` (default), the role's fill; `outlined`, v11's tertiary (with `kind="danger"`, danger--tertiary). */
   variant?: 'filled' | 'outlined';
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** What it stands on: `inset` (default), its own surface; `ghost`, v11's ghost, no surface of its own (with `kind="danger"`, danger--ghost). Wins over `variant`. */
   frame?: 'inset' | 'ghost';
   /** The tooltip, and the button's accessible name. */
@@ -137,7 +142,7 @@ export interface IconButtonProps extends Omit<
   rel?: string;
   /** Classes on the wrapper. */
   wrapperClasses?: string;
-  /** The tooltip's outlined surface: a 1px hairline, the inverse fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s). */
+  /** The tooltip's outlined surface: a 1px hairline, the fill mixed 12% toward its text. Default none (or the enclosing `TooltipMotion`'s). */
   outline?: boolean;
   /**
    * The button is the frame its motion icon plays hover from (default true).
@@ -203,7 +208,11 @@ const IconButtonBody = forwardRef<
     { size: sizeProp, corners: cornersProp },
     CONTROL_KIT
   );
-  const { props: trigger, tooltip } = useTooltipTrigger({
+  const {
+    props: trigger,
+    tooltip,
+    id: tipId,
+  } = useTooltipTrigger({
     label,
     align,
     autoAlign,
@@ -214,9 +223,11 @@ const IconButtonBody = forwardRef<
     disabled,
     outline,
   });
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(tipId);
 
   const btnRef = useRef<HTMLElement | null>(null);
-  const { timeScale, reduced: tipReduced } = useContext(TooltipMotionContext);
+  const { timeScale, level: tipLevel } = useContext(TooltipMotionContext);
   // Disabled with a reason: the label stays the name; the reason is the tooltip.
   const reason = useDisabledReason(disabled, disabledReason);
   const rc = reason.controlProps;
@@ -284,7 +295,7 @@ const IconButtonBody = forwardRef<
       trigger.onBlur(e);
     },
   };
-  const rolloverReduced = useReducedGetter(tipReduced);
+  const rolloverLevel = useLevelGetter(tipLevel);
 
   // The rollover: hover glow, flat press, release circle.
   useEffect(() => {
@@ -293,7 +304,7 @@ const IconButtonBody = forwardRef<
     const detach = attachRollover(el, {
       selector: '.cds-icon-btn',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -302,7 +313,7 @@ const IconButtonBody = forwardRef<
       el.style.removeProperty('--cds-motion-rollover-color');
       el.style.removeProperty('--cds-motion-rollover-label');
     };
-  }, [disabled, timeScale, rolloverReduced, look, isSelected]);
+  }, [disabled, timeScale, rolloverLevel, look, isSelected]);
 
   useIconPixelSnap(btnRef, 'svg', size);
 

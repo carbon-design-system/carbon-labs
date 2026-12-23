@@ -82,7 +82,7 @@ import './recipes.scss';
  *               table whole, so the footer (the table's pagination) goes
  *               with it (Carbon's empty-states pattern)
  *   motion      a change of what main shows (the table, no results, first
- *               use, an error) is a content swap, out then in, travelling
+ *               use, an error) is a content swap, out then in, traveling
  *               16px (SwapSlot fit="fill"), main resizing with the in; loading →
  *               loaded is the table's own structure reveal (DataTableReveal:
  *               the skeleton dissolving over its rows, in place), and a
@@ -130,7 +130,7 @@ export interface ResourceIndexProps {
   density?: Density;
   /** Where the screen lives: the page, or a container (a frame, a pane). Default `page`. */
   scope?: AppShellScope;
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** The shell's frame (AppShell's): `inset`, the workspace (default), or `flush`. */
   frame?: AppShellFrame;
   /** Where the header goes (AppShell's): `nav`, the nav column's top row (default), or `bar`. */
@@ -275,7 +275,7 @@ function useRowMove(
         a = animateLayout(root, row, frames, {
           ...own,
           reason: 'recipe-toolbar',
-          reduced: false,
+          level: 'full',
         }).animation;
       }
       move = a;

@@ -170,7 +170,9 @@ export function WorkbenchFrame({
 
   // Before paint, so a story never paints a frame in the previous theme,
   // direction or motion level (Applied writes the level), and a story's
-  // useEffect reads the picks already on <html>.
+  // useEffect reads the picks already on <html>. A view sweep commits the
+  // new theme inside its transition, and the new view is taken as that
+  // commit ends.
   useLayoutEffect(() => {
     const html = document.documentElement;
     html.setAttribute('data-carbon-theme', globals.theme);
@@ -211,7 +213,7 @@ function Applied({
   return (
     // The motion icons follow the level too: they read their own provider.
     <FollowKitMotion>
-      <FeedbackMotion timeScale={timeScale} reduced={level !== 'full'}>
+      <FeedbackMotion timeScale={timeScale} level={level}>
         <KitDefaults
           density={globals.density === 'default' ? undefined : globals.density}
           corners={globals.corners === 'default' ? undefined : globals.corners}>

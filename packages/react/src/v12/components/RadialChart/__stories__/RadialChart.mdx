@@ -29,11 +29,15 @@ under the ten-series cap of the other charts: there is no Other.
 
 ## The limit and a ring's color
 
-A ring keeps its palette color while it is well under the limit. From 80% of the
-limit it turns the warning color, and at the limit and past it the error color.
-On the light theme the warning arc has an outline in Carbon's yellow-50, so it
-keeps 3:1 against the card. With no `threshold` the rings are always their
-palette colors.
+A ring is neutral while it is well under the limit, so color means status. Up to
+three rings take neutral shades; more take the palette's hues, so their keys
+stay apart, and `seriesColors="category"` asks for the hues. From 80% of the
+limit a ring turns the warning color, and at the limit and past it the error
+color. On the light theme the warning arc has an outline in Carbon's yellow-50,
+so it keeps 3:1 against the card. With no `threshold` the rings keep their own
+colors. A ring near the limit or past it takes its status mark beside its name
+in the key. A v11 theme (white, g10, g90, g100) keeps the palette's hues for any
+count, with no mark in the key.
 
 Color is not the only cue. The tick, where the arc ends against it, the limit's
 label, the legend's value and the tooltip (it says "Reached" once a ring is at

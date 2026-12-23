@@ -51,6 +51,8 @@ export interface Chain {
   /** How far behind the tip a point is still rising, px of arc. */
   reach: number;
   ink: string;
+  /** The color of the edge under the line, where it takes one. */
+  rim?: string;
   settled: Settled;
 }
 
@@ -296,6 +298,7 @@ export function driveMultiples(
     const upper = el('upper');
     const lower = el('lower');
     const solid = el('solid');
+    const rim = el('rim');
     if (!chain || !set || !line || !rule || !upper || !lower) {
       continue;
     }
@@ -307,6 +310,19 @@ export function driveMultiples(
     };
     const st = multipleState(reveal, key, set.pNow);
     const label = labels(key);
+    /** The line, and its edge where it has one, as one. */
+    const stroke = (
+      points: Pt[],
+      strokePercent: number,
+      paint: (color: string) => unknown = (color) => color
+    ) => {
+      line.setShape({ points });
+      line.setStyle({ strokePercent, stroke: paint(chain.ink) });
+      if (rim && chain.rim) {
+        rim.setShape({ points });
+        rim.setStyle({ strokePercent, stroke: paint(chain.rim) });
+      }
+    };
     if (st.done) {
       if (label) {
         label.style.opacity = '';
@@ -315,8 +331,7 @@ export function driveMultiples(
         continue;
       }
       driven.delete(key);
-      line.setShape({ points: chain.line });
-      line.setStyle({ strokePercent: 1, stroke: chain.ink });
+      stroke(chain.line, 1);
       rule.setShape({ y2: set.ruleBottom });
       cone(1);
       continue;
@@ -326,8 +341,7 @@ export function driveMultiples(
       label.style.opacity = String(st.p);
     }
     if (st.line >= 1) {
-      line.setShape({ points: chain.line });
-      line.setStyle({ strokePercent: 1, stroke: chain.ink });
+      stroke(chain.line, 1);
     } else {
       const d = chainDraw(chain, st.line);
       const lift = (s: number) =>
@@ -336,19 +350,18 @@ export function driveMultiples(
           ease(
             Math.min(1, Math.max(0, (d.tip - s) / Math.max(1e-6, chain.reach)))
           ));
-      line.setShape({
-        points: chain.line.map((p, j) =>
+      stroke(
+        chain.line.map((p, j) =>
           j < chain.first ? p : [p[0], p[1] + lift(chain.arc[j])]
         ),
-      });
-      line.setStyle({
-        strokePercent: d.line,
-        stroke: softStroke(
-          chain.ink,
-          chainX(chain, d.tip - CONE_MARKS.soften),
-          chainX(chain, d.tip)
-        ),
-      });
+        d.line,
+        (color) =>
+          softStroke(
+            color,
+            chainX(chain, d.tip - CONE_MARKS.soften),
+            chainX(chain, d.tip)
+          )
+      );
     }
     rule.setShape({
       y2: set.ruleTop + (set.ruleBottom - set.ruleTop) * st.proj,
@@ -388,13 +401,15 @@ export function trimLine(chart: PlotChart, id: string, count: number): void {
   if (count <= 0) {
     return;
   }
-  const line = liveGroup(chart, id)?.childOfName?.('line') as
-    | { shape?: { points?: unknown[] }; dirtyShape?: () => void }
-    | null
-    | undefined;
-  const points = line?.shape?.points;
-  if (line?.shape && points && points.length > count) {
-    line.shape.points = points.slice(count);
-    line.dirtyShape?.();
+  for (const name of ['line', 'rim']) {
+    const line = liveGroup(chart, id)?.childOfName?.(name) as
+      | { shape?: { points?: unknown[] }; dirtyShape?: () => void }
+      | null
+      | undefined;
+    const points = line?.shape?.points;
+    if (line?.shape && points && points.length > count) {
+      line.shape.points = points.slice(count);
+      line.dirtyShape?.();
+    }
   }
 }

@@ -75,6 +75,9 @@ import { useSameData } from './shared/stable';
 import { coneTip, regionInks } from './tooltip';
 import './cone-chart.scss';
 
+/** Each status's mark after a multiple's name: a shape of its own. */
+const STATUS_GLYPH = { danger: '!', warning: '\u25b2', success: '\u2713' };
+
 /* ============================================================================
  * ConeChart: small multiples, each a measured line and the range it is
  * projected to. It is a ChartCard's plot: the card gives it its size and its
@@ -177,9 +180,11 @@ const ConePlot = forwardRef<ConeChartHandle, PlotProps>(function ConePlot(
 
   const marks = useCallback((data: ConeModel) => marksOf(data), []);
   const theme = useRef<PlotContext['theme']>('light');
+  const classic = useRef(false);
   const option = useCallback(
     (data: ConeModel, ctx: PlotContext) => {
       theme.current = ctx.theme;
+      classic.current = !!ctx.skin.classic;
       return coneOption(data, ctx, shared);
     },
     [shared]
@@ -210,7 +215,14 @@ const ConePlot = forwardRef<ConeChartHandle, PlotProps>(function ConePlot(
       const { model: m, chart: c } = latest.current;
       layer.show(
         mark && c && !c.isDisposed()
-          ? coneTarget(m, mark, c.getWidth(), c.getHeight(), theme.current)
+          ? coneTarget(
+              m,
+              mark,
+              c.getWidth(),
+              c.getHeight(),
+              theme.current,
+              classic.current
+            )
           : null,
         source
       );
@@ -436,8 +448,17 @@ const ConePlot = forwardRef<ConeChartHandle, PlotProps>(function ConePlot(
                   r.kind === 'danger' ? chartKindColor('danger') : undefined,
               }}>
               {r.label}
-              {r.kind === 'danger' ? (
-                <span className="cds-cone-chart__flag">!</span>
+              {r.kind !== 'default' ? (
+                <span
+                  className="cds-cone-chart__flag"
+                  data-status={r.kind}
+                  style={{
+                    // Warning's color is too light for a mark: the ink.
+                    color:
+                      r.kind === 'warning' ? undefined : chartKindColor(r.kind),
+                  }}>
+                  {STATUS_GLYPH[r.kind]}
+                </span>
               ) : null}
             </p>
           ))}
@@ -493,6 +514,7 @@ export function holdsTarget(model: ConeModel, id: string): boolean {
  * @param width The chart's width, px.
  * @param height The chart's height, px.
  * @param theme The card's theme.
+ * @param classic Whether the theme is a v11 one.
  * @returns The target, or null.
  */
 export function coneTarget(
@@ -500,9 +522,10 @@ export function coneTarget(
   mark: ConeMark,
   width: number,
   height: number,
-  theme: PlotContext['theme']
+  theme: PlotContext['theme'],
+  classic?: boolean
 ): ChartHoverTarget | null {
-  const tip = coneTip(model, mark.index, mark.t, theme);
+  const tip = coneTip(model, mark.index, mark.t, theme, classic);
   if (!tip) {
     return null;
   }
@@ -522,7 +545,7 @@ export function coneTarget(
       pips.push({
         x: scale.x(mark.t),
         y: scale.y(reading.v),
-        color: regionInks(region.kind, theme).line,
+        color: regionInks(region.kind, theme, classic).line,
       });
     }
   });

@@ -358,6 +358,31 @@ describe('groupOverflowSeries between: line', () => {
   });
 });
 
+describe('a folded point’s status', () => {
+  const of = (kinds: (ChartPoint['kind'] | undefined)[]) =>
+    groupOverflowSeries(
+      make(MAX_SERIES + kinds.length - 1).map((s, i) => ({
+        ...s,
+        points: s.points.map((p) => ({
+          ...p,
+          kind: kinds[i - MAX_SERIES + 1],
+        })),
+      }))
+    ).other!.points[0].kind;
+
+  it('is the most severe of what it groups', () => {
+    expect(of(['warning', 'danger'])).toBe('danger');
+    expect(of(['success', 'warning'])).toBe('warning');
+    expect(of([undefined, 'warning'])).toBe('warning');
+  });
+
+  it('is success only when every one says it, else none', () => {
+    expect(of(['success', 'success'])).toBe('success');
+    expect(of(['success', undefined])).toBeUndefined();
+    expect(of([undefined, undefined])).toBeUndefined();
+  });
+});
+
 describe('seriesName', () => {
   const count = (n: number) => `${n} series`;
   it('says how many series the group holds', () => {

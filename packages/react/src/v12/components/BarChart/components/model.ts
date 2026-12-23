@@ -59,6 +59,10 @@ export interface BarModel {
   layout: BarLayout;
   orientation: BarOrientation;
   projection: BarProjection;
+  /** The series take the palette's hues because the caller asked. */
+  category: boolean;
+  /** One series over named categories, each then a hue when `category`. */
+  categorical: boolean;
   series: readonly ChartSeries[];
   /** The series shown: every one but those the legend hides. */
   visible: readonly ChartSeries[];
@@ -93,6 +97,15 @@ export function niceCeil(value: number): number {
 
 /** Whether a point is projected. */
 const isProjected = (p: ChartPoint) => p.basis === 'projected';
+
+/**
+ * Whether any series has a projected point.
+ *
+ * @param series The series.
+ * @returns Whether one does.
+ */
+export const hasProjected = (series: readonly ChartSeries[]): boolean =>
+  series.some((s) => s.points.some(isProjected));
 
 /** Whether a value is a finite number. */
 const finite = (n: unknown): n is number =>
@@ -383,6 +396,8 @@ export function barModel(
     layout,
     orientation,
     projection,
+    category: data.seriesColors === 'category',
+    categorical: layout === 'single' && !!data.categories,
     series,
     visible: shown,
     slots,

@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// What the plot's hover layer shows for a ring or its limit's tick: a pip
-// on the ring's tip (none for the tick), and the tooltip: the ring's name,
+// What the plot's hover layer shows for a ring or its limit's tick: the
+// tooltip, at the ring's tip or the tick: the ring's name,
 // its value now, its projected value, and where it stands against the
 // limit; or, for the tick, the limit and the headroom left.
 
@@ -95,15 +95,15 @@ export function radialTip(
 }
 
 /**
- * What the plot's hover shows for a mark: the tooltip at the ring's tip,
- * with a pip there, or at the limit's tick.
+ * What the plot's hover shows for a mark: the tooltip at the ring's tip, or
+ * at the limit's tick. No pip: the ring itself takes the series' emphasis.
  *
  * @param data The rings and the limit.
  * @param mark The mark.
  * @param layout Where the rings are drawn.
  * @param words The words.
  * @param format How values are written.
- * @param ink Each ring's color on the card, for its pip.
+ * @param ink Each ring's color on the card, and its key's unless `keyInk` is given.
  * @param keyInk Each ring's color in the tooltip's theme, for its key.
  * @returns The target, or null.
  */
@@ -138,7 +138,6 @@ export function radialTarget(
   return {
     id: `ring:${mark.index}`,
     anchor: { x, y },
-    pips: [{ x, y, color: ink[mark.index] ?? ink[0] }],
     ...tip,
   };
 }

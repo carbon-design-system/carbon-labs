@@ -31,6 +31,8 @@ import {
   writeValue,
   type ConeModel,
   type Region,
+  statusWord,
+  shownKind,
 } from './model';
 
 /**
@@ -53,20 +55,20 @@ export function tooltipTheme(card: ChartTheme): ChartTheme {
  *
  * @param kind The multiple's kind.
  * @param theme The theme.
+ * @param classic Whether the theme is a v11 one.
  * @returns The two colors, and the skin's card color.
  */
-export function regionInks(kind: Region['kind'], theme: ChartTheme) {
-  const skin = resolveChartSkin(theme);
-  const danger = kind === 'danger';
+export function regionInks(
+  kind: Region['kind'],
+  theme: ChartTheme,
+  classic?: boolean
+) {
+  const skin = resolveChartSkin(theme, undefined, classic);
+  const shown = shownKind(kind, classic);
+  const status = shown === 'default' ? null : shown;
   return {
-    line: roleColor(
-      skin,
-      danger ? CHART_DESIGN.color.danger : CHART_DESIGN.color.measured
-    ),
-    cone: roleColor(
-      skin,
-      danger ? CHART_DESIGN.color.danger : CHART_DESIGN.color.projected
-    ),
+    line: roleColor(skin, CHART_DESIGN.color[status ?? 'measured']),
+    cone: roleColor(skin, CHART_DESIGN.color[status ?? 'projected']),
     layer: skin.layer,
   };
 }
@@ -105,24 +107,26 @@ export interface ConeTip {
  * @param index The multiple.
  * @param t The time.
  * @param card The card's theme.
+ * @param classic Whether the theme is a v11 one.
  * @returns The heading, the note and the row, or null for no multiple.
  */
 export function coneTip(
   model: ConeModel,
   index: number,
   t: number,
-  card: ChartTheme
+  card: ChartTheme,
+  classic?: boolean
 ): ConeTip | null {
   const region = model.regions[index];
   if (!region) {
     return null;
   }
   const theme = tooltipTheme(card);
-  const ink = regionInks(region.kind, theme);
+  const ink = regionInks(region.kind, theme, classic);
   const measured = t <= region.now.t;
   const words = model.words();
   const heading = `${region.label} · ${writeTime(model, t)}`;
-  const note = region.kind === 'danger' ? words.attention : undefined;
+  const note = statusWord(shownKind(region.kind, classic), words);
   if (measured) {
     const reading = region.measured.find((r) => r.t === t) ?? region.now;
     return {

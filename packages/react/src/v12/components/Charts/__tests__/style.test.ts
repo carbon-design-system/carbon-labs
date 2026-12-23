@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// The family's look where it meets the lane's: the legend chip's hover,
+// The family's look where it meets the kit's: the legend chip's hover,
 // press, ring and type, the card's corner and padding, the tooltip's type
 // and the captions, read from the compiled stylesheets and the design
 // values.
@@ -51,7 +51,7 @@ describe('the legend chip', () => {
     expect(chip['--rollover-expand']).toBe('0px');
   });
 
-  it('draws the lane’s focus ring, in the text color, not Carbon blue', () => {
+  it('draws the kit’s focus ring, in the text color, not Carbon blue', () => {
     const ring = rule(legend, '.cds-chart-legend__chip:focus-visible');
     expect(ring.outline).toMatch(new RegExp(`^2px solid ${TEXT_PRIMARY}$`));
     expect(ring['outline-offset']).toBe('2px');
@@ -77,7 +77,7 @@ describe('the legend chip', () => {
 });
 
 describe('the captions', () => {
-  it('are the lane’s label-01: 12px over 16, tracked, sans, in sentence case', () => {
+  it('are the kit’s label-01: 12px over 16, tracked, sans, in sentence case', () => {
     for (const size of CHART_SIZES) {
       expect(CHART_DESIGN.type[size].caption).toBe(12);
       expect(CHART_DESIGN.type[size].captionLine).toBe(16);
@@ -102,7 +102,7 @@ describe('the captions', () => {
 });
 
 describe('the card’s corner and padding', () => {
-  it.each(CHART_SIZES)('are the lane Card’s at %s', (size) => {
+  it.each(CHART_SIZES)('are the v12 Card’s at %s', (size) => {
     const layout = CHART_DESIGN.layout[size];
     // Card's `$_radius` and `$_pad`: 8px and 1rem.
     expect(layout.radius).toBe(8);
@@ -129,7 +129,7 @@ describe('the card’s corner and padding', () => {
 });
 
 describe('the tooltip', () => {
-  it('is set in body-compact-01, the lane Tooltip’s 14px', () => {
+  it('is set in body-compact-01, the v12 Tooltip’s 14px', () => {
     const tip = rule(hover, '.cds-chart-hover__tip');
     expect(tip['font-size']).toBe(
       'var(--cds-body-compact-01-font-size, 0.875rem)'
@@ -167,5 +167,21 @@ describe('the tooltip', () => {
     const slot = rule(legend, '.cds-chart-legend__key');
     expect(slot['--cds-chart-swatch-margin-block-end']).toBe('0');
     expect(slot['--cds-chart-swatch-margin-inline-end']).toBe('0');
+  });
+});
+
+describe('the theme check', () => {
+  const look = compiled(
+    '../../../../v12-styles/src/styles/_chart-look.scss'
+  ).filter((block) => '--cds-chart-classic' in block.decl);
+  const of = (name: string) =>
+    look.find((block) => block.selector.includes(name))!.decl;
+
+  it('says a v11 theme is classic and a v12 one is not', () => {
+    for (const theme of ['white', 'g10', 'g90', 'g100']) {
+      expect(of(theme)['--cds-chart-classic']).toBe('none');
+    }
+    expect(of('v12-light')['--cds-chart-classic']).toBe('initial');
+    expect(of('v12-light')['--cds-chart-v12-ink']).toBe('currentColor');
   });
 });

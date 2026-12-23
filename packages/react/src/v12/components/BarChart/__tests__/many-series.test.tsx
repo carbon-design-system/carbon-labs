@@ -25,7 +25,7 @@ import { getInstanceByDom } from 'echarts/core';
 import type { ChartSeries } from '@carbon-labs/react-charts';
 import {
   MAX_SERIES,
-  measuredRamp,
+  neutralSteps,
   paletteOther,
   paletteSeriesByMark,
   resolveChartSkin,
@@ -226,7 +226,7 @@ describe('the bar chart’s colors past ten series', () => {
           expect(new Set(colors).size, `${count} series`).toBe(count);
           expect(colors).toEqual(paletteSeriesByMark(theme, count).large);
         }
-        // Up to three series keep the measured ramp's steps.
+        // Up to three series take the neutral steps, one set for both layouts.
         const three = barModel({
           series: more(stacked.sizes.sm.data.series, 3),
           layout,
@@ -235,7 +235,7 @@ describe('the bar chart’s colors past ten series', () => {
           three.series.map((_, i) =>
             measuredColor(three, undefined, resolveChartSkin(theme), theme, i)
           )
-        ).toEqual(measuredRamp(theme));
+        ).toEqual(neutralSteps(theme));
       }
     }
   );
@@ -255,7 +255,7 @@ describe('the bar chart’s colors past ten series', () => {
     }
   });
 
-  it('keeps the measured ramp for up to three series', () => {
+  it('keeps the neutrals for up to three series', () => {
     expect(huedSeries('grouped', 'vertical', 3)).toBe(false);
     expect(huedSeries('stacked', 'vertical', 2)).toBe(false);
     expect(huedSeries('single', 'vertical', 12)).toBe(false);

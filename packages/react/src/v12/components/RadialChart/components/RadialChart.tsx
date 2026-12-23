@@ -35,14 +35,15 @@ import {
   SeriesLegend,
   chartFill,
   formatChartNumber,
-  paletteSeriesByMark,
   resolveChartSkin,
+  chartStatusEdge,
   swatchSvg,
   useSeriesLegend,
   type ChartCardProps,
   type MarkCursorPosition,
   type ChartFormat,
   type ChartReference,
+  type ChartSeriesColors,
   type ChartSize,
   type ChartState,
   type ChartTheme,
@@ -91,7 +92,7 @@ import { radialTarget, type RadialMark } from './tip';
 import { useMarkHover, type OnMarkHover } from './mark-hover';
 import { registerInsetSector } from './shared/outline-shape';
 import { useZoneTheme } from './shared/theme';
-import { ringInk, ringState } from './ring-state';
+import { ringInk, ringPalette, ringState } from './ring-state';
 import type { RadialLabels, RadialRing } from './types';
 import './radial-chart.scss';
 
@@ -101,12 +102,16 @@ import './radial-chart.scss';
  *   rings      each a value against its maximum, and where it is heading:
  *              the measured arc, then the projected one after it
  *   limit      `threshold`: a tick across every ring, labeled on the outer
+ *   color      neutral shades (up to three rings) or, with `seriesColors`
+ *              or more rings, the palette's hues; warning and danger come
+ *              from the limit only
  *   span       one ring is a half ring, a gauge; more are full rings,
  *              concentric. `span` says otherwise
  *   legend     a column beside full rings, and half rings with more than one:
  *              the ring's key, its name and its value
  *   hover      the plot's hover layer: the ring under the pointer shows its
- *              tooltip, with a pip on its tip; the others stay as they are
+ *              tooltip at its tip and takes its series' emphasis, as its
+ *              legend chip does: the other rings dim
  *   motion     one flowing entrance: the rings grow from the center out as
  *              one stack, each ring's value one front through the measured
  *              arc and on into the projected one, the rings overlapping and
@@ -132,6 +137,14 @@ export interface RadialChartProps extends Omit<
   rings: readonly RadialRing[];
   /** The limit drawn across every ring. */
   threshold?: ChartReference;
+  /**
+   * What tells the rings apart under the limit. Default `neutral`.
+   *
+   * `neutral`: up to three rings take neutral shades, so color is left for the
+   * limit's status. `category`: the palette's hues. More than three rings take
+   * hues either way.
+   */
+  seriesColors?: ChartSeriesColors;
   /**
    * A half ring (a gauge) or full rings. One ring is half by default, more
    * are full. An expandable card ignores it: closed it is a half ring, open
@@ -232,10 +245,14 @@ interface PlotViewProps {
   data: RadialData;
   span: RadialSpan;
   size: ChartSize;
+  /** The plot runs to the card's edges: what it draws keeps the card's padding. */
+  bleed: boolean;
   format: ChartFormat;
   words: RadialLabels;
   label: string;
   compact: boolean;
+  /** The rings take the palette's hues. */
+  category: boolean;
   /** The card is changing size: the rings glide with it. */
   morph: Morph | null;
   /** The move is over, or never began. */
@@ -254,10 +271,12 @@ function PlotView({
   data,
   span,
   size,
+  bleed,
   format,
   words,
   label,
   compact,
+  category,
   morph,
   onMorphed,
   layoutRef,
@@ -267,9 +286,7 @@ function PlotView({
   const limit = data.threshold?.value;
   const keys = useMemo(() => ringKeys(rings), [rings]);
   const hasLegend = span === 'full' || rings.length > 1;
-  const inset = CHART_DESIGN.layout[size].plotBleed
-    ? CHART_DESIGN.layout[size].padX
-    : 0;
+  const inset = bleed ? CHART_DESIGN.layout[size].padX : 0;
   const box = useBox();
   const dir = useDirection(box.ref);
   const reducedPreference = usePrefersReducedMotion();
@@ -314,9 +331,10 @@ function PlotView({
       compact,
       format,
       words,
+      category,
       dim: (key) => legendRef.current?.dim(key) ?? 1,
     }),
-    [span, size, hasLegend, inset, compact, format, words]
+    [span, size, hasLegend, inset, compact, format, words, category]
   );
   // The context the option last read: a move draws its frames with it.
   const contextRef = useRef<Parameters<typeof radialOption>[1] | null>(null);
@@ -361,11 +379,12 @@ function PlotView({
         ? {
             look: (theme) => chartFill(fillId, theme === 'dark'),
             shapes: (chart, context) => {
-              // The ring's own ink: the palette's, or a status color near
-              // and past the limit.
-              const ink = paletteSeriesByMark(
+              // The ring's own ink, or a status color near and past the
+              // limit.
+              const ink = ringPalette(
                 context.theme,
-                rings.length
+                rings.length,
+                category || context.skin.classic
               ).small.map((c, i) =>
                 ringInk(c, ringState(rings[i]?.value ?? 0, limit), context.skin)
               );
@@ -389,7 +408,7 @@ function PlotView({
             },
           }
         : undefined,
-    [textured, fillId, rings, limit, keys]
+    [textured, fillId, rings, limit, keys, category]
   );
 
   // The entrance's clocks: every ring on one clock, to the last part.
@@ -456,15 +475,22 @@ function PlotView({
   });
 
   // The plot's hover layer: the pointer on a ring or its limit, or the
-  // keyboard cursor on a ring, shows its tooltip, and a pip on the ring's
-  // tip. Pointing at a ring dims none of the others: that is the legend's.
+  // keyboard cursor on a ring, shows its tooltip at the ring's tip. Pointing
+  // at a ring is pointing at its series: the legend's emphasis, the other
+  // rings dimmed and its chip lit, chip and plot on one clock. The limit's
+  // tick belongs to no series.
   const hover = useChartHover({ plot: plot.ref });
   const tipFor = useRef<(mark: RadialMark) => ChartHoverTarget | null>(
     () => null
   );
   const onMarkHover = useCallback<OnMarkHover>(
-    (mark) => hover.show(mark ? tipFor.current(mark) : null, 'pointer'),
-    [hover]
+    (mark) => {
+      hover.show(mark ? tipFor.current(mark) : null, 'pointer');
+      legendRef.current?.point(
+        mark?.kind === 'ring' ? (keys[mark.index] ?? null) : null
+      );
+    },
+    [hover, keys]
   );
   useMarkHover(plot.chart, keys, onMarkHover);
 
@@ -580,11 +606,12 @@ function PlotView({
   useEffect(() => () => moving.current?.cancel(), []);
   const fmt = (v: number) => formatChartNumber(v, format.value, format.locale);
   const theme = useZoneTheme(box.ref);
-  // A ring's color on the card and in the tooltip: its palette color, or a
-  // status color near and past the limit.
+  // A ring's color on the card and in the tooltip: its own, or a status
+  // color near and past the limit.
   const inkOn = (on: ChartTheme) => {
     const status = resolveChartSkin(on);
-    return paletteSeriesByMark(on, rings.length).large.map((c, i) =>
+    const hues = category || plot.classic;
+    return ringPalette(on, rings.length, hues).large.map((c, i) =>
       ringInk(c, ringState(rings[i]?.value ?? 0, limit), status)
     );
   };
@@ -622,14 +649,25 @@ function PlotView({
     // When what the target reads changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, words, format, theme, box.width, box.height]);
-  const items = rings.map((r, i) => ({
-    id: keys[i],
-    label: r.label,
-    value: fmt(r.value),
-    swatch: swatchSvg('bar', ink[i], { area: 'bar' }),
-    color: ink[i],
-    area: 'bar' as const,
-  }));
+  const items = rings.map((r, i) => {
+    // A ring near or past the limit says so by a mark too, not by its color
+    // alone. A v11 theme keeps its key as it was.
+    const state = plot.classic ? 'under' : ringState(r.value, limit);
+    const kind = state === 'near' ? 'warning' : 'danger';
+    const edge = chartStatusEdge(kind, theme, plot)?.stroke;
+    return {
+      id: keys[i],
+      label: r.label,
+      value: fmt(r.value),
+      swatch: swatchSvg('bar', ink[i], { area: 'bar' }),
+      color: ink[i],
+      area: 'bar' as const,
+      status:
+        state === 'under'
+          ? undefined
+          : ({ kind, label: words[kind]!, edge } as const),
+    };
+  });
 
   // The keyboard's way in: one position, and Up and Down between the rings.
   // The cursor holds the ring in focus and its tooltip shows.
@@ -706,6 +744,7 @@ export const RadialChart = forwardRef<HTMLDivElement, RadialChartProps>(
       rings,
       threshold,
       span,
+      seriesColors,
       size = 'sm',
       state = 'ready',
       format = {},
@@ -790,7 +829,14 @@ export const RadialChart = forwardRef<HTMLDivElement, RadialChartProps>(
       : style;
 
     return (
-      <div ref={host} className="cds-radial-chart-host">
+      // The host is what a parent lays out (CardGrid reads `data-span` and
+      // `hidden` from its own children), so both go on it as well.
+      <div
+        ref={host}
+        className="cds-radial-chart-host"
+        data-width={card.width === 'fill' ? 'fill' : undefined}
+        data-span={(card as { 'data-span'?: number | string })['data-span']}
+        hidden={card.hidden}>
         <ChartCard
           {...card}
           ref={ref}
@@ -820,10 +866,15 @@ export const RadialChart = forwardRef<HTMLDivElement, RadialChartProps>(
             data={data}
             span={shape}
             size={cardSize}
+            bleed={
+              card.plotBleed ??
+              (card.width !== 'fill' && CHART_DESIGN.layout[cardSize].plotBleed)
+            }
             format={stable}
             words={words}
             label={name}
             compact={compact}
+            category={seriesColors === 'category'}
             morph={morph}
             onMorphed={done}
             layoutRef={layout}

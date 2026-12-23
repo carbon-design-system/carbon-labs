@@ -196,7 +196,7 @@ export interface ColorDesign {
   /**
    * The tooltip that matches the card (`tooltip.contrast: 'match'`): its
    * fill, text and edge in the card's own theme. The default, `inverse`, is
-   * the lane Tooltip's inverse fill and ink (`ChartHoverLayer`).
+   * the v12 Tooltip's inverse fill and ink (`ChartHoverLayer`).
    */
   tooltip: {
     surface: ChartColorRole;
@@ -307,7 +307,7 @@ export interface HoverDesign {
 
 /** The tooltip: its surface and how it comes in. Its type, padding and corners are in `hover.scss`. */
 export interface TooltipDesign {
-  /** The surface: the lane Tooltip's inverse one (`inverse`), or the card's own (`match`). */
+  /** The surface: the v12 Tooltip's inverse one (`inverse`), or the card's own (`match`). */
   contrast: 'match' | 'inverse';
   /** It comes in from the pointer. */
   snap: boolean;
@@ -531,7 +531,7 @@ export interface ChartDesign {
 
 /* ── the values ───────────────────────────────────────────────────────── */
 
-/** The lane Card's corner and padding, px (`$_radius` and `$_pad` in `Card/components/card.scss`, which does not export them): every card size takes both. */
+/** The v12 Card's corner and padding, px (`$_radius` and `$_pad` in `Card/components/card.scss`, which does not export them): every card size takes both. */
 const CARD_RADIUS = 8;
 const CARD_PAD = 16;
 const STANDARD: ChartEasing = { name: 'standard', mode: 'productive' };
@@ -616,7 +616,7 @@ export const CHART_DESIGN: ChartDesign = frozen<ChartDesign>({
   },
   color: {
     measured: 'text-primary',
-    projected: 'interactive',
+    projected: 'projected',
     danger: 'support-error',
     success: 'support-success',
     warning: 'support-warning',

@@ -11,8 +11,32 @@
    plot's own rule, here for a plot drawn with `usePlot`), and the
    legend is laid over it where the layout puts the column, one row under the
    next. */
+/* Positioned: the headline's and description's still copies (expand.ts) are
+   placed in the host's coordinates and clipped by it while it moves. Without
+   it they are placed against the page and float outside the card. */
 .cds-radial-chart-host {
+  position: relative;
   inline-size: fit-content;
+}
+
+/* A card that fills its column (`width="fill"`) takes it through the host. */
+.cds-radial-chart-host[data-width='fill'] {
+  inline-size: 100%;
+}
+
+/* In a card grid (CardGrid) the host is as tall as its row and the card fills
+   it, from inside its theme zone or skeleton too, which have no box. */
+.cds-card-grid > .cds-radial-chart-host {
+  display: flex;
+  flex-direction: column;
+
+  .cds-chart-card {
+    flex: 1 1 auto;
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 /* A card changing size clips what its box has not yet opened to, and takes
@@ -70,4 +94,27 @@
 
 .cds-chart-card--lg .cds-radial-chart__legend .cds-chart-legend__label {
   inline-size: 104px;
+}
+
+/* With a status mark in the key, the rows share their columns, so the numbers
+   stay in one column however wide a name and its mark are. */
+.cds-radial-chart__legend:has(.fb-mark) {
+  display: grid;
+  column-gap: 6px;
+  grid-template-columns: auto minmax(72px, auto) auto;
+
+  .cds-chart-legend__row,
+  .cds-chart-legend__content {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .cds-chart-legend__label {
+    inline-size: auto;
+  }
+}
+
+.cds-chart-card--lg .cds-radial-chart__legend:has(.fb-mark) {
+  grid-template-columns: auto minmax(104px, auto) auto;
 }

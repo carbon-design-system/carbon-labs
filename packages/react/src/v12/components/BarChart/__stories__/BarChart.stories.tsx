@@ -28,12 +28,13 @@ const DATASETS: Record<
   {
     set: ChartFixtureSet<BarData>;
     projection?: BarProjection;
-    kind?: ChartKind;
+    /** Whether its points say where they stand against its limit. */
+    limited?: boolean;
   }
 > = {
   [CHART_FIXTURES.bar.single.title]: {
     set: CHART_FIXTURES.bar.single,
-    kind: 'danger',
+    limited: true,
   },
   [CHART_FIXTURES.bar.range.title]: {
     set: CHART_FIXTURES.bar.range,
@@ -91,6 +92,10 @@ interface BarArgs {
   /** A value pip on the hovered bar. */
   pips: boolean;
   theme: 'page' | 'light' | 'dark' | 'inverse';
+  statuses: boolean;
+  /** The chart's own status. */
+  kind: ChartKind;
+  seriesColors: 'neutral' | 'category';
 }
 
 /**
@@ -109,8 +114,11 @@ function BarStory({
   live,
   pips,
   theme,
+  statuses,
+  kind,
+  seriesColors,
 }: BarArgs) {
-  const { set, projection, kind } = DATASETS[dataset] ?? DATASETS[NAMES[0]];
+  const { set, projection, limited } = DATASETS[dataset] ?? DATASETS[NAMES[0]];
   const fixture = (live ? set.next : set.sizes)[size === 'lg' ? 'lg' : 'sm'];
   const { card, data } = fixture;
   // A time axis reads in the same zone as the card's stamp.
@@ -125,6 +133,14 @@ function BarStory({
   // More series than the dataset has: the axis fits them, and a target per
   // stack no longer applies.
   const extra = series > data.series.length;
+  const plotted = extra ? withMore(data.series, series) : data.series;
+  // A point's status is read against the planned limit, or, where the data
+  // has none, against the top of its own values.
+  const limit =
+    data.reference?.value ??
+    0.9 * Math.max(...data.series.flatMap((s) => s.points.map((p) => p.y)));
+  // Data with a status of its own, unless the whole chart is given one.
+  const marked = statuses || (limited && kind === 'default');
   return (
     <BarChartStory
       title={card.eyebrow}
@@ -140,7 +156,8 @@ function BarStory({
       state={state}
       theme={theme}
       plotRef={plot}
-      series={extra ? withMore(data.series, series) : data.series}
+      series={marked ? withStatuses(plotted, limit, statuses) : plotted}
+      seriesColors={seriesColors}
       categories={data.categories}
       now={data.now}
       reference={data.reference}
@@ -155,6 +172,35 @@ function BarStory({
       pips={pips}
     />
   );
+}
+
+/**
+ * The series with each point's status against a limit, as data would say it:
+ * critical past it, a warning from four fifths of it, and, when asked for,
+ * good under half of it.
+ *
+ * @param series The series.
+ * @param limit The limit.
+ * @param good Whether a point well under the limit says it is good.
+ * @returns The series.
+ */
+function withStatuses(
+  series: readonly ChartSeries[],
+  limit: number,
+  good: boolean
+): ChartSeries[] {
+  const at = (y: number): ChartKind | undefined =>
+    y > limit
+      ? 'danger'
+      : y >= 0.8 * limit
+        ? 'warning'
+        : good && y < 0.5 * limit
+          ? 'success'
+          : undefined;
+  return series.map((s) => ({
+    ...s,
+    points: s.points.map((point) => ({ ...point, kind: at(point.y) })),
+  }));
 }
 
 export default {
@@ -213,6 +259,20 @@ export default {
     },
     live: { control: 'boolean', name: 'live update' },
     pips: { control: 'boolean', name: 'value pips on hover' },
+    statuses: {
+      control: 'boolean',
+      description:
+        'Every point says where it stands (`kind`): good, near the limit or past it.',
+    },
+    kind: {
+      control: 'inline-radio',
+      options: ['default', 'success', 'warning', 'danger'],
+      description: "The chart's own status, for a single series.",
+    },
+    seriesColors: {
+      control: 'inline-radio',
+      options: ['neutral', 'category'],
+    },
     theme: {
       control: 'inline-radio',
       options: ['page', 'light', 'dark', 'inverse'],
@@ -226,12 +286,26 @@ export default {
     live: false,
     pips: false,
     theme: 'page',
+    statuses: false,
+    kind: 'default',
+    seriesColors: 'neutral',
   },
   render: (args: BarArgs) => <BarStory {...args} />,
 };
 
-/** One series, measured up to now and projected after it, in the danger role, with a limit across the plot. */
+/** One series, measured up to now and projected after it, with a limit across the plot: neutral well under it, a warning near it and critical past it. */
 export const Default = {};
+
+/** A status of its own on the bars that have one to say, good ones too: each in its color, with its shape and a key. */
+export const Statuses = { args: { statuses: true } };
+
+/** The chart's own status: every measured bar of a single series takes it. */
+export const WholeStatus = { args: { kind: 'danger' } };
+
+/** The palette's hues, asked for, in place of the neutral shades. */
+export const CategoryColors = {
+  args: { dataset: NAMES[2], seriesColors: 'category' },
+};
 
 /** Projected values as their likely range, beside measured pills. */
 export const Range = {

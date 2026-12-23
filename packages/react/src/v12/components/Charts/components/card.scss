@@ -7,8 +7,9 @@
 
 @use '@carbon/react/scss/type' as *;
 @use '@carbon/react/scss/utilities/visually-hidden' as *;
+@use '@carbon-labs/v12-styles/scss/chart-look';
 
-/* ChartCard (ChartCard.tsx) on the lane's Card. Every size, gap, type step
+/* ChartCard (ChartCard.tsx) on the kit's Card. Every size, gap, type step
    and text color is a `--cds-chart-*` property that `chartCardVars` writes
    for the card's size, so nothing here is a number of its own. */
 
@@ -58,6 +59,12 @@
   .cds-kit-card__footer {
     margin-block-start: var(--cds-chart-foot-gap);
   }
+}
+
+/* width="fill": the column's width (--cds-chart-width is 100%), and in a row of
+   flex items not shrunk below the size's, or the column's if that is narrower. */
+.cds-chart-card[data-width='fill'] {
+  min-inline-size: min(var(--cds-chart-min-width), 100%);
 }
 
 /* ── metric ───────────────────────────────────────────────────────────── */
@@ -133,11 +140,16 @@
   margin-inline-start: var(--cds-chart-metric-gap);
 }
 
-/* Warning's mark beside the arrow: its color is too light for text alone. */
+/* A kind's mark beside the arrow: color is never the only signal. */
 .cds-chart-card__delta-mark {
   display: inline-flex;
   flex: none;
   align-self: center;
+}
+
+/* A v11 theme draws warning's mark alone, as it did. */
+.cds-chart-card__delta-mark:not([data-kind='warning']) {
+  display: var(--cds-chart-classic, inline-flex);
 }
 
 .cds-chart-card__arrow {
@@ -156,6 +168,14 @@
   block-size: var(--cds-chart-plot-height);
   inline-size: 100%;
   margin-block: var(--cds-chart-gap-above-plot) var(--cds-chart-gap-below-plot);
+}
+
+/* In a card grid (CardGrid) the card is as tall as its row, and the plot takes the room the
+   row gives it, never less than its size's height, so the heads and the foot of the cards in
+   a row line up. Outside a grid the plot keeps its height. */
+.cds-card-grid .cds-chart-card .cds-chart-card__plot {
+  flex: 1 1 auto;
+  min-block-size: var(--cds-chart-plot-height);
 }
 
 /* The summary card's plot runs to the card's edges. */

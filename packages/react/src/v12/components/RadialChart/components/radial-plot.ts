@@ -30,7 +30,6 @@ import {
   SOLID_BACKING_BY_SIZE,
   chartFill,
   formatChartNumber,
-  paletteSeriesByMark,
   type ChartFormat,
   type ChartReference,
   type ChartSize,
@@ -67,7 +66,7 @@ import {
   type RadialLayout,
   type RadialSpan,
 } from './geometry';
-import { ringEdge, ringInk, ringState } from './ring-state';
+import { ringEdge, ringInk, ringPalette, ringState } from './ring-state';
 import { INSET_SECTOR } from './shared/outline-shape';
 import { insetSectorLength } from './shared/outline';
 import type { Loose } from './shared/chart-items';
@@ -84,6 +83,8 @@ export const RADIAL_LABELS: RadialLabels = {
   rings: 'Rings',
   expand: 'Expand',
   collapse: 'Collapse',
+  warning: 'Warning',
+  danger: 'Critical',
 };
 
 /**
@@ -104,6 +105,8 @@ export interface RadialData {
 
 /** How the plot is laid out and worded: everything it reads besides the data. */
 export interface RadialLook {
+  /** The rings take the palette's hues because the caller asked. */
+  category?: boolean;
   span: RadialSpan;
   size: ChartSize;
   /** A legend column sits beside the rings. */
@@ -338,8 +341,12 @@ export function radialOption(
   const { span, size } = look;
   const g = RADIAL_GEOMETRY;
   const keys = ringKeys(rings);
-  const palette = paletteSeriesByMark(theme, rings.length);
-  // A ring's ink: the palette's, or a status color near and past the limit.
+  const palette = ringPalette(
+    theme,
+    rings.length,
+    look.category || skin.classic
+  );
+  // A ring's ink: its own, or a status color near and past the limit.
   const stateOf = (i: number) => ringState(rings[i].value, threshold?.value);
   const inkLarge = (i: number) => ringInk(palette.large[i], stateOf(i), skin);
   const inkSmall = (i: number) => ringInk(palette.small[i], stateOf(i), skin);

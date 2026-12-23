@@ -54,8 +54,11 @@ no series colors, so there is no series cap and no Other.
   horizon, `mid` the projection itself (the middle of the range unless the range
   is cut at the floor of the domain) and `at` the horizon's time. The range
   opens from the last reading.
-- **`kind`** is `danger` for the multiple that needs attention; its label, line
-  and cone take the danger color, and its label a circled mark.
+- **`kind`** is the multiple's status, as the data says it: `danger` for the one
+  that needs attention, or `warning` or `success`. Its line and cone take the
+  status color and its label a mark of its own shape; a `danger` label takes the
+  color too. With none, the multiple is neutral. A v11 theme (white, g10, g90,
+  g100) marks `danger` alone.
 - **`now`** is the last measured time. Readings after it are not drawn.
 - **`domain`** is the lowest and highest value, shared by every multiple. It is
   fitted to the data, from zero, when it is left out.
@@ -63,7 +66,7 @@ no series colors, so there is no series cap and no Other.
   text, through `Intl` in its locale.
 - **`label`** names the plot: say what the data shows.
 - **`labels`** has the words the chart says that aren't data, for a locale to
-  translate: `attention`, `measured` and `projected`.
+  translate: `attention`, `warning`, `success`, `measured` and `projected`.
 
 ## Marks
 
@@ -91,7 +94,8 @@ edges.
   list box with one option for each position, read as its reading: "Region A,
   9:30 AM: 43%, Measured". A multiple with `kind="danger"` says so in words, in
   its option names, its tooltip and the summary ("Needs attention"), and its
-  label carries a circled mark: it is never color alone.
+  label carries a circled mark: it is never color alone. `warning` and `success`
+  are said and marked the same way.
 
 ## Motion
 

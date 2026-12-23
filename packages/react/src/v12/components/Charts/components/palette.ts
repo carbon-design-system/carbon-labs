@@ -10,7 +10,12 @@
 // plot; and the neutrals measured series take. Data only: nothing here
 // draws.
 
-import { CHART_TOKEN_VALUES, V12_NEUTRAL, type ChartTheme } from './color';
+import {
+  CHART_TOKEN_VALUES,
+  V12_NEUTRAL,
+  type ChartSkin,
+  type ChartTheme,
+} from './color';
 import { contrastRatio, oklchToHex, type Oklch } from './color-space';
 
 /** The palette's hues. */
@@ -289,8 +294,8 @@ export function paletteSlot(hue: PaletteHue, step: number): PaletteSlot {
 
 /**
  * The slots for `count` series: the first pass, then the second, then round
- * again. A chart that shows status leaves magenta out, so no series reads as
- * an error.
+ * again. A chart that shows status deals magenta last, only once the other
+ * hues run out, so no series reads as an error while another hue is free.
  *
  * @param theme The card's theme.
  * @param count How many series.
@@ -304,10 +309,12 @@ export function paletteSlots(
 ): PaletteSlot[] {
   const { first, second } = PALETTE_STEPS[theme];
   const pass = (steps: readonly PaletteStep[]) =>
-    PALETTE_HUES.map((hue, i) => paletteSlot(hue, steps[i])).filter(
-      (s) => !(showsStatus && s.hue === 'magenta')
-    );
+    PALETTE_HUES.map((hue, i) => paletteSlot(hue, steps[i]));
   const all = [...pass(first), ...pass(second)];
+  if (showsStatus) {
+    // A stable sort: magenta's two slots move to the end.
+    all.sort((a, b) => +(a.hue === 'magenta') - +(b.hue === 'magenta'));
+  }
   const n = Math.max(0, Math.floor(count));
   return Array.from({ length: n }, (_, i) => all[i % all.length]);
 }
@@ -357,7 +364,7 @@ const seriesColors = new Map<string, string[]>();
 
 /** What the series colors are for. */
 export interface PaletteSeriesOptions {
-  /** The chart shows status, so magenta stays out. */
+  /** The chart shows status, so magenta is dealt last. */
   showsStatus?: boolean;
   /** The mark's size, px: 3 or under takes the small-mark slot. */
   markPx?: number;
@@ -421,6 +428,26 @@ export function measuredRamp(theme: PaletteTheme): string[] {
   return PALETTE_NEUTRALS[theme].measured.map(paletteColor);
 }
 
+/** Light's steps for shapes that touch: its ramp's last two are 1.5:1 apart. */
+const LIGHT_STEPS: readonly PaletteNeutral[] = [
+  'neutral-100',
+  'neutral-70',
+  'neutral-50',
+];
+
+/**
+ * Three neutrals far enough apart to tell shapes that touch, from the ink
+ * out: each at least 2:1 from the next, the last 3:1 on the card.
+ *
+ * @param theme The card's theme.
+ * @returns sRGB colors.
+ */
+export function neutralSteps(theme: PaletteTheme): string[] {
+  return theme === 'light'
+    ? LIGHT_STEPS.map(paletteColor)
+    : measuredRamp(theme);
+}
+
 /**
  * The neutral the "Other" series takes: the lightest neutral that holds 4.5:1
  * on the page and the card, so it reads as an aggregate and not a ninth hue,
@@ -443,4 +470,41 @@ export function paletteOtherName(theme: PaletteTheme): PaletteNeutral {
  */
 export function paletteOther(theme: PaletteTheme): string {
   return paletteColor(paletteOtherName(theme));
+}
+
+/**
+ * A series color as the tooltip's key takes it. For chart tooltips only: the
+ * result reads properties that the tooltip's stylesheet sets
+ * (plot/_keys.scss), and is the card's color anywhere else.
+ *
+ * A card picks its grays for itself, and the tooltip's surface is in the
+ * opposite theme, where they sink into it. A gray reads the gray at its own
+ * place in the list from the tooltip's theme (`--cds-chart-gray-<place>`);
+ * the quiet ink of projections and references reads that theme's secondary
+ * text (`--cds-chart-key-quiet`). A hue, a status color and a v11 theme keep
+ * the card's, and so does every key in forced colors, where the tooltip's
+ * surface is the system's.
+ *
+ * @param card The card's theme.
+ * @param skin The card's skin.
+ * @param color The color the card draws with, `#rrggbb`.
+ * @returns The key's color, as CSS.
+ */
+export function chartKeyColor(
+  card: ChartTheme,
+  skin: Pick<ChartSkin, 'classic' | 'inkSoft'>,
+  color: string
+): string {
+  if (skin.classic) {
+    return color;
+  }
+  if (color === skin.inkSoft) {
+    return `var(--cds-chart-key-quiet, ${color})`;
+  }
+  // The steps for shapes that touch, then the small marks' and Other's.
+  const place = [
+    ...neutralSteps(card),
+    ...PALETTE_NEUTRALS[card].small.map(paletteColor),
+  ].indexOf(color);
+  return place < 0 ? color : `var(--cds-chart-gray-${place}, ${color})`;
 }

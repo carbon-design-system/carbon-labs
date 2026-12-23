@@ -212,6 +212,22 @@ describe('the plot', () => {
     });
     expect(first.multiples.some((m) => m.kind === 'danger')).toBe(true);
   });
+
+  it('flags a status with a sign of its own beside its color', () => {
+    const kinds = ['success', 'warning', 'danger'] as const;
+    mount({
+      ...first,
+      multiples: first.multiples.map((m, i) => ({ ...m, kind: kinds[i] })),
+    });
+    const flags = [
+      ...document.querySelectorAll<HTMLElement>('.cds-cone-chart__label'),
+    ].map((label) => label.querySelector('[data-status]'));
+    expect(
+      flags.slice(0, 3).map((f) => f?.getAttribute('data-status'))
+    ).toEqual([...kinds]);
+    expect(new Set(flags.slice(0, 3).map((f) => f?.textContent)).size).toBe(3);
+    expect(flags[3]).toBeNull();
+  });
 });
 
 describe('the keyboard cursor', () => {

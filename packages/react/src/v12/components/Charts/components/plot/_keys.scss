@@ -1,0 +1,32 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+/* The gray series keys: each v12 theme's own gray at each place in the
+   palette's list, which a key reads by its card color's place, and the quiet
+   ink of projections and references (`chartKeyColor`, palette.ts), so the
+   tooltip's keys are drawn for its own surface. Place 3 repeats place 0. In
+   forced colors the surface is the system's, not the opposite theme's, so
+   nothing is set and a key keeps the card's color. */
+@media (forced-colors: none) {
+  .cds-chart-hover__tip.cds--v12-light {
+    --cds-chart-gray-0: #151618;
+    --cds-chart-gray-1: #515254;
+    --cds-chart-gray-2: #8c8d90;
+    --cds-chart-gray-4: #38393b;
+    --cds-chart-gray-5: #6e6f71;
+    --cds-chart-key-quiet: var(--cds-text-secondary);
+  }
+
+  .cds-chart-hover__tip.cds--v12-dark {
+    --cds-chart-gray-0: #f3f4f7;
+    --cds-chart-gray-1: #a7a8ab;
+    --cds-chart-gray-2: #6e6f71;
+    --cds-chart-gray-4: #c5c6c9;
+    --cds-chart-gray-5: #8c8d90;
+    --cds-chart-key-quiet: var(--cds-text-secondary);
+  }
+}

@@ -11,12 +11,17 @@
 // its rings as text, moves on a data change without replaying, follows the
 // motion level and the card's states, and leaves nothing behind.
 
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compile } from 'sass';
 import React from 'react';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import type { MotionLevel } from '@carbon-labs/v12-motion';
 import { getInstanceByDom } from 'echarts/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  measuredRamp,
+  neutralSteps,
   paletteSeriesByMark,
   resolveChartSkin,
 } from '@carbon-labs/react-charts';
@@ -58,6 +63,12 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   dom.restore();
+  // A status mark's beat in the key can outlast its test.
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
   document.body.innerHTML = '';
 });
 
@@ -97,7 +108,8 @@ function mount(
   };
 }
 
-const plotOf = () => screen.getByRole('img');
+// By class: a status mark in the key is an image too.
+const plotOf = () => document.querySelector<HTMLElement>('.cds-chart-plot')!;
 
 /** A few animation frames, for motion started before an unmount to finish. */
 const nextFrames = async (count = 4) => {
@@ -121,6 +133,34 @@ describe('the radial chart', () => {
     mount({ label: 'Load by resource' });
     expect(plotOf().getAttribute('aria-label')).toBe('Load by resource');
   });
+
+  it.each([
+    ['light', true],
+    ['dark', false],
+  ])(
+    'keys a ring near the limit by a mark beside its name, edged in the %s theme: %s',
+    (theme, edged) => {
+      render(
+        <div className={`cds--v12-${theme}`}>
+          <RadialChart
+            title="Cluster capacity"
+            format={FORMAT}
+            rings={[{ label: 'Compute', value: 77 }, ...RINGS.slice(1)]}
+            threshold={LIMIT}
+          />
+        </div>
+      );
+      const [row, under] = within(
+        screen.getByRole('list', { name: 'Rings' })
+      ).getAllByRole('listitem');
+      const name = row.querySelector('.cds-chart-legend__label')!;
+      expect(name.querySelector('.fb-mark--warning')).not.toBeNull();
+      expect(
+        row.querySelector('.cds-chart-legend__content--edged') != null
+      ).toBe(edged);
+      expect(under.querySelector('.fb-mark')).toBeNull();
+    }
+  );
 
   it('lists each ring and its value as text', () => {
     mount();
@@ -202,7 +242,7 @@ describe('the limit and the rings’ colors', () => {
   const skin = resolveChartSkin('light');
 
   it('draws each ring in its state’s color, and the legend’s and the tooltip’s keys with it', () => {
-    mount({ rings: OVER });
+    mount({ rings: OVER, seriesColors: 'category' });
     const palette = paletteSeriesByMark('light', 3).large;
     expect([0, 1, 2].map(fillColor)).toEqual([
       skin.danger,
@@ -224,8 +264,49 @@ describe('the limit and the rings’ colors', () => {
     ).toContain(tipSkin.danger);
   });
 
-  it('keeps the palette with no limit', () => {
+  it('marks a ring near or past the limit beside its name in the key', () => {
+    mount({
+      rings: OVER,
+      labels: { danger: 'Crítico' },
+    });
+    const rows = within(
+      screen.getByRole('list', { name: 'Rings' })
+    ).getAllByRole('listitem');
+    expect(
+      rows.map((r) =>
+        r.querySelector('[role="img"]')?.getAttribute('aria-label')
+      )
+    ).toEqual(['Crítico', 'Warning', undefined]);
+  });
+
+  it('keeps the hues, with no mark in the key, in a v11 theme', () => {
+    const style = document.createElement('style');
+    style.textContent = '* { --cds-chart-classic: none; }';
+    document.head.appendChild(style);
+    try {
+      mount({ rings: OVER, threshold: undefined });
+      expect([0, 1, 2].map(fillColor)).toEqual(
+        paletteSeriesByMark('light', 3).large
+      );
+      cleanup();
+      mount({ rings: OVER });
+      expect(
+        screen
+          .getByRole('list', { name: 'Rings' })
+          .querySelector('[role="img"]')
+      ).toBeNull();
+    } finally {
+      style.remove();
+    }
+  });
+
+  it('draws rings in the neutral ramp by default, with no limit', () => {
     mount({ rings: OVER, threshold: undefined });
+    expect([0, 1, 2].map(fillColor)).toEqual(neutralSteps('light'));
+  });
+
+  it('keeps the palette with no limit, when hues are asked for', () => {
+    mount({ rings: OVER, threshold: undefined, seriesColors: 'category' });
     const palette = paletteSeriesByMark('light', 3).large;
     expect([0, 1, 2].map(fillColor)).toEqual(palette);
   });
@@ -258,7 +339,7 @@ describe('the limit and the rings’ colors', () => {
     const chart = getInstanceByDom(plotOf())!;
     again({ rings: OVER.map((r) => ({ ...r, value: 10 })) });
     expect(getInstanceByDom(plotOf())).toBe(chart);
-    expect(fillColor(0)).toBe(paletteSeriesByMark('light', 3).large[0]);
+    expect(fillColor(0)).toBe(measuredRamp('light')[0]);
   });
 });
 
@@ -274,20 +355,28 @@ describe('the hover', () => {
   const tip = () =>
     document.querySelector<HTMLElement>('.cds-chart-hover__tip')!;
 
-  it('shows a ring’s tooltip with a pip on its tip, and dims no other ring', () => {
+  it('shows a ring’s tooltip with no pip, and takes its series’ emphasis', async () => {
     mount();
     trigger('mouseover', { seriesId: 'rings', dataIndex: 0 });
     expect(tip().hidden).toBe(false);
     expect(tip().querySelector('.cds-chart-hover__heading')?.textContent).toBe(
       'Compute'
     );
-    expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(1);
+    expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0);
+    // Pointing at a ring is pointing at its series: the other rings dim, as
+    // under its legend chip; the ring itself stays whole.
     const chart = getInstanceByDom(plotOf())!;
-    const other = itemElement(chart, 'rings', 1) as {
-      childOfName?: (n: string) => { style?: { opacity?: number } };
-    } | null;
-    const opacity = other?.childOfName?.('fill')?.style?.opacity ?? 1;
-    expect(opacity).toBe(1);
+    const opacity = (i: number) =>
+      (
+        itemElement(chart, 'rings', i) as {
+          childOfName?: (n: string) => { style?: { opacity?: number } };
+        } | null
+      )?.childOfName?.('fill')?.style?.opacity ?? 1;
+    await vi.waitFor(() => expect(opacity(1)).toBeLessThan(1));
+    expect(opacity(0)).toBe(1);
+    trigger('mouseout', { seriesId: 'rings', dataIndex: 0 });
+    trigger('globalout', {});
+    await vi.waitFor(() => expect(opacity(1)).toBe(1));
   });
 
   it('shows the limit’s tooltip at its tick, with no pip', () => {
@@ -314,22 +403,18 @@ describe('the hover', () => {
     });
     trigger('mouseover', { seriesId: 'rings', dataIndex: 2 });
     trigger('globalout', {});
-    expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(1);
+    expect(tip().hidden).toBe(false);
     again({ rings: RINGS.slice(0, 1) });
-    // The pip keeps its place and fades out with the box (the last exit).
-    await vi.waitFor(() =>
-      expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0)
-    );
+    // The box keeps its place and fades out (the last exit).
+    await vi.waitFor(() => expect(tip().hidden).toBe(true));
   });
 
   it('lets the hover go when the card changes size', async () => {
     const { again } = mount({ expanded: false, onExpandedChange: () => {} });
     trigger('mouseover', { seriesId: 'rings', dataIndex: 0 });
-    expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(1);
+    expect(tip().hidden).toBe(false);
     again({ expanded: true });
-    await vi.waitFor(() =>
-      expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0)
-    );
+    await vi.waitFor(() => expect(tip().hidden).toBe(true));
     // The expand button's icon swaps on its own frames: unmount, and let
     // them run out while the plot's stand-ins are still in place.
     cleanup();
@@ -337,17 +422,13 @@ describe('the hover', () => {
   });
 
   it('draws the tooltip’s key in the tooltip’s own theme', () => {
-    mount();
+    mount({ seriesColors: 'category' });
     trigger('mouseover', { seriesId: 'rings', dataIndex: 1 });
     const key = tip().querySelector('.cds-chart-hover__key svg')!.innerHTML;
     const onTip = paletteSeriesByMark('dark', RINGS.length).large[1];
     const onCard = paletteSeriesByMark('light', RINGS.length).large[1];
     expect(onTip).not.toBe(onCard);
     expect(key).toContain(onTip);
-    // The pip is on the card: the card's own color.
-    expect(
-      document.querySelector<HTMLElement>('.cds-chart-hover__pip')!.style.color
-    ).not.toBe('');
   });
 
   it('follows the keyboard cursor over the pointer', () => {
@@ -574,5 +655,81 @@ describe('unmounting', () => {
     unmount();
     expect(chart.isDisposed()).toBe(true);
     expect(dom.live()).toEqual(before);
+  });
+});
+
+describe('the card’s width', () => {
+  it('is the size’s by default, and the column’s with `width="fill"`, through its host', () => {
+    mount();
+    const el = () => document.querySelector<HTMLElement>('.cds-chart-card')!;
+    const host = () =>
+      document.querySelector<HTMLElement>('.cds-radial-chart-host')!;
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('640px');
+    expect(el().hasAttribute('data-width')).toBe(false);
+    expect(host().hasAttribute('data-width')).toBe(false);
+    cleanup();
+    mount({ width: 'fill' });
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('100%');
+    expect(el().getAttribute('data-width')).toBe('fill');
+    expect(host().getAttribute('data-width')).toBe('fill');
+  });
+});
+
+describe('in a card grid', () => {
+  const host = () =>
+    document.querySelector<HTMLElement>('.cds-radial-chart-host')!;
+
+  it('puts `data-span` and `hidden` on the host, the grid’s child', () => {
+    // The host is what `CardGrid` lays out: the card is inside it.
+    mount({ 'data-span': 2 } as Partial<RadialChartProps>);
+    expect(host().getAttribute('data-span')).toBe('2');
+    expect(host().hidden).toBe(false);
+    cleanup();
+    mount({ hidden: true });
+    expect(host().hidden).toBe(true);
+    expect(host().hasAttribute('data-span')).toBe(false);
+  });
+
+  it('stretches the card to the host’s height, themed or loading too', () => {
+    const css = compile(
+      path.resolve(
+        path.dirname(fileURLToPath(import.meta.url)),
+        '../components/radial-chart.scss'
+      ),
+      {
+        loadPaths: [
+          path.resolve(
+            path.dirname(fileURLToPath(import.meta.url)),
+            '../../../../../../../node_modules'
+          ),
+        ],
+        quietDeps: true,
+      }
+    ).css;
+    const selector = '.cds-card-grid > .cds-radial-chart-host';
+    // A descendant, since a theme zone and a skeleton stand between them.
+    expect(css).toContain(`${selector} .cds-chart-card {`);
+    expect(css).not.toContain(`${selector} > .cds-chart-card`);
+    // A hidden host takes no place, whatever `display` the grid gives it.
+    expect(css).toContain(`${selector}[hidden] {\n  display: none;`);
+
+    mount({ theme: 'dark', state: 'loading', width: 'fill' });
+    const card = host().querySelector('.cds-chart-card')!;
+    expect(card.parentElement).not.toBe(host());
+  });
+});
+
+describe('the radial chart’s plot and the card’s edges', () => {
+  const card = () => document.querySelector<HTMLElement>('.cds-chart-card')!;
+
+  it('keeps inside the padding at `width="fill"`, unless `plotBleed` says', () => {
+    mount({ size: 'md' });
+    expect(card().classList.contains('cds-chart-card--bleed')).toBe(true);
+    cleanup();
+    mount({ size: 'md', width: 'fill' });
+    expect(card().classList.contains('cds-chart-card--bleed')).toBe(false);
+    cleanup();
+    mount({ size: 'md', width: 'fill', plotBleed: true });
+    expect(card().classList.contains('cds-chart-card--bleed')).toBe(true);
   });
 });

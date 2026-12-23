@@ -10,10 +10,11 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/corners';
 @use '@carbon-labs/v12-styles/scss/ground';
+@use 'keys';
 
 /* The plot's hover (ChartHoverLayer.tsx): a layer over the plot that takes
    no pointer, with the rules and pips placed by the component in the plot's
-   px; the band, under the plot's canvas; and the tooltip, the lane Tooltip's
+   px; the band, under the plot's canvas; and the tooltip, the v12 Tooltip's
    surface (`.sel__tip`), placed in the viewport. Every color is a step off
    the ground the plot sits on, or the series' own; nothing here moves. */
 
@@ -92,7 +93,7 @@
   }
 }
 
-/* The tooltip: the lane Tooltip's surface in its type (14px, body-compact-01),
+/* The tooltip: the v12 Tooltip's surface in its type (14px, body-compact-01),
    its heading over a grid of keys and labels at the start and values at the end. It
    takes no pointer, so the plot's hover carries on under it. */
 .cds-chart-hover__tip {

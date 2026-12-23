@@ -11,6 +11,7 @@
 import {
   CHART_DESIGN,
   chartFill,
+  chartStatusEdge,
   formatChartNumber,
   formatChartX,
   OTHER_WORD,
@@ -18,6 +19,7 @@ import {
   seriesName,
   swatchSvg,
   type ChartFormat,
+  type ChartKind,
   type ChartSeries,
   type ChartSkin,
   type ChartTheme,
@@ -29,6 +31,7 @@ import {
 } from '@carbon-labs/react-charts/plot';
 import { marksAt, type BarMark, type BarModel } from './model';
 import { fillKeyOf } from './option';
+import { BAR_STATUSES, markStatus, statusSvg, asStatus } from './status';
 import type { BarLabels } from './types';
 
 /** The words a chart writes, in English. */
@@ -37,6 +40,10 @@ export const BAR_LABELS: BarLabels = {
   projected: 'Projected',
   range: 'Likely range',
   target: 'Target',
+  success: 'Good',
+  warning: 'Warning',
+  danger: 'Critical',
+  status: 'Status',
   basisNow: 'now',
   basisProjected: 'projected',
   span: (low, high) => `${low} to ${high}`,
@@ -135,6 +142,7 @@ function markValue(
  * @param format The format.
  * @param words The words.
  * @param categories The category labels.
+ * @param kind The chart's kind.
  * @returns The sentence.
  */
 export function describePosition(
@@ -143,7 +151,8 @@ export function describePosition(
   seriesId: string,
   format: ChartFormat,
   words: BarLabels,
-  categories?: readonly string[]
+  categories?: readonly string[],
+  kind?: ChartKind
 ): string {
   const label = slotLabel(model, slot, format, categories);
   const at = marksAt(model, slot);
@@ -167,6 +176,10 @@ export function describePosition(
   } else if (slot === model.split - 1) {
     parts.push(words.basisNow);
   }
+  const status = markStatus(model, mark, kind);
+  if (status) {
+    parts.push(words[status]!);
+  }
   return parts.filter(Boolean).join(', ');
 }
 
@@ -177,13 +190,15 @@ export function describePosition(
  * @param format The format.
  * @param words The words.
  * @param categories The category labels.
+ * @param kind The chart's kind.
  * @returns The sentence.
  */
 export function plotSummary(
   model: BarModel,
   format: ChartFormat,
   words: BarLabels,
-  categories?: readonly string[]
+  categories?: readonly string[],
+  kind?: ChartKind
 ): string {
   const label = (slot: number) => slotLabel(model, slot, format, categories);
   const sentences: string[] = [];
@@ -214,17 +229,54 @@ export function plotSummary(
       `${model.reference.label}: ${valueText(model.reference.value, format)}.`
     );
   }
+  sentences.push(...statusSentences(model, format, words, categories, kind));
   return sentences.join(' ');
+}
+
+/**
+ * The statuses on the plot, a sentence each: the status and where it is. The
+ * plot's name ends with them, its own summary or the caller's `label`.
+ *
+ * @param model The model.
+ * @param format The format.
+ * @param words The words.
+ * @param categories The category labels.
+ * @param kind The chart's kind.
+ * @returns The sentences.
+ */
+export function statusSentences(
+  model: BarModel,
+  format: ChartFormat,
+  words: BarLabels,
+  categories?: readonly string[],
+  kind?: ChartKind
+): string[] {
+  // The chart's kind alone is said once, not slot by slot.
+  const own = model.marks.some((m) => asStatus(m.point.kind));
+  return BAR_STATUSES.flatMap((status) => {
+    const at = model.marks.filter((m) => markStatus(model, m, kind) === status);
+    if (!at.length) {
+      return [];
+    }
+    const slots = [
+      ...new Set(at.map((m) => slotLabel(model, m.slot, format, categories))),
+    ];
+    return own ? `${words[status]}: ${slots.join(', ')}.` : `${words[status]}.`;
+  });
 }
 
 /** The colors a tooltip's keys are drawn in. */
 export interface TooltipInk {
   skin: ChartSkin;
   theme: ChartTheme;
-  /** A series' measured color. */
-  measured: (series: number) => string;
-  /** A series' projected texture color, where it has its own. */
-  projected?: (series: number) => string;
+  /** A series' measured color, or a mark's own where it has one. */
+  measured: (series: number, mark?: BarMark) => string;
+  /** A series' or a mark's projected texture color, where it has its own. */
+  projected?: (series: number, mark?: BarMark) => string;
+  /** The chart's kind, for a mark's status. */
+  kind?: ChartKind;
+  /** A color as the tooltip's key takes it (`chartKeyColor`); the card's colors without it. */
+  keyed?: (color: string) => string;
 }
 
 /** A slot's tooltip: its heading and its rows. */
@@ -258,7 +310,9 @@ export function tooltipFor(
     return null;
   }
   const { skin, theme, measured } = ink;
-  const projectedInk = roleColor(skin, CHART_DESIGN.color.projected);
+  const keyed = ink.keyed ?? ((color: string) => color);
+  const quiet = roleColor(skin, CHART_DESIGN.color.projected);
+  const projectedInk = keyed(quiet);
   const fill = chartFill(fillKeyOf(model), theme === 'dark');
   const pitch = fillPitch(fill);
   // A slot's basis, where every mark in it shares one.
@@ -274,6 +328,18 @@ export function tooltipFor(
   const rows: ChartHoverRow[] = [];
   for (const mark of at) {
     const series = model.series[mark.series]?.label ?? '';
+    const status = markStatus(model, mark, ink.kind);
+    // A status row is keyed by its shape and says its status in words.
+    const key = (swatch: string) =>
+      status
+        ? statusSvg(
+            status,
+            roleColor(skin, CHART_DESIGN.color[status]),
+            chartStatusEdge(status, ink.theme, skin)?.stroke
+          )
+        : swatch;
+    const said = (name: string) =>
+      status ? [name, words[status]].filter(Boolean).join(' · ') : name;
     const { low, high } = mark.point;
     const range =
       low != null && high != null
@@ -281,25 +347,35 @@ export function tooltipFor(
         : null;
     if (!mark.projected) {
       rows.push({
-        swatch: swatchSvg(
-          mark.shape === 'pill' ? 'pill' : 'bar',
-          measured(mark.series)
+        swatch: key(
+          swatchSvg(
+            mark.shape === 'pill' ? 'pill' : 'bar',
+            keyed(measured(mark.series, mark))
+          )
         ),
-        label: series,
+        label: said(series),
         value: valueText(mark.point.y, format),
       });
     } else if (mark.shape === 'range') {
       // The drawn mark is the range: that row takes its key, and the
       // value, not drawn, an empty one.
       rows.push({
-        swatch: swatchSvg('none', projectedInk),
-        label: words.projected,
+        swatch: key(swatchSvg('none', projectedInk)),
+        label: said(words.projected),
         value: valueText(mark.point.y, format),
       });
       if (range) {
+        const own = ink.projected?.(mark.series, mark) ?? quiet;
+        const drawn = keyed(own);
         rows.push({
-          swatch: swatchSvg('solidBand', projectedInk, {
-            fill: solidFillColor(fill, projectedInk, skin.layer) ?? undefined,
+          // A gray key's color is the tooltip's, unknown here: its body is
+          // the ink at the tone's strength, over that surface.
+          swatch: swatchSvg('solidBand', drawn, {
+            ...(drawn === own
+              ? {
+                  fill: solidFillColor(fill, own, skin.layer) ?? undefined,
+                }
+              : { opacity: CHART_DESIGN.solidTone.strength }),
             pitch,
           }),
           label: words.range,
@@ -308,15 +384,14 @@ export function tooltipFor(
       }
     } else {
       rows.push({
-        swatch: swatchSvg(
-          'dots',
-          ink.projected?.(mark.series) ?? projectedInk,
-          {
-            pitch,
-            area: 'bar',
-          }
+        swatch: key(
+          swatchSvg(
+            'dots',
+            keyed(ink.projected?.(mark.series, mark) ?? quiet),
+            { pitch, area: 'bar' }
+          )
         ),
-        label: model.series.length > 1 ? series : words.projected,
+        label: said(model.series.length > 1 ? series : words.projected),
         value: valueText(mark.point.y, format),
       });
       if (range && model.layout === 'single') {
@@ -333,7 +408,7 @@ export function tooltipFor(
     rows.push({
       swatch: swatchSvg(
         'dashed',
-        roleColor(skin, CHART_DESIGN.color.reference),
+        keyed(roleColor(skin, CHART_DESIGN.color.reference)),
         {
           dash: '2 2',
           width: 2,
@@ -344,7 +419,7 @@ export function tooltipFor(
     });
   }
   if (model.reference) {
-    const color = roleColor(skin, CHART_DESIGN.color.reference);
+    const color = keyed(roleColor(skin, CHART_DESIGN.color.reference));
     rows.push({
       swatch: swatchSvg('dashed', color, { dash: '2 2', width: 2 }),
       label: model.reference.label,

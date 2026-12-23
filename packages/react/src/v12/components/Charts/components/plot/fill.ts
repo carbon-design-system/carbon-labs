@@ -14,6 +14,12 @@
 //              canvas where it doesn't, where a context can't be made, or
 //              after a context is lost (it stays there: never a blank
 //              plot, never a flicker back)
+//   opening    a WebGL surface opens once the chart has marks to fill, on a
+//              frame of its own after the mount has painted, one chart a
+//              frame: a context compiles its shaders on the main thread, and
+//              a page of charts would otherwise compile them all in the frame
+//              that mounts them. The 2D canvas opens at once, and so does
+//              WebGL when `immediate` says no entrance hides the wait
 //   pixels     the surface's canvas is sized by the slot to the chart's own
 //              canvases, at the chart's pixel ratio, so both share one
 //              pixel grid at any ratio
@@ -74,6 +80,12 @@ export interface PlotFillOptions {
    * Left out, the fill's marks never move.
    */
   lens?: () => boolean;
+  /**
+   * Read live: whether WebGL opens in the paint that first has marks to fill,
+   * not on a frame of its own. For when no entrance hides the wait (the
+   * reduced and no-motion levels), so the fill shows with the marks.
+   */
+  immediate?: () => boolean;
 }
 
 /** A chart's fill. */
@@ -97,6 +109,72 @@ type Surface =
   | { tier: 'gpu'; fill: BandFill; canvas: HTMLCanvasElement }
   | { tier: 'cpu'; fill: CpuBandFill; canvas: HTMLCanvasElement };
 
+// A WebGL context compiles its shaders on the main thread when it is made,
+// and a page of charts mounting together would compile them all in the
+// frame that mounts them. So contexts open one a frame, after the mount has
+// painted, and only for a chart that has marks to fill.
+const opens: Array<() => void> = [];
+let pumping = false;
+// Bumped by a flush, so a pump already waiting on a frame stands down.
+let generation = 0;
+
+/** Runs `cb` once the frame now being built has painted. */
+function afterPaint(cb: () => void): void {
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => setTimeout(cb, 0));
+  } else {
+    setTimeout(cb, 0);
+  }
+}
+
+function pump(): void {
+  pumping = true;
+  const mine = generation;
+  afterPaint(() => {
+    if (mine !== generation) {
+      return;
+    }
+    // One chart's open failing must not stop the next chart's.
+    try {
+      opens.shift()?.();
+    } finally {
+      if (opens.length) {
+        pump();
+      } else {
+        pumping = false;
+      }
+    }
+  });
+}
+
+/** Opens every queued context now, in order (tests; not for paint paths). */
+export function flushFillOpens(): void {
+  generation += 1;
+  pumping = false;
+  while (opens.length) {
+    opens.shift()?.();
+  }
+}
+
+/**
+ * Queues a context's opening for its own frame.
+ *
+ * @param run What opens it.
+ * @returns Takes it out of the queue, when it hasn't run yet.
+ */
+function queueOpen(run: () => void): () => void {
+  opens.push(run);
+  if (!pumping) {
+    pump();
+  }
+  return () => {
+    const at = opens.indexOf(run);
+    if (at >= 0) {
+      opens.splice(at, 1);
+    }
+  };
+}
+
 /**
  * A fill for a chart.
  *
@@ -118,6 +196,10 @@ export function createPlotFill(
   } | null = null;
   let disposed = false;
   let lens: PlotLens | null = null;
+  // WebGL is wanted but not open yet: it opens on its own frame once there
+  // are marks to fill (see `queueOpen`).
+  let gpuWanted = false;
+  let unqueue: (() => void) | null = null;
 
   const tierOf = (): FillTier => surface?.tier ?? 'none';
   const report = () => options.onTier?.(tierOf(), reason);
@@ -178,7 +260,19 @@ export function createPlotFill(
   };
 
   const sync = () => {
-    if (disposed || !layer || !surface || chart.isDisposed()) {
+    if (disposed || !layer || chart.isDisposed()) {
+      return;
+    }
+    if (!surface) {
+      if (gpuWanted && options.look(chart) && options.shapes(chart)?.length) {
+        if (options.immediate?.()) {
+          unqueue?.();
+          unqueue = null;
+          openQueued();
+        } else if (!unqueue) {
+          unqueue = queueOpen(openQueued);
+        }
+      }
       return;
     }
     if (surface.tier === 'gpu' && surface.fill.lost) {
@@ -278,25 +372,44 @@ export function createPlotFill(
     sync();
   }
 
+  /** A surface is open (or none can be): reports it and draws. */
+  const ready = () => {
+    report();
+    if (layer && surface && options.lens && !lens && !chart.isDisposed()) {
+      lens = createLens({
+        zr: chart.getZr?.() ?? null,
+        marks: lensMarks,
+        draw: drawLens,
+      });
+      lens?.setEnabled(options.lens());
+    }
+    sync();
+  };
+
+  /** The queued WebGL open, on its own frame. */
+  function openQueued(): void {
+    gpuWanted = false;
+    if (disposed || chart.isDisposed()) {
+      return;
+    }
+    if (!openGpu()) {
+      openCpu('no-webgl2');
+    }
+    ready();
+  }
+
   if (layer) {
     const gpu = detectGpu();
     if (options.renderer === 'cpu') {
       openCpu('forced');
-    } else if (gpu.tier !== 1 || !openGpu()) {
+    } else if (gpu.tier !== 1) {
       openCpu(gpu.reason ?? 'no-webgl2');
+    } else {
+      gpuWanted = true;
     }
   }
   const offPaint = layer?.onPaint(sync);
-  report();
-  if (layer && surface && options.lens && !chart.isDisposed()) {
-    lens = createLens({
-      zr: chart.getZr?.() ?? null,
-      marks: lensMarks,
-      draw: drawLens,
-    });
-    lens?.setEnabled(options.lens());
-  }
-  sync();
+  ready();
 
   return {
     get tier() {
@@ -317,6 +430,7 @@ export function createPlotFill(
         return;
       }
       disposed = true;
+      unqueue?.();
       offPaint?.();
       lens?.dispose();
       lens = null;

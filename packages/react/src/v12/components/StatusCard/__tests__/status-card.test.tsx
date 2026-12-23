@@ -687,3 +687,28 @@ describe('StatusCard: its words and clocks', () => {
     expect(travelMs(-80)).toBe(travelMs(80));
   });
 });
+
+describe('StatusCard: its width', () => {
+  it('is the size’s by default, and the column’s with `width="fill"`', () => {
+    render(<StatusCard {...GOOD} />);
+    const el = () => screen.getByRole('group', { name: 'Error rate' });
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('380px');
+    expect(el().hasAttribute('data-width')).toBe(false);
+    cleanup();
+    render(<StatusCard {...GOOD} width="fill" />);
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('100%');
+    expect(el().style.getPropertyValue('--cds-chart-min-width')).toBe('380px');
+    expect(el().getAttribute('data-width')).toBe('fill');
+  });
+});
+
+describe('StatusCard: its outline', () => {
+  it('is off by default, and the card’s with `outline`', () => {
+    const el = () => screen.getByRole('group', { name: 'Error rate' });
+    render(<StatusCard {...GOOD} />);
+    expect(el().classList.contains('cds-kit-card--outline')).toBe(false);
+    cleanup();
+    render(<StatusCard {...GOOD} outline />);
+    expect(el().classList.contains('cds-kit-card--outline')).toBe(true);
+  });
+});

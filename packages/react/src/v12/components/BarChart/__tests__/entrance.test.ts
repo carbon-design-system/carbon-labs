@@ -19,7 +19,7 @@ import {
   resolveChartMotion,
   resolveChartSkin,
 } from '@carbon-labs/react-charts';
-import type { PlotContext } from '@carbon-labs/react-charts/plot';
+import { fillPitch, type PlotContext } from '@carbon-labs/react-charts/plot';
 import {
   createReveal,
   planReveal,
@@ -238,11 +238,14 @@ describe('the bar chart entrance clocks', () => {
 describe('the bar chart entrance in its option', () => {
   it('sweeps the planned limit’s line along the front', () => {
     const { item, reveal } = drawn(single);
-    const line = item(SERIES.reference);
+    const [halo, line] = item(SERIES.reference).children;
     const t = reveal.timing.measured;
-    // It starts at the left edge and draws to the right, on the front's
+    // It starts at its first dot and draws to the right, on the front's
     // curve, over the front's travel, meeting each bar half way up its grow.
-    expect(line.enterFrom).toEqual({ shape: { x2: 0 } });
+    const r = line.style.lineWidth / 2;
+    expect(line.enterFrom).toEqual({ shape: { x2: r } });
+    expect(halo.enterFrom).toEqual(line.enterFrom);
+    expect(halo.enterAnimation).toEqual(line.enterAnimation);
     expect(line.enterAnimation.duration).toBe(t.frontMs - t.moveMs);
     expect(line.enterAnimation.delay).toBe(t.moveMs / 2);
     expect(line.enterAnimation.easing).toBe(t.frontEase);
@@ -250,6 +253,67 @@ describe('the bar chart entrance in its option', () => {
     expect(
       line.enterAnimation.duration + line.enterAnimation.delay
     ).toBeLessThan(t.frontMs);
+  });
+
+  it('runs the planned limit in whole dots, each on a halo of the surface', () => {
+    const { item } = drawn(single);
+    const [halo, line] = item(SERIES.reference).children;
+    const r = line.style.lineWidth / 2;
+    const [dot, space] = line.style.lineDash;
+    // The first dot sits its radius in, and the run ends on a whole dot.
+    expect(line.shape.x1).toBe(r);
+    expect((line.shape.x2 - line.shape.x1) % (dot + space)).toBe(0);
+    // The halo is the same run, wider, under the dots.
+    expect(halo.shape).toEqual(line.shape);
+    expect(halo.style.lineDash).toEqual(line.style.lineDash);
+    expect(halo.style.lineWidth).toBeGreaterThan(line.style.lineWidth);
+    expect(halo.style.stroke).not.toBe(line.style.stroke);
+  });
+
+  it('draws the gridlines itself, on the change clock, not by the axis', () => {
+    // A data change is one motion: the value axis' gridlines move with the
+    // marks, not with the axis, which redraws at once.
+    const model = barModel(single);
+    const reveal = revealOf(model);
+    const option = barOption(model, contextOf(model, reveal), {
+      frame: barFrame(model),
+    }) as unknown as { yAxis: { splitLine: { show: boolean } } };
+    expect(option.yAxis.splitLine.show).toBe(false);
+    const { item } = drawn(single);
+    const lines = item(SERIES.grid).children as Record<string, any>[];
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) {
+      expect(line.type).toBe('line');
+      expect(line.transition).toEqual(['shape']);
+      expect(line.updateAnimation).toEqual(reveal.travel());
+    }
+  });
+
+  it('joins dotted segments of a stack on one lattice edge, with no gap', () => {
+    const stacked: BarChartData = {
+      layout: 'stacked',
+      series: [
+        { id: 'a', label: 'A', points: points([37], [41]) },
+        { id: 'b', label: 'B', points: points([29], [43]) },
+      ],
+    };
+    const { item, model } = drawn(stacked);
+    const pitch = fillPitch(fillOf(model, 'light'));
+    const span = (slot: number, series: string) => {
+      const i = model.marks.findIndex(
+        (m) => m.slot === slot && m.seriesId === series
+      );
+      const { y, height } = item(SERIES.bars, i).children[1].shape;
+      return { top: y as number, bottom: (y as number) + (height as number) };
+    };
+    // Projected: the upper segment's bottom is the lower's top, on the
+    // dots' lattice, so the rows run on at one pitch across the stack.
+    const [lower, upper] = [span(1, 'a'), span(1, 'b')];
+    expect(upper.bottom).toBe(lower.top);
+    expect(Math.abs(lower.top / pitch - Math.round(lower.top / pitch))).toBe(0);
+    // Measured segments keep the stack's gap between them.
+    const [base, onTop] = [span(0, 'a'), span(0, 'b')];
+    expect(onTop.bottom).toBeLessThan(base.top);
   });
 
   it('draws each bar from its baseline over the cap, measured or projected', () => {

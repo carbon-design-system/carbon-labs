@@ -20,7 +20,7 @@
 
 .cds-status-card {
   /* The ring round the pill stands on the card, so it takes the card's
-     text color (the lane's ring), not the pill's own theme's. */
+     text color (the kit's ring), not the pill's own theme's. */
   --cds-status-card-focus: var(--cds-text-primary);
 }
 
@@ -39,6 +39,30 @@
   flex-direction: column;
   block-size: 100%;
   gap: $spacing-05;
+}
+
+/* With `width="fill"` the card can be taller than its parts (a card grid makes
+   it as tall as its row): the chart among them takes the room, the forecast
+   plot or else the strip, never less than its own height. The strip, bars and
+   captions together, stops at `$spacing-12`. A meter keeps its drawing. What
+   is left goes above and below the parts, which stay together in the middle. */
+.cds-status-card[data-width='fill'] {
+  .cds-status-card__parts {
+    justify-content: center;
+  }
+
+  .cds-status-card__plot,
+  .cds-status-card__strip {
+    flex: 1 0 auto;
+  }
+
+  .cds-status-card__strip {
+    max-block-size: $spacing-12;
+  }
+
+  .cds-status-card__plot ~ .cds-status-card__strip {
+    flex: none;
+  }
 }
 
 /* ── forecast ─────────────────────────────────────────────────────────── */
@@ -109,7 +133,7 @@
   background: transparent;
   cursor: pointer;
 
-  /* The lane's ring (styles/_focus.scss), in the card's color. */
+  /* The kit's ring (styles/_focus.scss), in the card's color. */
   &:focus-visible {
     @include focus.focus-ring;
 
@@ -266,6 +290,18 @@
   inset-block-start: 0;
 }
 
+/* In a card that fills, a label stays over the track, and goes past it only
+   when it is too long for that. */
+.cds-status-card[data-width='fill']:not(.cds-chart-card--bleed)
+  .cds-status-card__meter-label {
+  --_room: clamp(
+    0px,
+    min(var(--_over) - var(--_pad) + var(--_gap), var(--_over) / 2),
+    var(--_pad)
+  );
+  --_past: 0px;
+}
+
 // Before its mark, sliding toward it by what it lacks of the gap (`--_short`).
 // After it only where, before it, it would run past `--_past` (`--_out`): any
 // of that, times 9999, is the whole step past the mark, and more than that step
@@ -341,7 +377,7 @@
 }
 
 /* The warning color is under 3:1 on a light card: the line takes the
-   lane's warning edge there, inside its knockout. */
+   kit's warning edge there, inside its knockout. */
 .cds-status-card__meter-mark--threshold {
   background: var(--cds-status-card-warning);
   box-shadow:
@@ -376,7 +412,7 @@
 }
 
 /* The rim: a step from the fill toward the text's ink, darker on a light
-   card and lighter on a dark one. Warning's is the lane's warning edge. */
+   card and lighter on a dark one. Warning's is the kit's warning edge. */
 .cds-status-card__pip-rim {
   fill: none;
   stroke: color-mix(in oklab, currentColor 72%, var(--cds-text-primary));
@@ -533,7 +569,7 @@
     transition-timing-function: var(--cds-motion-easing-entrance-productive);
   }
 
-  /* The lane's ring (styles/_focus.scss), a little further out. */
+  /* The kit's ring (styles/_focus.scss), a little further out. */
   &:focus-visible {
     @include focus.focus-ring;
 

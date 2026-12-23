@@ -13,7 +13,11 @@
 
 import type { FillShape } from '@carbon-labs/v12-motion/gpu';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPlotFill, type FillLook } from '../components/plot/fill';
+import {
+  createPlotFill,
+  flushFillOpens,
+  type FillLook,
+} from '../components/plot/fill';
 import type { PlotChart } from '../components/plot/runtime';
 import { CHART_DESIGN } from '../index';
 
@@ -125,6 +129,13 @@ vi.mock('@carbon-labs/v12-motion/charts', () => ({
   },
 }));
 
+// A WebGL surface opens on a frame of its own: these open it at once.
+const opened = (...args: Parameters<typeof createPlotFill>) => {
+  const fill = createPlotFill(...args);
+  flushFillOpens();
+  return fill;
+};
+
 const chart = {
   isDisposed: () => false,
   getWidth: () => 400,
@@ -154,7 +165,7 @@ afterEach(() => {
 describe('the fill’s surface', () => {
   it('draws on WebGL where the device has it', () => {
     const onTier = vi.fn();
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
       onTier,
@@ -170,7 +181,7 @@ describe('the fill’s surface', () => {
   it('falls back to the 2D canvas when WebGL is missing', () => {
     world.gpuTier = 0;
     world.gpuReason = 'no-webgl2';
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
     });
@@ -183,7 +194,7 @@ describe('the fill’s surface', () => {
 
   it('falls back when a context can’t be made', () => {
     world.webglWorks = false;
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
     });
@@ -194,7 +205,7 @@ describe('the fill’s surface', () => {
   });
 
   it('skips WebGL when told to', () => {
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
       renderer: 'cpu',
@@ -206,7 +217,7 @@ describe('the fill’s surface', () => {
 
   it('moves to the 2D canvas when its context is lost, and stays', () => {
     const onTier = vi.fn();
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
       onTier,
@@ -228,7 +239,7 @@ describe('the fill’s surface', () => {
 
   it('has no surface on a chart with no slot for one', () => {
     world.slot = false;
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
     });
@@ -242,7 +253,7 @@ describe('the fill’s surface', () => {
 describe('painting', () => {
   it('redraws on every chart paint, and not an unchanged list', () => {
     let shapes = SHAPES;
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => shapes,
       look: () => LOOK,
     });
@@ -260,27 +271,142 @@ describe('painting', () => {
 
   it('clears when there is nothing to fill', () => {
     let look: FillLook | null = LOOK;
-    const fill = createPlotFill(chart, {
-      shapes: () => [],
+    let shapes: FillShape[] = SHAPES;
+    const fill = opened(chart, {
+      shapes: () => shapes,
       look: () => look,
     });
     const [s] = surfaces();
-    expect(s).toMatchObject({ draws: 0, clears: 1 });
+    shapes = [];
+    fill.redraw();
+    expect(s).toMatchObject({ draws: 1, clears: 1 });
     look = null;
     fill.redraw();
     expect(s.clears).toBe(2);
     fill.dispose();
   });
 
+  it('makes no WebGL context until there are marks to fill', () => {
+    let shapes: FillShape[] = [];
+    const fill = createPlotFill(chart, {
+      shapes: () => shapes,
+      look: () => LOOK,
+    });
+    flushFillOpens();
+    expect(fill.tier).toBe('none');
+    expect(surfaces()).toHaveLength(0);
+    shapes = SHAPES;
+    world.paint.forEach((cb) => cb());
+    // Still none in the paint that first has marks: it opens on its own frame.
+    expect(surfaces()).toHaveLength(0);
+    flushFillOpens();
+    expect(fill.tier).toBe('gpu');
+    expect(surfaces()[0]).toMatchObject({ kind: 'gpu', draws: 1 });
+    fill.dispose();
+  });
+
+  it('opens one context a frame, after the mount has painted', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'requestAnimationFrame'] });
+    // A frame, then the task after its paint.
+    const frame = () => {
+      vi.advanceTimersToNextFrame();
+      vi.advanceTimersByTime(1);
+    };
+    try {
+      const fills = [0, 1, 2].map(() =>
+        createPlotFill(chart, { shapes: () => SHAPES, look: () => LOOK })
+      );
+      expect(surfaces()).toHaveLength(0);
+      frame();
+      expect(surfaces()).toHaveLength(1);
+      frame();
+      expect(surfaces()).toHaveLength(2);
+      // One disposed while it waits never opens.
+      fills[2].dispose();
+      frame();
+      expect(surfaces()).toHaveLength(2);
+      fills.forEach((f) => f.dispose());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps opening the next charts' contexts after one open fails", () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'requestAnimationFrame'] });
+    const frame = () => {
+      vi.advanceTimersToNextFrame();
+      vi.advanceTimersByTime(1);
+    };
+    try {
+      let broken = false;
+      const fills = [
+        createPlotFill(chart, {
+          shapes: () => SHAPES,
+          look: () => {
+            if (broken) {
+              throw new Error('torn down');
+            }
+            return LOOK;
+          },
+        }),
+        createPlotFill(chart, { shapes: () => SHAPES, look: () => LOOK }),
+      ];
+      broken = true;
+      expect(frame).toThrow('torn down');
+      expect(surfaces()).toHaveLength(1);
+      frame();
+      expect(surfaces()).toHaveLength(2);
+      broken = false;
+      fills.forEach((f) => f.dispose());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('opens WebGL in the paint itself when no entrance hides the wait', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'requestAnimationFrame'] });
+    try {
+      const now = createPlotFill(chart, {
+        shapes: () => SHAPES,
+        look: () => LOOK,
+        immediate: () => true,
+      });
+      expect(surfaces()).toHaveLength(1);
+      expect(now.tier).toBe('gpu');
+      expect(surfaces()[0].draws).toBe(1);
+      // One already waiting for its frame opens at the next paint once the
+      // level stops hiding the wait.
+      let immediate = false;
+      const later = createPlotFill(chart, {
+        shapes: () => SHAPES,
+        look: () => LOOK,
+        immediate: () => immediate,
+      });
+      expect(surfaces()).toHaveLength(1);
+      immediate = true;
+      later.redraw();
+      expect(surfaces()).toHaveLength(2);
+      expect(later.tier).toBe('gpu');
+      // And it is out of the queue: the frame opens nothing more.
+      vi.advanceTimersToNextFrame();
+      vi.advanceTimersByTime(1);
+      expect(surfaces()).toHaveLength(2);
+      now.dispose();
+      later.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('steps a reveal of many marks on the 2D canvas only', () => {
     const many = CHART_DESIGN.fillRules.cpuSteppedAbove + 1;
-    const gpu = createPlotFill(chart, {
+    const gpu = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
     });
     expect(gpu.steps(many)).toBe(false);
     gpu.dispose();
-    const cpu = createPlotFill(chart, {
+    const cpu = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
       renderer: 'cpu',
@@ -293,7 +419,7 @@ describe('painting', () => {
 
 describe('disposal', () => {
   it('leaves no canvas, listener or slot behind', () => {
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => SHAPES,
       look: () => LOOK,
     });

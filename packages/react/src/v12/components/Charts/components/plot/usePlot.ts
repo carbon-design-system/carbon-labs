@@ -159,6 +159,8 @@ export interface PlotApi {
   reveal: Reveal;
   /** The surface the fill draws on. */
   fillTier: FillTier;
+  /** The plot sits in a v11 theme, for the DOM drawn beside it. */
+  classic: boolean;
   /** Plays the entrance again. */
   replay(): void;
 }
@@ -302,6 +304,7 @@ export function usePlot<D>(options: PlotOptions<D>): PlotApi {
       renderer,
       clip: live.current.options.fill?.clip,
       onTier: setFillTier,
+      immediate: () => live.current.level !== 'full',
       lens: live.current.options.fill?.lens
         ? () =>
             lensAllowed(
@@ -392,5 +395,6 @@ export function usePlot<D>(options: PlotOptions<D>): PlotApi {
     }
   }, [chart, reveal]);
 
-  return { ref, chart, reveal, fillTier, replay };
+  const classic = !!skin?.skin.classic;
+  return { ref, chart, reveal, fillTier, classic, replay };
 }

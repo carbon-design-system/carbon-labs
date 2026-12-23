@@ -303,9 +303,9 @@ export function planReveal(
 /** The one clock of a data change. */
 export interface TravelClock {
   durationMs: number;
-  /** A mark that stays, moving to its new place. */
+  /** The change's one easing: marks that stay, enter or leave all use it. */
   ease: ChartEaseFn;
-  /** A mark that enters or leaves with the change. */
+  /** The same easing, for a mark that enters with the change. */
   enterEase: ChartEaseFn;
 }
 
@@ -327,11 +327,12 @@ export function travelClock(
   }
   const moving = travels.map(Math.abs).filter((px) => px > 0);
   const step = timeOf(durationStepForDistance(Math.max(0, ...moving)));
+  const ease = chartCurve(chartRevealTokens.move.easing).ease;
   return {
     durationMs:
       moving.length > 1 ? Math.min(step, timeOf(MULTI_BODY_CAP)) : step,
-    ease: chartCurve(chartRevealTokens.move.easing).ease,
-    enterEase: chartCurve(CHART_DESIGN.motion.travel.easing).ease,
+    ease,
+    enterEase: ease,
   };
 }
 

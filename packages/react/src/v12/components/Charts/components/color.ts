@@ -12,6 +12,7 @@
 // The data colors are the palette's (palette.ts).
 
 import { cssColorToHex, oklchToHex, type Oklch } from './color-space';
+import type { ChartKind } from './types';
 
 /** Each role a chart draws with, and the skin field it resolves into. */
 export const CHART_COLOR_ROLES = {
@@ -26,6 +27,7 @@ export const CHART_COLOR_ROLES = {
   'border-subtle-02': 'grid',
   focus: 'focus',
   interactive: 'accent',
+  projected: 'projected',
   'support-success': 'success',
   'support-error': 'danger',
   'support-warning': 'warning',
@@ -43,7 +45,18 @@ export type ChartColorRole = keyof typeof CHART_COLOR_ROLES;
 export type ChartSkinField = (typeof CHART_COLOR_ROLES)[ChartColorRole];
 
 /** Every role, resolved against the card's theme: one color per field. */
-export type ChartSkin = Record<ChartSkinField, string>;
+export type ChartSkin = Record<Exclude<ChartSkinField, 'projected'>, string> & {
+  /**
+   * The projected marks' color. `resolveChartSkin` always sets it; a skin
+   * without it draws them in `accent`, the interactive color.
+   */
+  projected?: string;
+  /**
+   * A v11 theme (white, g10, g90, g100): the chart keeps the look it had
+   * there. Neutral data with color kept for status is v12's.
+   */
+  classic?: boolean;
+};
 
 /** Every role, in the order the lookup lists them. */
 export const CHART_COLOR_ROLE_NAMES = Object.keys(
@@ -80,7 +93,7 @@ export type ChartColorToken =
  * Where a role's color comes from:
  *
  * - `v12`: a token the v12 themes define.
- * - `lane`: a token the lane's shared styles set on the v12 themes: the
+ * - `lane`: a token the shared v12 styles set on the v12 themes: the
  *   quiet surface the Card fills with, and the page's base.
  * - `derived`: a role the v12 themes don't define, read from the v12 token
  *   that plays its part.
@@ -112,9 +125,12 @@ export const CHART_COLOR_READS: Readonly<
   'border-strong-01': { token: 'border-strong-01', source: 'v12' },
   'border-subtle-01': { token: 'border-subtle-01', source: 'v12' },
   'border-subtle-02': { token: 'border-subtle-02', source: 'v12' },
-  // The lane's focus ring is the text color.
+  // The kit's focus ring is the text color.
   focus: { token: 'text-primary', source: 'derived' },
   interactive: { token: 'interactive', source: 'carbon' },
+  // Neutral: the texture, not a hue, says a mark is projected. A v11 theme
+  // draws it in the interactive color (`resolveChartSkin`).
+  projected: { token: 'text-secondary', source: 'derived' },
   'support-success': { token: 'support-success', source: 'carbon' },
   'support-error': { token: 'support-error', source: 'carbon' },
   'support-warning': { token: 'support-warning', source: 'carbon' },
@@ -140,7 +156,7 @@ export const v12Neutral = (l: number): Oklch => ({ l, ...V12_NEUTRAL });
 
 /**
  * The value each token takes in each v12 theme, in OKLCH. The neutrals are
- * the themes' lightness steps; `surface` is the lane Card's fill and
+ * the themes' lightness steps; `surface` is the v12 Card's fill and
  * `background` the page's base; the hues are Carbon's.
  */
 export const CHART_TOKEN_VALUES: Readonly<
@@ -229,11 +245,14 @@ export function chartRoleOklch(role: ChartColorRole, theme: ChartTheme): Oklch {
  *
  * @param theme The card's theme.
  * @param read Reads a custom property, `--cds-<token>`, on the card.
+ * @param classic Whether the card is in a v11 theme; read from the card by
+ *   default (styles/_chart-look.scss).
  * @returns The skin.
  */
 export function resolveChartSkin(
   theme: ChartTheme,
-  read?: (property: string) => string
+  read?: (property: string) => string,
+  classic = read?.('--cds-chart-classic')?.trim() === 'none'
 ): ChartSkin {
   const value = (token?: ChartColorToken): string | null =>
     token && read ? cssColorToHex(read(`--cds-${token}`) ?? '') : null;
@@ -244,6 +263,10 @@ export function resolveChartSkin(
       value(token) ??
       value(fallback) ??
       oklchToHex(CHART_TOKEN_VALUES[theme][token]);
+  }
+  skin.classic = classic;
+  if (classic) {
+    skin.projected = skin.accent;
   }
   return skin;
 }
@@ -256,5 +279,36 @@ export function resolveChartSkin(
  * @returns The color.
  */
 export function roleColor(skin: ChartSkin, role: ChartColorRole): string {
-  return skin[CHART_COLOR_ROLES[role]];
+  const field = CHART_COLOR_ROLES[role];
+  return field === 'projected' ? (skin.projected ?? skin.accent) : skin[field];
+}
+
+/**
+ * The warning's edge on a light card, in OKLCH: Carbon's yellow-50 (#b28600),
+ * a step lighter than the status pip's edge. The warning yellow is under 3:1
+ * on a light card, and the edge brings a mark's outline to 3:1. A dark card
+ * needs none.
+ */
+export const WARNING_EDGE: Oklch = { l: 0.645, c: 0.1322, h: 85.25 };
+
+/** The edge's stroke width, px. */
+export const WARNING_EDGE_WIDTH = 1.5;
+
+/**
+ * The stroke a status color's mark takes to hold 3:1: the warning edge on a
+ * light v12 card, none else.
+ *
+ * @param status The mark's status.
+ * @param theme The card's theme.
+ * @param skin The card's skin.
+ * @returns The stroke's style, or null.
+ */
+export function chartStatusEdge(
+  status: ChartKind | undefined,
+  theme: ChartTheme,
+  skin: Pick<ChartSkin, 'classic'>
+): { stroke: string; lineWidth: number } | null {
+  return status === 'warning' && theme === 'light' && !skin.classic
+    ? { stroke: oklchToHex(WARNING_EDGE), lineWidth: WARNING_EDGE_WIDTH }
+    : null;
 }

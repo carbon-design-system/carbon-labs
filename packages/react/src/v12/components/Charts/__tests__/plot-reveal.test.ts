@@ -32,7 +32,7 @@ import {
   type PlotChart,
 } from '../components/plot/runtime';
 import { CHART_DESIGN } from '../components/design';
-import { resolveChartMotion } from '../components/motion';
+import { chartCurve, resolveChartMotion } from '../components/motion';
 import { installPlotDom, type PlotDom } from './plot-dom';
 
 const ms = motionTokens.duration;
@@ -175,6 +175,15 @@ describe('travelClock', () => {
     expect(travelClock([600, 20]).durationMs).toBe(ms['moderate-02']);
     expect(travelClock([600, 0, 0]).durationMs).toBe(ms['moderate-03']);
     expect(travelClock([30, 20]).durationMs).toBe(ms['moderate-01']);
+  });
+
+  it("runs a mark that stays and one that enters on one easing, the reveal's move", () => {
+    const clock = travelClock([600, 20]);
+    const move = chartCurve(T.move.easing).ease;
+    for (const t of [0.1, 0.25, 0.5, 0.75, 0.9]) {
+      expect(clock.enterEase(t)).toBe(clock.ease(t));
+      expect(clock.ease(t)).toBeCloseTo(move(t), 6);
+    }
   });
 
   it('moves nothing off the full level', () => {

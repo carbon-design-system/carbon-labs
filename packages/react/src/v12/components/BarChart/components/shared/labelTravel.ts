@@ -7,24 +7,22 @@
 
 // A plot's DOM labels on a data change: each label with a `data-label` key
 // moves from where it was drawn to its new place on the marks' own travel
-// clock, so a label at a mark's end rides with the mark. A label new to the
+// clock and easing, so a label at a mark's end rides with the mark. A label new to the
 // data fades in on that clock. Reduced: a label that moved or changed fades
 // in place on the reduced clock. `none`: it lands at once. A resize moves
 // nothing: only a data change travels.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import type { MotionLevel } from '@carbon-labs/v12-motion';
-import {
-  CHART_DESIGN,
-  chartCurve,
-  resolveChartMotion,
-} from '@carbon-labs/react-charts';
+import { chartRevealTokens, type MotionLevel } from '@carbon-labs/v12-motion';
+import { chartCurve, resolveChartMotion } from '@carbon-labs/react-charts';
 import type { RevealClock } from '@carbon-labs/react-charts/plot';
 
 /** Where a label was drawn, and what it said. */
 interface Drawn {
   x: number;
   y: number;
+  /** The y of the line it rides (`data-line`), px. */
+  line?: number;
   text: string;
 }
 
@@ -57,12 +55,14 @@ export function useLabelTravel(
     const next = new Map<string, Drawn>();
     const clock = travel();
     const { fade } = resolveChartMotion('reduced');
-    const easing = chartCurve(CHART_DESIGN.motion.travel.easing).css;
+    const easing = chartCurve(chartRevealTokens.move.easing).css;
     root.querySelectorAll<HTMLElement>('[data-label]').forEach((label) => {
       const key = label.dataset.label ?? '';
+      const { line } = label.dataset;
       const now: Drawn = {
         x: label.offsetLeft,
         y: label.offsetTop,
+        line: line === undefined ? undefined : Number(line),
         text: label.textContent ?? '',
       };
       next.set(key, now);
@@ -92,14 +92,14 @@ export function useLabelTravel(
         label.animate([{ opacity: 0 }, { opacity: 1 }], timing);
         return;
       }
+      // A label on a line travels only as its line does: it changes ends and
+      // sides at once, so it never leaves the line.
+      const from =
+        now.line === undefined
+          ? `${was.x - now.x}px ${was.y - now.y}px`
+          : `0px ${(was.line ?? now.line) - now.line}px`;
       // `translate` leaves the label's own `transform` (its alignment) be.
-      label.animate(
-        [
-          { translate: `${was.x - now.x}px ${was.y - now.y}px` },
-          { translate: '0 0' },
-        ],
-        timing
-      );
+      label.animate([{ translate: from }, { translate: '0 0' }], timing);
     });
     drawn.current = next;
   });

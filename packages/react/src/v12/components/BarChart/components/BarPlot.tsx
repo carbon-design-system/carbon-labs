@@ -21,9 +21,11 @@ import {
   CHART_DESIGN,
   MarkCursor,
   chartCurve,
+  chartKeyColor,
   resolveChartMotion,
   roleColor,
   type ChartFill,
+  type ChartSkin,
   type ChartTheme,
   type SeriesLegendState,
   type ChartFormat,
@@ -61,25 +63,29 @@ import {
   slotAxis,
   barSlots,
   fillOf,
-  huedSeries,
   markColors,
   markPlace,
+  clearLabel,
+  statusBoxes,
+  barBoxes,
   measuredColor,
+  modelHued,
   projectedInk,
   ruleX,
-  seriesInk,
   shortProjected,
 } from './option';
 import { fillChannels } from './shared/fillColor';
+import { asStatus, hasStatus } from './status';
 import { hoverPips } from './shared/hoverMark';
 import { useLabelTravel } from './shared/labelTravel';
 import { liftedColor, useLift, type LiftState } from './shared/useLift';
-import { dimSeriesItems } from './shared/seriesDim';
+import { dimSeriesItems, grayDim } from './shared/seriesDim';
 import { useMarkHover } from './shared/useMarkHover';
 import { slotShare } from './shared/slots';
 import {
   describePosition,
   plotSummary,
+  statusSentences,
   slotLabel,
   tooltipFor,
   valueText,
@@ -117,8 +123,8 @@ export interface BarPlotProps extends BarChartData {
   legend?: SeriesLegendState;
   /** Hands the owner of the legend the plot's repaint, for the legend's frames. */
   onLegendFrame?: (repaint: () => void) => void;
-  /** The theme the plot resolved, for the legend's keys. */
-  onTheme?: (theme: ChartTheme) => void;
+  /** The theme the plot resolved, and whether it is a v11 one, for the legend's keys. */
+  onTheme?: (theme: ChartTheme, classic: boolean) => void;
   /** The plot's accessible name. By default, a summary of the data. */
   label?: string;
   /** Show a value pip on the hovered bar, still: it jumps with the tooltip and leaves with it. Off by default. */
@@ -248,22 +254,13 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
             {
               skin: ctx.skin,
               theme: ctx.theme,
-              measured: (series) =>
-                measuredColor(model, kind, ctx.skin, ctx.theme, series),
-              projected: huedSeries(
-                model.layout,
-                model.orientation,
-                model.series.length
-              )
-                ? (series) =>
-                    seriesInk(
-                      true,
-                      ctx.theme,
-                      model.series.length,
-                      series,
-                      !!model.series[series]?.grouped
-                    )
-                : undefined,
+              // A v11 theme's tooltip keys a status only where a point has one.
+              kind: ctx.skin.classic ? undefined : kind,
+              measured: (series, mark) =>
+                measuredColor(model, kind, ctx.skin, ctx.theme, series, mark),
+              projected: (series, mark) =>
+                projectedInk(model, mark ?? { series }, ctx.skin, ctx.theme),
+              keyed: (color) => chartKeyColor(ctx.theme, ctx.skin, color),
             },
             categories
           )
@@ -272,15 +269,15 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     [model, format, words, kind, categories]
   );
   // The theme the plot resolved goes up, for the legend's keys.
-  const theme = useRef<ChartTheme | null>(null);
+  const seen = useRef<ChartSkin | null>(null);
   const latestOnTheme = useRef(onTheme);
   latestOnTheme.current = onTheme;
   const option = useCallback(
     (m: BarModel, ctx: PlotContext) => {
       context.current = ctx;
-      if (theme.current !== ctx.theme) {
-        theme.current = ctx.theme;
-        latestOnTheme.current?.(ctx.theme);
+      if (seen.current !== ctx.skin) {
+        seen.current = ctx.skin;
+        latestOnTheme.current?.(ctx.theme, !!ctx.skin.classic);
       }
       return barOption(m, ctx, { kind, frame });
     },
@@ -300,7 +297,18 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   // The hovered slot's lift, read by the dots' color and written on the bars.
   const lift = useRef<LiftState>({ slot: null, amount: 0 });
   const ranges = model.projection === 'range';
-  const hued = huedSeries(model.layout, model.orientation, model.series.length);
+  const hued = modelHued(model);
+  // A mark's opacity under the legend's focus, down to the gray dim where
+  // the stylesheet sets one (bars that are grays alone).
+  const grayLevel = useRef(NaN);
+  const dimOf = useCallback(
+    (i: number) =>
+      grayDim(
+        legend?.dim(model.marks[i]?.seriesId ?? '') ?? 1,
+        grayLevel.current
+      ),
+    [legend, model]
+  );
   const fill = useMemo<PlotFillSpec>(
     () => ({
       look: (theme) => fillOf(model, theme),
@@ -322,8 +330,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
           reveal: (i, key) =>
             (model.landed.has(key)
               ? 1 - context.reveal.progress('measured', key)
-              : context.dissolve(key)) *
-            (legend?.dim(model.marks[i]?.seriesId ?? '') ?? 1),
+              : context.dissolve(key)) * dimOf(i),
           // Hued series texture in their own hue; the hovered slot's dots
           // a step on, as its bars are.
           color: (i) => {
@@ -332,7 +339,12 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
               !!mark &&
               lift.current.slot === mark.slot &&
               lift.current.amount > 0;
-            if (!lifted && !hued) {
+            // A bar with a status or a category's hue textures in it too.
+            const own =
+              !!mark &&
+              (!!asStatus(mark.point.kind) ||
+                (model.category && model.categorical));
+            if (!lifted && !hued && !own) {
               return undefined;
             }
             const ink = mark
@@ -351,7 +363,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
           : withRevealFront(shapes, horizontal ? 'left' : 'bottom');
       },
     }),
-    [model, ranges, legend, horizontal, hued, valueLength, geomFill, lift]
+    [model, ranges, dimOf, horizontal, hued, valueLength, geomFill, lift]
   );
 
   // One front across the measured and the projected bars; with several
@@ -379,6 +391,11 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     lensOff: cursorOn || hover.pinned,
   });
   const { chart, reveal } = plot;
+  // Bars that are grays alone: no hue, no status, a v12 theme. They dim
+  // further under the legend's focus, and with several series the hover's
+  // color step is off them: the column's wash marks the slot.
+  const gray = !plot.classic && !hued && !hasStatus(model.series);
+  const lifts = !gray || model.series.length < 2;
   const level = useChartMotionLevel(root);
 
   // The rule's and the reference's labels come in with the rule: on its
@@ -429,10 +446,15 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
       return;
     }
     dimmed.current = !!legend.focus || legend.busy();
-    dimSeriesItems(chart, SERIES.bars, (i) =>
-      legend.dim(model.marks[i]?.seriesId ?? '')
-    );
-  }, [legend, chart, model]);
+    grayLevel.current = root.current
+      ? parseFloat(
+          getComputedStyle(root.current).getPropertyValue(
+            '--cds-chart-gray-dim'
+          )
+        )
+      : NaN;
+    dimSeriesItems(chart, SERIES.bars, dimOf);
+  }, [legend, chart, dimOf]);
   useLayoutEffect(paintDim);
   useLayoutEffect(() => onLegendFrame?.(paintDim), [onLegendFrame, paintDim]);
 
@@ -508,7 +530,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
             color: (m) =>
               m.projected
                 ? projectedInk(model, m, ctx.skin, ctx.theme)
-                : measuredColor(model, kind, ctx.skin, ctx.theme, m.series),
+                : measuredColor(model, kind, ctx.skin, ctx.theme, m.series, m),
           })
         : undefined;
     return { id: `slot:${model.slots[slot]}`, anchor, ...tip, pips: slotPips };
@@ -539,13 +561,14 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     // Only when the model, the size or the colors change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, width, height, tooltip]);
-  // The slot's bars step toward their hover color with the band.
+  // The slot's bars step toward their hover color with the band, but not
+  // several gray series'.
   useLift({
     chart,
     series: SERIES.bars,
     model,
     level,
-    slot: shownSlot >= 0 ? shownSlot : null,
+    slot: lifts && shownSlot >= 0 ? shownSlot : null,
     state: lift,
     colors: (mark) => {
       const ctx = context.current;
@@ -579,24 +602,68 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
 
   const rule = width > 0 && !horizontal ? ruleX(model, width, geomFill) : null;
   const reference = model.reference;
-  const referenceTop =
+  // The reference's label, clear of the rule's label, the status shapes and
+  // bars where its line has room. The labels' widths are read off the page
+  // once they are drawn.
+  const limitRef = useRef<HTMLSpanElement>(null);
+  const nowRef = useRef<HTMLSpanElement>(null);
+  const [limitWidth, setLimitWidth] = useState(0);
+  const [nowWidth, setNowWidth] = useState(0);
+  const ruled = rule != null;
+  useLayoutEffect(() => {
+    setLimitWidth(limitRef.current?.offsetWidth ?? 0);
+    // Only a reference's label needs the rule's.
+    setNowWidth((limitRef.current && nowRef.current?.offsetWidth) || 0);
+  }, [reference?.label, words.now, ruled, width, inner]);
+  const limit =
     reference && inner > 0 && !horizontal
-      ? PLOT_INSET.top + (1 - valueShare(model, reference.value)) * inner
+      ? clearLabel(
+          rule != null ? rule - RULE_LABEL_GAP : width,
+          PLOT_INSET.top + (1 - valueShare(model, reference.value)) * inner,
+          limitWidth || (reference.label?.length ?? 0) * charPx,
+          CHART_DESIGN.type.sm.captionLine,
+          {
+            width,
+            floor: PLOT_INSET.top + inner,
+            classic: plot.classic,
+            // From the rule, so the two labels never read as one.
+            now:
+              rule != null
+                ? {
+                    x: rule,
+                    y: 0,
+                    width:
+                      RULE_LABEL_GAP + (nowWidth || words.now.length * charPx),
+                    height: CHART_DESIGN.type.sm.captionLine,
+                  }
+                : undefined,
+          },
+          statusBoxes(model, width, geomFill, inner, kind),
+          barBoxes(model, width, geomFill, inner)
+        )
       : null;
 
   const series = useMemo(
     () => model.series.map((s) => ({ id: s.id, label: nameOf(s, words) })),
     [model.series, words]
   );
-  const summary =
-    label || plotSummary(model, format, words, categories) || words.empty;
+  // The caller's name keeps the statuses: color is never the only signal.
+  const said = label
+    ? statusSentences(model, format, words, categories, kind)
+    : [];
+  const summary = said.length
+    ? [`${label!.replace(/\.$/, '')}.`, ...said].join(' ')
+    : label ||
+      plotSummary(model, format, words, categories, kind) ||
+      words.empty;
 
   return (
     <div
       ref={root}
       className={cx('cds-bar-chart__plot', className)}
       dir="ltr"
-      data-orientation={model.orientation}>
+      data-orientation={model.orientation}
+      data-gray={gray ? '' : undefined}>
       <span
         ref={band}
         className="cds-chart-hover__band cds-bar-chart__band"
@@ -617,6 +684,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
         style={{ letterSpacing: `${CHART_DESIGN.tracking.caption}em` }}>
         {rule != null ? (
           <span
+            ref={nowRef}
             className="cds-bar-chart__label cds-bar-chart__label--rule"
             data-label="rule"
             data-reveal=""
@@ -624,14 +692,21 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
             {words.now}
           </span>
         ) : null}
-        {reference && referenceTop != null ? (
+        {reference && limit ? (
           <span
-            className="cds-bar-chart__label cds-bar-chart__label--reference"
+            ref={limitRef}
+            className={cx(
+              'cds-bar-chart__label cds-bar-chart__label--reference',
+              limit.backed && 'cds-bar-chart__label--backed'
+            )}
             data-label="reference"
+            data-line={limit.line}
             data-reveal=""
             style={{
-              right: rule != null ? width - rule + RULE_LABEL_GAP : 0,
-              top: referenceTop,
+              ...(limit.end == null
+                ? { left: 0 }
+                : { right: width - limit.end }),
+              top: limit.top,
             }}>
             {reference.label}
           </span>
@@ -698,7 +773,15 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
         columns={model.slots.length}
         series={series}
         describe={({ index, seriesId }) =>
-          describePosition(model, index, seriesId, format, words, categories)
+          describePosition(
+            model,
+            index,
+            seriesId,
+            format,
+            words,
+            categories,
+            kind
+          )
         }
         onMove={onCursorMove}
         legend={legend}
@@ -754,6 +837,7 @@ function changed(a: BarChartData, b: BarChartData): boolean {
     a.orientation !== b.orientation ||
     a.projection !== b.projection ||
     a.target !== b.target ||
-    a.categories !== b.categories
+    a.categories !== b.categories ||
+    a.seriesColors !== b.seriesColors
   );
 }

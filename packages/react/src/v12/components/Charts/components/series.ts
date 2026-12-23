@@ -138,15 +138,33 @@ const reduce = (values: readonly number[], combine: OtherCombine) =>
   values.reduce((a, b) => a + b, 0) /
   (combine === 'mean' ? Math.max(1, values.length) : 1);
 
+/**
+ * The status of what lands on an x: the most severe of its points'. Success
+ * holds only when every point says it.
+ */
+const worstKind = (kinds: readonly ChartPoint['kind'][]) =>
+  kinds.includes('danger')
+    ? 'danger'
+    : kinds.includes('warning')
+      ? 'warning'
+      : kinds.length && kinds.every((k) => k === 'success')
+        ? 'success'
+        : undefined;
+
 /** One point from what lands on an x. */
 function pointOf(
   x: number,
   projected: boolean,
   ys: number[],
   bounds: { low: number[]; high: number[]; ranged: boolean },
-  combine: OtherCombine
+  combine: OtherCombine,
+  kinds: readonly ChartPoint['kind'][] = []
 ): ChartPoint {
   const point: ChartPoint = { x, y: reduce(ys, combine) };
+  const kind = worstKind(kinds);
+  if (kind) {
+    point.kind = kind;
+  }
   if (projected) {
     point.basis = 'projected';
   }
@@ -211,6 +229,7 @@ function combinePoints(
       x: number;
       projected: boolean;
       ys: number[];
+      kinds: ChartPoint['kind'][];
       bounds: { low: number[]; high: number[]; ranged: boolean };
     }
   >();
@@ -224,11 +243,13 @@ function combinePoints(
           x: p.x,
           projected,
           ys: [],
+          kinds: [],
           bounds: { low: [], high: [], ranged: false },
         };
         cells.set(key, cell);
       }
       cell.ys.push(p.y);
+      cell.kinds.push(p.kind);
       // A bound that is not finite is the value's own.
       cell.bounds.low.push(finite(p.low) ? p.low : p.y);
       cell.bounds.high.push(finite(p.high) ? p.high : p.y);
@@ -237,7 +258,7 @@ function combinePoints(
   }
   return [...cells.values()]
     .sort((a, b) => a.x - b.x || Number(a.projected) - Number(b.projected))
-    .map((c) => pointOf(c.x, c.projected, c.ys, c.bounds, combine));
+    .map((c) => pointOf(c.x, c.projected, c.ys, c.bounds, combine, c.kinds));
 }
 
 /**

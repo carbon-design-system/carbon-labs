@@ -12,6 +12,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHART_THEMES,
+  measuredRamp,
   oklchToHex,
   paletteSeriesByMark,
   resolveChartSkin,
@@ -69,8 +70,14 @@ const named = (group: Item, name: string) =>
  * @param theme The card's theme.
  * @returns A way to read each series' item, and the layout drawn.
  */
-function draw(data: RadialData, span: RadialSpan, theme: ChartTheme = 'light') {
+function draw(
+  data: RadialData,
+  span: RadialSpan,
+  theme: ChartTheme = 'light',
+  category = true
+) {
   const look: RadialLook = {
+    category,
     span,
     size: 'lg',
     legend: span === 'full' || data.rings.length > 1,
@@ -222,12 +229,14 @@ describe('a ring’s color', () => {
   const fillOf = (
     rings: RadialData['rings'],
     theme: ChartTheme,
-    limit: RadialData['threshold'] | null = LIMIT
+    limit: RadialData['threshold'] | null = LIMIT,
+    category = true
   ) => {
     const { item } = draw(
       { rings, threshold: limit ?? undefined },
       'full',
-      theme
+      theme,
+      category
     );
     return rings.map((_, i) => named(item('rings', i)!, 'fill')!.style!);
   };
@@ -247,6 +256,16 @@ describe('a ring’s color', () => {
       expect(color(1.1)).toBe(skin.danger);
     });
   }
+
+  it('leaves a ring under the limit neutral unless hues are asked for', () => {
+    const rings = [ring('A', 95), ring('B', 80), ring('C', 10)];
+    const skin = resolveChartSkin('dark');
+    expect(fillOf(rings, 'dark', LIMIT, false).map((s) => s.fill)).toEqual([
+      skin.danger,
+      skin.warning,
+      measuredRamp('dark')[2],
+    ]);
+  });
 
   it('colors each ring by its own state', () => {
     const rings = [ring('A', 95), ring('B', 80), ring('C', 10)];

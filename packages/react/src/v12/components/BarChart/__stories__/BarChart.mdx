@@ -24,19 +24,49 @@ the data props draw the plot.
   value axis reaches below zero. Stacks assume values of one sign.
 - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's
   names, a span of values, the legend's name), each English by default.
-- **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a
-  single series in that status color; neutral by default. Say the status in the
-  card's text too: color is never the only signal.
+- **Color:** bars are neutral by default, and color appears for a status only. A
+  status is what the data says, never read from a rise or a fall.
+
+<Canvas of={BarChartStories.Statuses} />
+
+## Status
+
+- **A bar's own:** set a point's `kind` to `success`, `warning` or `danger` and
+  its bar takes that color, projected or measured, in any layout.
+- **The chart's:** `kind` draws a single series' measured bars in that status
+  color. A point's own `kind` goes over it.
+- **Not by color alone:** each status has a shape (a circle, a diamond, a
+  square) and a word, in a key under the plot. Where points have a status of
+  their own, each bar with a status is marked with its shape. The chart's `kind`
+  alone is one status for every measured bar, so the bars are not marked. The
+  tooltip, the keyboard cursor and the plot's name say its word, which `labels`
+  holds.
+- **With many series:** with status colors, use eight series or fewer. The ninth
+  series color sits close to the `danger` red.
+
+<Canvas of={BarChartStories.WholeStatus} />
+
+A v11 theme (white, g10, g90, g100) keeps the earlier look: the chart's `kind`
+draws no key, and horizontal stacks take the palette's hues.
+
+## Category hues
+
+`seriesColors="category"` draws the palette's hues: a hue per series, or per
+category for one series with `categories`.
+
+<Canvas of={BarChartStories.CategoryColors} />
 
 <Canvas of={BarChartStories.Range} />
 
 ## Layouts
 
 - **Grouped:** `layout="grouped"` puts one bar per series side by side at each
-  category. Each series takes a step of the measured ramp, or a palette hue with
-  more than three series.
+  category. Each series takes a neutral step, the same ones a stack takes, or a
+  palette hue with more than three series, which neutral steps can't tell apart.
 - **Stacked:** `layout="stacked"` stacks each series on the ones before it, the
-  measured segments under the projected ones. `target` marks a value per bar.
+  measured segments under the projected ones. In neutrals, Other takes the step
+  of its place, so no two measured segments share a gray. `target` marks a value
+  per bar.
 - **Horizontal:** `orientation="horizontal"` turns the bars on their side: the
   categories in a column on the left and each row's total at its bar's end. A
   projected value at the same x as a measured one continues that bar, so a row
@@ -87,22 +117,23 @@ tooltip's clock: one time for the distance, one curve, and a move that turns
 mid-way starts from where the wash is. At reduced motion and `none` the wash is
 at the next column at once, as the box is. The bar under the pointer lifts, its
 fill stepping toward the hover shade; at reduced motion and `none` the lift
-lands in one frame. Set `pips` to also show a value pip on the hovered bar (a
-disc, or a ring where the bar is projected; on a thin pill or range it shrinks
-to fit, to half the pill and no less than 4px). The pip is still: it appears
-with the tooltip, jumps from bar to bar and fades out with the tooltip, with no
-motion of its own. Under a mouse or pen, the dots of a projected bar also ease
-out from the pointer, a little, inside that bar only, and settle back when it
-leaves; a tap, the keyboard cursor, forced colors, reduced motion and `none`
-leave the dots still. The tooltip names the slot, its
-basis and its values. The first tooltip snaps in, the next ones glide from one
-slot to the next with their text changed in the first frame, and the last snaps
-out. The wash and the box glide the same for the pointer, the keyboard cursor, a
-tap's pin and forced colors; a pip jumps to the next bar with them. A tap pins
-the tooltip; Escape or a tap outside the plot lets it go. The plot is one tab
-stop: Left and Right, Home and End move along the slots, Up and Down between the
-series, and the wash and the tooltip follow, over the pointer's. Escape puts the
-cursor away.
+lands in one frame. A chart of several series told apart by their grays does not
+lift: the wash marks the column, and each bar keeps its series' gray. Set `pips`
+to also show a value pip on the hovered bar (a disc, or a ring where the bar is
+projected; on a thin pill or range it shrinks to fit, to half the pill and no
+less than 4px). The pip is still: it appears with the tooltip, jumps from bar to
+bar and fades out with the tooltip, with no motion of its own. Under a mouse or
+pen, the dots of a projected bar also ease out from the pointer, a little,
+inside that bar only, and settle back when it leaves; a tap, the keyboard
+cursor, forced colors, reduced motion and `none` leave the dots still. The
+tooltip names the slot, its basis and its values. The first tooltip snaps in,
+the next ones glide from one slot to the next with their text changed in the
+first frame, and the last snaps out. The wash and the box glide the same for the
+pointer, the keyboard cursor, a tap's pin and forced colors; a pip jumps to the
+next bar with them. A tap pins the tooltip; Escape or a tap outside the plot
+lets it go. The plot is one tab stop: Left and Right, Home and End move along
+the slots, Up and Down between the series, and the wash and the tooltip follow,
+over the pointer's. Escape puts the cursor away.
 
 ## Props
 

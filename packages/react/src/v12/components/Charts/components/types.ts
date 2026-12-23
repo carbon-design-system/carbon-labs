@@ -11,6 +11,15 @@
 /** Whether a value was read or is a projection. */
 export type ChartBasis = 'measured' | 'projected';
 
+/** A role or a status, never a look. `default` is neither good nor bad. */
+export type ChartKind = 'success' | 'danger' | 'warning' | 'default';
+
+/**
+ * What a chart's series are told apart by: `neutral` (default), so color is
+ * left for status, or `category`, the palette's hues.
+ */
+export type ChartSeriesColors = 'neutral' | 'category';
+
 /** One value on a chart. `low` and `high` bound a projected value. */
 export interface ChartPoint {
   /** The position along the category or time axis: an index, or a time in ms. */
@@ -20,6 +29,12 @@ export interface ChartPoint {
   basis?: ChartBasis;
   low?: number;
   high?: number;
+  /**
+   * The point's status, as the data says it: never read from a rise or a
+   * fall. A bar chart draws such a bar in the status color with a mark of
+   * the status's own shape, and says the status in words.
+   */
+  kind?: ChartKind;
 }
 
 /** A named run of points. */
@@ -54,8 +69,12 @@ export type ChartState = 'ready' | 'loading' | 'empty' | 'error';
 /** The card sizes: `sm` 380, `md` the 405 summary card, `lg` 640. */
 export type ChartSize = 'sm' | 'md' | 'lg';
 
-/** A role or a status, never a look. `default` is neither good nor bad. */
-export type ChartKind = 'success' | 'danger' | 'warning' | 'default';
+/**
+ * How wide a card is: `fixed`, its size's width; `fill`, its column's. A card that fills is as
+ * wide as the column, wider than its size's width in a wider column and narrower in a narrower
+ * one; in a row of flex items it is not shrunk below the size's width (or the row, if narrower).
+ */
+export type ChartWidth = 'fixed' | 'fill';
 
 /** The card's big number. */
 export interface ChartMetric {

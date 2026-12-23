@@ -24,8 +24,13 @@ a headline and description, a status line, and up to two buttons.
 
 <Canvas of={ChartsStories.Large} />
 
-- **Delta:** it takes its `kind`'s color. A `warning` delta keeps the text color
-  and shows the warning mark.
+- **Width and the plot:** at a fixed width the `md` card's plot runs to the
+  card's edges; with `width="fill"` it stays inside the card's padding.
+  `plotBleed` sets it either way, and the cards built on this one (area, line,
+  bar, radial and status) take it.
+- **Delta:** it is in the muted text color unless the data gives it a `kind`,
+  never by its direction. With a kind it takes its color and its status mark,
+  and the kind is said aloud. A `warning` delta keeps the text color.
 - **States:** `loading` shows a skeleton; `empty` and `error` show a message
   where the plot goes.
 - **Accessibility:** a group named by its title. The metric and delta read as
@@ -52,14 +57,15 @@ the stroke it adds in focus, in px, and `mix(id)` is its own highlight.
   Click, Enter or Space hides its series, and the chip shows it off: the key
   becomes an outline in the series color, and the chip rests at 0.6 opacity.
 - **Focus:** point at a chip, or move to it with the keyboard, and the other
-  series dim to 0.55 opacity, in the legend and in the plot. A chip that is off
-  dims from its own 0.6, to 0.33. The focused series takes 1px more stroke in
-  its key and its marks: a line's width, a filled mark's outline. A plot does
-  the same for the marks under the pointer with `point(id)`.
-- **Hover:** the chip takes a solid, even fill and does not grow, with the
-  lane's press and release. The fill is the selectable Tag's: the text color at
-  8% on hover and 16% pressed. It has the in-page corner, 8px. The keyboard's
-  ring is the lane's, in the text color, outside the chip.
+  series dim to 0.55 opacity, in the legend and in the plot; a bar chart in
+  grays alone dims its bars further, to 0.3. A chip that is off dims from its
+  own 0.6, to 0.33. The focused series takes 1px more stroke in its key and its
+  marks: a line's width, a filled mark's outline. A plot does the same for the
+  marks under the pointer with `point(id)`.
+- **Hover:** the chip takes a solid, even fill and does not grow, with the kit's
+  press and release. The fill is the selectable Tag's: the text color at 8% on
+  hover and 16% pressed. It has the in-page corner, 8px. The keyboard's ring is
+  the kit's, in the text color, outside the chip.
 - **The last series stays:** the last visible chip is disabled. Pointing at it
   still focuses its series.
 - **Hidden series:** leave them to the legend (`defaultHidden`), or hold them
@@ -107,10 +113,14 @@ The plot shows the column's band and tooltip from `onMove`.
 
 ## Color
 
+- Marks are neutral by default, and green, yellow and red come only from a
+  status the data gives. The palette's hues are opt-in (`seriesColors`), and are
+  also taken where neutral shades can't tell series apart. The AreaChart's and
+  LineChart's series are the exception: they take the hues.
 - Text holds 4.5:1 on the page and the card.
 - Large marks (bars, arcs, areas) hold 3:1; small marks (dots, thin lines) hold
   4.5:1.
-- A chart that shows status leaves magenta out.
+- A chart that shows status deals magenta last, once the other hues run out.
 
 <Canvas of={ChartsStories.Palette} />
 
@@ -122,6 +132,16 @@ A series is measured up to `now` and projected after it, with an optional range
 ## Sizes
 
 `sm` is 380px, `md` 405px (the summary card) and `lg` 640px.
+
+## Width
+
+`width` is `fixed` (default), the size's width, or `fill`: the card takes its
+column, wider than its size's width in a wider column and narrower in a narrower
+one. In a row of flex items a card that fills is not shrunk below its size's
+width, or the row's if that is narrower. Every chart card takes it: `AreaChart`,
+`BarChart`, `LineChart`, `RadialChart` and `StatusCard`.
+
+<Canvas of={ChartsStories.FillsItsColumn} />
 
 ## Demo data
 

@@ -8,6 +8,7 @@
 export {
   ContextualBar,
   contextualBarTiming,
+  type ContextualBarInset,
   type ContextualBarProps,
   type ContextualBarTiming,
   type ContextualBarPlacement,

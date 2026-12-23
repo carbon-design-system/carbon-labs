@@ -15,14 +15,19 @@ import {
   useRef,
   useState,
   type ReactNode,
+  useImperativeHandle,
+  type HTMLAttributes,
+  type Ref,
 } from 'react';
 import { Layer as CarbonLayer } from '@carbon/react';
 import {
   distanceTokens,
   durationStepForDistance,
+  SNAP,
+  CONTENT_SWAP,
   motionTokens,
-  snapFadeFor,
   SNAP_FRAME,
+  snapAxisClock,
   snapEaseBezier,
   stepDown,
   type DurationToken,
@@ -35,8 +40,9 @@ import {
   animateLayout,
   lightnessColors,
   lightnessStep,
+  parseColor,
   playContentSwap,
-  useMotionPreference,
+  useMotionLevelOn,
   useSnapSurface,
 } from '@carbon-labs/v12-motion';
 import type { SurfaceShadowOption } from '@carbon-labs/v12-motion';
@@ -51,8 +57,7 @@ import {
 } from '@carbon-labs/react-slider';
 import { RollText } from '@carbon-labs/react-roll-text';
 import { ghostSteps } from '@carbon-labs/react-selection-kit';
-import { parseCssColor } from '@carbon-labs/react-util';
-import { onThemeChange } from '@carbon-labs/react-util';
+import { holdScrollAnchoring, onThemeChange } from '@carbon-labs/react-util';
 import {
   KIT_THEME,
   inverseTheme,
@@ -64,38 +69,40 @@ import {
 } from '@carbon-labs/react-theme-zone';
 import { snapEntranceContentMs } from '@carbon-labs/react-side-panel';
 import { AppShellWorkspaceContext } from '@carbon-labs/react-app-shell';
-import { inertProps } from '@carbon-labs/react-util';
+import { inertProps, keepRollover } from '@carbon-labs/react-util';
 import './contextual-bar.scss';
 
 /* ============================================================================
  * ContextualBar — a bar that appears over the page while something is true
  * (a draft, a selection, unsaved changes) and goes when it isn't: a
- * component behaviour of its own.
+ * component behavior of its own.
  *
  *   one ease  no fades for the bar itself, and the exit travels from one
  *            edge, not both: the bar's edges, the room it opens in the layout and the
  *            mask round it move on ONE clock and ONE curve
  *            (`contextualBarTiming`: the travel's step in, a step shorter
  *            out, the Standard curve — the bar's moving edge is the layout's
- *            edge, so it moves as layout does) and land on the same frame.
- *            The bar never changes opacity: it travels and clips
+ *            edge, so it moves as layout does) and land on the same frame
  *   in       it grows from its edge nearest the pointer (carbon-motion's
  *            principle 6, origin): the bar's top or bottom
  *            edge, whichever is nearer the press, holds still and the other
  *            travels away from it — docked at the top of a list and pressed on
  *            a row below, its bottom edge holds and its top edge rises; pressed
  *            above it, or docked at the bottom of a list, its top edge holds
- *            and its bottom edge travels down. It widens from 75% about the
- *            point right across from the press on that edge (`originBand` 0.5:
+ *            and its bottom edge travels down. The kit's snap: its width
+ *            from 20% (`FROM_X`) and its height from nothing (`FROM_Y`) about the point right
+ *            across from the press on that edge, on the fade standard (`originBand` 0.5:
  *            anywhere along that edge, a smaller band keeps it nearer the
  *            middle). From a key, the key's target (the checkbox, the button)
  *            stands in for the press, at its center; with neither, its top
  *            edge's middle, the line it's docked to (`causePoint`, `originOf`).
- *            One exception: inline and at rest in the flow, its room opens
- *            below it and pushes the rows down, so its bottom edge has to
- *            travel with them — there it grows from its top edge, whatever
- *            the press (`pushes`). Carried over content (scrolled, stuck) the
- *            rows hold still under it, and it grows from the pointer's edge
+ *            Inline and at rest in the flow, pressed below it, its scroll
+ *            takes up its room as it opens, so the rows hold still
+ *            under the pointer and it grows from its bottom edge (`takeUp`);
+ *            when the scroll can't take it all, or pressed above it, its room
+ *            pushes the rows down and it grows from its top edge (`pushes`).
+ *            Carried over content (scrolled, stuck) the rows hold still under
+ *            it, and it grows from the pointer's edge
  *   content  moves with the opening, on the snap entrance's content clock:
  *            in, it starts 8px back (`distance-sm`, against the way
  *            the bar grows: up while it unfolds down, down while it rises) on
@@ -110,11 +117,12 @@ import './contextual-bar.scss';
  *            content layer (`__content`, held still, the soft edge's mask) and
  *            the row in it that moves (`__row`), so the mask stays on the clip
  *            while the content travels under it
- *   out      the fold, the content holding still under a soft edge: the far
- *            edge pulls back to the edge it grew from, which holds still, the
- *            width held — inline at rest, back up into the line it came from,
- *            taking the rows up with it. One edge moves, a step faster than it
- *            came. What it last showed, not what the change that closed it
+ *   out      the snap's exit, the content holding still under a soft edge: back
+ *            to nothing in height (`FROM_Y`), its width held, at the edge it grew from, fading
+ *            over its end on the fade standard — inline
+ *            at rest, its room closing on the same clock, taking the rows up
+ *            with it (or, taken up by the scroll, given back on the same
+ *            clock, the scroll returning in step). A step faster than it came. What it last showed, not what the change that closed it
  *            would show (a count dropping to 0, a label changing width), so
  *            nothing shifts under the clip
  *   dock     sticky under the header (`--cds-contextual-bar-top`, 3rem), 8px
@@ -127,7 +135,20 @@ import './contextual-bar.scss';
  *            lines stay. The mask comes on over the first soft edge of travel
  *            (nothing at rest), its strength moves on the bar's clock, and
  *            while the bar moves the mask follows its moving edge (rising, the
- *            soft edge rides above its top edge too, `min(16px, h, H − h)`)
+ *            soft edge rides above its top edge too, `min(16px, h, H − h)`).
+ *            A mask holds still with a stuck bar only on a container that is
+ *            its scroll (a Scroller's viewport). In one that moves with its
+ *            scroll (the page's, an app shell's main), the scroll runs on its
+ *            own frame and a mask there lags the bar by one, cutting it or
+ *            showing what passed behind it; there, between snaps, the dock
+ *            paints the same shape in its backdrop instead (`back`), moving
+ *            with the bar on every frame, its soft edge below coming in on
+ *            the scroll's own timeline. Its side of the scroll has no edge:
+ *            the Scroller's (`softEdge.ts`) or the app shell's (`data-stuck`)
+ *   parts     `children`, what it says, then `actions` at its end (on a
+ *            line of their own, from the start edge, where the row is too
+ *            narrow).
+ *            `inset="flush"` puts it across its container
  *   placement inline, it moves the layout smoothly; on top, it never pushes
  *            it; either way it never breaks the layout.
  *            `inline` (default): in the flow. Its room opens and closes on
@@ -156,22 +177,27 @@ import './contextual-bar.scss';
  *            colors the outline as a notification's does (its status), on
  *            either
  *   content  changes animate smoothly between states.
- *            `ContextualBar.Count`: a number (and its label) that rolls, the
- *            kit's RollText — up as it rises, down as it falls.
+ *            `ContextualBar.Count`: a number that rolls, the kit's
+ *            RollText — up as it rises, down as it falls. Its label changes
+ *            at once (1 item → 2 items: the "s" is just there, nothing slides).
  *            `ContextualBar.Swap`: content that changes as a whole (one
  *            item's actions, then many items'), keyed by `swapKey`: the
- *            content swap, out then in, never overlapping, while its width
- *            glides from the old to the new, so what follows it glides too
+ *            content swap, out then in, never overlapping, fading in place
+ *            (no travel unless `axis` asks for it), while its width glides
+ *            from the old to the new, so what follows it glides sideways
  *   corners  the filled and outlined controls in it step their
  *            corners down from the bar's, concentric: its 8px less the 8px
  *            inset, floored at the kit's 2px (the overlay's pill: pills). A
  *            ghost control has no surface of its own: its hover is full round,
  *            the hovers rule
- *   fade     joined to the edge it grows from, the surface takes the sliver guard in every
- *            placement (`barProfile`'s `sliver: true`): opacity min(1, height / 4px), opaque
- *            on every frame from 4px, so it never fades over what it covers. Its contents
- *            take the fade standard (`snapFadeFor`); over content that is their own fade
- *            (`showContent`, `hideContent`); either way
+ *   fade     the surface takes the fade standard in and out, no fade of its own: the snap picks
+ *            it by each direction's clock as played (`snapFadeFor`: `fast-00`, 40ms, for 220ms
+ *            or less, `fast-01`, 80ms, for longer), so a bar of the usual size fades in over
+ *            80ms and out over 40ms, on its opacity, while its height starts and ends at
+ *            nothing (`FROM_Y`): it grows from and folds into the edge it docks to, and
+ *            dissolves over its first and last frames. It takes no sliver guard: the fade
+ *            softens the band the last frame can still show. Its contents take the fade standard over content (`showContent`,
+ *            `hideContent`); either way
  *            they wait, unseen, until its start edge has passed them (`clearOfStart`).
  *            Under a still pointer nothing it comes over or uncovers lights its hover until
  *            the pointer moves (the rollover's own stillness, labels included)
@@ -180,9 +206,11 @@ import './contextual-bar.scss';
  *            toolbar, so a selection track or a field in it reads on the
  *            quiet fill (on the fill's own color, a toolbar's alignment
  *            group loses its track in the bar)
- *   reduced  the bar, its room and its content are there, or gone, at once, the content
- *            after it held still on screen (the scroll takes up the room, so the scroller's
- *            pill shows); counts swap in place; swaps snap
+ *   reduced  the snap's reduced path: the bar fades in place on the reduced clock, by the
+ *            fade standard (no fade of its own: `fast-00` on its clocks), its room
+ *            and its content there or gone at once, the content after it held still on screen
+ *            (the scroll takes up the room, so the scroller's pill shows); counts swap in
+ *            place; swaps snap
  *   slow     `timeScale` reaches its Count and Swap too (through context), so
  *            a lab's slow motion slows the roll and the swap with the snap
  * ========================================================================== */
@@ -194,6 +222,14 @@ export interface ContextualBarProps {
   /** Shown while true; snaps out when it turns false. */
   open: boolean;
   children: ReactNode;
+  /** The bar's actions, after what it says, at its end. Held, as `children` are, while it folds away. */
+  actions?: ReactNode;
+  /**
+   * `default`: in from its container's sides by the rows' own inset (`spacing-05`, or
+   * `--cds-contextual-bar-inset-inline`). `flush`: across its container, for a padded card or a
+   * toolbar row that has the inset already.
+   */
+  inset?: ContextualBarInset;
   /** Its region's name. */
   label: string;
   /**
@@ -207,7 +243,7 @@ export interface ContextualBarProps {
   placement?: ContextualBarPlacement;
   /** How far along its nearest edge it may grow from, either side of the middle: 0.5 (default) anywhere, right across from the press. */
   originBand?: number;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** `tonal`: the quiet fill and hairline. `inverse`: the opposite theme. Default tonal, inverse in an inset workspace. */
   variant?: ContextualBarVariant;
   /** A status: on tonal its outline, on inverse its fill (solved for the text). Default: tonal `info`, inverse none; `null`, none. */
@@ -217,7 +253,14 @@ export interface ContextualBarProps {
   /** A lab's slow motion: the snap and the room at 1 / timeScale. Default 1. */
   timeScale?: number;
   className?: string;
+  /** Attributes and handlers for the bar's root element, which is there only while the bar is. */
+  rootProps?: Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'>;
+  /** The bar's root element; null while the bar is gone. */
+  rootRef?: Ref<HTMLDivElement>;
 }
+
+/** How far in from its container's sides the bar sits. */
+export type ContextualBarInset = 'default' | 'flush';
 
 type Pt = { x: number; y: number };
 
@@ -228,8 +271,20 @@ const bezier = (e: SnapEase) => cubicBezier(snapEaseBezier(e));
 
 /** The bar's one curve: its edges, its room and its mask. */
 const EASE: SnapEase = 'standard-productive';
-/** Its width on its first frame in, about the point above the press. */
-const FROM_X = 0.75;
+/**
+ * The bar's own snap start, 20% of its width, smaller than the snap's standard 75% (a band
+ * across the page, not a card): its width on its first frame in, about the point on its edge
+ * across from the press. Its height starts and ends at `FROM_Y`.
+ */
+const FROM_X = 0.2;
+/**
+ * Its height on its first frame in and its last frame out: nothing. It grows from and folds back
+ * into the edge it docks to, and the fade standard dissolves it over its first and last frames,
+ * so no band of a few pixels shows or goes in one frame.
+ */
+const FROM_Y = 0;
+/** Its contents' fade over content: the snap's fade token for a clock over 220ms, 80ms. */
+const FADE: DurationToken = 'fast-01';
 
 /** The bar's one clock: in and out, as tokens and ms, and its curve as CSS. */
 export interface ContextualBarTiming {
@@ -243,9 +298,11 @@ export interface ContextualBarTiming {
 }
 
 /**
- * The bar's clock, by its travel (duration by travel, the shared steps): the farther of its
- * side edges' (from `FROM_X` about `originX`) and its moving edge's (its height) — inline, the
- * room's, its height and its margins. Out a step shorter.
+ * The bar's total clock, by its travel (duration by travel, the shared steps), as Axial's
+ * default rule takes it: the farther of its width's (from `FROM_X`) and its moving edge's (its
+ * height; inline, the room's, its height and its margins). Out a step shorter. Axial plays the
+ * height, the axis it grows along, on the whole of it and finishes the width at 50% of it
+ * (`AXIAL.default.leadShare`).
  */
 export function contextualBarTiming(
   bar: HTMLElement,
@@ -258,11 +315,15 @@ export function contextualBarTiming(
   const margin = dock
     ? parseFloat(getComputedStyle(dock).marginBlockStart) || 0
     : 0;
-  const sides = Math.max(originX, w - originX) * (1 - FROM_X);
-  // An overlay's dock is a line (no height): its moving edge travels the bar's height.
+  void originX;
+  const sides = w * (1 - FROM_X);
+  // An overlay's dock is a line (no height): its moving edge travels the snap's share of the
+  // bar's height, counted from `FROM_X`, so the clock is the one the bar's width and room set.
   const room = inline
-    ? (dock?.offsetHeight ?? bar.offsetHeight) + 2 * margin
-    : bar.offsetHeight;
+    ? (dock?.offsetHeight ?? bar.offsetHeight) +
+      2 * margin +
+      columnGapRoom(dock)
+    : bar.offsetHeight * (1 - FROM_X);
   const travel = Math.max(sides, room);
   const tin = durationStepForDistance(travel);
   const tout = stepDown(tin);
@@ -277,17 +338,22 @@ export function contextualBarTiming(
 }
 
 /**
- * The bar's snap: from the edge its origin is on (`originOf`: top or bottom, held), the other
- * travelling, its width from `FROM_X`; out, the far edge back to it, the width held (`toOutX` 1). One
- * clock and one curve, and at once when reduced (`blinkOff`). Its content layer is held still
- * (`contentOffset` 0) under the soft edge, at the standard's 16px (`softEdgeCap` 1: the snap's own
- * cap, a quarter of the bar, made it 12px); the row in it arrives on its own (`arrive`).
- *
- * Joined to the edge it grows from, it takes the sliver guard (`sliver: true`), not the presence
- * fade, covering content or not: opaque on every frame from 4px tall, so what it covers never
- * shows through it and no line is left across a row at the end of the fold. Whether it covers content (an overlay,
- * or inline carried over the rows by the scroll) decides only its contents' fade (`covers`,
- * `showContent`, `hideContent`).
+ * The bar's snap, the kit's snap entrance and exit, on Axial (`timing: 'axial'`, the default
+ * rule): from the point on the edge its origin is on (`originOf`: top or bottom, held), its width
+ * from 20% (`FROM_X`) and its height from nothing (`FROM_Y`), the height (the axis it grows along)
+ * on the whole clock and the width finished at 50% of it, each on Axial's curve, on the fade
+ * standard in and out (`fadeIn` and `fadeOut` unset: the snap's fade token by each direction's
+ * clock as played, as a floating side panel's; no sliver guard). In a toolbar
+ * row its origin is a corner (`baseOrigin`), so the long travel, the width, takes the whole clock
+ * and the height half. Out, the far
+ * edge collapses back into the edge it grew from (`exitMode: 'collapse'` on y), the width held,
+ * to nothing (`FROM_Y`), fading over its last 40ms or 80ms; it never drifts toward the press. Reduced, the
+ * snap's own reduced path (`SNAP.surface.blinkOff`: a fade on the reduced clock, by the fade
+ * standard). Its content
+ * layer is held still (`contentOffset` 0) under the soft edge, at the standard's 16px
+ * (`softEdgeCap` 1); the row in it arrives on its own (`arrive`). Whether it covers content (an
+ * overlay, or inline carried over the rows by the scroll) decides its contents' own fade
+ * (`covers`, `showContent`, `hideContent`).
  */
 export function barProfile(
   bar: HTMLElement | null,
@@ -298,17 +364,19 @@ export function barProfile(
   return {
     from: FROM_X,
     fromX: FROM_X,
-    fromY: 0,
-    toOutX: 1,
-    toOutY: 0,
+    fromY: FROM_Y,
+    toOut: FROM_Y,
     in: t?.in ?? 'moderate-02',
     out: t?.out ?? 'moderate-01',
     ease: EASE,
     exitEase: EASE,
-    // The sliver guard (README.md, "Fades"), in both placements, covering or not.
-    sliver: true,
-    blinkOff: true,
-    exitMode: 'scale',
+    timing: 'axial',
+    // No sliver guard, and no fadeIn / fadeOut: the fade standard (the snap's, by each direction's
+    // clock as played) dissolves it over its first and last frames, as it grows from and folds
+    // into the edge it docks to, so no band shows or goes in one frame.
+    blinkOff: SNAP.surface.blinkOff,
+    exitMode: 'collapse',
+    collapseAxis: 'y',
     contentAxis: 'y',
     contentOffset: 0,
     softEdgeCap: 1,
@@ -332,7 +400,7 @@ function easeAt(e: SnapEase, t: number): number {
 }
 
 /**
- * When its contents may show, as a share of its clock in, so a count is never clipped at its
+ * When its contents may show, as a share of its width's clock in (Axial's, on `ease`), so a count is never clipped at its
  * start edge as the bar grows: the surface widens from `FROM_X` about `originX`, so its
  * start edge comes in from `(1 − FROM_X) × originX` (the end's, RTL); the contents, held still,
  * wait until that edge has passed their start — the first thing in it (the count, its label) is
@@ -343,7 +411,8 @@ function easeAt(e: SnapEase, t: number): number {
 function clearOfStart(
   bar: HTMLElement,
   row: HTMLElement,
-  originX: number
+  originX: number,
+  ease: SnapEase
 ): number {
   const w = bar.offsetWidth;
   const rtl = getComputedStyle(bar).direction === 'rtl';
@@ -357,7 +426,7 @@ function clearOfStart(
   const clear = (e: number) => from * (1 - e) <= gap;
   if (clear(0)) return 0;
   for (let i = 1; i <= 100; i++)
-    if (clear(easeAt(EASE, i / 100))) return i / 100;
+    if (clear(easeAt(ease, i / 100))) return i / 100;
   return 1;
 }
 
@@ -407,7 +476,7 @@ function baseOrigin(bar: HTMLElement, r: DOMRect, at: Pt | null): SnapOrigin {
  * nothing is passed. Shown open from the start, it has none: then the edge it would have grown
  * from with no cause (`originOf`: its top edge's middle, or its base in a toolbar row's place),
  * so its far edge folds back to it and the other holds, as after a snap in. Without this the
- * snap closes it toward its own middle, both long edges travelling.
+ * snap closes it toward its own middle, both long edges traveling.
  */
 export function closeOrigin(
   bar: HTMLElement,
@@ -503,7 +572,9 @@ const TONE_PROPS = [
  *            reads in the text's color (the link blue doesn't hold on a status fill)
  *   tonal    the fill one step off its backdrop (`tonalFill`); the outline the support
  *            color stepped off that fill to 3:1 (warning's yellow on a light fill too)
- * Read where the bar is, so it follows the theme it opens in (and the inverse one).
+ * Read where the bar is, so it follows the theme it opens in (and the inverse one). Each color is
+ * read in whatever space the theme writes it (hex, rgb(), oklch(), lab(), color(display-p3 …) and
+ * the rest the seam's color parser reads), as its sRGB color.
  */
 function tone(
   bar: HTMLElement,
@@ -562,10 +633,10 @@ function tone(
 /** A row's size for the step: the ghost group's, not the bar's own (a wide surface would soften it). */
 const FILL_STEP_SIZE = 40;
 
-/** The tonal fill: one matched-lightness step off the first opaque surface behind the bar. */
+/** The tonal fill: one matched-lightness step off the first opaque surface behind the bar (read by the seam's color parser). */
 function tonalFill(bar: HTMLElement): string | null {
   const back = surfaceOf(bar);
-  const page = back ? parseCssColor(back) : null;
+  const page = back ? parseColor(back) : null;
   if (!page) return null;
   const steps = ghostSteps();
   const [r, g, b] = lightnessColors(
@@ -596,6 +667,39 @@ function holdInPlace(el: HTMLElement, d: number): void {
   const sc =
     scrollerOf(el) ?? (document.scrollingElement as HTMLElement | null);
   if (sc) sc.scrollTop += d;
+}
+
+/** Whether the cause is below the bar's middle: it then grows from its bottom edge. */
+function pressedBelow(bar: HTMLElement, at: Pt): boolean {
+  const r = bar.getBoundingClientRect();
+  return at.y > r.top + r.height / 2;
+}
+
+/**
+ * Whether the scroll round `dock` can take up its room whole: with the room in, the scroll has at
+ * least the room left to move by. Read with the room in whatever margin the dock holds now (just
+ * mounted, it is in already; reopened, it may still be folded). Content that runs past its view
+ * by less than the room, or only reaches it, can't move by all of it: the room pushes what
+ * follows instead, rather than the scroll stopping short and the rest jumping.
+ */
+export function canTakeUp(dock: HTMLElement | null): boolean {
+  if (!dock) return false;
+  const sc =
+    scrollerOf(dock) ?? (document.scrollingElement as HTMLElement | null);
+  if (!sc) {
+    return false;
+  }
+  const held = dock.style.marginBlockEnd;
+  dock.style.marginBlockEnd = '';
+  const cs = getComputedStyle(dock);
+  const room =
+    dock.offsetHeight +
+    (parseFloat(cs.marginBlockStart) || 0) +
+    (parseFloat(cs.marginBlockEnd) || 0) +
+    columnGapRoom(dock);
+  const left = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+  dock.style.marginBlockEnd = held;
+  return room > 0 && left >= room - 0.5;
 }
 
 /** Where a sticky element sits in the flow: its top with its stickiness off. */
@@ -652,7 +756,7 @@ function fade(
  * reached. Its box is taken out across its width between the surface's top and bottom edges,
  * the soft edge below the bottom one: as an edge travels, what's past it shows (the rows riding
  * it, or the content a rising bar comes up over) and nothing beside the surface does. Rising
- * (its top edge travelling), the soft edge rides above that edge too, `min(16px, h, H − h)`
+ * (its top edge traveling), the soft edge rides above that edge too, `min(16px, h, H − h)`
  * (`-rise`): it grows over the first 16px of travel and closes over the last, so it's gone at
  * rest. Unfolding down, the top edge is the box's and `-rise` is 0.
  */
@@ -661,7 +765,10 @@ function outline(root: HTMLElement, bar: HTMLElement) {
     bar.querySelector<HTMLElement>('.cds-contextual-bar__frame') ?? bar;
   const r = root.getBoundingClientRect();
   const b = bar.getBoundingClientRect();
-  const f = frame.getBoundingClientRect();
+  // Its surface's edges on whole device pixels, outward: the mask's box and shape then never cut
+  // a sliver of the surface's own edge, and the edge that holds still (the one it grows from)
+  // stays on one pixel row on every frame instead of buzzing as the other edge moves.
+  const f = devicePixels(frame.getBoundingClientRect());
   const edge =
     parseFloat(
       getComputedStyle(root).getPropertyValue('--cds-motion-soft-edge')
@@ -714,6 +821,23 @@ function outline(root: HTMLElement, bar: HTMLElement) {
   root.style.setProperty('--cds-contextual-bar-fade-sh', `${h}px`);
 }
 
+/** A rect on whole device pixels, its edges moved outward. */
+function devicePixels(r: DOMRect) {
+  const k = window.devicePixelRatio || 1;
+  const top = Math.floor(r.top * k + 0.01) / k;
+  const left = Math.floor(r.left * k + 0.01) / k;
+  const bottom = Math.ceil(r.bottom * k - 0.01) / k;
+  const right = Math.ceil(r.right * k - 0.01) / k;
+  return {
+    top,
+    left,
+    bottom,
+    right,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
 /**
  * Inline, its corner concentric with the rounded container it sits in: the container's less the
  * bar's inset from it, 2px at least, never more than its own 8px. No rounded container within reach
@@ -760,6 +884,37 @@ function roomless(dock: HTMLElement): boolean {
   return pos === 'absolute' || pos === 'fixed';
 }
 
+/**
+ * The gap a flex column puts between the dock and its neighbors, px: the one a dock in it adds
+ * to the layout whatever its margins are (with a neighbor either side, the two gaps replace the
+ * one that was between them). The room counts it with its box and margins, so its negative
+ * margin, which the flex column lets go below nothing, takes the gap in too: opening or closing
+ * it moves what follows by the whole of what it adds, on the bar's clock, never by the gap in
+ * one frame. 0 where it is not a flex column with a gap; in a grid too, whose tracks cannot be
+ * smaller than nothing, so there the gap shows at once (put the bar in a flex column), alone in
+ * its container, and where the gap is a percentage.
+ */
+export function columnGapRoom(dock: HTMLElement | null): number {
+  const root = dock?.parentElement;
+  if (!dock || !root) return 0;
+  const cs = getComputedStyle(root);
+  const flex = cs.display === 'flex' || cs.display === 'inline-flex';
+  if (!flex || !cs.flexDirection.startsWith('column')) return 0;
+  const gap = cs.rowGap.endsWith('%') ? 0 : parseFloat(cs.rowGap) || 0;
+  if (gap <= 0) return 0;
+  for (const n of Array.from(root.children)) {
+    if (n === dock) continue;
+    const ns = getComputedStyle(n);
+    if (
+      ns.display !== 'none' &&
+      ns.position !== 'absolute' &&
+      ns.position !== 'fixed'
+    )
+      return gap;
+  }
+  return 0;
+}
+
 /** The soft edge's mask off its container (`data-cds-contextual-bar-fade`, contextual-bar.scss). */
 function unfade(root: HTMLElement) {
   delete root.dataset.cdsContextualBarFade;
@@ -786,9 +941,73 @@ function unfade(root: HTMLElement) {
     root.style.removeProperty(`--cds-contextual-bar-fade-${p}`);
 }
 
+/**
+ * Stuck to its scroll's top (`data-stuck`): `page` for the document's scroll, `scroller` for an
+ * element's, so a frame round the page (an app shell's workspace) drops its own top soft edge
+ * only for a bar stuck to the page's scroll.
+ */
+function stick(dock: HTMLElement, to: 'page' | 'scroller' | null) {
+  if (to) {
+    if (dock.dataset.stuck !== to) dock.dataset.stuck = to;
+  } else if (dock.dataset.stuck != null) delete dock.dataset.stuck;
+}
+
+/** What the backing is painted in: the nearest opaque surface behind the bar, else the page's. */
+function backdrop(dock: HTMLElement) {
+  const c = surfaceOf(dock);
+  if (c) dock.style.setProperty('--cds-contextual-bar-backdrop', c);
+  else dock.style.removeProperty('--cds-contextual-bar-backdrop');
+}
+
+/**
+ * The backing (`data-backed`, contextual-bar.scss): what's round the bar painted in its backdrop
+ * by the dock, so it moves with the bar on the scroll's own frame. A mask on a container
+ * that moves with the scroll is drawn where the container was when the page last laid out, a
+ * frame behind a bar held still on the scroll's frame: there it cut the bar, or showed what had
+ * passed behind it. Its gap above the bar (its own margin at rest) and the bar's box at full
+ * strength; the soft edge below it at `below` (0–1).
+ */
+function back(
+  dock: HTMLElement,
+  bar: HTMLElement,
+  below: number,
+  from: number
+) {
+  if (dock.dataset.backed == null) {
+    backdrop(dock);
+    dock.dataset.backed = '';
+  }
+  set(dock, '--cds-contextual-bar-h', `${bar.offsetHeight}px`);
+  set(
+    dock,
+    '--cds-contextual-bar-carried',
+    String(Math.round(below * 1000) / 1000)
+  );
+  // Where along its scroll it sticks: the soft edge below comes in from there on the scroll's
+  // own timeline (contextual-bar.scss), so it is never a frame late.
+  set(dock, '--cds-contextual-bar-from', `${Math.round(from)}px`);
+}
+
+/** A custom property, written only when it changes. */
+function set(el: HTMLElement, name: string, v: string) {
+  if (el.style.getPropertyValue(name) !== v) el.style.setProperty(name, v);
+}
+
+/** The backing off. */
+function unback(dock: HTMLElement) {
+  if (dock.dataset.backed == null) return;
+  delete dock.dataset.backed;
+  dock.style.removeProperty('--cds-contextual-bar-backdrop');
+  dock.style.removeProperty('--cds-contextual-bar-carried');
+  dock.style.removeProperty('--cds-contextual-bar-h');
+  dock.style.removeProperty('--cds-contextual-bar-from');
+}
+
 function ContextualBarRoot({
   open,
   children,
+  actions,
+  inset = 'default',
   label,
   placement = 'inline',
   originBand = 0.5,
@@ -797,6 +1016,8 @@ function ContextualBarRoot({
   shadow,
   timeScale = 1,
   className,
+  rootProps,
+  rootRef,
 }: ContextualBarProps) {
   // Tonal on the page; in an inset workspace (v12's App Shell), inverse: the dark fill reads on the theme-color workspace.
   const inWorkspace = useContext(AppShellWorkspaceContext);
@@ -819,34 +1040,103 @@ function ContextualBarRoot({
   // What it last showed while open: held while it leaves.
   const [held, setHeld] = useState<ReactNode>(children);
   if (open && held !== children) setHeld(children);
+  const [heldActions, setHeldActions] = useState<ReactNode>(actions);
+  if (open && heldActions !== actions) {
+    setHeldActions(actions);
+  }
+  const shownActions = open ? actions : heldActions;
+  const hasActions =
+    shownActions != null && shownActions !== false && shownActions !== '';
 
   const dock = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const { level } = useMotionPreference();
-  const reduced = level !== 'full';
+  // The level at the bar itself, which a wrapper's `data-motion-level` lowers. The bar mounts
+  // as it opens, so each move reads it as it starts.
+  const motion = useMotionLevelOn(bar);
+  const { level } = motion;
+  const still = () => motion.read() !== 'full';
+  // Closed from inside (its Cancel, a Delete): the pressed control keeps its
+  // hover as the bar folds away, on the bar's clock, not its own.
+  useLayoutEffect(() => {
+    if (!open && leaving) keepRollover(bar.current);
+  }, [open, leaving]);
   // Where along its edge it grows from (box px), read for its clock.
   const originX = useRef<number | undefined>(undefined);
   // Whether it grows up from its bottom edge (its content then comes up from below).
   const rises = useRef(false);
   // Over content (an overlay; inline, carried over the rows): its contents take the fade standard
-  // (`showContent`, `hideContent`); the surface has the sliver guard either way. Read as it opens and as it closes.
+  // (`showContent`, `hideContent`); the surface takes the fade standard either way. Read as it opens and as it closes.
   const covers = useRef(placement === 'overlay');
   const elevation = useSurfaceShadow(shadow);
+  // Closed while it still grows: its exit holds the width it has reached (`holdWidth`).
+  const exitHeld = useRef<Partial<SnapProfile> | null>(null);
   const surface = useSnapSurface(bar, {
-    profile: () => barProfile(bar.current, originX.current, originBand),
-    level,
+    profile: () => ({
+      ...barProfile(bar.current, originX.current, originBand),
+      ...exitHeld.current,
+    }),
+    get level() {
+      return motion.read();
+    },
     timeScale,
     shadow: elevation,
     show: (el) => (el.style.visibility = ''),
     hide: (el) => (el.style.visibility = 'hidden'),
   });
   const inline = placement === 'inline';
-  // The bar's one clock, for its room and its mask: the snap's own (`barProfile`), slowed with it.
-  const clockOf = (phase: 'in' | 'out') => {
+  // An axis's clock and curve as the snap plays it on Axial (`snapAxisClock`), slowed with it:
+  // the height's (`y`) for its room, its mask and its content, so they move with its moving
+  // edge and land on the same frame; the width's (`x`) for when its contents may show.
+  const axisClock = (axis: 'x' | 'y', phase: 'in' | 'out') => {
     const el = bar.current;
-    const t = el ? contextualBarTiming(el, originX.current) : null;
-    const ms = t ? (phase === 'in' ? t.inMs : t.outMs) : 0;
-    return { ms: ms * timeScale, easing: bezier(EASE) };
+    if (!el) return { ms: 0, ease: EASE, easing: bezier(EASE) };
+    const c = snapAxisClock(
+      barProfile(el, originX.current, originBand),
+      el,
+      surface.origin() ?? undefined,
+      axis,
+      phase,
+      { curve: 'surface' }
+    );
+    return { ms: c.ms * timeScale, ease: c.ease, easing: c.easing };
+  };
+  const clockOf = (phase: 'in' | 'out') => axisClock('y', phase);
+  /**
+   * Closed while its width is still growing (an entrance cut short): the collapse would carry the
+   * width on to full while the far edge comes down, so its sides would travel out as it went.
+   * Its exit instead holds the width where it is, the far edge collapsing on the height's own out
+   * clock and curve: the same exit, on the snap's scale mode, the width's scale held at the one
+   * it reached (its insets came from scaling about the same origin, so they hold). Fully open:
+   * none, the profile's collapse.
+   */
+  const holdWidth = (el: HTMLElement): Partial<SnapProfile> | null => {
+    const w = el.offsetWidth;
+    const r = el.getBoundingClientRect();
+    const k = r.width > 0 ? w / r.width : 1;
+    const m = /inset\(([^)]*)\)/.exec(getComputedStyle(el).clipPath);
+    if (!m || w <= 0) return null;
+    const px = m[1]
+      .split('round')[0]
+      .trim()
+      .split(/\s+/)
+      .map((v) => parseFloat(v) || 0);
+    const [, right = px[0], , left = right] = px;
+    const sx = (w - (left + right) * k) / w;
+    if (sx >= 0.999) return null;
+    const { ms, ease } = clockOf('out');
+    const outMs = ms / timeScale;
+    return {
+      timing: 'own',
+      exitMode: 'scale',
+      toOutX: sx,
+      toOutY: FROM_Y,
+      out: outMs,
+      outX: outMs,
+      outY: outMs,
+      exitEase: ease,
+      exitEaseX: ease,
+      exitEaseY: ease,
+    };
   };
 
   // What the person last did, a press (where) or a key (on what): the change that opens it came
@@ -874,8 +1164,8 @@ function ContextualBarRoot({
     arrival.current = null;
     const live = el && was ? rowOffset(el) : null;
     was?.cancel();
-    if (!el || !b || reduced) return;
-    const { inMs } = contextualBarTiming(b, originX.current);
+    if (!el || !b || still()) return;
+    const inMs = clockOf('in').ms / timeScale;
     const from = turn
       ? (live ?? 0)
       : rises.current
@@ -903,9 +1193,8 @@ function ContextualBarRoot({
   };
 
   /**
-   * Its contents' fade (the fade standard, `snapFadeFor`: 40ms on a clock of 220ms or less,
-   * else 80ms, never longer than its clock). Over content (`covers`) the surface is opaque but for the
-   * sliver guard, and this is the contents' fade: up over it as it opens, out over its last part as it folds away. Either way the contents wait, unseen, until
+   * Its contents' fade (the bar's `FADE`, 80ms, never longer than its clock). Over content
+   * (`covers`) this is the contents' own fade, with the surface's: up over it as it opens, out over its last part as it folds away. Either way the contents wait, unseen, until
    * the surface's start edge has passed their start (`clearOfStart`), so nothing in them is drawn
    * cut. A turn: back up from where they are, at the same rate. Reduced: none (there, or gone).
    */
@@ -913,7 +1202,7 @@ function ContextualBarRoot({
   const contentFade = useRef<Animation | null>(null);
   const fadeMs = (phase: 'in' | 'out') => {
     const ms = clockOf(phase).ms / timeScale;
-    return Math.min(motionTokens.duration[snapFadeFor(ms)], ms) * timeScale;
+    return Math.min(motionTokens.duration[FADE], ms) * timeScale;
   };
   const showContent = (turn: boolean) => {
     const el = content.current;
@@ -922,7 +1211,7 @@ function ContextualBarRoot({
     const o = el && was ? parseFloat(getComputedStyle(el).opacity) : 1;
     was?.cancel();
     contentFade.current = null;
-    if (!el || !b || reduced) return;
+    if (!el || !b || still()) return;
     const ms = fadeMs('in');
     if (turn) {
       if (o < 0.999)
@@ -933,11 +1222,12 @@ function ContextualBarRoot({
       return;
     }
     const r = row.current;
+    const across = axisClock('x', 'in');
     const wait = r
-      ? clearOfStart(b, r, originX.current ?? b.offsetWidth / 2) *
-        clockOf('in').ms
+      ? clearOfStart(b, r, originX.current ?? b.offsetWidth / 2, across.ease) *
+        across.ms
       : 0;
-    // Not over content, the surface's guard fade is its contents' too.
+    // Not over content, the surface's fade is its contents' too.
     if (!covers.current && wait <= 0) return;
     contentFade.current = el.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: ms,
@@ -948,10 +1238,10 @@ function ContextualBarRoot({
   };
   const hideContent = () => {
     const el = content.current;
-    if (!el || reduced) return;
+    if (!el || still()) return;
     const was = contentFade.current;
     if (!covers.current) {
-      // The surface's guard fades it: its contents hold where they are (waiting, or partway up).
+      // The surface's fade covers it: its contents hold where they are (waiting, or partway up).
       was?.pause();
       return;
     }
@@ -979,7 +1269,11 @@ function ContextualBarRoot({
    * is the layout that follows (closed: none, until the bar is gone).
    */
   const space = useRef<Animation | null>(null);
-  const glideSpace = (to: 'open' | 'closed', first: boolean): Promise<void> => {
+  const glideSpace = (
+    to: 'open' | 'closed',
+    first: boolean,
+    inPlace = false
+  ): Promise<void> => {
     const el = dock.current;
     const root = el?.parentElement;
     if (!el || !root || roomless(el)) return Promise.resolve();
@@ -989,9 +1283,13 @@ function ContextualBarRoot({
     el.style.marginBlockEnd = '';
     const cs = getComputedStyle(el);
     const rest = parseFloat(cs.marginBlockEnd) || 0;
-    // Everything it takes in the flow: its box and its two margins (the top one pulls it up).
+    // Everything it takes in the flow: its box, its two margins (the top one pulls it up) and,
+    // in a column with a gap, the gap it adds.
     const room =
-      el.offsetHeight + (parseFloat(cs.marginBlockStart) || 0) + rest;
+      el.offsetHeight +
+      (parseFloat(cs.marginBlockStart) || 0) +
+      rest +
+      columnGapRoom(el);
     const none = rest - room;
     const end = to === 'open' ? rest : none;
     const from = running ? live : first && to === 'open' ? none : live;
@@ -1000,7 +1298,8 @@ function ContextualBarRoot({
     // Reduced: there, or gone, with the bar, on the same frame — and the content after it held
     // in place on screen: its scroll takes up the room, and the scroller's pill shows for
     // it, so the rows below never jump.
-    if (reduced) {
+    // `inPlace` (pressed below it, `takesUp`): the same, with motion on.
+    if (still() || inPlace) {
       if (Math.abs(end - from) >= 0.5) holdInPlace(el, end - from);
       return Promise.resolve();
     }
@@ -1011,13 +1310,200 @@ function ContextualBarRoot({
       root,
       el,
       [{ marginBlockEnd: `${from}px` }, { marginBlockEnd: `${end}px` }],
-      { ms: clock.ms, easing: clock.easing, reason: 'contextual-bar', level }
+      {
+        ms: clock.ms,
+        easing: clock.easing,
+        reason: 'contextual-bar',
+        level: motion.read(),
+      }
     );
     space.current = animation;
     return animation.finished.then(
       () => undefined,
       () => undefined
     );
+  };
+
+  /**
+   * Its room and its scroll moved together, from `from` to `end` (its margin below), in step with
+   * the bar's height as its snap plays (from and to `FROM_Y` of it: what is above stays just
+   * clear of its moving edge, pushed away as it grows and back as it folds), or on its `phase`
+   * clock where nothing is snapping: on whole device pixels, the scroll first and the room by what the scroll moved, so the two
+   * always cancel and what is below never steps a pixel and back between frames. The bar holds
+   * `at` (its top on screen) meanwhile, and after the end too when `keep` (its exit: the fold's
+   * last faint frames stay where it folds, not dropped to its place in the flow). Scroll
+   * anchoring is off while it runs, so the browser doesn't move the scroll too. Interrupted, it
+   * stops where it is. Its first frame is set before this returns, so the bar is read at `at`
+   * straight away.
+   */
+  const glideRoomWithScroll = (
+    el: HTMLElement,
+    sc: HTMLElement,
+    from: number,
+    end: number,
+    at: number,
+    phase: 'in' | 'out',
+    keep = false
+  ): Promise<void> => {
+    const { ms, ease } = clockOf(phase);
+    const top = sc.scrollTop;
+    const letGo = holdScrollAnchoring(sc);
+    let raf = 0;
+    let state: AnimationPlayState = 'running';
+    return new Promise<void>((done) => {
+      const finish = () => {
+        cancelAnimationFrame(raf);
+        if (!keep || state !== 'finished') el.style.removeProperty('translate');
+        letGo();
+        if (space.current === handle) space.current = null;
+        done();
+      };
+      const handle = {
+        get playState() {
+          return state;
+        },
+        cancel() {
+          if (state !== 'running') return;
+          state = 'idle';
+          finish();
+        },
+      } as unknown as Animation;
+      space.current = handle;
+      const frame = bar.current?.querySelector<HTMLElement>(
+        '.cds-contextual-bar__frame'
+      );
+      const full = bar.current?.offsetHeight ?? 0;
+      const snapping = !!frame
+        ?.getAnimations()
+        .some((a) => a.playState === 'running' || a.pending);
+      // How far the snap's height has come, read off the frame; done when its snap is.
+      const followed = (): number => {
+        if (
+          !frame
+            ?.getAnimations()
+            .some((a) => a.playState === 'running' || a.pending)
+        )
+          return 1;
+        const f = frame.getBoundingClientRect().height / full;
+        const p = phase === 'in' ? f - FROM_Y : 1 - f;
+        return Math.min(1, Math.max(0, p / (1 - FROM_Y)));
+      };
+      // On the clock, timed from its first frame, as the snap's own animations are, not from
+      // the call: the work before that frame would otherwise come off its clock as a jump.
+      let t0: number | null = null;
+      const step = (now?: number) => {
+        if (state !== 'running') return;
+        if (now !== undefined && t0 === null) t0 = now;
+        const t =
+          t0 === null || now === undefined
+            ? 0
+            : ms > 0
+              ? Math.min(1, (now - t0) / ms)
+              : 1;
+        const p =
+          now === undefined
+            ? 0
+            : snapping && full > 0
+              ? followed()
+              : // The end by the clock: the curve's solve stops a hair short of 1.
+                t >= 1
+                ? 1
+                : easeAt(ease, t);
+        const k = window.devicePixelRatio || 1;
+        const want = Math.round((end - from) * p * k) / k;
+        sc.scrollTop = top + want;
+        const moved = p < 1 ? sc.scrollTop - top : end - from;
+        el.style.marginBlockEnd = `${from + moved}px`;
+        el.style.removeProperty('translate');
+        const off = at - el.getBoundingClientRect().top;
+        el.style.translate = `0 ${Math.round(off * k) / k}px`;
+        if (p < 1) {
+          raf = requestAnimationFrame(step);
+          return;
+        }
+        state = 'finished';
+        finish();
+      };
+      step();
+    });
+  };
+
+  /**
+   * Its room taken up by the scroll as it opens (pressed below it, `takeUp`): the room opens and
+   * its scroll moves by the same amount on every frame, on the bar's entrance clock and curve,
+   * so what is below holds still under the pointer and what is above glides away under the bar
+   * as it grows, never cut away in one frame. The bar holds the place it rests in once its room
+   * is in, from now (so its origin is read there); the glide starts when the returned function
+   * is called, once the snap has its origin, on the clock the snap plays. Reduced: at once
+   * (`glideSpace`'s `inPlace`).
+   */
+  const takeUpRoom = (first: boolean): (() => void) | null => {
+    const el = dock.current;
+    if (!el || roomless(el)) return null;
+    const sc =
+      scrollerOf(el) ?? (document.scrollingElement as HTMLElement | null);
+    if (!sc) {
+      void glideSpace('open', first, true);
+      return null;
+    }
+    const running = space.current?.playState === 'running';
+    const live = parseFloat(getComputedStyle(el).marginBlockEnd) || 0;
+    space.current?.cancel();
+    el.style.marginBlockEnd = '';
+    const cs = getComputedStyle(el);
+    const rest = parseFloat(cs.marginBlockEnd) || 0;
+    const room =
+      el.offsetHeight +
+      (parseFloat(cs.marginBlockStart) || 0) +
+      rest +
+      columnGapRoom(el);
+    const from = running ? live : first ? rest - room : live;
+    if (Math.abs(rest - from) < 0.5) {
+      el.style.marginBlockEnd = `${rest}px`;
+      return null;
+    }
+    // Where it rests once the room is in and the scroll has taken it up: read, then put back.
+    const top = sc.scrollTop;
+    const letGo = holdScrollAnchoring(sc);
+    el.style.marginBlockEnd = `${rest}px`;
+    sc.scrollTop = top + (rest - from);
+    const at = el.getBoundingClientRect().top;
+    el.style.marginBlockEnd = `${from}px`;
+    sc.scrollTop = top;
+    letGo();
+    const k = window.devicePixelRatio || 1;
+    el.style.translate = `0 ${Math.round((at - el.getBoundingClientRect().top) * k) / k}px`;
+    return () => void glideRoomWithScroll(el, sc, from, rest, at, 'in');
+  };
+
+  /**
+   * Its room given back as it was taken (opened with the scroll taking it up, `tookUp`): the
+   * room closes and its scroll returns by the same amount on every frame, on the bar's exit
+   * clock and curve, so what is below holds still on screen and what is above (scrolled away as
+   * it opened) glides back in step with the exit. The bar holds its place on screen meanwhile.
+   */
+  const giveBackRoom = (): Promise<void> => {
+    const el = dock.current;
+    if (!el || roomless(el)) return Promise.resolve();
+    const sc =
+      scrollerOf(el) ?? (document.scrollingElement as HTMLElement | null);
+    if (!sc) return glideSpace('closed', false, true);
+    space.current?.cancel();
+    const from = parseFloat(getComputedStyle(el).marginBlockEnd) || 0;
+    el.style.marginBlockEnd = '';
+    const cs = getComputedStyle(el);
+    const rest = parseFloat(cs.marginBlockEnd) || 0;
+    const end =
+      rest -
+      (el.offsetHeight +
+        (parseFloat(cs.marginBlockStart) || 0) +
+        rest +
+        columnGapRoom(el));
+    el.style.marginBlockEnd = `${from}px`;
+    // The bar holds its place on screen while the scroll returns: stuck, it would otherwise
+    // ride the content back down as it folds and fold away off the line it grew from.
+    const at = el.getBoundingClientRect().top;
+    return glideRoomWithScroll(el, sc, from, end, at, 'out', true);
   };
 
   // Inline and open, a change in its own height (its content wrapping onto a second line, or
@@ -1047,7 +1533,7 @@ function ContextualBarRoot({
           ms: clock.ms,
           easing: clock.easing,
           reason: 'contextual-bar',
-          level,
+          level: motion.read(),
         }
       ).animation;
     });
@@ -1074,8 +1560,11 @@ function ContextualBarRoot({
   // checked, at the top of its list) never flashes beside the part of the bar not drawn yet.
   const moving = useRef(false);
   // How far it has been carried past where it sits in the flow, px (0 or less: at rest there).
-  const carriedNow = (d: HTMLElement, root: HTMLElement): number => {
-    const sc = scrollerOf(d);
+  const carriedNow = (
+    d: HTMLElement,
+    root: HTMLElement,
+    sc = scrollerOf(d)
+  ): number => {
     const line =
       (sc ? sc.getBoundingClientRect().top + sc.clientTop : 0) +
       (parseFloat(getComputedStyle(d).top) || 0);
@@ -1097,7 +1586,29 @@ function ContextualBarRoot({
     const root = d?.parentElement;
     if (!d || !b || !root) return;
     faded.current = root;
-    const carried = carriedNow(d, root);
+    const sc = scrollerOf(d);
+    const carried = carriedNow(d, root, sc);
+    stick(d, carried > 0.5 ? (sc ? 'scroller' : 'page') : null);
+    // At rest between snaps, in a container that moves with its scroll (the page's, or a box in a
+    // Scroller): the backing, which moves with the bar. Inline, from rest on (at rest its gap is
+    // its own margin and its soft edge is off), so nothing waits on this write as it sticks; an
+    // overlay, which rests over content, only once carried. A container that is its scroll holds
+    // still with a stuck bar: its mask stays.
+    if (!moving.current && sc !== root && (inline || carried > 0.5)) {
+      unfade(root);
+      const edge =
+        parseFloat(
+          getComputedStyle(root).getPropertyValue('--cds-motion-soft-edge')
+        ) || 16;
+      const scrolled = (sc ?? document.scrollingElement)?.scrollTop ?? 0;
+      return back(
+        d,
+        b,
+        inline ? Math.min(1, Math.max(0, carried) / edge) : 1,
+        scrolled - carried
+      );
+    }
+    unback(d);
     if (inline && carried <= 0.5 && !moving.current) return unfade(root);
     fade(root, b, carried, !inline);
   };
@@ -1188,7 +1699,7 @@ function ContextualBarRoot({
     strength.current?.cancel();
     strength.current = null;
     root.style.setProperty('--cds-contextual-bar-fade', String(k));
-    if (now || reduced || Number(was) === k) return;
+    if (now || still() || Number(was) === k) return;
     const clock = clockOf(k ? 'in' : 'out');
     strength.current = root.animate(
       [
@@ -1202,6 +1713,11 @@ function ContextualBarRoot({
   const release = () => {
     strength.current?.cancel();
     strength.current = null;
+    const d = dock.current;
+    if (d) {
+      unback(d);
+      stick(d, null);
+    }
     const root = faded.current;
     if (!root) return;
     unfade(root);
@@ -1227,6 +1743,8 @@ function ContextualBarRoot({
     window.addEventListener('resize', schedule);
     const ro = new ResizeObserver(schedule);
     if (dock.current) ro.observe(dock.current);
+    // An overlay's dock is a line: its bar's own size, for the backing.
+    if (bar.current) ro.observe(bar.current);
     if (dock.current?.parentElement) ro.observe(dock.current.parentElement);
     return () => {
       cancelAnimationFrame(raf);
@@ -1259,12 +1777,11 @@ function ContextualBarRoot({
     if (!leaving) return;
     // Back into the line it unfolded from: its bottom edge rises to its top, and (inline) its
     // room closes with it, on the one clock. Inline, the rows closing up under it stay out of
-    // its box above that edge while it folds away.
+    // its box above that edge while it folds away; either way the mask, which follows the fold,
+    // takes over from the backing.
     cancelAnimationFrame(settling.current);
-    if (inline) {
-      moving.current = true;
-      syncFade();
-    }
+    moving.current = true;
+    syncFade();
     covers.current = coversNow();
     closing.current = true;
     fadeTo(0);
@@ -1274,10 +1791,28 @@ function ContextualBarRoot({
     let live = true;
     const el = bar.current;
     const to = el ? closeOrigin(el, surface.origin(), originBand) : undefined;
+    exitHeld.current = el ? holdWidth(el) : null;
     const folding = surface.close(to ? { origin: to } : undefined);
+    exitHeld.current = null;
+    // Its room taken up by the scroll: given back the way it was taken, the scroll returning on
+    // the bar's exit clock as the room closes (`giveBackRoom`), so what is below holds still
+    // under the pointer and what is above glides back in step with the exit. Reduced: at once,
+    // once its fade has ended, so it fades where it is and nothing moves while it shows.
+    const giveBack = inline && tookUp.current;
+    tookUp.current = false;
+    const closeRoom = () =>
+      !giveBack
+        ? glideSpace('closed', false)
+        : still()
+          ? glideSpace('closed', false, true)
+          : giveBackRoom();
     void Promise.all([
       folding,
-      inline ? glideSpace('closed', false) : null,
+      !inline
+        ? null
+        : still()
+          ? folding.then((done) => (done && live ? closeRoom() : undefined))
+          : closeRoom(),
     ]).then(([done]) => {
       if (!done || !live) return;
       // Hidden: its mask goes in the same task, before a frame can show it round nothing.
@@ -1300,6 +1835,8 @@ function ContextualBarRoot({
   }, [inline, open]);
   // Snap in when it opens (open with the page: just there).
   const opened = useRef(open);
+  // Whether its scroll took up its room as it opened (`pressedBelow`): it gives it back the same way.
+  const tookUp = useRef(false);
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -1307,34 +1844,51 @@ function ContextualBarRoot({
       opened.current = false;
       return;
     }
+    // Reopened in the frame its room came back, before the unmount: no longer held.
+    if (space.current?.playState !== 'running')
+      dock.current?.style.removeProperty('translate');
     // Open with the page: its room, and its soft edge, are just there.
     if (opened.current) return fadeTo(1, true);
     opened.current = true;
     const el = bar.current;
+    // Reopened as it folds away: a turn, toward the origin it had (the snap keeps it).
+    const turn = surface.leaving();
+    const cause = el ? causePoint(input.cause, el) : null;
+    // Pressed below it, at rest in the flow, where its scroll can take up its room: the room
+    // opens and the scroll takes it up on the bar's clock (`takeUpRoom`; reduced: at once), so
+    // what is below holds still under the pointer and the bar grows from its bottom edge, nearer
+    // the press.
+    const pushing = pushes();
+    const takeUp =
+      !turn && pushing && !!el && !!cause && pressedBelow(el, cause);
+    tookUp.current = takeUp && canTakeUp(dock.current);
+    let startTakeUp = null as (() => void) | null;
+    if (tookUp.current) {
+      if (still()) void glideSpace('open', !space.current, true);
+      else startTakeUp = takeUpRoom(!space.current);
+    }
     // From its edge nearest the press (or the key's target), right across from it (its clock
     // reads where); its top edge while its room pushes the rows.
     const at = el
-      ? originOf(el, causePoint(input.cause, el), originBand, pushes())
+      ? originOf(el, cause, originBand, pushing && !tookUp.current)
       : undefined;
-    // Reopened as it folds away: a turn, toward the origin it had (the snap keeps it).
-    const turn = surface.leaving();
     if (!turn) {
       originX.current = at?.x;
       rises.current = !!at && at.y > 0;
       covers.current = coversNow();
     }
     surface.open({ origin: at });
+    startTakeUp?.();
     arrive(turn);
     showContent(turn);
     closing.current = false;
-    moving.current = inline;
+    // While it snaps in, the mask (which follows the snap) rather than the backing.
+    moving.current = true;
     syncFade();
     fadeTo(1);
     trace();
-    if (inline) {
-      void glideSpace('open', !space.current);
-      settle();
-    }
+    if (inline && !tookUp.current) void glideSpace('open', !space.current);
+    settle();
     // glideSpace reads refs only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, surface, inline]);
@@ -1349,6 +1903,8 @@ function ContextualBarRoot({
     const read = () => {
       invert(el, variant);
       tone(el, variant, kind);
+      const d = dock.current;
+      if (d?.dataset.backed != null) backdrop(d);
     };
     read();
     if (!shown) return;
@@ -1374,6 +1930,9 @@ function ContextualBarRoot({
   // matched with a `:has()` on the row, which restyled the whole page on
   // every hover.
   const docked = open || leaving;
+  // Read when the bar has gone, as the row's fields come back.
+  const settled = useRef({ reduced: level !== 'full', timeScale });
+  settled.current = { reduced: level !== 'full', timeScale };
   useLayoutEffect(() => {
     const row =
       placement === 'toolbar' && docked ? dock.current?.parentElement : null;
@@ -1387,15 +1946,35 @@ function ContextualBarRoot({
       if (left > 0) return void toolbarDocks.set(row, left);
       toolbarDocks.delete(row);
       row.removeAttribute('data-cds-contextual-bar-toolbar');
+      // The row's own fields come back as the in half of a content swap, out then in: once the
+      // bar's exit has finished (the mark goes only then), they fade in on the swap's in token
+      // (`CONTENT_SWAP.in`, fast-02, entrance-productive). Reduced: at once.
+      const { reduced: still, timeScale: k } = settled.current;
+      if (still) return;
+      for (const child of Array.from(row.children)) {
+        if (child.classList.contains('cds-contextual-bar')) continue;
+        (child as HTMLElement).animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: motionTokens.duration[CONTENT_SWAP.in.duration] * k,
+          easing: bezier(CONTENT_SWAP.in.easing),
+        });
+      }
     };
   }, [placement, docked]);
+
+  // Beside the bar's own ref, which stays put whatever the caller's does.
+  useImperativeHandle(
+    rootRef,
+    () => (docked ? dock.current : null) as HTMLDivElement,
+    [docked]
+  );
 
   if (!open && !leaving) return null;
 
   return (
     <div
+      {...rootProps}
       ref={dock}
-      className={`cds-contextual-bar cds-contextual-bar--${placement}${className ? ` ${className}` : ''}`}>
+      className={`cds-contextual-bar cds-contextual-bar--${placement}${inset === 'flush' ? ' cds-contextual-bar--flush' : ''}${className ? ` ${className}` : ''}`}>
       <CarbonLayer
         as="div"
         ref={bar}
@@ -1408,9 +1987,17 @@ function ContextualBarRoot({
         <span className="cds-contextual-bar__frame" {...SNAP_FRAME} />
         {/* The snap's content layer, held still under the soft edge; the row in it moves. */}
         <div ref={content} className="cds-contextual-bar__content">
-          <div ref={row} className="cds-contextual-bar__row">
+          <div
+            ref={row}
+            className="cds-contextual-bar__row"
+            data-actions={hasActions || undefined}>
             <BarTimeScale.Provider value={timeScale}>
               {open ? children : held}
+              {hasActions ? (
+                <div className="cds-contextual-bar__actions">
+                  {shownActions}
+                </div>
+              ) : null}
             </BarTimeScale.Provider>
           </div>
         </div>
@@ -1424,7 +2011,7 @@ function ContextualBarRoot({
 export interface ContextualBarCountProps {
   /** The count. A rise rolls up, a fall rolls down. */
   value: number;
-  /** What it counts, after the number ("selected", or a function of the count for a plural); it rolls with the number when it changes. */
+  /** What it counts, after the number ("selected", or a function of the count for a plural); it changes at once, without motion. */
   label?: string | ((value: number) => string);
   /** The number as shown. Default `String`. */
   format?: (value: number) => string;
@@ -1443,11 +2030,9 @@ function ContextualBarCount({
     <span
       className={`cds-contextual-bar__count${className ? ` ${className}` : ''}`}>
       <RollText text={format(value)} order={value} timeScale={timeScale} />
+      {/* The label changes at once: a plural's letter comes or goes, nothing slides. */}
       {text ? (
-        <>
-          {' '}
-          <RollText text={text} order={value} timeScale={timeScale} />
-        </>
+        <span className="cds-contextual-bar__count-label"> {text}</span>
       ) : null}
     </span>
   );
@@ -1459,7 +2044,7 @@ export interface ContextualBarSwapProps {
   /** What the content is; a new key swaps it (out, then in). The same key updates it in place. */
   swapKey: string | number;
   children: ReactNode;
-  /** The swap's axis. Default `y`. */
+  /** The swap's axis, if its content travels. Default none: it fades in place, only its width gliding. */
   axis?: 'x' | 'y';
   /** +1 (default): the new content comes from below (or the end side); −1: from above (or the start). */
   direction?: number;
@@ -1477,7 +2062,7 @@ let nextLayer = 1;
 function ContextualBarSwap({
   swapKey,
   children,
-  axis = 'y',
+  axis,
   direction = 1,
   className,
 }: ContextualBarSwapProps) {
@@ -1497,7 +2082,7 @@ function ContextualBarSwap({
   const box = useRef<HTMLSpanElement>(null);
   const lastW = useRef<number | null>(null);
   const shown = useRef(current.id);
-  const { level } = useMotionPreference();
+  const { level } = useMotionLevelOn(box);
   const reduced = level !== 'full';
   const timeScale = useContext(BarTimeScale);
 
@@ -1514,10 +2099,14 @@ function ContextualBarSwap({
       return;
     }
     const outEl = layer(was);
+    // A control pressed in the old content keeps its hover as that content fades.
+    keepRollover(outEl);
     const swap = playContentSwap({
       out: outEl,
       in: inEl,
-      axis,
+      // No axis: no travel, the fade alone (on the same clocks), so nothing in it moves vertically.
+      axis: axis ?? 'x',
+      distance: axis ? CONTENT_SWAP.distance : 0,
       direction,
       level,
       timeScale,
@@ -1530,8 +2119,10 @@ function ContextualBarSwap({
         delete el.dataset.swapping;
     };
     void swap.inAnimation.finished.then(settle, () => undefined);
+    // The old layer goes once its out ends, finished or canceled (the reduced path, or a swap
+    // interrupting it): it is leaving either way, and a layer kept would pile up, hidden.
     const drop = () => setLeaving((l) => l.filter((x) => x.id !== was));
-    if (swap.outAnimation) swap.outAnimation.onfinish = drop;
+    if (swap.outAnimation) void swap.outAnimation.finished.then(drop, drop);
     else drop();
 
     // The width: held through the out, then gliding to the new content's with the in.

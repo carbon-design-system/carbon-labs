@@ -27,6 +27,7 @@ import {
 } from 'react';
 import {
   DEPTH,
+  distanceTokens,
   SNAP,
   attachBackdrop,
   SNAP_FRAME,
@@ -126,8 +127,8 @@ import './tearsheet.scss';
  *            before it. Each turns round from where it is. Reduced: the dim
  *            on the reduced clock, the blur and the scale at once
  *   stack    a tearsheet opened over another: the one below recedes too —
- *            98% per level about its top, lifted `DEPTH.arrive` (16px) per
- *            level so its top shows above the new one — and rounds its bottom
+ *            98% per level about its top, lifted `distanceTokens.md` (16px)
+ *            per level so its top shows above the new one — and rounds its bottom
  *            corners (`data-receded`), on the arriving sheet's clock
  *            (standard-productive); it comes forward again, corners square, on
  *            the leaving one's. Its scrim (the overlay's color) is a shared
@@ -902,7 +903,7 @@ const TearsheetShell = forwardRef<
       .filter((a) => a.id === 'cds-tearsheet-depth')
       .forEach((a) => a.cancel());
     const scale = String(DEPTH.recedeScale ** depth);
-    const lift = `0px ${-DEPTH.arrive * depth}px`;
+    const lift = `0px ${-distanceTokens.md * depth}px`;
     el.style.scale = depth ? scale : '';
     el.style.translate = depth ? lift : '';
     for (const t of corners)

@@ -86,6 +86,13 @@ export * as selection from '@carbon-labs/motion-react/motion/selection';
 // token registry its Motion panel reads.
 export { MotionProvider, useMotionPreference } from '@carbon-labs/motion-react';
 export type { MotionLevel } from '@carbon-labs/motion-react';
+
+// The level at an element, which a wrapper's `data-motion-level` lowers where
+// no provider sets one: the page's, a reader for any element, and the hook for
+// a component's own (`./level-on`).
+export { useMotionLevel } from '@carbon-labs/motion-react';
+export { useMotionLevelAt, useMotionLevelOn } from './level-on';
+export type { MotionLevelOn, MotionLevelTarget } from './level-on';
 export { tokens, applyDraft, getDraft } from '@carbon-labs/motion-core';
 export type { Draft } from '@carbon-labs/motion-core';
 

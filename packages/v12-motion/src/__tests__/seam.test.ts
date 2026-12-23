@@ -52,6 +52,9 @@ describe('@carbon-labs/v12-motion', () => {
     expect(typeof seam.levelClock).toBe('function');
     expect(typeof seam.levelAt).toBe('function');
     expect(typeof seam.useMotionPreference).toBe('function');
+    expect(typeof seam.useMotionLevelAt).toBe('function');
+    expect(typeof seam.useMotionLevel).toBe('function');
+    expect(typeof seam.useMotionLevelOn).toBe('function');
   });
 
   it('re-exports the primitives', () => {

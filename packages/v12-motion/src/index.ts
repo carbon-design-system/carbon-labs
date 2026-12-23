@@ -254,7 +254,7 @@ export type {
   SnapProfile,
 } from '@carbon-labs/motion-core';
 
-// core primitives/snap-tuning
+// core primitives/snap-profiles
 export {
   SNAP_COMPONENTS,
   snapFloating,

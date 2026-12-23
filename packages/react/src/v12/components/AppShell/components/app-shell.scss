@@ -305,9 +305,68 @@ $_fold-toggle: $spacing-09;
   display: flex;
 }
 
-/* The search in the nav column's header row: just past the name. */
-.cds-app-header--in-nav > .cds-app-header__search .cds-icon-btn {
-  --icon-btn-inset: 4px;
+/* The search in the nav column's header row: just past the name. Off a rail
+   it is back once the column has widened (a step after the rail's width), so
+   the column's edge doesn't cut it on the way. */
+.cds-app-header--in-nav > .cds-app-header__search {
+  flex: none;
+  transition: visibility 0s linear
+    calc(
+      var(--cds-motion-duration-moderate-03) *
+        var(--cds-motion-reduce-allow-spatial, 1)
+    );
+
+  .cds-icon-btn {
+    --icon-btn-inset: 4px;
+  }
+}
+
+/* In the nav column the column's edge moves over the home link. It never cuts
+   the name or the product: one with no room wraps to a second line, which is
+   clipped (it stays the link's name). Each line is the header's height. One
+   longer than 8rem stays while that much room is left, ending in an ellipsis. */
+.cds-app-header--in-nav .cds-app-header__home {
+  overflow: clip;
+  /* As wide as its words, up to the row: the search past it takes none of
+     their room. Never too narrow for its logo. */
+  flex-wrap: wrap;
+  align-content: flex-start;
+  /* With no end padding, the words would reach the column's edge: short of the
+     row's end by the home link's own margin and the 8px an inset frame's mat
+     lies over the column. */
+  max-inline-size: calc(100% - #{$spacing-04});
+  min-inline-size: $_fold-toggle;
+  padding-inline-end: 0;
+
+  /* The end padding, as an item of the row: the first to go, so the words
+     have its room. */
+  &::after {
+    order: 1;
+    block-size: $_header-h;
+    content: '';
+    inline-size: $spacing-05;
+  }
+
+  /* A line's first item never wraps: the logo's place, there with no logo
+     too, so that the name is never first. */
+  .cds-app-header__logo {
+    align-items: center;
+    block-size: $_header-h;
+
+    &:empty {
+      margin: 0;
+    }
+  }
+
+  .cds-app-header__name,
+  .cds-app-header__product {
+    overflow: hidden;
+    flex: 1 1 8rem;
+    line-height: $_header-h;
+    max-inline-size: max-content;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
 }
 
 /* ── the workspace layout: the workspace, the nav column with the header in it */
@@ -397,8 +456,7 @@ $_fold-toggle: $spacing-09;
 
 /* The fold toggle in the header's row (the shell draws it; the SideNav leaves
    its own out): at the row's start on the icon line, then the header, a
-   ghost lg IconButton with the header's 4px-inset round hover. On a rail the
-   toggle alone shows; the header past it is clipped, and out of reach. */
+   ghost lg IconButton with the header's 4px-inset round hover. */
 .cds-app-shell__nav-head[data-fold-toggle] {
   display: flex;
   align-items: center;
@@ -413,8 +471,8 @@ $_fold-toggle: $spacing-09;
   }
 
   > .cds-app-header--in-nav {
-    flex: none;
-    inline-size: max-content;
+    flex: 1 1 0;
+    min-inline-size: 0;
   }
 
   .cds-app-header__home {
@@ -446,6 +504,73 @@ $_fold-toggle: $spacing-09;
   flex-direction: column;
   align-items: flex-start;
   margin-inline-start: 0;
+}
+
+/* On a rail the header is its logo alone: the home link a circle on the rows'
+   icon line, the logo at its center, with room for nothing past it. The
+   search has none either, and is out of reach. */
+.cds-app-shell__nav-col[data-nav-railed] {
+  .cds-app-header--in-nav .cds-app-header__home {
+    /* A circle on the icon line at rest; wider only while the column is. */
+    max-inline-size: calc(100% - var(--cds-nav-line-start));
+    /* The 20px logo at the center of the circle. */
+    padding-inline-start: calc(#{$_fold-toggle} / 2 - 10px);
+  }
+
+  > .cds-app-shell__nav-head:not([data-fold-toggle]) .cds-app-header__home {
+    margin-inline-start: var(--cds-nav-line-start);
+    max-inline-size: calc(100% - 2 * var(--cds-nav-line-start));
+  }
+
+  .cds-app-header--in-nav > .cds-app-header__search {
+    position: absolute;
+    transition: none;
+    visibility: hidden;
+  }
+}
+
+/* With the fold toggle in the header's row, a rail has no room beside it: the
+   header moves under the toggle, the nav's rows moving with it. */
+.cds-app-shell__nav-head[data-fold-toggle] {
+  align-items: flex-start;
+}
+
+.cds-app-shell__nav-col[data-nav-railed]
+  > .cds-app-shell__nav-head[data-fold-toggle]
+  > .cds-app-header--in-nav {
+  margin-block-start: $_header-h;
+  margin-inline-start: -$_fold-toggle;
+}
+
+/* The move is the fold's, on its clock (the rail's width a step faster as it
+   folds; unfolding, a step after the width, so the logo stays inside the
+   column), and none of the first paint's. No travel under reduced motion: it
+   moves when the width does, after the labels have faded. */
+.cds-app-shell[data-nav-settled] {
+  .cds-app-shell__nav-head[data-fold-toggle] > .cds-app-header--in-nav {
+    transition: margin
+      calc(
+        var(--cds-motion-duration-moderate-03) *
+          var(--cds-motion-reduce-allow-spatial, 1)
+      )
+      var(--cds-motion-easing-standard-productive);
+  }
+
+  .cds-app-shell__nav-col[data-nav-railed]
+    > .cds-app-shell__nav-head[data-fold-toggle]
+    > .cds-app-header--in-nav {
+    transition: margin
+      calc(
+        var(--cds-motion-duration-moderate-01) *
+          var(--cds-motion-reduce-allow-spatial, 1)
+      )
+      var(--cds-motion-easing-standard-productive)
+      calc(
+        var(--cds-motion-duration-fast-02) *
+          var(--cds-motion-reduced-clock, 0.5) *
+          (1 - var(--cds-motion-reduce-allow-spatial, 1))
+      );
+  }
 }
 
 /* `foldToggle="foot"`: the toggle on the icon line, last in the stack, so it stays put as

@@ -1030,6 +1030,16 @@ export function AppShell({
     },
     []
   );
+  // Painted once: from here what stands where a fold puts it travels there (the header under the fold
+  // toggle), where on the first paint it is just there. On the element: no render of its own.
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() =>
+        rootRef.current?.setAttribute('data-nav-settled', '')
+      );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const unfold = useStableCallback(() => setFolded(false));
   const refocusFold = useRef(false);
   useLayoutEffect(() => {
@@ -1282,6 +1292,8 @@ export function AppShell({
             : 'cds-app-shell__nav-col'
         }
         data-nav-mode={hiddenAway ? 'strip' : navMode}
+        // Folded to a rail (a rail's class isn't enough: `hide` keeps its nav a panel there).
+        data-nav-railed={collapsed || undefined}
         {...modalPage}>
         {hiddenAway
           ? inHead && (

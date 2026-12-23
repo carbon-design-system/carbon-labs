@@ -37,7 +37,7 @@ import {
 } from './context';
 import { ThemeZone, type ZoneTheme } from '@carbon-labs/react-theme-zone';
 import './app-shell.scss';
-import { assignRef, inertProps } from '@carbon-labs/react-util';
+import { assignRef } from '@carbon-labs/react-util';
 import { isRtl, useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -59,8 +59,11 @@ import { isRtl, useLevelGetter } from '@carbon-labs/react-util';
  *   in the nav column (AppShell `headerPlacement="nav"`, medium and wider)
  *             the name is the column's top row and the actions are pinned to
  *             its foot (AppShellFootSlotContext), ghost, stacked on the
- *             rows' icon line; on a rail the column's edge clips the row
- *             past the fold toggle, and the header is out of reach
+ *             rows' icon line. A part of the row with no room for the whole
+ *             of it leaves the row, never cut by the column's edge: on a rail
+ *             the logo alone shows (under the fold toggle when that is in the
+ *             row), the name kept for assistive technology and the search out
+ *             of reach
  *
  *   menu      a ghost lg IconButton, `corners="full"`, shown while the shell's nav is an
  *             overlay; it opens the nav and, while it's open, is its Close
@@ -234,10 +237,9 @@ export function Header({
   );
 
   const showMenu = menuButton ?? shell?.navMode === 'overlay';
-  // In the shell's nav column: the actions at its foot. On a rail the row
-  // past the fold toggle is clipped by the column's edge, and out of reach.
+  // In the shell's nav column: the actions at its foot. What a rail does to
+  // the row is the column's (app-shell.scss).
   const inNav = placed === 'nav';
-  const railed = inNav && shell?.navMode === 'rail';
 
   // The actions, and how many of them (from the start) are in the overlay.
   // In a bar the search is the first of them; in the nav column it stays in
@@ -345,7 +347,11 @@ export function Header({
         {...linkProps}
         className="cds-app-header__home"
         data-motion-icon-frame="">
-        {logo != null && <span className="cds-app-header__logo">{logo}</span>}
+        {/* In the nav column the logo's place is there with no logo too
+            (app-shell.scss: what wraps out of a narrow column). */}
+        {(logo != null || inNav) && (
+          <span className="cds-app-header__logo">{logo}</span>
+        )}
         <span className="cds-app-header__words">
           <span className="cds-app-header__name">{name}</span>
           {product != null && (
@@ -414,7 +420,6 @@ export function Header({
   const attrs = {
     'data-actions-overflow': overflow > 0 ? overflow : undefined,
     'data-frame': frame,
-    ...inertProps(railed),
   };
   if (theme !== 'page')
     return (

@@ -7,7 +7,8 @@
 
 // The chart family's base: the shared types, the tuning values, the motion,
 // the color roles on the v12 tokens, the palette and its color math, the
-// line constants, the series key, the card's sizes and the card itself.
+// line constants, the series cap, the series key, the card's sizes and the
+// card itself, the series legend and the plot's keyboard cursor.
 // Nothing here loads the plot's runtime; the plot's
 // shared pieces are at `./plot`.
 
@@ -76,6 +77,14 @@ export {
   formatMetric,
 } from './components/format';
 export {
+  useSeriesLegend,
+  type SeriesLegendMode,
+  type SeriesLegendOptions,
+  type SeriesLegendSeries,
+  type SeriesLegendState,
+  type SeriesLegendWiring,
+} from './components/legend';
+export {
   CHART_SANS,
   CURVE_SMOOTH,
   DEFAULT_LINE_SHAPE,
@@ -87,7 +96,14 @@ export {
   type LineShape,
 } from './components/lines';
 export {
+  MarkCursor,
+  type MarkCursorColumn,
+  type MarkCursorPosition,
+  type MarkCursorProps,
+} from './components/MarkCursor';
+export {
   chartCurve,
+  chartMotionLevel,
   resolveChartMotion,
   type ChartCurve,
   type ChartEaseFn,
@@ -106,6 +122,8 @@ export {
   measuredRamp,
   paletteColor,
   paletteOklch,
+  paletteOther,
+  paletteOtherName,
   paletteRatios,
   paletteSeries,
   paletteSeriesByMark,
@@ -127,6 +145,23 @@ export {
   type PaletteTheme,
   type PaletteTier,
 } from './components/palette';
+export {
+  MAX_SERIES,
+  OTHER_SERIES_ID,
+  OTHER_WORD,
+  groupOverflowSeries,
+  otherLabel,
+  seriesName,
+  type GroupedSeries,
+  type GroupOverflowOptions,
+  type OtherBetween,
+  type OtherCombine,
+} from './components/series';
+export {
+  SeriesLegend,
+  type SeriesLegendItem,
+  type SeriesLegendProps,
+} from './components/SeriesLegend';
 export {
   swatchSvg,
   type SwatchKind,

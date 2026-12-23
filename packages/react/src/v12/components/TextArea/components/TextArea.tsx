@@ -22,10 +22,7 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react';
-import {
-  attachScroller,
-  usePrefersReducedMotion,
-} from '@carbon-labs/v12-motion';
+import { attachScroller, useMotionPreference } from '@carbon-labs/v12-motion';
 import {
   counterAnnouncement,
   fieldAria,
@@ -53,7 +50,7 @@ import { useAiFill, type FieldAiProps } from '@carbon-labs/react-text-input';
  * TextArea — Carbon v11's TextArea on the kit's text field.
  * ============================================================================
  *
- * v11's props and behaviour: `id`, `labelText`, `hideLabel`, `helperText`,
+ * v11's props and behavior: `id`, `labelText`, `hideLabel`, `helperText`,
  * `placeholder`, `rows` (default 4), `cols`, `enableCounter` + `maxCount`
  * with `counterMode` (`character`, the default, or `word`: v11's word
  * count, its blocked space and Enter at the limit and its truncated paste),
@@ -71,6 +68,12 @@ import { useAiFill, type FieldAiProps } from '@carbon-labs/react-text-input';
  *   height    `rows` lines of the field's type, inside the size's inset
  *             (one line is exactly the size's field height); the user can
  *             drag it taller or shorter, vertical only (v11)
+ *   grip      two round-capped strokes in the corner (an inline SVG,
+ *             `--ta-grip-stroke` wide, 1px): short and tight at rest, longer
+ *             and out to the same 3px edge over the resize corner and while
+ *             dragging it, in the outline's hover and press colors a step
+ *             higher (fast-02 in, fast-01 out, the press at once; reduced
+ *             motion: at once)
  *   mark      at the top of the trailing edge, on the first line (v11). Its
  *             room is kept in the text's end padding at all times, so a
  *             status arriving never re-wraps the typed text
@@ -127,13 +130,13 @@ export interface TextAreaProps
   typingPauseMs?: number;
   /** Where the message line sits: `gap` (default) in the form's 32px gap, or `flow` in the layout. */
   messagePlacement?: 'gap' | 'flow';
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
-  /** `neutral` (default): the selected edge is greyscale. `hero`: the kit's brand, for expressive fields. */
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
+  /** `neutral` (default): the selected edge is grayscale. `hero`: the kit's brand, for expressive fields. */
   variant?: FieldVariant;
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   /** `rounded` (8px, default), `square`, or `full` (half a one-line field's height). */
   corners?: 'full' | 'rounded' | 'square';
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `inset` (default) its fill and hairline; `ghost` neither at rest, for a field a header or toolbar frames. */
   frame?: FieldFrame;
   /** The status mark plays its motion-icon once as it arrives. Default false. */
@@ -251,8 +254,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
     // The kit's scroller on the textarea itself: the pill for the native bar, and the soft edge,
     // attached the first time the text overflows (typed, set, or the field resized, or a font loads late).
-    const reduced = usePrefersReducedMotion();
-    const reducedRef = useLatest(reduced);
+    const { level } = useMotionPreference();
+    const reduced = level !== 'full';
+    const levelRef = useLatest(level);
     const checkOverflow = useRef<(() => void) | null>(null);
     useLayoutEffect(() => {
       const vp = areaRef.current;
@@ -263,7 +267,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         const engine = attachScroller(
           vp,
           { root, y: railRef.current, x: null },
-          { thickness: 4, focusable: false, reduced: () => reducedRef.current }
+          { thickness: 4, focusable: false, level: () => levelRef.current }
         );
         const stopEdge = attachScrollSoftEdge(vp, { x: false, y: true });
         stop = () => {
@@ -299,9 +303,63 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         unwatch();
         stop?.();
       };
-    }, [reducedRef]);
+    }, [levelRef]);
     // A value set from outside (no input event).
     useLayoutEffect(() => checkOverflow.current?.(), [value]);
+
+    // The resize grip's hover: the pointer over the textarea's resize corner (the grip's
+    // hovered box), or dragging it, until the pointer is released.
+    useEffect(() => {
+      const field = fieldRef.current;
+      const area = areaRef.current;
+      if (!field || !area) return;
+      let dragging = false;
+      const set = (on: boolean | 'press') => {
+        if (on)
+          field.setAttribute('data-grip', on === 'press' ? 'press' : 'hover');
+        else field.removeAttribute('data-grip');
+      };
+      const inCorner = (e: globalThis.PointerEvent) => {
+        if (getComputedStyle(area).resize === 'none') return false;
+        const r = area.getBoundingClientRect();
+        const cs = getComputedStyle(field);
+        const zone =
+          parseFloat(cs.getPropertyValue('--ta-resize-inset')) +
+          parseFloat(cs.getPropertyValue('--ta-resize-size'));
+        const rtl = cs.direction === 'rtl';
+        const dx = rtl ? e.clientX - r.left : r.right - e.clientX;
+        return dx >= 0 && dx <= zone && r.bottom - e.clientY <= zone;
+      };
+      const onMove = (e: globalThis.PointerEvent) => {
+        if (!dragging) set(inCorner(e));
+      };
+      const onLeave = () => {
+        if (!dragging) set(false);
+      };
+      const onUp = (e: globalThis.PointerEvent) => {
+        dragging = false;
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+        set(e.type === 'pointerup' && field.matches(':hover') && inCorner(e));
+      };
+      const onDown = (e: globalThis.PointerEvent) => {
+        if (!inCorner(e)) return;
+        dragging = true;
+        set('press');
+        document.addEventListener('pointerup', onUp);
+        document.addEventListener('pointercancel', onUp);
+      };
+      field.addEventListener('pointermove', onMove);
+      field.addEventListener('pointerleave', onLeave);
+      field.addEventListener('pointerdown', onDown);
+      return () => {
+        field.removeEventListener('pointermove', onMove);
+        field.removeEventListener('pointerleave', onLeave);
+        field.removeEventListener('pointerdown', onDown);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+      };
+    }, []);
 
     // Focus: by the pointer (the caret placed by a press) or not (Tab, or the app).
     const [focus, setFocus] = useState<'pointer' | 'keyboard' | null>(null);
@@ -486,6 +544,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
             ref={fieldRef}
             className="cds-text-input__field cds-text-area__field"
             data-focus={focus ?? undefined}
+            data-reduced={reduced || undefined}
             onPointerDown={onFieldPointerDown}
             onMouseDown={onFieldMouseDown}>
             <div
@@ -529,6 +588,22 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
                 <span className="cds-text-input__decorator">{deco}</span>
               ) : null}
             </span>
+            {/* The resize grip (text-area.scss): two round-capped strokes in the
+                corner, drawn only; the textarea's own resize corner drags. */}
+            <svg
+              className="cds-text-area__grip"
+              viewBox="-24 -24 24 24"
+              aria-hidden="true"
+              focusable="false">
+              <path
+                className="cds-text-area__grip-stroke cds-text-area__grip-stroke--long"
+                d="M0 0L40 -40"
+              />
+              <path
+                className="cds-text-area__grip-stroke cds-text-area__grip-stroke--short"
+                d="M0 0L40 -40"
+              />
+            </svg>
             {ai.note}
             <span
               ref={announcerRef}

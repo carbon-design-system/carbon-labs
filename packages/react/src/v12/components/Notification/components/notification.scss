@@ -98,7 +98,7 @@ $fade: var(--cds-motion-duration-fast-02);
   --fb-radius: #{corners.$in};
   --fb-ctl-radius: #{corners.$full};
   /* The close button (and its ring) is a circle: 999px,
-     not its half height, so the hover's 1px grow stays round. */
+     not its half height, so a hover growth set on it stays round. */
   --fb-close-radius: #{corners.$full};
 
   position: relative;
@@ -177,7 +177,7 @@ $fade: var(--cds-motion-duration-fast-02);
 
 .fb-n__mark {
   display: grid;
-  /* Optical, off the spacing scale: the 20px mark centres on the title's 18px line. */
+  /* Optical, off the spacing scale: the 20px mark centers on the title's 18px line. */
   margin-block-start: -1px;
 }
 
@@ -263,7 +263,7 @@ $fade: var(--cds-motion-duration-fast-02);
   max-inline-size: 100%;
 
   .fb-n__body {
-    /* Optical, off the spacing scale: 14px, with the close's -7px margin, centres the 32px
+    /* Optical, off the spacing scale: 14px, with the close's -7px margin, centers the 32px
        close on the title's 18px line. */
     padding-block: 14px 16px;
     padding-inline: 16px 8px;
@@ -337,8 +337,8 @@ $fade: var(--cds-motion-duration-fast-02);
   }
 }
 
-/* Pressing the close button insets its fill 1px (the rollover's press, back from its hover expand); the ring
-   goes in with it, so no gap opens between them. */
+/* Pressing the close button insets its fill 1px from rest (the rollover's press; the close is an IconButton, which does not
+   grow on hover); the ring goes in with it, so no gap opens between them. */
 .fb-n__ring {
   transform-origin: center;
   transition:
@@ -518,7 +518,7 @@ $_deck-ease: var(--cds-motion-easing-entrance-productive);
     display: flex;
     flex-wrap: wrap;
     column-gap: 4px;
-    /* Off the spacing scale: an 18px line centred in the 48px row. */
+    /* Off the spacing scale: an 18px line centered in the 48px row. */
     padding-block: 15px;
   }
 
@@ -555,7 +555,15 @@ $_deck-ease: var(--cds-motion-easing-entrance-productive);
 
 /* The action button: the IconButton's shape and press — a pill, or square
    in the square corner mode, sm 32px — ghost inline, outlined on a
-   toast (v11: ghost / tertiary). */
+   toast (v11: ghost / tertiary). No growth on hover by default, as
+   the Button's: a press pushes the surface in 1px from rest. Growth is an
+   opt-in: set `--rollover-expand` on the button. At no specificity, so any
+   unlayered rule on the element that sets it (or an inline style) wins,
+   whatever its order. */
+:where(.fb-action) {
+  --rollover-expand: 0px;
+}
+
 .fb-action {
   @include rollover;
   @include type-style('body-compact-01');

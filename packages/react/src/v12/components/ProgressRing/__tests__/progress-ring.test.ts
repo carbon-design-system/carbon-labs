@@ -39,7 +39,7 @@ describe('the ring’s line grows with its value', () => {
     ] as const) {
       const line = progressRingLine(base, share);
       expect((line * 16) / LOADER_BOX).toBeCloseTo(px, 6);
-      // Inset: the centreline moves in by half the line, so the edge stays.
+      // Inset: the centerline moves in by half the line, so the edge stays.
       const r = LOADER_EDGE - line / 2;
       expect(((r + line / 2) * 16) / LOADER_BOX).toBe(7);
     }

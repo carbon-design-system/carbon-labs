@@ -60,15 +60,23 @@ $after-fill: calc(#{$fast-01} * 4 / 7);
 
 /* ── the mark ─────────────────────────────────────────────────────────── */
 
+/* No growth on hover by default, as the Button's: a press pushes the circle's surface in 1px
+   from rest. Growth is an opt-in: set `--rollover-expand` on the circle (`.cds-radio__circle`). At
+   no specificity, so any unlayered rule on the circle that sets it (or an inline style) wins,
+   whatever its order. */
+:where(.cds-radio__circle) {
+  --rollover-expand: 0px;
+}
+
 .cds-radio__circle {
   /* The input's hover and press are its label's too (HTML): hovering or
      pressing the label plays the circle's rollover, as the Checkbox. */
   @include rollover($control: '> .cds-radio__input');
 
-  /* Off: a stroke and no fill; hover, a wash of the text color. No press colour: the press
+  /* Off: a stroke and no fill; hover, a wash of the text color. No press color: the press
      holds the hover's, since the chosen fill replaces it in the same moment. */
   --rollover-rest: transparent;
-  // @carbon-explore hover-tint — Hover and press as a share of the text colour mixed into the fill. TBD
+  // @carbon-explore hover-tint — Hover and press as a share of the text color mixed into the fill. TBD
   --rollover-hover: color-mix(
     in srgb,
     var(--cds-text-primary, #161616) 8%,
@@ -209,8 +217,8 @@ $after-fill: calc(#{$fast-01} * 4 / 7);
    The circle's stroke in the status's color and 1px more outside, so its
    shape never changes; warning all in `$support-warning` as error is all red.
    The ring is the surface's
-   (`--rollover-ring`): it grows on hover with the fill, at the same 2px, and
-   comes back with it on press. While a status shows, the keyboard ring sits
+   (`--rollover-ring`): where growth is opted in (`--rollover-expand`) it grows on hover with
+   the fill, at the same 2px, and comes back with it on press. While a status shows, the keyboard ring sits
    3px out, so the hovered status ring never touches it. */
 
 .cds-radio--invalid .cds-radio__circle,

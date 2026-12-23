@@ -10,6 +10,7 @@
 @use '@carbon-labs/v12-styles/scss/surface';
 @use '@carbon-labs/v12-styles/scss/container-fade' as *;
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ink';
 
 /* Select — what the text input's field (text-input.scss) doesn't already
  * draw. The native `<select>` fills the field, so a
@@ -17,15 +18,21 @@
  * decorator, the chevron) lies over its end and lets the pointer through. */
 
 .cds-select {
+  /* The value to the chevron: the field's gap ink to ink, the chevron's box
+     its ink inset nearer (v12-styles' _ink.scss). */
+  --sel-chevron-gap: calc(
+    var(--tf-gap, 8px) - var(--tf-icon, 16px) * var(--cds-ink-chevron-down)
+  );
   /* The room the trailing edge takes at the select's end: the chevron
-     (`--tf-icon`, 20px at lg) and the field's gap before it. */
-  --sel-trail: calc(var(--tf-icon, 16px) + var(--tf-gap, 8px));
+     (`--tf-icon`, 20px at lg) and its gap. */
+  --sel-trail: calc(var(--tf-icon, 16px) + var(--sel-chevron-gap));
 }
 
 /* A status: the mark's slot (the gap and the mark) opens before the chevron. */
 .cds-select:is([data-status='warn'], [data-status='error']) {
   --sel-trail: calc(
-    var(--tf-icon, 16px) + 2 * var(--tf-gap, 8px) + var(--tf-mark)
+    var(--tf-icon, 16px) + var(--tf-gap, 8px) + var(--sel-chevron-gap) +
+      var(--tf-mark)
   );
 }
 
@@ -80,7 +87,7 @@
   }
 
   /* The options in the platform's list: the floating surface's fill (the
-     listbox's), where the platform lets the page colour it. */
+     listbox's), where the platform lets the page color it. */
   option,
   optgroup {
     background-color: var(--cds-surface, #{theme.$layer});
@@ -118,7 +125,7 @@
   flex: none;
   align-items: center;
   color: theme.$icon-primary;
-  margin-inline-start: var(--tf-gap);
+  margin-inline-start: var(--sel-chevron-gap);
 
   svg {
     display: block;
@@ -180,7 +187,7 @@
  * Customizable select (`appearance: base-select`): the browser draws the
  * select's own list in the page, and `::picker(select)` styles it. Where
  * it's supported, the list takes the Dropdown's look; elsewhere the
- * platform's list stays (the option colours above).
+ * platform's list stays (the option colors above).
  *
  *   surface   the listbox's frame, the floating surface: `--cds-surface`,
  *             8px corners, the `--cds-surface-divider` hairline (the
@@ -197,7 +204,7 @@
  *             once: no marker glides, the browser moves focus row by row
  *   chosen    the trailing check, neutral (`$icon-primary`; the brand's
  *             ink, `--cds-hero-ink`, under `variant="hero"`), the marker's
- *             text colour where the highlight covers it
+ *             text color where the highlight covers it
  *   groups    the menu's group label: label-01 in `$text-secondary`
  *   scroll    the kit's Scroller inside the picker (Select.tsx): its pill,
  *             and the soft edge content leaves into as it scrolls.
@@ -351,6 +358,11 @@
       );
       opacity: 0;
     }
+  }
+
+  /* The box the list's Scroller renders into (Select.tsx): no box of its own. */
+  .cds-select__picker {
+    display: contents;
   }
 
   /* The list's Scroller: five and a half rows less the picker's inset (its

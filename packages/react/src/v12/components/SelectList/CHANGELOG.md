@@ -3,6 +3,76 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.29.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.28.0...%40carbon-labs%2Freact-select-list%400.29.0) (2026-12-18)
+
+### Features
+
+* **v12-motion:** take the motion level in place of the boolean reduced ([#1593](https://github.com/carbon-design-system/carbon-labs/issues/1593)) ([7f1a349](https://github.com/carbon-design-system/carbon-labs/commit/7f1a34933d663f0733322783ae227b32106b3124))
+
+
+# [0.28.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.27.0...%40carbon-labs%2Freact-select-list%400.28.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-select-list
+
+
+
+
+
+# [0.27.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.26.0...%40carbon-labs%2Freact-select-list%400.27.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-select-list
+
+
+
+
+
+# [0.26.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.25.0...%40carbon-labs%2Freact-select-list%400.26.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the foundations, fields, popovers and menus, and the controls and lists ([#1589](https://github.com/carbon-design-system/carbon-labs/issues/1589)) ([dcf95c2](https://github.com/carbon-design-system/carbon-labs/commit/dcf95c2e99d1cf9a6a6bf734d41ffe13b5b6286e))
+
+
+# [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.24.0...%40carbon-labs%2Freact-select-list%400.25.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-select-list
+
+
+
+
+
+# [0.24.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.23.0...%40carbon-labs%2Freact-select-list%400.24.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-select-list
+
+
+
+
+
+# [0.23.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.22.0...%40carbon-labs%2Freact-select-list%400.23.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-select-list
+
+
+
+
+
+# [0.22.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.21.0...%40carbon-labs%2Freact-select-list%400.22.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-select-list
+
+
+
+
+
+# [0.21.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.20.0...%40carbon-labs%2Freact-select-list%400.21.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-select-list
+
+
+
+
+
 # [0.20.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-select-list%400.19.0...%40carbon-labs%2Freact-select-list%400.20.0) (2026-12-08)
 
 **Note:** Version bump only for package @carbon-labs/react-select-list

@@ -38,6 +38,7 @@ import {
   createReflow,
   reflowFadeTiming,
   reflowTiming,
+  type MotionLevel,
   type ReflowEntry,
   type ReflowPiece,
   type ReflowTiming,
@@ -126,7 +127,9 @@ export function structureItem(key: string | number) {
 export interface StructureRevealOptions {
   /** Multiplies every duration. Default the family's (`useFeedbackMotion`). */
   timeScale?: number;
-  /** No travel: the change lands at once. Default the family's. */
+  /** The motion level: `reduced` fades in place, `none` lands at once. Wins over `reduced`. Default the family's. */
+  level?: MotionLevel;
+  /** Superseded by `level`: true is `reduced`, false is `full`. */
   reduced?: boolean;
   /** A batch fades in place when fewer than this share of its containers found a placeholder (of those that could). Default 0.5. */
   threshold?: number;
@@ -201,7 +204,14 @@ export function useStructureReveal<K extends string | number>(
 ): StructureState<K> {
   const family = useFeedbackMotion();
   const timeScale = options.timeScale ?? family.timeScale;
-  const reduced = options.reduced ?? family.reduced;
+  const level: MotionLevel =
+    options.level ??
+    (options.reduced === undefined
+      ? family.level
+      : options.reduced
+        ? 'reduced'
+        : 'full');
+  const reduced = level !== 'full';
   const threshold = options.threshold ?? 0.5;
   const travelThreshold = options.travelThreshold ?? 0.5;
   const groupMs = options.groupMs ?? LOADING_MOTION.groupMs;
@@ -254,6 +264,7 @@ export function useStructureReveal<K extends string | number>(
     done,
     timeScale,
     reduced,
+    level,
     threshold,
     travelThreshold,
     onReadout: options.onReadout,
@@ -265,6 +276,7 @@ export function useStructureReveal<K extends string | number>(
       done,
       timeScale,
       reduced,
+      level,
       threshold,
       travelThreshold,
       onReadout: options.onReadout,
@@ -357,7 +369,7 @@ export function useStructureReveal<K extends string | number>(
         ms = mode === 'takeover' ? t.ms : t.enterMs;
         return t;
       },
-      l.reduced
+      { level: l.level }
     );
     runningUntil.current =
       performance.now() +
@@ -536,7 +548,7 @@ export function StructureItem({
   children,
   ...rest
 }: StructureItemProps) {
-  const { timeScale, reduced } = useFeedbackMotion();
+  const { timeScale, level } = useFeedbackMotion();
   // The pulse outlives the placeholder by its fade; the content outlives the container by its dissolve.
   const [pulse, setPulse] = useState(placeholder);
   const [content, setContent] = useState(!placeholder);
@@ -572,7 +584,7 @@ export function StructureItem({
       content: contentRef.current,
       direction: 'return',
       timeScale,
-      reduced,
+      level,
     });
     const t = window.setTimeout(() => {
       h.finish();

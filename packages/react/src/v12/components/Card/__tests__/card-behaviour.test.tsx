@@ -171,6 +171,76 @@ describe('Card', () => {
     expect(onCard).not.toHaveBeenCalled();
   });
 
+  it('puts header actions at the header end, after the overflow menu', () => {
+    const { container } = render(
+      <>
+        <ProductiveCard
+          title="Report"
+          overflowActions={[{ id: 'edit', itemText: 'Edit' }]}
+          headerActions={<button type="button">Live</button>}
+        />
+        <ExpressiveCard title="Usage" headerActions={<span>Stale</span>} />
+      </>
+    );
+    const [top, bottom] = container.querySelectorAll(
+      '.cds-kit-card__header-actions'
+    );
+    const live = screen.getByRole('button', { name: 'Live' });
+    expect(live.closest('.cds-kit-card__header-end')).not.toBeNull();
+    expect(top).toContainElement(live);
+    const menu = top.querySelector('.cds-kit-card__actions')!;
+    expect(
+      menu.compareDocumentPosition(live) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    // The bottom placement keeps its actions below; the header still has its end.
+    expect(bottom).toHaveTextContent('Stale');
+  });
+
+  it('has no header end without `headerActions`', () => {
+    const { container } = render(
+      <>
+        <Card title="A" />
+        <ProductiveCard
+          title="B"
+          overflowActions={[{ id: 'e', itemText: 'E' }]}
+        />
+      </>
+    );
+    expect(container.querySelector('.cds-kit-card__header-end')).toBeNull();
+    // A card with no header actions of any kind has no actions wrapper.
+    expect(
+      container.querySelectorAll('.cds-kit-card__header-actions')
+    ).toHaveLength(1);
+  });
+
+  it('treats false and an empty string as no slot', () => {
+    const { container } = render(
+      <>
+        <Card title="A" headerActions={false} />
+        <Card title="B" headerActions="" />
+        <Card title="C" headerActions={null} />
+      </>
+    );
+    expect(container.querySelector('.cds-kit-card__header-end')).toBeNull();
+    expect(container.querySelector('.cds-kit-card__header-actions')).toBeNull();
+  });
+
+  it('does not change the name of a clickable card or its action', async () => {
+    const onClick = vi.fn();
+    render(
+      <Card
+        title="Report"
+        description="Q3"
+        onClick={onClick}
+        headerActions={<button type="button">Live</button>}
+      />
+    );
+    const action = screen.getByRole('button', { name: 'Report' });
+    expect(action).toHaveAccessibleDescription('Q3');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Live' }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it('is expressive by default, and has a productive and an expressive form', () => {
     const { container } = render(
       <>

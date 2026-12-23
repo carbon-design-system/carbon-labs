@@ -65,9 +65,9 @@ export interface CodeSnippetProps extends Omit<
   expanded?: boolean;
 
   /**
-   * Turns the code into coloured tokens. The built-in lexer covers the
+   * Turns the code into colored tokens. The built-in lexer covers the
    * C-family and Python; pass a grammar-based one for anything else, or
-   * `false` to show the code uncoloured.
+   * `false` to show the code uncolored.
    */
   highlight?: CodeSnippetHighlighter | false;
 
@@ -108,9 +108,9 @@ const defaultTranslations: CodeSnippetTranslations = {
 
 /**
  * Code an agent wrote or ran, inside a conversation: the language and line
- * count, a round Copy, numbered and coloured lines, and Show more for anything
+ * count, a round Copy, numbered and colored lines, and Show more for anything
  * longer than `collapsedLines`. Carbon's CodeSnippet is the nearest; it has no
- * syntax colour, and its show-more is a flush bar rather than a round control.
+ * syntax color, and its show-more is a flush bar rather than a round control.
  */
 export const CodeSnippet = forwardRef<HTMLDivElement, CodeSnippetProps>(
   function CodeSnippet(
@@ -317,9 +317,9 @@ CodeSnippet.propTypes = {
   expanded: PropTypes.bool,
 
   /**
-   * Turns the code into coloured tokens. The built-in lexer covers the
+   * Turns the code into colored tokens. The built-in lexer covers the
    * C-family and Python; pass a grammar-based one for anything else, or
-   * `false` to show the code uncoloured.
+   * `false` to show the code uncolored.
    */
   highlight: PropTypes.oneOfType([PropTypes.func, PropTypes.oneOf([false])]),
 

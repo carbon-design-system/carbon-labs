@@ -3,6 +3,64 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.19.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.18.0...%40carbon-labs%2Freact-chats-panel%400.19.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-chats-panel
+
+
+
+
+
+# [0.18.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.16.0...%40carbon-labs%2Freact-chats-panel%400.18.0) (2026-12-18)
+
+# 0.17.0 (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-chats-panel
+
+
+
+
+
+# [0.17.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.16.0...%40carbon-labs%2Freact-chats-panel%400.17.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-chats-panel
+
+
+
+
+
+# [0.16.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.15.0...%40carbon-labs%2Freact-chats-panel%400.16.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-chats-panel
+
+
+
+
+
+# [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.14.0...%40carbon-labs%2Freact-chats-panel%400.15.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-chats-panel
+
+
+
+
+
+# [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.13.0...%40carbon-labs%2Freact-chats-panel%400.14.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-chats-panel
+
+
+
+
+
+# [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.12.0...%40carbon-labs%2Freact-chats-panel%400.13.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-chats-panel
+
+
+
+
+
 # [0.12.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-chats-panel%400.11.0...%40carbon-labs%2Freact-chats-panel%400.12.0) (2026-11-21)
 
 **Note:** Version bump only for package @carbon-labs/react-chats-panel

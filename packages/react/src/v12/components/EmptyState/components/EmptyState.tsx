@@ -46,7 +46,7 @@ import './empty-state.scss';
  *             empty-states pattern: start aligned everywhere; on a page and
  *             in a table's place, with a wide start margin (one column of
  *             the 2x Grid); compact in a panel or a tile, and in a tile the
- *             visual centred over the text
+ *             visual centered over the text
  *   icon      a still 32px icon (motion-icons) in place of the illustration
  *   look      the quiet look: no surface of its own; it sits in its region
  *   motion    none of its own: it is simply there. A swap to or from it is
@@ -162,7 +162,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
     const alt = illustrationDescription ?? '';
 
     // Your own image, then an icon, then the kind's illustration (one inline
-    // drawing, coloured by the theme's tokens).
+    // drawing, colored by the theme's tokens).
     let visual: ReactNode = null;
     if (illustration) {
       visual = (

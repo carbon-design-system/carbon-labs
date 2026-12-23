@@ -18,15 +18,19 @@
  * Pure string work: no DOM, no Lit SSR, nothing browser-only at import, so it
  * runs in Node, an AEM (Java) build step via a Node sidecar, or at build time
  * into a static fragment. The drawing is the element's first painted frame:
- * the rest frame, or with `animated="false"` its still (Carbon's art).
+ * the rest frame, or with `animated="false"` its still (Carbon's art; at
+ * another `weight`, the rest frame at that weight).
  *
  * The host gets `role="img"` (labelled) or `aria-hidden="true"` as markup,
  * since ElementInternals isn't there before upgrade.
  */
 import {
+  ICON_WEIGHT,
   PipEngine,
   shapesMarkup,
   stillShapes,
+  weighted,
+  weightUnits,
   type DrawingSpec,
   type IconSpec,
   type StatusIconSpec,
@@ -51,6 +55,16 @@ const on = (v: Attrs[string]) =>
 /** The size the element draws at (16 in a Carbon icon slot with no size of its own; a size it doesn't draw at is the default, as the element). */
 const sizeOf = (attrs: Attrs) =>
   drawSizeOf(attrs.size) ?? (attrs.slot === 'icon' ? 16 : 32);
+
+/** The line weight the element draws at, in grid units (`weight`: icon, pictogram or a number). */
+const weightOf = (attrs: Attrs) =>
+  weightUnits(
+    attrs.weight === undefined || attrs.weight === null
+      ? undefined
+      : attrs.weight === 'icon' || attrs.weight === 'pictogram'
+        ? attrs.weight
+        : Number(attrs.weight)
+  );
 
 /** An attribute name the server writes as is (letters, digits, `-`, `_`, `:`, `.`; anything else is dropped). */
 const NAME = /^[a-zA-Z_:][-a-zA-Z0-9_:.]*$/;
@@ -133,7 +147,8 @@ export function restStill(Ctor: IconClass, attrs: Attrs): Still | undefined {
   if (attrs.animated !== false && attrs.animated !== 'false') {
     return undefined;
   }
-  if (!spec) {
+  // Carbon's art is at Carbon's weight: at another, the still is the rest geometry.
+  if (!spec || weightOf(attrs) !== ICON_WEIGHT) {
     return undefined;
   }
   if ('kind' in spec && spec.kind === 'hover') {
@@ -169,9 +184,10 @@ export function restShapes(Ctor: IconClass, attrs: Attrs) {
       tone: attrs.tone as Tone | undefined,
     }).shapes();
   }
+  const w = weightOf(attrs);
   if ('statuses' in spec) {
     return stillShapes(
-      spec as StatusIconSpec,
+      weighted(spec as StatusIconSpec, w),
       {
         status: attrs.status as string | undefined,
         count: attrs.count === undefined ? undefined : Number(attrs.count),
@@ -186,7 +202,7 @@ export function restShapes(Ctor: IconClass, attrs: Attrs) {
     );
   }
   const { drawing, state } = toggleState(spec as IconSpec, attrs);
-  return restShapesOf(drawing, size, state);
+  return restShapesOf(weighted(drawing, w), size, state);
 }
 
 export function renderIconHTML(Ctor: IconClass, attrs: Attrs = {}): string {

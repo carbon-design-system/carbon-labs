@@ -23,7 +23,7 @@ import { iconSizeFor } from '@carbon-labs/react-props';
 import './link.scss';
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
 import { assignRef } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Link — Carbon v11's Link on the kit's look and motion.
@@ -49,7 +49,7 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *   visited   `visited` + `:visited`: the rest is `link-visited`; on hover
  *             the link takes the link blue's rollover (v11 hovers a visited
  *             link in the hover blue too)
- *   focus     the family's keyboard ring: 2px in the link's own colour,
+ *   focus     the family's keyboard ring: 2px in the link's own color,
  *             2px outside the text
  *   icon      a motion icon plays on the link's hover or focus
  *             (`data-motion-icon-frame`); it dims with the text, flatly
@@ -75,7 +75,7 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /** v11's sizes: sm (helper-text-01), md (body-compact-01, default), lg (body-compact-02). */
   size?: LinkSize;
   target?: string;
-  /** Show the visited colour once the browser has the link as visited (v11). */
+  /** Show the visited color once the browser has the link as visited (v11). */
   visited?: boolean;
   /** Multiplies the release circle's clock (slow motion). Default 1. */
   timeScale?: number;
@@ -100,9 +100,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   ref
 ) {
   const elRef = useRef<HTMLElement | null>(null);
-  const rolloverReduced = useReducedGetter(
-    useContext(TooltipMotionContext).reduced
-  );
+  const rolloverLevel = useLevelGetter(useContext(TooltipMotionContext).level);
   const setRef = useCallback(
     (el: HTMLElement | null) => {
       elRef.current = el;
@@ -118,7 +116,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     const detach = attachRollover(el, {
       selector: '.cds-link',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -126,7 +124,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       el.style.removeProperty('--cds-motion-rollover-press-color');
       el.style.removeProperty('--cds-motion-rollover-color');
     };
-  }, [disabled, timeScale, inline, visited, rolloverReduced]);
+  }, [disabled, timeScale, inline, visited, rolloverLevel]);
 
   const showIcon = Boolean(Icon) && !inline;
   const classes = [

@@ -32,12 +32,12 @@ function sources(dir: string): string[] {
 }
 
 describe("the overlays' backdrop blur", () => {
-  it('is one radius, 1.125px', () => {
-    expect(MODAL_BACKDROP.even).toBe(1.125);
-    expect(backdropBlur()).toBe('blur(1.125px)');
+  it('is one radius, 1.5px', () => {
+    expect(MODAL_BACKDROP.even).toBe(1.5);
+    expect(backdropBlur()).toBe('blur(1.5px)');
     expect(backdropBlurStyle()).toEqual({
-      backdropFilter: 'blur(1.125px)',
-      WebkitBackdropFilter: 'blur(1.125px)',
+      backdropFilter: 'blur(1.5px)',
+      WebkitBackdropFilter: 'blur(1.5px)',
     });
   });
 

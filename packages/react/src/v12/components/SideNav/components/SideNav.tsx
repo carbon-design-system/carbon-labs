@@ -45,13 +45,17 @@ import {
   motionTokens,
   stepDown,
   type LayoutTransaction,
+  type MotionLevel,
   type Selection,
   type SelectionMoveInfo,
-  reducedClock,
+  levelClock,
   snapEaseCss,
   cubicBezier,
 } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import {
+  useMotionPreference,
+  usePrefersReducedMotion,
+} from '@carbon-labs/v12-motion';
 import {
   ArrowUpRight,
   ChevronDownUpToggle,
@@ -679,7 +683,7 @@ interface RailOptions {
   /** The expanded panel's width, px. */
   width: number;
   timeScale: number;
-  reduced: boolean;
+  level: MotionLevel;
   onRailish: (railish: boolean) => void;
 }
 
@@ -949,7 +953,7 @@ function createRail(
     const o = opts();
     return Math.max(
       DURATION_FLOOR_MS,
-      motionTokens.duration[token] * o.timeScale * reducedClock(o.reduced)
+      motionTokens.duration[token] * o.timeScale * levelClock(o.level)
     );
   };
   const targets = () => {
@@ -1060,7 +1064,7 @@ function createRail(
       easing: RAIL_EASE,
       lead: track,
       reason: collapsing ? 'side-nav-collapse' : 'side-nav-expand',
-      reduced: false,
+      level: 'full',
     });
     tx = mine;
     let widthDone = false;
@@ -1122,7 +1126,7 @@ function createRail(
     prepare();
     const o = opts();
     const to = targets();
-    if (o.reduced) {
+    if (o.level !== 'full') {
       carried = 0;
       // No travel: the labels fade out before the rail, in after the expanded panel.
       if (o.expanded) {
@@ -1400,8 +1404,8 @@ export function SideNav({
   );
   const children = filtered.children;
   const still = stillProp || filtered.still;
-  const reduced = usePrefersReducedMotion();
-  const reducedRef = useLatest(reduced);
+  const { level } = useMotionPreference();
+  const levelRef = useLatest(level);
 
   const m = useMemo<SideNavMotion>(
     () => ({ ...SIDE_NAV_MOTION, ...motion }),
@@ -1436,7 +1440,7 @@ export function SideNav({
     rootRef,
     itemSelector: ITEM,
     motion: m,
-    reduced,
+    level,
     onMove,
     // The nav places its selector itself (`sync`): it can have none.
     getRest: () => null,
@@ -1480,7 +1484,7 @@ export function SideNav({
     root: () => rootRef.current,
     sel: () => selRef.current,
     motion: () => mRef.current,
-    reduced: () => reducedRef.current,
+    reduced: () => levelRef.current !== 'full',
   });
 
   /**
@@ -1610,7 +1614,7 @@ export function SideNav({
     }
     if (from !== el) {
       // Every read (the bands, the track's height) before the glide writes.
-      const pass = reducedRef.current ? null : passMask(root, sel);
+      const pass = levelRef.current !== 'full' ? null : passMask(root, sel);
       applyStretch(length);
       const ms = sel.moveTo(el);
       // The clicked row keeps its hover until the selector arrives on it, as on a jump.
@@ -1628,7 +1632,7 @@ export function SideNav({
     }
   }, [
     selRef,
-    reducedRef,
+    levelRef,
     applyStretch,
     crossGroupRef,
     ghostFrameRef,
@@ -1709,11 +1713,11 @@ export function SideNav({
     const track = rootRef.current;
     if (!ghost || !ghostShadow || !track) return;
     return attachGhostLight(track, () =>
-      reducedRef.current
+      levelRef.current !== 'full'
         ? 0
         : motionTokens.duration['moderate-01'] * timeScaleRef.current
     );
-  }, [ghost, ghostShadow, reducedRef, timeScaleRef]);
+  }, [ghost, ghostShadow, levelRef, timeScaleRef]);
 
   /* ── hover, press ──────────────────────────────────────────────────── */
 
@@ -1726,7 +1730,7 @@ export function SideNav({
     press: m.pressColor,
     preview: style.preview,
     timeScale: m.timeScale,
-    reduced: reducedRef,
+    level: levelRef,
     steps: frame === 'ghost' ? ghostSteps : undefined,
   });
   // A ghost nav's filter field hovers as its rows do: the same rollover, off the same page, with no press (a
@@ -1737,7 +1741,7 @@ export function SideNav({
     press: false,
     preview: false,
     timeScale: m.timeScale,
-    reduced: reducedRef,
+    level: levelRef,
     steps: ghostSteps,
     enabled: frame === 'ghost' && filter !== undefined && filter !== false,
   });
@@ -1856,7 +1860,7 @@ export function SideNav({
   useEffect(() => {
     if (!tipElRef.current) return;
     const t = createTooltip(tipElRef.current, {
-      reduced: () => reducedRef.current,
+      level: () => levelRef.current,
       strategy: 'fixed',
     });
     tipRef.current = t;
@@ -1864,7 +1868,7 @@ export function SideNav({
       t.destroy();
       tipRef.current = null;
     };
-  }, [reducedRef]);
+  }, [levelRef]);
   // Slow motion reaches the tooltip too.
   useEffect(() => {
     tipRef.current?.configure({ timeScale: m.timeScale });
@@ -1925,7 +1929,7 @@ export function SideNav({
     expanded,
     width,
     timeScale: m.timeScale,
-    reduced,
+    level,
     onRailish: setRailish,
   });
   const railRef = useRef<RailController | null>(null);
@@ -2138,10 +2142,10 @@ export function SideNav({
     () =>
       leads.settle(() => {
         const nav = navRef.current;
-        if (nav && !reducedRef.current && !railishRef.current)
+        if (nav && levelRef.current === 'full' && !railishRef.current)
           nav.dataset.swap = '';
       }),
-    [leads, reducedRef, railishRef]
+    [leads, levelRef, railishRef]
   );
 
   const ctx = useMemo<NavContextValue>(

@@ -31,7 +31,7 @@
 //
 // The ladder, as contrast ratios (`--cds-step-*`), from the scale tuned on the
 // v12 light page base (#f9fafd): 4.5, 6, 7 and 8 OKLCH lightness × 100 off it,
-// set as the ratios below, with the middle two merged into one (1.22):
+// as ratios rounded to two places, with the middle two merged into one:
 //
 //   quiet     1.14  a track, a raised row, a field's step, a code well
 //   standard  1.22  a selected tint
@@ -62,7 +62,7 @@
 //                      near-white ground on a light theme, a near-black one
 //                      on a dark one)
 //   lift-step($step)   lighter on every theme, for a raised element on a
-//                      track (a selected segment)
+//                      track (the outlined selector)
 //
 // The result is mapped into Display P3 and then into sRGB (each channel
 // clamped to its gamut), so a step off a colored ground lands on a color
@@ -70,25 +70,27 @@
 // rollover reads rgb and srgb).
 //
 // Who publishes a ground: the theme scopes (the page's base, and a zone's)
-// and Carbon's layer zones, once for the page (styles/_grounds.scss), and
-// every surface that paints a fill, in its own stylesheet (a card, a tile, a
-// modal, a side panel, a popover). A frame behind the content paints some of
-// them; those publish without painting (`$paint: false`). Without the page's
-// sheet, a step finds the page through its fallback, `--cds-background`.
+// and Carbon's layer zones, once for the page (styles/_grounds.scss, which
+// KitDefaults imports), and every kit surface that paints a fill, in its own
+// stylesheet (a card, a tile, an options tile, a modal, a tearsheet, a side
+// panel, a popover and the toggletip on it, an inset workspace). A frame
+// behind the content paints some of them; those publish without painting
+// (`$paint: false`). Without the page's, a step finds the page through its
+// fallback, `--cds-background`.
 //
 // A fill that holds steps (a track holding its selected segment) is a ground
 // itself: `ground(quiet, $fallback)` paints it a step off the ground it sits
 // on and publishes that, so what sits on it steps off the track, not the
 // page. A surface that publishes a ground makes everything inside it step off
-// that ground, a stepped ground included (a track in a side panel's header
-// steps off the header, not the panel).
+// that ground, a stepped ground included (a track in a tearsheet's influencer
+// steps off the influencer, not the tearsheet).
 //
 // A custom property can't read its own inherited value, so a stepped ground
 // can't step off `--cds-ground` and publish it there too. It steps off
 // `--cds-ground-step-from` instead (`$step-from`): the ground a stepped ground
 // sits on. Every fixed ground publishes it (as it does `--cds-ground-base`,
 // the nearest fixed ground), and a stepped ground that holds other stepped
-// grounds (`$nested: true`, as such a header does) publishes itself there; it
+// grounds (`$nested: true`, as the influencer does) publishes itself there; it
 // steps off the fixed base, as it can't read its own. So a stepped ground
 // steps off the fixed ground or the one stepped ground it sits in. Stepped
 // grounds nested deeper than that step off the one above the outer stepped
@@ -122,12 +124,13 @@ $supports: '(color: oklab(from red l a b)) and (width: calc(1px * pow(2, 2)))';
 
 // The gray family: the one place the v12 grays' hue and chroma are named. Every
 // v12 gray is a color of this hue at this chroma (the page, a card, a modal, the
-// fields and their edges), and a ground that is a pure neutral by design (white,
-// #161616) takes it where a fill on it must read as part of the family
-// (`step($step, $ground, $family: true)`). A token's edge can be written from it
-// (`family()`), so a warm, cool or default gray is a change of these two values
-// (see docs/v12/grounds.md for what follows, and what does not: the ground bases
-// are hexes). Configure it with `@use 'ground' with ($family-hue: 60deg)`.
+// fields and their edges), and a ground that is a pure neutral by design (the
+// contained list's band: white, #161616) takes it where its field must read as
+// part of the family (`step($step, $ground, $family: true)`). The surface and
+// field tokens' edges are written from it (`family()`), so a warm, cool or
+// default gray is a change of these two values (see docs/v12/grounds.md for what
+// else follows, and what does not: the ground bases are hexes). Configure it
+// with `@use 'ground' with ($family-hue: 60deg)`.
 //
 // @type Number (an angle, in degrees; a bare number is degrees too)
 $family-hue: 262deg !default;
@@ -169,7 +172,7 @@ $_y: '(pow(l, 3) + 0.05)';
 
 // The family's hue as an angle in degrees, in the one place every reader of it
 // goes through. A unitless hue (`with ($family-hue: 40)`) is degrees, as it is in
-// `oklch()`; `math.cos` would read it as radians, so the edges and the family's `a`
+// `oklch()`; `math.cos` would read it as radians, so the edges and the band's `a`
 // and `b` would disagree. Another unit is an error, not a guess.
 @function _hue() {
   @if math.is-unitless($family-hue) {

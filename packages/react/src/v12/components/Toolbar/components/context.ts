@@ -6,6 +6,7 @@
  */
 
 import { createContext, useContext, type ReactNode } from 'react';
+import type { MotionLevel } from '@carbon-labs/v12-motion';
 import type {
   SelectionMotion,
   SelectionSize,
@@ -48,7 +49,7 @@ export interface ToolbarContextValue {
   style: ToolbarStyleProps;
   groupFrame: ToolbarGroupFrame;
   motion: SelectionMotion;
-  reduced: boolean;
+  level: MotionLevel;
   /** Adds an overflow entry; returns its removal. */
   register: (entry: OverflowEntry) => () => void;
 }

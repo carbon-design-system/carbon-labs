@@ -10,6 +10,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/corners';
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/text-pairs';
 @use '@carbon-labs/v12-styles/scss/cast-shadow-floating';
 
@@ -29,12 +30,24 @@
  *   place     under the shell's header (`--cds-side-panel-top`, 3rem) to the
  *             bottom, at its side; `contained`: its positioned container's
  *             full height; less the frame's gap all round
- *   size      xs 16rem, sm 20rem, md 30rem, lg 40rem, xl 75%, 2xl 90% (never
- *             wider than what it sits in)
+ *   size      xs 16rem, sm 20rem, md 30rem, lg 40rem, xl 75%, 2xl 90% of
+ *             its room (`--cds-side-panel-room`: what it sits in, or less
+ *             where what places it says so); never wider than what it sits in
+ *   push gap  what the page keeps from its visible edge as it pushes
+ *             (`--cds-side-panel-push-gap`): its frame's gap by default
  *   layout    the top bar (back, the small title, close) over the body (the
  *             kit's Scroller: the title block, then the content), then the
  *             actions
  */
+
+/* The gap the page keeps from its visible edge as it pushes (SidePanel.tsx,
+   `push`): its frame's gap, unless what places it sets another. A registered
+   length, so script reads it in px. */
+@property --cds-side-panel-push-gap {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
 
 $_surface: var(--cds-surface, #{theme.$layer-01});
 $_rule: var(--cds-surface-rule, #{theme.$border-subtle-01});
@@ -54,10 +67,20 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
 }
 
 .cds-side-panel {
+  /* Its frame paints the quiet surface; what's in it steps off that (styles/_ground.scss): a divider
+     in it is the line step off it. */
+  @include ground.ground($_surface, $paint: false);
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
+  /* Its fields are the inset quiet step off that fill, their edges the surface's ladder steps. */
+  @include surface.fields-on-ground;
   --cds-side-panel-w: 30rem;
   /* The frame: its distance from the edges it sits by, and its corners. */
   --cds-side-panel-gap: 0px;
   --cds-side-panel-radius: #{corners.$attached};
+  --cds-side-panel-push-gap: var(--cds-side-panel-gap);
+  /* What the share sizes (xl, 2xl) are of: what it sits in, unless what
+     places it says less. */
+  --cds-side-panel-room: 100%;
 
   position: fixed;
   z-index: 8000;
@@ -103,7 +126,7 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
 
 /* The floating frame's cast shadow: motion-core's floating shadow host, the
    panel's sibling just before it (it copies the panel's size, follows its
-   snap and solves its colour). Its default place is a fixed box at the
+   snap and solves its color). Its default place is a fixed box at the
    window's top left over everything; here it takes the panel's place and
    stacking instead, drawn first, so it lies under the panel. */
 .cast-floating:has(+ .cds-side-panel--floating) {
@@ -139,11 +162,11 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
 }
 
 .cds-side-panel--xl {
-  --cds-side-panel-w: 75%;
+  --cds-side-panel-w: calc(var(--cds-side-panel-room) * 0.75);
 }
 
 .cds-side-panel--2xl {
-  --cds-side-panel-w: 90%;
+  --cds-side-panel-w: calc(var(--cds-side-panel-room) * 0.9);
 }
 
 /* The container: the fill, and the hairline (flush: on the page's side; inset
@@ -155,22 +178,30 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
   background: $_surface;
   box-shadow: inset 0 0 0 1px $_rule;
   inset: 0;
+
+  /* In the v12 themes the hairline is the line step off the fill the panel publishes (below, flush
+     or not); the fixed rule is the fallback. */
+  @include ground.line-shadow(inset 0 0 0 1px, $_rule);
 }
 
 /* The hairline on its inner edge: the start of an end panel, the end of a start one (mirrored right to left). */
 .cds-side-panel--flush.cds-side-panel--end .cds-side-panel__frame {
   box-shadow: inset 1px 0 0 $_rule;
+  @include ground.line-shadow(inset 1px 0 0, $_rule);
 
   &:dir(rtl) {
     box-shadow: inset -1px 0 0 $_rule;
+    @include ground.line-shadow(inset -1px 0 0, $_rule);
   }
 }
 
 .cds-side-panel--flush.cds-side-panel--start .cds-side-panel__frame {
   box-shadow: inset -1px 0 0 $_rule;
+  @include ground.line-shadow(inset -1px 0 0, $_rule);
 
   &:dir(rtl) {
     box-shadow: inset 1px 0 0 $_rule;
+    @include ground.line-shadow(inset 1px 0 0, $_rule);
   }
 }
 
@@ -246,7 +277,10 @@ $_divider: var(--cds-surface-divider, #{theme.$border-subtle-01});
   }
 }
 
+/* Positioned, so it can take the content's arrival back and hold still in the
+   panel (SidePanel.tsx, `arrive`). */
 .cds-side-panel__close {
+  position: relative;
   margin-inline-start: auto;
 }
 

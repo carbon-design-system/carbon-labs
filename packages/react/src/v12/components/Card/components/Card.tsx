@@ -31,7 +31,7 @@ import {
   type TileHoverSteps,
 } from '@carbon-labs/react-tile';
 import './card.scss';
-import { cx } from '@carbon-labs/react-util';
+import { cx, IN_DEVELOPMENT } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Card, ProductiveCard, ExpressiveCard — Carbon for IBM Products' cards,
@@ -52,8 +52,10 @@ import { cx } from '@carbon-labs/react-util';
  *             zone, a click does nothing and the card shows no hover there;
  *             its actions answer their own presses everywhere
  *   action    a clickable card's own action is one button laid over the
- *             whole card (`__action`), named by the title (else the label,
- *             or the card's `aria-label`) and described by the description;
+ *             whole card (`__action`), named by the card's `aria-labelledby`
+ *             or `aria-label`, else its title, else its label (else its
+ *             description, with a warning in development) and described by
+ *             the description;
  *             the actions in the card are its siblings, never inside it. A
  *             pointer passes through it, so text in the card can still be
  *             selected; a press in the zone is the card's click
@@ -66,7 +68,13 @@ import { cx } from '@carbon-labs/react-util';
  *             (`isDelete`: a danger row). ProductiveCard has them at the top
  *             (`actionsPlacement`), ExpressiveCard at the bottom. Primary
  *             and secondary buttons in the footer (ProductiveCard's primary
- *             can sit at the top: `primaryButtonPlacement`)
+ *             can sit at the top: `primaryButtonPlacement`). `headerActions`:
+ *             controls of the card's own (a switch, a status) in the header's
+ *             end, after the action icons and the overflow menu, in either
+ *             placement
+ *   name      a card that isn't clickable is a plain surface; given a
+ *             name (`aria-label` or `aria-labelledby`), it is a `group`, so
+ *             the name lands on a role (v11's Tile passes it to a bare div)
  *   reduced   the rollover at once; the shadow's strength at once
  *
  * IBM Products' props: `actionIcons` ({ id, icon, onClick, iconDescription,
@@ -78,7 +86,8 @@ import { cx } from '@carbon-labs/react-util';
  * `primaryButton*` (`Disabled`, `Href`, `Icon`, `Placement`,
  * `Text`), `secondaryButton*` (`Disabled`, `Href`, `Icon`, `Text`); their `Kind`s are `primaryButtonFrame` and `secondaryButtonFrame` (`inset` · `ghost`),
  * `title`, `titleSize`. Accepted with no effect: `decorator` / `slug` (no
- * AI label). The kit adds `hoverSteps` (the tiles').
+ * AI label). The kit adds `hoverSteps` (the tiles') and `headerActions`
+ * (Tearsheet's name for the same slot).
  * ========================================================================== */
 
 export interface CardActionIcon {
@@ -138,6 +147,8 @@ export interface CardProps extends Omit<
   overflowActions?: readonly CardOverflowAction[];
   /** The overflow menu's name. Default "Options". */
   overflowAriaLabel?: string;
+  /** In the header's end, after the action icons and the overflow menu: controls of the card's own. */
+  headerActions?: ReactNode;
   /** ExpressiveCard: a pictogram above the title (a motion icon here). */
   pictogram?: ElementType;
   primaryButtonDisabled?: boolean;
@@ -175,6 +186,9 @@ export interface CardProps extends Omit<
   timeScale?: number;
 }
 
+/** Content a name can be read from: not nothing, `false` or an empty string. */
+const shown = (n: ReactNode) => n != null && n !== false && n !== '';
+
 /** A card: a tile with a header, a body, actions and a footer. */
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   {
@@ -194,6 +208,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     onSecondaryButtonClick,
     overflowActions = [],
     overflowAriaLabel = 'Options',
+    headerActions,
     pictogram: Pictogram,
     primaryButtonDisabled,
     primaryButtonHref,
@@ -215,6 +230,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     shadow,
     timeScale,
     'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    role,
     ...rest
   },
   ref
@@ -234,15 +251,30 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     title: `cds-kit-card-title-${uid}`,
     description: `cds-kit-card-description-${uid}`,
   };
-  // The action's name: the card's own, else its title, else its label.
-  const named =
-    ariaLabel != null
-      ? undefined
-      : title != null
-        ? ids.title
-        : label != null
-          ? ids.label
+  // The action's name: the card's own, else its title, else its label, else
+  // (a card with none of them) its description.
+  const nameless = ariaLabelledBy == null && !ariaLabel;
+  const named = !nameless
+    ? ariaLabelledBy
+    : shown(title)
+      ? ids.title
+      : shown(label)
+        ? ids.label
+        : shown(description)
+          ? ids.description
           : undefined;
+  // The description describes the action, unless it names it.
+  const described =
+    description != null && named !== ids.description
+      ? ids.description
+      : undefined;
+  const unnamed = clickable && nameless && !shown(title) && !shown(label);
+  useEffect(() => {
+    if (!unnamed || !IN_DEVELOPMENT) return;
+    console.warn(
+      'Card: a clickable card is named by its title, its label or `aria-label`; this one has none.'
+    );
+  }, [unnamed]);
 
   useTileRollover(el, !clickable, hoverSteps, timeScale);
   // The kit's cast shadow, lit from the pointer, on a card that's a control (asked for).
@@ -333,6 +365,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     </Button>
   ) : null;
   const primaryTop = productive && primaryButtonPlacement === 'top';
+  // `cond && <X />` gives false or '': treat both as no slot.
+  const hasHeaderActions =
+    headerActions != null && headerActions !== false && headerActions !== '';
   const footerButtons = secondary || (primary && !primaryTop);
   const hasFooter = footerButtons || (placement === 'bottom' && hasActions);
 
@@ -342,7 +377,11 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
       {...rest}
       ref={mergeRefs(ref, el)}
       data-cast-shadow={cast ? '' : undefined}
+      // A clickable card's name is its action's. A plain one given a name is a
+      // group, so the name is on a role.
+      role={role ?? (!clickable && !nameless ? 'group' : undefined)}
       aria-label={clickable ? undefined : ariaLabel}
+      aria-labelledby={clickable ? undefined : ariaLabelledBy}
       className={cx(
         'cds-kit-card',
         productive ? 'cds-kit-card--productive' : 'cds-kit-card--expressive',
@@ -377,7 +416,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           data-rollover-own=""
           aria-label={ariaLabel}
           aria-labelledby={named}
-          aria-describedby={description != null ? ids.description : undefined}
+          aria-describedby={described}
         />
       ) : null}
       {media != null ? (
@@ -407,11 +446,14 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
               </p>
             ) : null}
           </div>
-          {placement === 'top' || primaryTop ? (
+          {placement === 'top' || primaryTop || hasHeaderActions ? (
             <div
               className="cds-kit-card__header-actions"
               data-rollover-nested={clickable ? '' : undefined}>
               {placement === 'top' ? actions : null}
+              {hasHeaderActions ? (
+                <div className="cds-kit-card__header-end">{headerActions}</div>
+              ) : null}
               {primaryTop ? primary : null}
             </div>
           ) : null}

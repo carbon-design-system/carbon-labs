@@ -20,14 +20,14 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { attachRollover } from '@carbon-labs/v12-motion';
+import { LIGHTNESS_STEPS, attachRollover } from '@carbon-labs/v12-motion';
 import { ArrowRight } from '@carbon-labs/react-motion-icons';
 import { Checkbox } from '@carbon-labs/react-checkbox';
 import { mergeRefs } from '@carbon-labs/v12-motion';
 import { ghostSteps } from '@carbon-labs/react-selection-kit';
 import './tile.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * Tile, ClickableTile, SelectableTile — Carbon v11's, on the kit's look:
@@ -38,11 +38,12 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *   surface   the kit's standard surface, `--cds-surface` (the side nav's)
  *   hover     by content (the rule for controls inside a surface):
  *             a text tile's rollover is painted BEHIND the content, the
- *             quiet surfaces' matched-lightness steps of its fill
- *             (`hoverSteps`: the ghost's, one step as Carbon's layers
- *             step off their page, in both themes), growing 1px
+ *             quiet matched-lightness steps of its fill (`hoverSteps`:
+ *             half the house step on the light themes, the whole step
+ *             on the dark, where a smaller one reads faint), growing 1px
  *             and pressing 1px in; a tile holding controls or a checkbox
- *             shows a 1px `$border-strong-01` ring, keeps its fill, no press
+ *             hovers with a 1px `$border-strong-01` ring and keeps its fill,
+ *             no growth, and presses as a text tile does
  *   selected  a steady 2px ring in the selection color
  *             (`$layer-selected-inverse`, the family's selector) on the
  *             tile's edge, and its checkbox on: on top of the hover
@@ -90,21 +91,24 @@ export function fromNested(
 
 /**
  * How far a tile's hover and press step from its fill: `quiet` (default) is
- * the quiet surfaces' steps, the ghost's (`ghostSteps`): half the house step
- * on the light themes, three quarters on the dark, so the hover reads as one
- * step in both, press twice that, on top of the rollover's own easing for big
- * surfaces; `standard` is the house steps, as every other control.
+ * half the house step on the light themes (the ghost's, `ghostSteps`) and the
+ * whole house step on the dark, where the ghost's three quarters read faint
+ * on a tile's fill; press twice that, on top of the rollover's own easing for
+ * big surfaces. `standard` is the house steps in both, as every other
+ * control.
  */
 export type TileHoverSteps = 'quiet' | 'standard';
 
 /** The rollover's steps for `hoverSteps`: undefined is the house steps. */
 export const tileSteps = (hoverSteps: TileHoverSteps) =>
-  hoverSteps === 'quiet' ? ghostSteps() : undefined;
+  hoverSteps === 'quiet'
+    ? { ...ghostSteps(), hoverDark: LIGHTNESS_STEPS.hoverDark }
+    : undefined;
 
 /**
  * The rollover on a tile or card, unless disabled. `press: false` for a
  * surface that changes size when clicked (ExpandableTile): the hover only,
- * no pressed colour or release circle over a growing surface.
+ * no pressed color or release circle over a growing surface.
  */
 export function useTileRollover(
   ref: React.RefObject<HTMLElement | null>,
@@ -114,7 +118,7 @@ export function useTileRollover(
   selector = '.cds-kit-tile, .cds-kit-card',
   press = true
 ) {
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   useEffect(() => {
     const node = ref.current;
     if (!node || off) return;
@@ -123,9 +127,9 @@ export function useTileRollover(
       steps: tileSteps(hoverSteps),
       timeScale,
       press,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [ref, off, hoverSteps, timeScale, rolloverReduced, selector, press]);
+  }, [ref, off, hoverSteps, timeScale, rolloverLevel, selector, press]);
 }
 
 /**

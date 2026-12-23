@@ -41,7 +41,7 @@
   --cds-tree-row: 32px;
   --cds-tree-indent: var(--sel-icon);
   /* A second selected node (multiselect): the kit's selected wash
-     (`--cds-selected-wash`, the data table's 10% of the text colour) over
+     (`--cds-selected-wash`, the data table's 10% of the text color) over
      whatever the tree sits on, as every row that is one of many chosen,
      not a still `$layer-selected` fill. */
   --cds-tree-also: color-mix(
@@ -122,12 +122,12 @@
   justify-content: flex-start;
 }
 
-/* ── two colours: the label over its caret and icon ───────────────────── */
+/* ── two colors: the label over its caret and icon ───────────────────── */
 
 /* The label in the primary text, the caret and the icon a step back in the
-   secondary icon colour, not one colour for all three, which reads flat
+   secondary icon color, not one color for all three, which reads flat
    (the kit's `$text-secondary` label; v11's tree, whose
-   `$text-secondary` label and `$icon-secondary` glyphs are the same grey on
+   `$text-secondary` label and `$icon-secondary` glyphs are the same gray on
    white). The glyphs are signs, the label is the content: VS Code's
    explorer and Finder's list view draw the name in the strongest text and
    the twistie (and, where it's monochrome, the icon) dimmer. On white
@@ -135,7 +135,7 @@
    - hover (and keyboard focus): the glyphs step up to `$icon-primary`, on
      the label step's clock, the wash shows the row; the label is primary
      already
-   - under the marker: one colour, the marker's label colour (`--sel-on`),
+   - under the marker: one color, the marker's label color (`--sel-on`),
      because on the marker the selected state is the emphasis
    - disabled: the row's `$text-disabled` for all three, as before */
 .sel.cds-tree {

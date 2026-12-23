@@ -45,7 +45,7 @@ import {
 import { TooltipMotionContext } from '@carbon-labs/v12-motion';
 import './code-snippet.scss';
 import { TOOLTIP_LEAVE_LABEL_MS } from '@carbon-labs/react-tooltip';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * CodeSnippet — Carbon v11's CodeSnippet (single, inline, multi) on the
@@ -53,7 +53,7 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  * ============================================================================
  *
  * v11's API, prop for prop: `type` (single · inline · multi), `children`,
- * `align` (bottom), `autoAlign`, `aria-label` ("Copy to clipboard") and the
+ * `align` (bottom), `autoAlign`, `aria-label` (inline: "Copy to clipboard") and the
  * deprecated `ariaLabel`, `copyButtonDescription`, `copyText`, `disabled`,
  * `feedback`, `feedbackTimeout`, `hideCopyButton`, `light` (deprecated,
  * accepted), `maxCollapsedNumberOfRows` (15), `maxExpandedNumberOfRows` (0),
@@ -61,14 +61,15 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  * `onClick`, `showLessText` / `showMoreText`, `wrapText`. v11's markup and
  * a11y: single and multi are a read-only `role="textbox"` (multi-line for
  * multi) you can tab to, with the copy button after it; inline is one
- * button round the `<code>`, labelled by its tooltip and described by the
+ * button round the `<code>`, labeled by its tooltip and described by the
  * code. The copy writes `copyText`, or the code's text, to the clipboard
  * and calls `onClick`. Rows are 16px (code-01's line).
  *
  * The kit adds:
  *
  *   surface   the code's well: `--cds-snippet-fill` (the kit's
- *             `--cds-surface-code`, a quiet step below the page), no
+ *             `--cds-surface-code`, a quiet step below the page; in the v12
+ *             themes a quiet step off its ground), no
  *             outline, 8px corners; the copy button's
  *             fill 4px in, full round (an icon on its own); the Show
  *             more button 4px in, at 4px corners
@@ -113,7 +114,7 @@ export interface CodeSnippetProps extends Omit<
   align?: TooltipAlign | TooltipAlignDeprecated;
   /** Flip the tooltip to stay in view (v11, experimental). */
   autoAlign?: boolean;
-  /** The snippet's (or the inline button's) accessible name (v11). Default "Copy to clipboard". */
+  /** The snippet's (or the inline button's) accessible name (v11). Default "code-snippet"; inline, "Copy to clipboard". */
   'aria-label'?: string;
   /** @deprecated v11: use `aria-label`. */
   ariaLabel?: string;
@@ -247,8 +248,8 @@ function InlineSnippet({
   });
   // A snippet that comes under a resting pointer shows no tooltip until it moves.
   const gated = useStillTrigger(trigger);
-  const { timeScale, reduced: tipReduced } = useContext(TooltipMotionContext);
-  const rolloverReduced = useReducedGetter(tipReduced);
+  const { timeScale, level: tipLevel } = useContext(TooltipMotionContext);
+  const rolloverLevel = useLevelGetter(tipLevel);
 
   // The rollover on the snippet's surface.
   useEffect(() => {
@@ -257,7 +258,7 @@ function InlineSnippet({
     const detach = attachRollover(el, {
       selector: '.cds-snippet--inline',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
     return () => {
       detach();
@@ -265,7 +266,7 @@ function InlineSnippet({
       el.style.removeProperty('--cds-motion-rollover-press-color');
       el.style.removeProperty('--cds-motion-rollover-color');
     };
-  }, [disabled, timeScale, rolloverReduced]);
+  }, [disabled, timeScale, rolloverLevel]);
 
   type H = (e: never) => void;
   const both =
@@ -325,7 +326,7 @@ export function CodeSnippet({
   feedback = 'Copied',
   feedbackTimeout = 2000,
   onClick,
-  'aria-label': ariaLabelProp = 'Copy to clipboard',
+  'aria-label': ariaLabelProp,
   ariaLabel: deprecatedAriaLabel,
   copyText,
   copyButtonDescription,
@@ -453,7 +454,8 @@ export function CodeSnippet({
       <InlineSnippet
         align={align}
         autoAlign={autoAlign}
-        label={ariaLabel}
+        // The inline snippet is the copy button: with no name given, it takes the action's.
+        label={ariaLabel || 'Copy to clipboard'}
         className={classes()}
         disabled={disabled}
         feedback={feedback}
@@ -533,6 +535,7 @@ export function CodeSnippet({
       viewportProps={{
         role: 'textbox',
         tabIndex: !disabled && !busy ? 0 : undefined,
+        // @carbon-proposal api: code-snippet-textbox-name — The single and multi snippet's code textbox is named by `aria-label`, else "code-snippet"; the "Copy to clipboard" default names only the inline snippet, which is its copy button. TBD
         'aria-label': ariaLabel || 'code-snippet',
         'aria-readonly': true,
         'aria-multiline': isMulti || undefined,

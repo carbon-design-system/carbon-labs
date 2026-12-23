@@ -31,7 +31,7 @@ import { cx } from '@carbon-labs/react-util';
  *
  * status    v11's: the group's `invalid` or `warn` reaches each Checkbox in
  *           it that sets none of its own (its box rings in the status's
- *           colour), and the group's message, `invalidText` or `warnText`,
+ *           color), and the group's message, `invalidText` or `warnText`,
  *           shows under the group in the helper's place. Invalid wins over
  *           warn; both are off while the group is disabled or read-only
  *

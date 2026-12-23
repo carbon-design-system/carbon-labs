@@ -4,32 +4,48 @@
     "gzip": 757
   },
   "Accordion": {
-    "raw": 4288,
-    "gzip": 1885
+    "raw": 4284,
+    "gzip": 1884
   },
   "ActivityFeed": {
-    "raw": 14651,
-    "gzip": 5870
+    "raw": 14678,
+    "gzip": 5893
   },
   "AppShell": {
-    "raw": 21103,
-    "gzip": 7730
+    "raw": 21099,
+    "gzip": 7734
+  },
+  "AreaChart": {
+    "raw": 35272,
+    "gzip": 13954
+  },
+  "BarChart": {
+    "raw": 31533,
+    "gzip": 12112
   },
   "Breadcrumb": {
-    "raw": 3030,
-    "gzip": 1310
+    "raw": 3026,
+    "gzip": 1312
   },
   "Button": {
-    "raw": 12549,
+    "raw": 12537,
     "gzip": 4837
   },
   "Card": {
-    "raw": 5295,
-    "gzip": 2029
+    "raw": 5751,
+    "gzip": 2243
   },
   "Charts": {
-    "raw": 28195,
-    "gzip": 10532
+    "raw": 40153,
+    "gzip": 15354
+  },
+  "Charts:plot": {
+    "raw": 47202,
+    "gzip": 17875
+  },
+  "Charts:runtime": {
+    "raw": 470336,
+    "gzip": 160579
   },
   "Chat": {
     "raw": 62514,
@@ -52,63 +68,71 @@
     "gzip": 1313
   },
   "Checkbox": {
-    "raw": 4775,
-    "gzip": 1919
+    "raw": 4771,
+    "gzip": 1916
   },
   "CodeSnippet": {
-    "raw": 6832,
-    "gzip": 2980
+    "raw": 6827,
+    "gzip": 2982
   },
   "CodeSnippetAlt": {
     "raw": 4560,
     "gzip": 2168
   },
+  "ConeChart": {
+    "raw": 23071,
+    "gzip": 9567
+  },
   "ContainedList": {
-    "raw": 7457,
-    "gzip": 3187
+    "raw": 7397,
+    "gzip": 3169
   },
   "ContentSwitcher": {
-    "raw": 8092,
-    "gzip": 3358
+    "raw": 8139,
+    "gzip": 3385
   },
   "ContextualBar": {
-    "raw": 18327,
-    "gzip": 6505
+    "raw": 18363,
+    "gzip": 6523
   },
   "CopyButton": {
-    "raw": 2947,
-    "gzip": 1386
+    "raw": 2954,
+    "gzip": 1391
   },
   "DataTable": {
-    "raw": 19429,
-    "gzip": 7001
+    "raw": 19421,
+    "gzip": 7002
   },
   "DatePicker": {
     "raw": 13123,
     "gzip": 4758
   },
   "DatePickerV2": {
-    "raw": 31029,
-    "gzip": 12053
+    "raw": 31789,
+    "gzip": 12336
   },
   "DescriptionList": {
     "raw": 2019,
     "gzip": 943
   },
   "Disclosure": {
-    "raw": 7042,
-    "gzip": 2983
+    "raw": 7107,
+    "gzip": 2992
+  },
+  "DotMatrix": {
+    "raw": 14471,
+    "gzip": 5905
   },
   "Dropdown": {
-    "raw": 47128,
-    "gzip": 15495
+    "raw": 47323,
+    "gzip": 15559
   },
   "DurationBar": {
     "raw": 790,
     "gzip": 504
   },
   "EasingGraph": {
-    "raw": 3699,
+    "raw": 3695,
     "gzip": 1834
   },
   "EmptyState": {
@@ -116,28 +140,28 @@
     "gzip": 1996
   },
   "Feedback": {
-    "raw": 45763,
-    "gzip": 16097
+    "raw": 47536,
+    "gzip": 16831
   },
   "FileChip": {
-    "raw": 4795,
-    "gzip": 2091
+    "raw": 4759,
+    "gzip": 2076
   },
   "FileUploader": {
-    "raw": 13166,
-    "gzip": 5110
+    "raw": 13185,
+    "gzip": 5150
   },
   "FilterPanel": {
     "raw": 9635,
     "gzip": 3710
   },
   "FormLayout": {
-    "raw": 8204,
-    "gzip": 3325
+    "raw": 8206,
+    "gzip": 3321
   },
   "FullPageError": {
-    "raw": 4900,
-    "gzip": 2060
+    "raw": 4918,
+    "gzip": 2073
   },
   "HistoryRail": {
     "raw": 5012,
@@ -152,16 +176,16 @@
     "gzip": 1355
   },
   "InlineEdit": {
-    "raw": 9337,
-    "gzip": 3736
+    "raw": 9481,
+    "gzip": 3806
   },
   "JobsTray": {
-    "raw": 9296,
-    "gzip": 3591
+    "raw": 9719,
+    "gzip": 3787
   },
   "JumpTo": {
-    "raw": 11802,
-    "gzip": 4876
+    "raw": 11849,
+    "gzip": 4907
   },
   "KeyboardShortcut": {
     "raw": 5236,
@@ -171,93 +195,101 @@
     "raw": 3122,
     "gzip": 1327
   },
+  "LineChart": {
+    "raw": 338,
+    "gzip": 225
+  },
   "Link": {
-    "raw": 1542,
-    "gzip": 799
+    "raw": 1536,
+    "gzip": 800
   },
   "List": {
     "raw": 648,
     "gzip": 299
   },
   "ListReflow": {
-    "raw": 4894,
-    "gzip": 2173
+    "raw": 5152,
+    "gzip": 2272
   },
   "Loading": {
-    "raw": 7797,
-    "gzip": 3211
+    "raw": 7828,
+    "gzip": 3236
   },
   "MegaButton": {
     "raw": 3337,
     "gzip": 1628
   },
   "Menu": {
-    "raw": 29284,
-    "gzip": 10368
+    "raw": 29884,
+    "gzip": 10602
   },
   "Modal": {
-    "raw": 27161,
-    "gzip": 10445
+    "raw": 27256,
+    "gzip": 10487
   },
   "MotionIcons": {
-    "raw": 96128,
-    "gzip": 32071
+    "raw": 96972,
+    "gzip": 32432
   },
   "Notification": {
-    "raw": 29272,
-    "gzip": 11104
+    "raw": 29361,
+    "gzip": 11150
   },
   "NotificationsPanel": {
-    "raw": 17653,
-    "gzip": 6592
+    "raw": 17674,
+    "gzip": 6613
   },
   "NumberInput": {
-    "raw": 10241,
-    "gzip": 4178
+    "raw": 15470,
+    "gzip": 6396
   },
   "OptionsTile": {
-    "raw": 7540,
-    "gzip": 3220
+    "raw": 7536,
+    "gzip": 3227
   },
   "PageHeader": {
-    "raw": 25693,
-    "gzip": 9147
+    "raw": 25695,
+    "gzip": 9150
   },
   "Pagination": {
-    "raw": 6708,
-    "gzip": 2728
+    "raw": 6722,
+    "gzip": 2736
   },
   "PaginationNav": {
-    "raw": 10048,
-    "gzip": 4185
+    "raw": 10063,
+    "gzip": 4202
   },
   "Popover": {
-    "raw": 15550,
-    "gzip": 6329
+    "raw": 19926,
+    "gzip": 8055
   },
   "Processing": {
-    "raw": 14888,
-    "gzip": 6503
+    "raw": 24795,
+    "gzip": 10193
   },
   "ProgressBar": {
-    "raw": 7291,
-    "gzip": 3125
+    "raw": 7304,
+    "gzip": 3136
   },
   "ProgressIndicator": {
-    "raw": 8960,
-    "gzip": 3443
+    "raw": 8989,
+    "gzip": 3458
   },
   "ProgressRing": {
-    "raw": 8373,
-    "gzip": 3349
+    "raw": 8386,
+    "gzip": 3358
   },
   "Props": {
     "raw": 846,
     "gzip": 457
   },
+  "RadialChart": {
+    "raw": 32704,
+    "gzip": 13104
+  },
   "RadioButton": {
-    "raw": 4369,
-    "gzip": 1754
+    "raw": 4307,
+    "gzip": 1742
   },
   "ReasoningTrace": {
     "raw": 4441,
@@ -268,135 +300,139 @@
     "gzip": 10102
   },
   "Recipes": {
-    "raw": 14489,
-    "gzip": 5566
+    "raw": 14491,
+    "gzip": 5572
   },
   "RollText": {
-    "raw": 6994,
-    "gzip": 3050
+    "raw": 8482,
+    "gzip": 3734
   },
   "Scroller": {
-    "raw": 8759,
-    "gzip": 3761
+    "raw": 9967,
+    "gzip": 4228
   },
   "Search": {
-    "raw": 8617,
-    "gzip": 3528
+    "raw": 8977,
+    "gzip": 3684
   },
   "Select": {
-    "raw": 6297,
-    "gzip": 2398
+    "raw": 6919,
+    "gzip": 2646
   },
   "SelectList": {
-    "raw": 7667,
-    "gzip": 3256
+    "raw": 8569,
+    "gzip": 3652
   },
   "SelectionKit": {
-    "raw": 19406,
-    "gzip": 7415
+    "raw": 20248,
+    "gzip": 7702
   },
   "SessionSwitcher": {
     "raw": 1705,
     "gzip": 849
   },
   "ShimmerText": {
-    "raw": 6159,
-    "gzip": 2696
+    "raw": 9015,
+    "gzip": 3874
   },
   "SideNav": {
-    "raw": 37052,
-    "gzip": 14247
+    "raw": 37116,
+    "gzip": 14267
   },
   "SidePanel": {
-    "raw": 11516,
-    "gzip": 4574
+    "raw": 18878,
+    "gzip": 7573
   },
   "Slider": {
-    "raw": 32999,
-    "gzip": 12764
+    "raw": 33738,
+    "gzip": 13068
   },
   "Snap": {
     "raw": 696,
     "gzip": 439
   },
+  "StatusCard": {
+    "raw": 21979,
+    "gzip": 7773
+  },
   "StatusIndicator": {
-    "raw": 2618,
-    "gzip": 1262
+    "raw": 2631,
+    "gzip": 1270
   },
   "StepFlow": {
-    "raw": 6907,
-    "gzip": 2910
+    "raw": 6918,
+    "gzip": 2915
   },
   "StructuredList": {
-    "raw": 6034,
-    "gzip": 2256
+    "raw": 6890,
+    "gzip": 2610
   },
   "SystemMessage": {
     "raw": 964,
     "gzip": 477
   },
   "Tabs": {
-    "raw": 24301,
-    "gzip": 9366
+    "raw": 24322,
+    "gzip": 9381
   },
   "Tag": {
-    "raw": 7825,
-    "gzip": 3330
+    "raw": 7819,
+    "gzip": 3332
   },
   "TagSet": {
-    "raw": 12279,
-    "gzip": 5037
+    "raw": 12271,
+    "gzip": 5042
   },
   "Tearsheet": {
-    "raw": 12238,
-    "gzip": 4866
+    "raw": 12279,
+    "gzip": 4824
   },
   "TextArea": {
-    "raw": 8612,
-    "gzip": 3218
+    "raw": 10103,
+    "gzip": 3677
   },
   "TextInput": {
-    "raw": 18250,
-    "gzip": 6529
+    "raw": 19458,
+    "gzip": 6990
   },
   "ThemeZone": {
-    "raw": 2612,
-    "gzip": 1231
+    "raw": 2775,
+    "gzip": 1334
   },
   "Tile": {
-    "raw": 8839,
-    "gzip": 3223
+    "raw": 8881,
+    "gzip": 3257
   },
   "TimePicker": {
     "raw": 3839,
     "gzip": 1629
   },
   "Toggle": {
-    "raw": 4457,
-    "gzip": 1784
+    "raw": 4518,
+    "gzip": 1800
   },
   "Toggletip": {
-    "raw": 2879,
-    "gzip": 1208
+    "raw": 2875,
+    "gzip": 1207
   },
   "Toolbar": {
-    "raw": 16060,
-    "gzip": 6247
+    "raw": 16062,
+    "gzip": 6251
   },
   "Tooltip": {
-    "raw": 12144,
-    "gzip": 4465
+    "raw": 12558,
+    "gzip": 4564
   },
   "TreeView": {
-    "raw": 14318,
-    "gzip": 5783
+    "raw": 14426,
+    "gzip": 5819
   },
   "UserAvatar": {
-    "raw": 2144,
-    "gzip": 1083
+    "raw": 2145,
+    "gzip": 1082
   },
   "Util": {
-    "raw": 12666,
-    "gzip": 5102
+    "raw": 13220,
+    "gzip": 5284
   }
 }

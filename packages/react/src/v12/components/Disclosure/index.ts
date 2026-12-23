@@ -10,7 +10,6 @@ export {
   disclosureArrival,
   disclosureContentMs,
   disclosureTiming,
-  MULTI_BODY_CAP,
   moveDisclosure,
   retimeDisclosure,
   travelOf,
@@ -24,6 +23,10 @@ export {
   type DisclosureRetimed,
   type DisclosureTiming,
 } from './components/disclosure';
+
+// The multi-body cap is the motion seam's; re-exported for the packages that
+// took it from here.
+export { MULTI_BODY_CAP } from '@carbon-labs/v12-motion';
 
 // The names other v12 packages take from this package's files.
 export { HOLD_ID, tokenMs, transitionOf } from './components/disclosure';

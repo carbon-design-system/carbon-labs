@@ -18,7 +18,7 @@ import {
 import {
   CONTENT_SWAP,
   motionTokens,
-  reducedClock,
+  levelClock,
 } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
 import { LOADER_KIT, useKitProps } from '@carbon-labs/react-kit-defaults';
@@ -77,7 +77,7 @@ export interface InlineLoadingProps extends Omit<
   status?: InlineLoadingStatus;
   /** How long `finished` holds before `onSuccess`, ms. Default 1500. */
   successDelay?: number;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** The spinner's `neutral` (default, `$icon-primary`) or `hero` (the kit's brand, IBM blue by default). Not given: `KitDefaults variant`, else neutral. */
   variant?: SpinnerVariant;
 }
@@ -108,7 +108,8 @@ export function InlineLoading({
   variant: variantProp,
   ...rest
 }: InlineLoadingProps) {
-  const { reduced, timeScale } = useFeedbackMotion();
+  const { level, timeScale } = useFeedbackMotion();
+  const reduced = level !== 'full';
   // KitDefaults: the provider's variant when none is given; every loader is neutral by default.
   const { variant = 'neutral' } = useKitProps(
     { variant: variantProp },
@@ -158,7 +159,7 @@ export function InlineLoading({
     if (!leaving || !el) return;
     const duration = spinnerMs(
       CONTENT_SWAP.out.duration,
-      timeScale * reducedClock(reduced)
+      timeScale * levelClock(level)
     );
     const svg =
       leavingKind === 'pending' && !reduced
@@ -182,7 +183,7 @@ export function InlineLoading({
       live = false;
       anims.forEach((a) => a.cancel());
     };
-  }, [leaving, leavingKind, reduced, timeScale]);
+  }, [leaving, leavingKind, level, timeScale]);
   // Arriving from inactive: a check or an error mark fades in (the spinner draws itself on).
   useLayoutEffect(() => {
     const el = markRef.current;

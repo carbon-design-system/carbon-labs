@@ -17,7 +17,7 @@
  * the gap (the spinner's `loaderGap`: 2px at the ring's sizes, whatever the
  * stroke), or whole with the arc inset. The arc is
  * `currentColor`: `$icon-primary` (neutral), the kit's brand (hero,
- * `--cds-hero-loader`, styles/_brand.scss: the progress bar's colours),
+ * `--cds-hero-loader`, styles/_brand.scss: the progress bar's colors),
  * `$support-error`, always over the neutral base.
  *
  * ProgressRing.tsx writes the drawing at rest on the svg, in box units (the
@@ -30,7 +30,7 @@
  *
  *   line    the base line up to grow-from (15%), × (1 + grow) from grow-to
  *           (85%), linear between: the stroke doubles, inset
- *   inset   the base's outer edge holds at the edge (14): its centreline
+ *   inset   the base's outer edge holds at the edge (14): its centerline
  *           moves in by half the line, so the line grows inward and the
  *           footprint never changes. The arc is on the same circle (break),
  *           or the gap inside it (inset), with the same line
@@ -76,7 +76,7 @@
 }
 
 .cds-progress-ring__svg {
-  /* The line by the weight; the base's centreline half of it in from the edge, and its circle. */
+  /* The line by the weight; the base's centerline half of it in from the edge, and its circle. */
   --cds-ring-t: clamp(
     0,
     (var(--cds-ring-weight) - var(--cds-ring-grow-from)) /

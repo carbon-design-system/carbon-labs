@@ -10,6 +10,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/surface';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/corners';
 
 /* ContainedList — `ContainedList.tsx` (its header lists the choices).
@@ -80,14 +81,34 @@ $_step: var(--cds-text-primary, #161616);
   min-inline-size: 0;
 }
 
+/* A control in the header (not a search) stands where the items' actions
+   do, `$spacing-03` from the end, so the header's glyph and the rows' share
+   one column, `--cds-cl-pad` from the end. */
+.cds-contained-list:not(.cds-contained-list--action-search)
+  .cds-contained-list__action {
+  margin-inline-end: calc(#{$spacing-03} - var(--cds-cl-pad));
+}
+
 .cds-contained-list--on-page .cds-contained-list__header {
   @include type-style('heading-compact-01');
+  /* The band is a ground (`$layer-background`): a field on it steps off it, not off the page, toward the
+     ink (#eff0f3 on white, #212224 on #161616: the same lightness as #f0f0f0 and #222222, in the gray
+     family) so it reads as part of the band and of the family's other fills. */
+  @include ground.ground(theme.$layer-background, $paint: false);
+  @include surface.fields-on-ground(
+    surface-band,
+    $toward-ink: true,
+    $family: true
+  );
 
   background: theme.$layer-background;
 
   block-size: var(--cds-cl-h);
   border-block-end: 1px solid $_rule;
   color: theme.$text-primary;
+
+  /* The band's hairline: the line step off the band it bounds (the ground it publishes). */
+  @include ground.paint(border-block-end-color, ground.step(line), null);
 }
 
 .cds-contained-list--disclosed .cds-contained-list__header {
@@ -135,6 +156,14 @@ $_step: var(--cds-text-primary, #161616);
 .cds-contained-list__search {
   position: sticky;
   z-index: 2;
+  /* The search band is the header's ground: its field steps off it, toward the ink. */
+  @include ground.ground(theme.$layer-background, $paint: false);
+  @include surface.fields-on-ground(
+    surface-band,
+    $toward-ink: true,
+    $family: true
+  );
+
   background: theme.$layer-background;
   inset-block-start: var(--cds-cl-h);
 }
@@ -163,6 +192,9 @@ $_step: var(--cds-text-primary, #161616);
   content: '';
   inset-block-end: 0;
   inset-inline: 0;
+
+  @include ground.paint(background-color, ground.step(line), null);
+
   pointer-events: none;
 }
 
@@ -214,12 +246,15 @@ $_step: var(--cds-text-primary, #161616);
   padding-inline-end: $spacing-03;
 }
 
-/* A clickable item: the rollover, an even wash across the row. */
+/* A clickable item: the rollover, an even wash across the row, in the
+   color system's state colors on the page (`rollover-state-neutral`). */
 .cds-contained-list-item__content--clickable {
   @include rollover($press-inset: 0);
+  @include rollover-state-neutral;
   --rollover-rest: transparent;
   --rollover-flat: 1;
-  /* Fallbacks; attachRollover solves matched-lightness steps. */
+  /* Fallbacks, where the state colors are unset (on a surface, in v11's
+     themes); attachRollover solves matched-lightness steps. */
   --rollover-hover: color-mix(in srgb, #{$_step} 8%, transparent);
   --rollover-press: color-mix(in srgb, #{$_step} 16%, transparent);
 

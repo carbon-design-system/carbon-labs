@@ -32,6 +32,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import {
+  useMotionPreference,
   usePrefersReducedMotion,
   type Selection,
 } from '@carbon-labs/v12-motion';
@@ -106,8 +107,10 @@ import { inlineKey } from '@carbon-labs/react-util';
  *             the node is selected; a click anywhere on the row toggles the
  *             node (as MultiSelect's listbox does; v11
  *             selects the node alone), the caret still only opens and shuts.
- *             The node keeps the focus and `aria-selected`; the box is hidden
- *             from assistive tech and takes no focus
+ *             The node keeps the focus and says its box in `aria-checked`
+ *             (true, false or mixed) in place of `aria-selected` (a tree
+ *             says selection one way); the box is hidden from assistive
+ *             tech and takes no focus
  *   mixed     multiselect: a parent's box is its children's (the selection
  *             kit's mixed rule, selection-kit/mixed.ts): all checked, checked;
  *             some, mixed (the Checkbox's `indeterminate`, the dash); none,
@@ -459,7 +462,7 @@ export interface TreeViewProps extends Omit<
   onSelect?: (event: TreeEvent, node: TreeNodeInfo) => void;
   /** The active node changed. */
   onActivate?: (activeNodeId?: TreeNodeId) => void;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** The kit's selector style. Default `inverse`. */
   variant?: TreeViewVariant;
   /** Slow motion for the marker and the caret (the bodies follow the token variables). Default 1. */
@@ -486,7 +489,7 @@ export function TreeView({
   // KitDefaults: the provider's density through the row scale when no `size` is given.
   const { size = 'md' } = useKitProps({ size: sizeProp }, ROW_KIT);
   const rootRef = useRef<HTMLUListElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const { level } = useMotionPreference();
   const labelId = `cds-tree-label-${useId().replace(/:/g, '')}`;
 
   /* ── selection state: v11's — initial, then followed ─────────────────── */
@@ -641,7 +644,7 @@ export function TreeView({
     rootRef,
     itemSelector: ROW,
     motion: m,
-    reduced,
+    level,
     // The tree places its marker itself (`sync`): it can have none.
     getRest: () => null,
     layoutKey,
@@ -654,7 +657,7 @@ export function TreeView({
   });
   const resnap = useIconPixelSnap(rootRef, '.sel__face svg', layoutKey);
 
-  const reducedRef = useLatest(reduced);
+  const levelRef = useLatest(level);
   const mRef = useLatest(m);
   /**
    * The selection kit's jump (selection-kit/jump.ts): between levels the
@@ -666,7 +669,7 @@ export function TreeView({
     root: () => rootRef.current,
     sel: () => selRef.current,
     motion: () => mRef.current,
-    reduced: () => reducedRef.current,
+    reduced: () => levelRef.current !== 'full',
   });
   useItemRollover(rootRef, {
     selector: `${rolloverItems(ROW, style)}:not([data-disabled])`,
@@ -674,7 +677,7 @@ export function TreeView({
     press: m.pressColor,
     preview: style.preview,
     timeScale,
-    reduced: reducedRef,
+    level: levelRef,
   });
 
   /** Every row, in document order. */
@@ -1306,7 +1309,16 @@ export function TreeNode({
       aria-labelledby={labelId}
       aria-level={depth + 1}
       aria-expanded={hasChildren ? open : undefined}
-      aria-selected={disabled ? undefined : isSelected}
+      // One selection state a tree: `aria-selected` in single select; in
+      // multiselect `aria-checked`, the row's box, which can be mixed.
+      aria-selected={disabled || multiselect ? undefined : isSelected}
+      aria-checked={
+        disabled || !multiselect
+          ? undefined
+          : box === 'mixed'
+            ? 'mixed'
+            : box === 'checked'
+      }
       aria-disabled={disabled || undefined}
       aria-current={isActive ? 'true' : undefined}
       className={cx(

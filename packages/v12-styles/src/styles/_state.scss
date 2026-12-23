@@ -63,3 +63,13 @@ $_disabled: ':is(:disabled, [aria-disabled="true"])';
     }
   }
 }
+
+/* A surface's or a layer's controls: no page state colors (`--rollover-page-*`,
+   styles/_surface.scss), so a neutral control's rollover steps off what it
+   sits on (its derivation), until the color system has state colors for a
+   surface. Put it where the surface's fill is painted. */
+@mixin states-on-surface {
+  --rollover-page-hover: initial;
+  --rollover-page-press: initial;
+  --rollover-page-selected: initial;
+}

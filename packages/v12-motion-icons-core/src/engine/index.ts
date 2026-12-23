@@ -193,3 +193,12 @@ export {
   type Still,
   type CarbonArt,
 } from '../static/index';
+export {
+  ICON_WEIGHT,
+  PICTOGRAM_WEIGHT,
+  weightUnits,
+  weighted,
+  geoAtWeight,
+  type Weight,
+} from './weight';
+export { thinShapes } from './thin';

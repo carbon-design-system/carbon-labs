@@ -35,7 +35,7 @@ import {
 import {
   inertProps,
   useDirection,
-  useReducedGetter,
+  useLevelGetter,
   useStableCallback,
 } from '@carbon-labs/react-util';
 import {
@@ -265,8 +265,8 @@ export function TabList({
     rootRef,
     itemRefs,
     setItemRef,
-    reduced,
-    reducedRef,
+    level,
+    levelRef,
     mRef,
     selectedRef,
     itemsRef,
@@ -297,7 +297,7 @@ export function TabList({
     },
     rest,
   });
-  const rolloverReduced = useReducedGetter();
+  const rolloverLevel = useLevelGetter();
   const closeRef = useLatest(onTabCloseRequest);
 
   /* ── closed tabs, leaving (see "closing a tab" below) ───────────────── */
@@ -311,7 +311,7 @@ export function TabList({
     setSeenCount(items.length);
     if (closing) {
       setClosing(null);
-      if (!reduced && items.length === closing.count - 1) {
+      if (level === 'full' && items.length === closing.count - 1) {
         const c = closing;
         setLeaving((l) => [
           // A copy after the closed tab moves down a place with the tabs it stands before.
@@ -558,9 +558,9 @@ export function TabList({
       selector: '.tabs__scroll',
       colors: 'tokens',
       timeScale: m.timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [m.timeScale, rolloverReduced, wrapRef]);
+  }, [m.timeScale, rolloverLevel, wrapRef]);
 
   // Previous is toward the inline start: the right, right to left.
   const rtl = useDirection(wrapRef) === 'rtl';
@@ -572,7 +572,7 @@ export function TabList({
     const page = Math.max(sc.clientWidth - 2 * edgePad(wrapRef.current), 48);
     sc.scrollBy({
       left: (rtl ? -dir : dir) * page,
-      behavior: reducedRef.current ? 'auto' : 'smooth',
+      behavior: levelRef.current !== 'full' ? 'auto' : 'smooth',
     });
   };
 

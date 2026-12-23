@@ -65,6 +65,24 @@ type ColorItem = {
   color: string;
 };
 
+type ColorSwatch = Record<string, string>;
+
+/**
+ * Carbon color scales are numeric records, and the "Others" group is a
+ * string-keyed object. Normalize both so group labels stay strings.
+ *
+ * @param {string} label The color family name shown on the group.
+ * @param {object} swatch The scale, keyed by step.
+ */
+const colorGroup = (label: string, swatch: object): Group<Item<ColorItem>> => ({
+  label,
+  items: Object.entries(swatch as ColorSwatch).map(([step, color]) => ({
+    value: `${label.toLowerCase()}-${step}`,
+    label: `${label} ${step}`,
+    color,
+  })),
+});
+
 type IconItem = {
   renderIcon: ReturnType<typeof iconLoader>;
 };
@@ -74,35 +92,23 @@ type PictogramItem = {
 };
 
 export const colors: Group<Item<ColorItem>>[] = [
-  ['Yellow', carbonColors.yellow],
-  ['Orange', carbonColors.orange],
-  ['Red', carbonColors.red],
-  ['Magenta', carbonColors.magenta],
-  ['Purple', carbonColors.purple],
-  ['Blue', carbonColors.blue],
-  ['Cyan', carbonColors.cyan],
-  ['Teal', carbonColors.teal],
-  ['Green', carbonColors.green],
-  ['Cool gray', carbonColors.coolGray],
-  ['Gray', carbonColors.gray],
-  ['Warm gray', carbonColors.warmGray],
-  [
-    'Others',
-    {
-      white: carbonColors.white,
-      black: carbonColors.black,
-    },
-  ],
-].map(([label, swatch]) => ({
-  label,
-  items: Object.entries(swatch as Record<string, string>).map(
-    ([step, color]) => ({
-      value: `${label.toLowerCase()}-${step}`,
-      label: `${label} ${step}`,
-      color,
-    })
-  ),
-}));
+  colorGroup('Yellow', carbonColors.yellow),
+  colorGroup('Orange', carbonColors.orange),
+  colorGroup('Red', carbonColors.red),
+  colorGroup('Magenta', carbonColors.magenta),
+  colorGroup('Purple', carbonColors.purple),
+  colorGroup('Blue', carbonColors.blue),
+  colorGroup('Cyan', carbonColors.cyan),
+  colorGroup('Teal', carbonColors.teal),
+  colorGroup('Green', carbonColors.green),
+  colorGroup('Cool gray', carbonColors.coolGray),
+  colorGroup('Gray', carbonColors.gray),
+  colorGroup('Warm gray', carbonColors.warmGray),
+  colorGroup('Others', {
+    white: carbonColors.white,
+    black: carbonColors.black,
+  }),
+];
 
 export const icons: Item<IconItem>[] = [
   ['Apple', Apple16],

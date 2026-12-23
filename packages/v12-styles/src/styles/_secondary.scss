@@ -1,0 +1,47 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/theme';
+@use 'ground';
+
+// The secondary Button's paint, and nothing else: this module writes no CSS,
+// so a stylesheet can use it without the surface tokens' rules
+// (styles/_surface.scss, which forwards it).
+//
+// The quiet fill (`--cds-surface-secondary`, styles/_surface.scss) as the
+// rollover's rest, its hover, and the ink on it. A component that takes the
+// secondary fill includes it, so the text and icon-only secondary controls
+// match; none on main does yet (button.scss and tooltip.scss read the token
+// themselves).
+@mixin secondary-quiet {
+  --rollover-rest: var(--cds-surface-secondary, #{theme.$layer-accent-01});
+  --rollover-hover: var(
+    --cds-surface-secondary-hover,
+    color-mix(
+      in srgb,
+      #{theme.$text-primary} 12%,
+      var(--cds-surface-secondary, #{theme.$layer-accent-01})
+    )
+  );
+
+  color: theme.$text-primary;
+}
+
+// The secondary fill in the v12 themes, after the fixed one `secondary-quiet` sets: the secondary
+// step (`--cds-step-secondary`, 1.35:1) off the ground the control sits on, its hover the
+// secondary-hover step (1.16:1) off that rest fill, toward the ink. It is solved on the control's
+// own element, so it reads the same off the page, a card, a modal, a band or a zone; the fixed
+// fill stays for white, g10, g90 and g100 and without relative color. The step is its own, off the
+// ladder: at the ladder's 1.22 a secondary fill reads washed out on a dark card.
+@mixin secondary-step {
+  @include ground.paint(--rollover-rest, ground.step(secondary), null);
+  @include ground.paint(
+    --rollover-hover,
+    ground.step(secondary-hover, var(--rollover-rest)),
+    null
+  );
+}

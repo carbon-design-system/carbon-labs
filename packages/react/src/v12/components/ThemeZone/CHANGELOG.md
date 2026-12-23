@@ -3,6 +3,60 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.14.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.13.0...%40carbon-labs%2Freact-theme-zone%400.14.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-theme-zone
+
+
+
+
+
+# [0.13.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.12.0...%40carbon-labs%2Freact-theme-zone%400.13.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-theme-zone
+
+
+
+
+
+# [0.12.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.11.0...%40carbon-labs%2Freact-theme-zone%400.12.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-theme-zone
+
+
+
+
+
+# [0.11.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.10.0...%40carbon-labs%2Freact-theme-zone%400.11.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the foundations, fields, popovers and menus, and the controls and lists ([#1589](https://github.com/carbon-design-system/carbon-labs/issues/1589)) ([dcf95c2](https://github.com/carbon-design-system/carbon-labs/commit/dcf95c2e99d1cf9a6a6bf734d41ffe13b5b6286e))
+
+
+# [0.10.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.9.0...%40carbon-labs%2Freact-theme-zone%400.10.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-theme-zone
+
+
+
+
+
+# [0.9.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.8.0...%40carbon-labs%2Freact-theme-zone%400.9.0) (2026-12-09)
+
+### Features
+
+* **v12-review:** check that a page's title is its component's name ([#1563](https://github.com/carbon-design-system/carbon-labs/issues/1563)) ([4711a60](https://github.com/carbon-design-system/carbon-labs/commit/4711a608beb0367e15a9e32e96feb2ff2f81e6dc))
+
+
+# [0.8.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.7.0...%40carbon-labs%2Freact-theme-zone%400.8.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-theme-zone
+
+
+
+
+
 # [0.7.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-theme-zone%400.6.0...%40carbon-labs%2Freact-theme-zone%400.7.0) (2026-11-11)
 
 **Note:** Version bump only for package @carbon-labs/react-theme-zone

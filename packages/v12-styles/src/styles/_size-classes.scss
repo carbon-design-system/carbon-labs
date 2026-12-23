@@ -7,8 +7,9 @@
 
 /* The size classes' edges, for CSS (a container query can't read script):
  * the narrowest width of each class above compact, the 2x Grid's md, lg and
- * xlg breakpoints. They are `SIZE_CLASS_EDGES` (app-shell/useSizeClass.ts),
- * the one source; size-classes.test.ts fails if these drift from it.
+ * xlg breakpoints. They are `SIZE_CLASS_EDGES`
+ * (packages/react/src/v12/components/AppShell/components/useSizeClass.ts),
+ * the one source; keep these equal to it.
  *
  *   compact    < $medium
  *   medium     $medium – $expanded

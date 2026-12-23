@@ -3,6 +3,84 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.35.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.34.0...%40carbon-labs%2Freact-full-page-error%400.35.0) (2026-12-18)
+
+### Features
+
+* **v12-motion:** take the motion level in place of the boolean reduced ([#1593](https://github.com/carbon-design-system/carbon-labs/issues/1593)) ([7f1a349](https://github.com/carbon-design-system/carbon-labs/commit/7f1a34933d663f0733322783ae227b32106b3124))
+
+
+# [0.34.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.33.0...%40carbon-labs%2Freact-full-page-error%400.34.0) (2026-12-18)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
+# [0.33.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.32.0...%40carbon-labs%2Freact-full-page-error%400.33.0) (2026-12-17)
+
+### Features
+
+* **v12:** update the overlays, the feedback and status components and the motion icons ([#1590](https://github.com/carbon-design-system/carbon-labs/issues/1590)) ([10e9d39](https://github.com/carbon-design-system/carbon-labs/commit/10e9d39dd1795d2b8a88d0f4e3606ab2cd422168))
+
+
+# [0.32.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.31.0...%40carbon-labs%2Freact-full-page-error%400.32.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
+# [0.31.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.30.0...%40carbon-labs%2Freact-full-page-error%400.31.0) (2026-12-17)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
+# [0.30.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.29.0...%40carbon-labs%2Freact-full-page-error%400.30.0) (2026-12-16)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
+# [0.29.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.28.0...%40carbon-labs%2Freact-full-page-error%400.29.0) (2026-12-15)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
+# [0.28.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.27.0...%40carbon-labs%2Freact-full-page-error%400.28.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
+# [0.27.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.26.0...%40carbon-labs%2Freact-full-page-error%400.27.0) (2026-12-09)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
+# [0.26.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.25.0...%40carbon-labs%2Freact-full-page-error%400.26.0) (2026-12-08)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
 # [0.25.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.24.0...%40carbon-labs%2Freact-full-page-error%400.25.0) (2026-12-08)
 
 **Note:** Version bump only for package @carbon-labs/react-full-page-error

@@ -41,7 +41,7 @@ import { Close, SettingsAdjust } from '@carbon-labs/react-motion-icons';
 import {
   attachFloatingCastShadow,
   snapFloating,
-  usePrefersReducedMotion,
+  useMotionPreference,
   useSnapSurface,
 } from '@carbon-labs/v12-motion';
 import { PageLeavingContext } from './PageSwap';
@@ -91,9 +91,9 @@ export interface SettingsProps {
   /** The button's motion icon, 20px. Default the sliders (SettingsAdjust). */
   icon?: ReactNode;
   /**
-   * `floating`: the button stands on the floating surface at the window's end
-   * corner, and the panel stays open on a press outside, with a Close in its
-   * head.
+   * `floating`: the button floats at the window's end corner, casting the
+   * floating surfaces' shadow, and the panel stays open on a press outside,
+   * with a Close in its head.
    */
   floating?: boolean;
   className?: string;
@@ -321,8 +321,9 @@ export function FloatingSettingsHold() {
 }
 
 /**
- * The button on its surface: the quiet fill and hairline on a frame under
- * it, and under that the floating surfaces' cast shadow (the kit's
+ * The kit's standard round icon button (the secondary IconButton, `lg`,
+ * `corners="full"`: its fill, hover and press are the button's own), and
+ * under it the floating surfaces' cast shadow (the kit's
  * `attachFloatingCastShadow`, drawn in place), solved against what it floats
  * over, again when the theme changes. It snaps in and out on the floating
  * surfaces' snap (`snapFloating`, from its center: the whole button, shadow
@@ -352,8 +353,8 @@ function FloatingButton({
   const shown = request ?? kept;
   const here = !!shown;
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = !!usePrefersReducedMotion();
-  const surface = useSnapSurface(ref, { profile: snapFloating, reduced });
+  const { level } = useMotionPreference();
+  const surface = useSnapSurface(ref, { profile: snapFloating, level });
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -392,10 +393,9 @@ function FloatingButton({
   }
   return (
     <div ref={ref} className="v12r-fab">
-      <span className="v12r-fab__frame" />
       <IconButton
         ref={buttonRef}
-        frame="ghost"
+        kind="secondary"
         size="lg"
         corners="full"
         align={shown.tooltipAlign}

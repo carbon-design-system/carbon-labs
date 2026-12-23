@@ -14,7 +14,10 @@ import {
   type MotionIconHandle,
 } from '@carbon-labs/react-motion-icons';
 import {
-  playContentSwap,
+  DURATION_FLOOR_MS,
+  SNAP,
+  easingCss,
+  motionTokens,
   usePrefersReducedMotion,
 } from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
@@ -27,13 +30,77 @@ import './field.scss';
  * its glyph in black) as motion-icons.
  * ============================================================================
  *
- * Quiet, because fields repeat: both marks share one cell, and a change is
- * the content swap (`playContentSwap`), out then in, 8px down: the old mark
- * leaves on fast-01, then the new one arrives on fast-02; from no status it
- * arrives at once. No frame shows both. Reduced motion: a snap. It ignores the pointer. `beat`: the
+ * Quiet, because fields repeat: both marks share one cell and never move.
+ * A change is the snap's mark (`SNAP.mark`), out then in, in place: the old
+ * mark shrinks to half size and fades on fast-01 (exit-productive), then the
+ * new one arrives opaque at half size and grows to full on fast-02
+ * (entrance-productive); from no status it arrives at once. A change
+ * mid-move carries on from the mark's current size and opacity. No frame
+ * shows both. Reduced motion: at once. It ignores the pointer. `beat`: the
  * arriving mark plays its motion-icon once (off by default; a lab dial).
  * Decorative: the message line carries the words.
  * ========================================================================== */
+
+/** A mark's size and opacity as drawn now (mid-move, or at rest by its class). */
+function live(el: HTMLElement) {
+  const cs = getComputedStyle(el);
+  const m = new DOMMatrixReadOnly(
+    cs.transform === 'none' ? undefined : cs.transform
+  );
+  return { opacity: Number(cs.opacity), scale: m.a };
+}
+
+/** The snap's mark, leaving: to half size and gone, one step faster than it came (fast-01). Returns its ms. */
+function snapMarkOut(el: HTMLElement, timeScale: number) {
+  // At rest it is whole, though its class hid it on this commit.
+  const moving = el.getAnimations().some((a) => a.playState === 'running');
+  const from = moving ? live(el) : { opacity: 1, scale: 1 };
+  el.getAnimations().forEach((a) => a.cancel());
+  if (from.opacity <= 0.001) return 0;
+  // A mark part-way out leaves on the rest of the clock.
+  const ms = Math.max(
+    DURATION_FLOOR_MS,
+    motionTokens.duration['fast-01'] * timeScale * from.opacity
+  );
+  el.animate(
+    [
+      { opacity: from.opacity, transform: `scale(${from.scale})` },
+      { opacity: 0, transform: `scale(${SNAP.mark.from})` },
+    ],
+    { duration: ms, easing: easingCss('exit-productive') }
+  );
+  return ms;
+}
+
+/** The snap's mark, arriving after `wait` (hidden till then): opaque from its first frame at half size, growing to full (fast-02). */
+function snapMarkIn(el: HTMLElement, wait: number, timeScale: number) {
+  const moving = el
+    .getAnimations()
+    .some((a) => a.playState === 'running' || a.playState === 'paused');
+  const from = moving ? live(el) : null;
+  el.getAnimations().forEach((a) => a.cancel());
+  const scale = `scale(${from ? Math.max(from.scale, SNAP.mark.from) : SNAP.mark.from})`;
+  const inMs = Math.max(
+    DURATION_FLOOR_MS,
+    motionTokens.duration[SNAP.mark.in] * timeScale
+  );
+  const total = wait + inMs;
+  const at = wait / total;
+  const ease = easingCss(SNAP.mark.ease);
+  el.animate(
+    [
+      ...(wait > 0
+        ? [
+            { opacity: 0, transform: scale, offset: 0 },
+            { opacity: 0, transform: scale, offset: at },
+          ]
+        : []),
+      { opacity: 1, transform: scale, offset: at, easing: ease },
+      { opacity: 1, transform: 'scale(1)', offset: 1 },
+    ],
+    { duration: total }
+  );
+}
 
 export interface FieldStatusMarkProps {
   status: FieldStatus;
@@ -63,37 +130,28 @@ export const FieldStatusMark = memo(function FieldStatusMark({
   const reduced = usePrefersReducedMotion();
   const { timeScale } = useFeedbackMotion();
 
-  // A change of status: the content swap, from the mark shown to the new one (`none` is an empty face).
+  // A change of status: the snap's mark, from the mark shown to the new one (`none` is an empty face).
   useLayoutEffect(() => {
     const was = shown.current;
     shown.current = status;
     const incoming = faces.current[status];
     if (was === status || !incoming) return;
-    // From no status nothing is shown, so the mark comes in at once, unless one is still leaving.
-    const leaving = (s: FieldStatus) =>
-      faces.current[s]?.getAnimations().some((a) => a.playState === 'running');
-    const out =
-      was !== 'none'
-        ? (faces.current[was] ?? null)
-        : ((['warn', 'error'] as const)
-            .map((s) => (leaving(s) ? faces.current[s]! : null))
-            .find(Boolean) ?? null);
-    // A mark at rest is whole until its class hides it on this commit: it leaves from 1.
-    if (out && !out.getAnimations().some((a) => a.playState === 'running'))
-      out
-        .animate([{ opacity: 1 }, { opacity: 1 }], {
-          duration: 0,
-          fill: 'forwards',
-        })
-        .finish();
-    playContentSwap({
-      out,
-      in: incoming,
-      axis: 'y',
-      direction: 1,
-      timeScale,
-      reduced,
-    });
+    const marks = (['warn', 'error'] as const)
+      .map((s) => faces.current[s])
+      .filter((el): el is HTMLElement => !!el);
+    if (reduced) {
+      marks.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+      return;
+    }
+    // The mark that leaves: the one shown, or one still leaving when the field had no status.
+    const out = marks.find(
+      (el) =>
+        el !== incoming &&
+        (el === faces.current[was] ||
+          el.getAnimations().some((a) => a.playState === 'running'))
+    );
+    const outMs = out ? snapMarkOut(out, timeScale) : 0;
+    if (incoming !== faces.current.none) snapMarkIn(incoming, outMs, timeScale);
   }, [status, reduced, timeScale]);
 
   useEffect(() => {

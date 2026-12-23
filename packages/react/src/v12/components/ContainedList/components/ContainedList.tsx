@@ -22,7 +22,7 @@ import {
   type ReactNode,
 } from 'react';
 import { attachRollover } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion, useStagger } from '@carbon-labs/v12-motion';
+import { useMotionPreference } from '@carbon-labs/v12-motion';
 import { ExpandableSearch, Search } from '@carbon-labs/react-search';
 import {
   useContainerCorners,
@@ -31,11 +31,11 @@ import {
 import { useFilterPresence } from './useFilterPresence';
 import './contained-list.scss';
 import { cx } from '@carbon-labs/react-util';
-import { useReducedGetter } from '@carbon-labs/react-util';
+import { useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
  * ContainedList and ContainedListItem — Carbon v11's, on the kit's look
- * and motion. The same props and markup (`ul role="list"` labelled by the
+ * and motion. The same props and markup (`ul role="list"` labeled by the
  * header; an item is an `li`, its content a `button` when it has `onClick`).
  *
  *   kind      `on-page` (default): the label in `heading-compact-01` over a
@@ -60,7 +60,8 @@ import { useReducedGetter } from '@carbon-labs/react-util';
  *             out, then in: the leaving items fade where they are; then the
  *             list's height and the items that stay move as ONE layout
  *             transaction (`animateLayout`), its clock from the farthest
- *             travel; then the new items fade in, staggered (`useStagger`).
+ *             travel, capped at moderate-02; then the new items fade in
+ *             together, on one clock (no stagger: one event, one clock).
  *             Typing (changes under 200ms apart) lands at once.
  *             `useFilterPresence`
  *   keyboard  v11's: each clickable item is a button in the tab order; the
@@ -78,14 +79,6 @@ import { useReducedGetter } from '@carbon-labs/react-util';
 
 export type ContainedListKind = 'on-page' | 'disclosed';
 export type ContainedListSize = 'sm' | 'md' | 'lg' | 'xl';
-
-/** Item heights, px (v11's layout sizes). */
-const ITEM_PX: Record<ContainedListSize, number> = {
-  sm: 32,
-  md: 40,
-  lg: 48,
-  xl: 64,
-};
 
 const isSearch = (node: unknown): boolean =>
   isValidElement(node) &&
@@ -131,8 +124,8 @@ export function ContainedList({
   const labelId = `cds-contained-list-${useId().replace(/:/g, '')}-header`;
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const reduced = usePrefersReducedMotion();
-  const rolloverReduced = useReducedGetter();
+  const { level } = useMotionPreference();
+  const rolloverLevel = useLevelGetter();
 
   // v11: with a search as the action, a Search among the children is left
   // out; without one, it sits above the items (sticky under the header).
@@ -156,14 +149,9 @@ export function ContainedList({
     })
   );
 
-  const stagger = useStagger({
-    count: Math.max(1, keyed.length),
-    size: ITEM_PX[size ?? 'lg'],
-  });
   const shown = useFilterPresence(rootRef, listRef, keyed, {
     timeScale,
-    reduced,
-    staggerDelay: stagger.delay,
+    level,
   });
 
   // The items' hover and press: the rollover, delegated from the list.
@@ -173,9 +161,9 @@ export function ContainedList({
     return attachRollover(root, {
       selector: '.cds-contained-list-item__content--clickable',
       timeScale,
-      reduced: rolloverReduced,
+      level: rolloverLevel,
     });
-  }, [timeScale, rolloverReduced]);
+  }, [timeScale, rolloverLevel]);
 
   return (
     <div

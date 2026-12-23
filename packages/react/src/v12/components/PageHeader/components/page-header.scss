@@ -9,6 +9,7 @@
 @use '@carbon/react/scss/type' as *;
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon-labs/v12-styles/scss/ground';
 @use '@carbon-labs/v12-styles/scss/surface';
 
 /* PageHeader — PageHeader.tsx (its header lists the choices). One grid for
@@ -18,8 +19,9 @@
    own lines (`[data-ph-roll]`, below). */
 
 $_surface: var(--cds-surface, #{theme.$layer-01});
-/* The content's inset from the edges; a layout (a recipe) sets
-   `--cds-page-header-inset` to line the title up with the page below. */
+/* The content's inset from the edges. Before a PageBody it is the body's
+   gutter (page-body.scss); a layout (a recipe) sets `--cds-page-header-inset`
+   to line the title up with a page of its own. */
 $_x: 1rem;
 /* The grid's column gap in each form, and the gaps in the page actions' and
    the bar's rows. The fit (fit.ts) reads them from the copy (`__sizer`). */
@@ -30,6 +32,8 @@ $_bar-gap: $spacing-01;
 /* The ghost icon buttons' 8px round their 16px icon (sm, 32px: the header's
    size), so the last icon is flush with the edge's text. */
 $_bar-end: -$spacing-03;
+/* The least width the title keeps in the compact row beside a toolbar. */
+$_title-floor: 8rem;
 /* IBM Products' split of each row (its `$left-section-std-width` and
    `-alt-width`): the breadcrumb or title 60% and the action bar or page
    actions 40% from md up; 75% and 25% below. fit.ts works to the same. */
@@ -49,6 +53,9 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
    soft edge under it fades from the same. */
 .cds-page-header {
   --_ph-fill: #{$_surface};
+  /* The ground its hairline steps off in the v12 themes: the fill it paints, or what it shows
+     through (`--clear`, below). */
+  --_ph-line-ground: var(--_ph-fill);
 
   position: sticky;
   z-index: 2;
@@ -59,6 +66,16 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
   color: theme.$text-primary;
   inline-size: 100%;
   inset-block-start: var(--cds-page-header-offset, 0px);
+
+  /* In the v12 themes the line step off the ground it shows (`--_ph-line-ground`); a ghost header has
+     no hairline (below). */
+  &:not(.cds-page-header--ghost) {
+    @include ground.line-shadow(
+      inset 0 -1px 0,
+      var(--cds-surface-rule, #{theme.$border-subtle-01}),
+      var(--_ph-line-ground)
+    );
+  }
 
   /* The soft edge at its bottom: content scrolling under it leaves into its fill over the soft-edge
      token, as a Scroller's content does at its edge (scroller/softEdge.ts,
@@ -88,6 +105,17 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 .cds-page-header--ghost {
   --_ph-fill: var(--cds-page-header-ground, #{theme.$background});
 
+  /* The hairline below: the ground's line; in the v12 themes, the line step off the ground
+     (styles/_ground.scss). */
+  @include ground.paint(
+    --_ph-line,
+    ground.step(line, var(--cds-page-header-ground, #{theme.$background})),
+    var(
+      --cds-page-header-line,
+      var(--cds-surface-rule, #{theme.$border-subtle-01})
+    )
+  );
+
   box-shadow: none;
 
   /* Collapsed, a hairline across its whole width, where the page goes under the compact row:
@@ -95,10 +123,7 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
   &::before {
     position: absolute;
     z-index: 1;
-    background: var(
-      --cds-page-header-line,
-      var(--cds-surface-rule, #{theme.$border-subtle-01})
-    );
+    background: var(--_ph-line);
     block-size: 1px;
     content: '';
     inset-block-end: 0;
@@ -110,6 +135,19 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
   &.cds-page-header--collapsed::before {
     opacity: 1;
   }
+
+  /* With tabs, the hairline shares their line's row: it goes under the
+     selected tab's line (in tree order, as the tabs' own positioned parts
+     are), never over it, which cut that line to 1px. */
+  &.cds-page-header--with-nav::before {
+    z-index: auto;
+  }
+}
+
+/* Tabs whose line spans the navigation (`ruled`, PageHeader.tsx): the line is
+   the edge, so content goes under it at once, with no soft edge. */
+.cds-page-header[data-ph-ruled]::after {
+  content: none;
 }
 
 :where(
@@ -131,20 +169,30 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 /* `corners="rounded"`: in the page or a card, by the kit's ladder (Region): 8 in the page; in a quiet or raised Region,
    its inner radius (outer − inset: square once the inset takes it all);
    `--cds-page-header-radius` sets it in a card of your own. Square, the
-   default, is v11's: attached to the shell's edge. It doesn't clip (the
-   action bar's tooltips hang below it); the hairline follows the curve. */
+   default, is v11's: attached to the shell's edge. Only the top corners
+   round: the bottom edge is where the page goes under it, so it stays
+   square and its hairline runs edge to edge. It doesn't clip (the action
+   bar's tooltips hang below it). */
 :where(.cds-region--quiet, .cds-region--raised) {
   --cds-page-header-radius: var(--cds-region-inner-radius, 0px);
 }
 
 .cds-page-header--rounded {
-  border-radius: var(--cds-page-header-radius, #{corners.$in});
+  border-start-end-radius: var(--cds-page-header-radius, #{corners.$in});
+  border-start-start-radius: var(--cds-page-header-radius, #{corners.$in});
 }
 
 /* `withoutBackground`: the page's own while expanded; the compact row is on
-   the surface, so the page scrolling under it doesn't show through. */
+   the surface, so the page scrolling under it doesn't show through. Its fill is transparent, so
+   its hairline steps off the ground behind it: the framing surface's (an inset workspace, a quiet
+   or raised Region, which set `--cds-page-header-ground`), else the ground the page, a card, a
+   modal or a tearsheet publishes. */
 .cds-page-header--clear.cds-page-header--expanded {
   --_ph-fill: transparent;
+  --_ph-line-ground: var(
+    --cds-page-header-ground,
+    var(--cds-ground, #{theme.$background})
+  );
 }
 
 /* Moving: clipped to its animating height (the lead). Nothing visible
@@ -167,7 +215,10 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
     'details details'
     'nav nav';
   grid-template-columns: $_split-wide;
-  padding-inline: var(--cds-page-header-inset, #{$_x});
+  padding-inline: var(
+    --cds-page-header-inset,
+    var(--_page-header-gutter, #{$_x})
+  );
 }
 
 /* Compact (the header's own size class, < 672px): the page actions under
@@ -246,6 +297,139 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
   }
 }
 
+/* With `toolbar` (none of this reaches a header without it), from md up: the
+   title takes its own width, up to what leaves the actions their share, and
+   the actions' region the rest, so the toolbar wraps only when the title
+   leaves it too little. The bar keeps its share of the breadcrumb row. */
+.cds-page-header--with-toolbar.cds-page-header--expanded:not(
+    [data-size-class='compact']
+  )
+  .cds-page-header__grid {
+  grid-template-areas:
+    'crumbs crumbs bar'
+    'title actions actions'
+    'details details details'
+    'nav nav nav';
+  grid-template-columns:
+    fit-content(calc((100% - #{$_gap-expanded}) * 0.6 - #{$_gap-expanded}))
+    minmax(0, 1fr)
+    calc((100% - #{$_gap-expanded}) * 0.4);
+}
+
+/* Collapsed, from md up: the title keeps room to be read, and the toolbar
+   wraps before it goes. */
+.cds-page-header--with-toolbar.cds-page-header--collapsed:not(
+    [data-size-class='compact']
+  ) {
+  .cds-page-header__grid {
+    grid-template-columns: auto minmax($_title-floor, 1fr) minmax(0, auto) auto;
+  }
+
+  &.cds-page-header--no-crumbs .cds-page-header__grid {
+    grid-template-columns: minmax($_title-floor, 1fr) minmax(0, auto) auto;
+  }
+}
+
+/* Expanded, from md up: the toolbar never goes narrower than its widest
+   control. It wraps inside, beside the page actions, while it can, and takes a
+   line of its own when it can't. */
+.cds-page-header--with-toolbar.cds-page-header--expanded:not(
+    [data-size-class='compact']
+  ) {
+  .cds-page-header__actions {
+    flex-wrap: wrap;
+  }
+
+  .cds-page-header__toolbar {
+    flex-grow: 1;
+    inline-size: min-content;
+    max-inline-size: max-content;
+    min-inline-size: min-content;
+  }
+}
+
+/* Compact: the toolbar takes a line of its own where the actions don't fit
+   beside it. */
+.cds-page-header--with-toolbar[data-size-class='compact']:not(
+    [data-ph-tools='away']
+  )
+  .cds-page-header__actions {
+  flex-wrap: wrap;
+}
+
+/* Compact, expanded: the actions and the toolbar under the subtitle, not
+   between it and the title. */
+.cds-page-header--with-toolbar.cds-page-header--expanded[data-size-class='compact']
+  .cds-page-header__grid {
+  grid-template-areas:
+    'crumbs bar'
+    'title title'
+    'details details'
+    'actions actions'
+    'nav nav';
+}
+
+/* Compact, collapsed: the toolbar is hidden (`data-ph-tools="away"`), and the
+   row is as without one. While it keeps the focus it stays: the title and the
+   bar keep their row, and the actions and the toolbar have one under it. */
+.cds-page-header--with-toolbar.cds-page-header--collapsed[data-size-class='compact']:not(
+    [data-ph-tools='away']
+  ) {
+  .cds-page-header__grid {
+    grid-template-areas:
+      'title bar'
+      'actions actions'
+      'nav nav';
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cds-page-header__actions {
+    justify-content: flex-start;
+    padding-block-end: 0.5rem;
+  }
+}
+
+/* Before a PageBody (page-body.scss sets these), a header with no breadcrumb
+   and no action bar keeps no breadcrumb row: the title 16px from its top, and
+   nothing under the subtitle. Children and tags keep a space under them. On
+   its own it is as before. */
+.cds-page-header--expanded.cds-page-header--no-crumbs:not(
+    :has(.cds-page-header__bar)
+  ) {
+  .cds-page-header__crumbs {
+    min-block-size: var(--_page-header-crumbs, 3rem);
+  }
+
+  .cds-page-header__title {
+    padding-block: var(--_page-header-title-pad, 0.5rem 0.75rem);
+  }
+
+  .cds-page-header__details {
+    padding-block-end: var(--_page-header-details-pad, 1rem);
+  }
+
+  .cds-page-header__details:has(
+    > .cds-page-header__available,
+    > .cds-page-header__tags
+  ) {
+    padding-block-end: var(--_page-header-rows-pad, 1rem);
+  }
+
+  .cds-page-header__details:has(~ .cds-page-header__nav) {
+    padding-block-end: var(--_page-header-nav-pad, #{$spacing-05});
+  }
+}
+
+/* The same header at compact, its toolbar under the subtitle: the last row keeps
+   its space under it, which with the toolbar's own 4px makes 12px over it, as
+   the 12px under it. */
+.cds-page-header--with-toolbar.cds-page-header--expanded.cds-page-header--no-crumbs[data-size-class='compact']:not(
+    :has(.cds-page-header__bar)
+  )
+  .cds-page-header__details {
+  padding-block-end: var(--_page-header-rows-pad, 1rem);
+}
+
 /* ── the breadcrumb row ───────────────────────────────────────────────── */
 
 .cds-page-header__crumbs {
@@ -319,6 +503,21 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
      rather than wrapping. A node of your own still wraps. */
   &:not([data-ph-fixed]) {
     flex-wrap: nowrap;
+  }
+}
+
+/* `toolbar`: the page's tools, before the page actions. It wraps where its column is too narrow
+   for it, in every form, so it never widens the page; its lines follow the actions' side. */
+.cds-page-header__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: inherit;
+  gap: $_actions-gap;
+  min-inline-size: 0;
+
+  &[hidden] {
+    display: none;
   }
 }
 
@@ -487,6 +686,14 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
   }
 }
 
+/* The title at its own width, in its expanded type. */
+.cds-page-header__sizer-title {
+  @include type-style('heading-04');
+
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
 .cds-page-header__sizer-gap {
   display: block;
   block-size: 1px;
@@ -498,6 +705,12 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 
 .cds-page-header__sizer > .cds-page-header__sizer-gap--collapsed {
   inline-size: $_gap-collapsed;
+}
+
+.cds-page-header__sizer > .cds-page-header__sizer-title-floor {
+  display: block;
+  block-size: 1px;
+  inline-size: $_title-floor;
 }
 
 .cds-page-header__sizer-row {

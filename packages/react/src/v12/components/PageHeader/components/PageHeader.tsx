@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
   type ElementType,
+  type FocusEvent,
   type HTMLAttributes,
   type MouseEvent,
   type ReactNode,
@@ -33,8 +34,9 @@ import {
   onLayout,
   SNAP_FADE_SHORT,
   stepDown,
+  useMotionLevelOn,
 } from '@carbon-labs/v12-motion';
-import { reflowTiming, usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { reflowTiming } from '@carbon-labs/v12-motion';
 import { flushSync } from 'react-dom';
 import { mergeRefs } from '@carbon-labs/v12-motion';
 import {
@@ -70,6 +72,7 @@ import {
   type PageHeaderFit,
   type PageHeaderForm,
 } from './fit';
+import { anchorGate, type AnchorGate } from './anchoring';
 import './page-header.scss';
 import { cx } from '@carbon-labs/react-util';
 import { inertProps } from '@carbon-labs/react-util';
@@ -107,7 +110,9 @@ import { inertProps } from '@carbon-labs/react-util';
  *             its height), so nothing below moves and the page's height
  *             doesn't change, and a short page collapses too.
  *             `collapseHeader` holds it collapsed; `hasCollapseHeaderToggle`
- *             adds a button for it; neither keeps room (the content follows)
+ *             adds a button for it; neither keeps room (the content follows).
+ *             The browser's scroll anchoring is off on its scroller only while
+ *             it collapses or expands (anchoring.ts)
  *   fade      `motion.fade` (default true): the rolls' and the details'
  *             soft edges and the slash's fade; false, the jump's way, hard
  *             edges and the slash on its beats, opaque throughout
@@ -121,10 +126,12 @@ import { inertProps } from '@carbon-labs/react-util';
  *             step faster, `stepDown`), standard-productive: a reflow in
  *             view. The title doesn't travel: two copies
  *             swap in place, out then in, on the clock's thirds (the jump's
- *             shares): collapsing, the large one rolls up a line and away
- *             through a soft edge, then the compact row's rolls up into place
- *             from a line below through one, landing with the header;
- *             expanding, the mirror (`roll`, `[data-ph-roll]`). The
+ *             shares): collapsing, the large one shrinks in place on the
+ *             jump's out (`jumpBoxes`), then the compact row's rolls up into
+ *             place from a line below through a soft edge, landing with the
+ *             header; expanding, the small one rolls down a line and away,
+ *             then the large one comes back in place on the jump's in
+ *             (`roll`, `[data-ph-roll]`). The
  *             breadcrumb's last slash (the one before the compact title)
  *             comes and goes on the same beats, and where one form has no
  *             breadcrumb (compact, collapsed) it rolls out and in with the
@@ -146,7 +153,9 @@ import { inertProps } from '@carbon-labs/react-util';
  *             menu below with its end on the button's: ActionBar, `flipped`),
  *             each by its label, with its icon. Collapsed, the page actions
  *             join the bar in the right section and stay buttons only beside
- *             the whole bar. The title takes what's left and truncates there,
+ *             the whole bar; with a toolbar, they have the room the breadcrumb
+ *             and 8rem of title leave, so they fold only when there isn't room.
+ *             The title takes what's left and truncates there,
  *             its full text in its tooltip. Measured from a hidden copy
  *             (`__sizer`) whose widths don't depend on the form, so a
  *             collapse commits its fit in the same render as the change and
@@ -164,6 +173,25 @@ import { inertProps } from '@carbon-labs/react-util';
  *             beats are the title's; on a resize it's the jump's own
  *             (fast-01). Where the edge passes over them they're under it
  *             too. One within 4px of its old place stays put
+ *   toolbar   `toolbar`, a node, in the actions' region before the page
+ *             actions, its controls at `toolbarSize`: `sm` 32px (default) or
+ *             `xs` 24px (`KitDefaults controlSize`). It moves as one box and
+ *             never folds into a menu; the page actions' and the bar's fit
+ *             count its width. From md up the title takes its own width and
+ *             the actions' region the rest, so the toolbar has what the title
+ *             leaves before it wraps. At compact the region is under the
+ *             subtitle expanded (before the actions in the DOM and the Tab
+ *             order too). Collapsed at compact the toolbar is hidden (still
+ *             mounted, out of the Tab order and the accessibility tree), so
+ *             the header is its one row, the page actions in it. While the
+ *             keyboard's focus is in the toolbar (`:focus-visible`, not given
+ *             by a pointer), a text field in it has the focus however it was
+ *             reached, or a menu, popover or dialog opened from it is open,
+ *             it stays, on a row under the title, and goes when the focus
+ *             leaves it (a press first ends). A tap or click alone doesn't
+ *             keep it, though the focus stays on the control, and a browser
+ *             may call it `:focus-visible`: the collapse, or the next scroll,
+ *             takes the focus off it and lets the row go
  *   size      its controls one size down from the density around it
  *             (`PAGE_HEADER_DENSITY`): sm (32px) at the default density; a
  *             node of page actions is in a KitDefaults at that density
@@ -180,8 +208,10 @@ import { inertProps } from '@carbon-labs/react-util';
  *             kit's ladder: 8 in the page; in a quiet or raised Region,
  *             the region's inner radius (outer − inset, so square when the
  *             inset takes it all); `--cds-page-header-radius` sets it in a
- *             card of your own. The provider's (KitDefaults) when it isn't
- *             given; its `full` is `rounded` here (a header is no pill)
+ *             card of your own. Only the top corners round: the bottom
+ *             edge, which the page goes under, stays square. The
+ *             provider's container corners (KitDefaults) when it isn't
+ *             given; its `full` leaves it square (a header is no pill)
  *
  * IBM Products' props: `breadcrumbs` ({ key, href, label, title,
  * isCurrentPage, onClick }), `title` (a string, or { text, icon }),
@@ -198,7 +228,7 @@ import { inertProps } from '@carbon-labs/react-util';
  * `breadcrumbOverflowAriaLabel`, `showAllTagsLabel`, `allTagsModal*`,
  * `disableBreadcrumbScroll`, `enableBreadcrumbScroll`, `fullWidthGrid`,
  * `narrowGrid`. The kit adds: `corners`, `frame`, `scrollContainer`,
- * `onCollapsedChange`, `timeScale`.
+ * `onCollapsedChange`, `timeScale`, `toolbar`, `toolbarSize`.
  * ========================================================================== */
 
 export interface PageHeaderBreadcrumb {
@@ -286,6 +316,12 @@ export const PAGE_HEADER_DENSITY: Readonly<Record<KitDensity, KitDensity>> = {
   compact: 'compact',
 };
 
+/**
+ * The title's jump: one scale, 97% (the jump's out and in), from its own center, so it shrinks
+ * and grows in place without squashing.
+ */
+const TITLE_JUMP = { scale: 0.97 } as const;
+
 /** A button that changed place by more than this, px, jumps there (the jump's own shrink: less is a nudge, not a move). */
 const JUMP_MOVE_PX = JUMP_OUT_SHRINK;
 
@@ -314,6 +350,10 @@ export interface PageHeaderProps extends Omit<
   navigation?: ReactNode;
   /** The page's buttons: descriptions, or a node of your own. */
   pageActions?: readonly PageHeaderPageAction[] | ReactNode;
+  /** The page's tools (filters, a view switch), in the actions' region before the page actions. */
+  toolbar?: ReactNode;
+  /** The size of the controls in `toolbar`: `sm` 32px (default) or `xs` 24px. A control's own `size` wins. */
+  toolbarSize?: 'xs' | 'sm';
   /** Where it sticks: this far below the top of its scroll container, px. */
   pageHeaderOffset?: number;
   subtitle?: ReactNode;
@@ -335,9 +375,9 @@ export interface PageHeaderProps extends Omit<
   fullWidthGrid?: boolean | 'xl';
   narrowGrid?: boolean;
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
-  /** `square` (attached to the shell's edge) or `rounded`: 8px in the page, a Region's inner radius in one, `--cds-page-header-radius` in your own. Default the provider's (`full` is `rounded`), else `square`. */
+  /** `square` (attached to the shell's edge) or `rounded`: 8px in the page, a Region's inner radius in one, `--cds-page-header-radius` in your own. The top corners only: the bottom edge stays square. Default the provider's container corners, else `square`. */
   corners?: PageHeaderCorners;
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `flush` (default): its own quiet surface and hairline. `ghost`: none of its own, on the ground it sits on. Content scrolling under it leaves into a soft edge either way. */
   frame?: PageHeaderFrame;
   /** The scroll container it collapses with. Default the nearest one above it, else the window. */
@@ -646,6 +686,8 @@ function snapshot(
   const clones = new Map<string, HTMLElement>();
   header.querySelectorAll<HTMLElement>(ITEMS).forEach((el) => {
     const box = boxOf(el);
+    // A hidden toolbar is nowhere: it leaves, or arrives, rather than moving.
+    if (box.hidden) return;
     items.set(el.dataset.phItem!, rel(box.getBoundingClientRect()));
     if (withClones) {
       const node = box.cloneNode(true) as HTMLElement;
@@ -741,12 +783,20 @@ interface Metrics {
   page: Record<string, number>;
   pageMenu: number;
   fixedActions: number;
+  /** A node of page actions' own width, px, the toolbar left out. */
+  node: number;
+  /** The title's own width, px (read with a toolbar beside described actions). */
+  title: number;
   pageGap: number;
   bar: Record<string, number>;
   barGap: number;
   barEnd: number;
   toggle: number;
   trigger: number;
+  /** The breadcrumb's width on one line, px (0 where it is hidden). */
+  crumbs: number;
+  /** The least width the title keeps in the compact row beside a toolbar, px. */
+  titleFloor: number;
 }
 
 const NOTHING_MOVED: PageHeaderFit = { pageFolded: false, bar: [] };
@@ -758,6 +808,20 @@ interface FitInputs {
   actionList: readonly PageHeaderPageAction[] | null;
   actionBarItems: readonly PageHeaderActionBarItem[];
   hasToggle: boolean;
+  hasToolbar: boolean;
+  /** Collapsed at compact with the toolbar hidden. */
+  toolsAway: boolean;
+}
+
+/**
+ * What the compact row holds besides the actions and the bar, px (fit.ts,
+ * `beside`): the title's least width, the breadcrumb where the row has it
+ * (from md up), and the gaps between the row's columns.
+ */
+function besideOf(m: Metrics, stacked: boolean): number {
+  const gap = m.gap.collapsed;
+  const trail = !stacked && m.crumbs > 0 ? m.crumbs + gap : 0;
+  return trail + m.titleFloor + 2 * gap;
 }
 
 /** The fit (fit.ts) for this form, at this width, from the metrics. */
@@ -768,12 +832,29 @@ function fitOf(m: Metrics | null, i: FitInputs): PageHeaderFit {
     stacked: i.stacked,
     room: m.room,
     gap: m.gap[i.form],
+    // Beside a toolbar, the compact row's actions fold only for want of room.
+    ...(i.hasToolbar && i.form === 'collapsed'
+      ? { beside: besideOf(m, i.stacked) }
+      : null),
     pageActions: (i.actionList ?? []).map((a) => ({
       key: a.key,
       width: m.page[a.key] ?? 0,
     })),
     pageMenu: m.pageMenu,
-    fixedActions: i.actionList ? 0 : m.fixedActions,
+    // A node's width or the toolbar's beside described actions; 0 for described actions alone,
+    // and below md, where the toolbar wraps away from the actions and takes none of their line.
+    // With the toolbar hidden, a node of actions is in the title's row again.
+    fixedActions: i.toolsAway
+      ? m.node
+      : i.hasToolbar && i.stacked
+        ? 0
+        : m.fixedActions,
+    ...(i.hasToolbar
+      ? {
+          ownRow: i.stacked && i.form === 'collapsed' && !i.toolsAway,
+          titleWidth: m.title,
+        }
+      : null),
     pageGap: m.pageGap,
     bar: i.actionBarItems.map((a) => ({
       key: a.key,
@@ -804,6 +885,29 @@ function measure(header: HTMLElement): Metrics | null {
     width(sizer.querySelector(`[data-ph-size="${name}"]`));
   const px = (v: string) => parseFloat(v) || 0;
   const gs = getComputedStyle(grid);
+  // Each crumb is one line, so the sum is the trail's width however the row is
+  // drawn. Where the compact row hides it, it is read out of flow, so the first
+  // fit of a wider class has it (nothing is drawn before it is hidden again).
+  const trail = grid.querySelector<HTMLElement>(
+    ':scope > .cds-page-header__crumbs'
+  );
+  const unseen = !!trail && getComputedStyle(trail).display === 'none';
+  if (trail && unseen) {
+    trail.style.display = 'flex';
+    trail.style.position = 'absolute';
+  }
+  const crumbs = [
+    ...(trail?.querySelectorAll(
+      '.cds-breadcrumb__list > .cds-breadcrumb__item'
+    ) ?? []),
+  ].reduce(
+    (sum, li) => sum + width(li) + px(getComputedStyle(li).marginInlineEnd),
+    0
+  );
+  if (trail && unseen) {
+    trail.style.removeProperty('display');
+    trail.style.removeProperty('position');
+  }
   const keyed = (row: Element | null) => {
     const out: Record<string, number> = {};
     row?.querySelectorAll<HTMLElement>('[data-ph-key]').forEach((el) => {
@@ -817,12 +921,56 @@ function measure(header: HTMLElement): Metrics | null {
   const live = header.querySelector<HTMLElement>(
     '.cds-page-header__actions[data-ph-fixed]'
   );
-  let fixedActions = 0;
-  if (live && live.children.length) {
-    const kids = [...live.children];
+  /** A box's width as laid out, in drawn px: a jump's scale on it, or on its row, leaves it. */
+  const scale = drawnScale(header).x;
+  const laidWidth = (el: Element) => {
+    const cs = getComputedStyle(el);
+    const laid = parseFloat(cs.width);
+    if (!(laid > 0)) return width(el);
+    const around =
+      cs.boxSizing === 'border-box'
+        ? 0
+        : px(cs.paddingInlineStart) +
+          px(cs.paddingInlineEnd) +
+          px(cs.borderInlineStartWidth) +
+          px(cs.borderInlineEndWidth);
+    return (laid + around) * scale;
+  };
+  /** A row's own width: its children and the gaps between them, whatever it was laid out in. */
+  const rowWidth = (row: Element, without?: Element | null): number => {
+    const kids = [...row.children].filter((k) => k !== without);
+    return kids.length
+      ? kids.reduce(
+          (s, k) =>
+            s +
+            (k.classList.contains('cds-page-header__toolbar')
+              ? rowWidth(k)
+              : laidWidth(k)),
+          0
+        ) +
+          px(getComputedStyle(row).columnGap) * (kids.length - 1)
+      : 0;
+  };
+  // A hidden toolbar is read too, on one line and out of flow, so the first fit
+  // of a wider class has its width (nothing is drawn before it is hidden again).
+  const tools = header.querySelector<HTMLElement>(TOOLBAR);
+  const away = !!tools?.hidden;
+  if (tools && away) {
+    tools.hidden = false;
+    tools.style.position = 'absolute';
+    tools.style.inlineSize = 'max-content';
+  }
+  let fixedActions = live ? rowWidth(live) : 0;
+  // The toolbar beside described actions never folds either: its width and its gap.
+  if (tools && !live && tools.parentElement) {
     fixedActions =
-      kids.reduce((s, k) => s + width(k), 0) +
-      px(getComputedStyle(live).columnGap) * (kids.length - 1);
+      rowWidth(tools) + px(getComputedStyle(tools.parentElement).columnGap);
+  }
+  const node = live ? rowWidth(live, tools) : 0;
+  if (tools && away) {
+    tools.hidden = true;
+    tools.style.removeProperty('position');
+    tools.style.removeProperty('inline-size');
   }
   return {
     room:
@@ -833,16 +981,75 @@ function measure(header: HTMLElement): Metrics | null {
     page: keyed(actionsRow),
     pageMenu: size('page-menu'),
     fixedActions,
+    node,
+    title: size('title'),
     pageGap: actionsRow ? px(getComputedStyle(actionsRow).columnGap) : 0,
     bar: keyed(barRow),
     barGap: px(getComputedStyle(barRow).columnGap),
     barEnd: px(getComputedStyle(barRow).marginInlineEnd),
     toggle: size('toggle'),
     trigger: size('trigger'),
+    crumbs,
+    titleFloor: size('title-floor'),
   };
 }
 
 const HOLD_IN_LAYOUT = { holdInLayout: true };
+
+/** The toolbar slot, in the live grid (not in a move's copy). */
+const TOOLBAR =
+  ':scope > .cds-page-header__grid > .cds-page-header__actions > .cds-page-header__toolbar';
+
+/** Surfaces that take the focus for a while and give it back. */
+const DIALOGS =
+  'dialog, [role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+
+/** The dialog that has the focus, unless the header is inside it. */
+function dialogAway(header: HTMLElement): Element | null {
+  const dialog = header.ownerDocument.activeElement?.closest(DIALOGS);
+  return dialog && !dialog.contains(header) ? dialog : null;
+}
+
+/** A control that says its popup is open, or an open popover or dialog (a tooltip isn't one). */
+const OPEN =
+  '[aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"], .cds-popover-container--open, .cds--popover--open:not(.cds--tooltip), dialog[open]';
+/** What the focus is in while something is open. */
+const POPUPS = `${DIALOGS}, [role="menu"], [role="listbox"], .cds-popover-layer`;
+
+/** What takes typing: its focus holds the row, however it got it. */
+const TEXT_FIELDS =
+  'textarea, input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="range"], [type="reset"], [type="submit"]), [contenteditable]:not([contenteditable="false"])';
+
+/** The toolbar has a menu, popover or dialog of its own open. */
+const hasOpen = (header: HTMLElement) =>
+  !!header.querySelector(TOOLBAR)?.querySelector(OPEN);
+
+/**
+ * Whether the toolbar's focus on `active` holds its row: the keyboard's focus,
+ * a text field's, or a popup's (one in the toolbar, or one of its own elsewhere
+ * in the page). The focus a tap or click leaves on a button doesn't: `pointed`
+ * says a pointer gave it. `:focus-visible` alone can't tell, as a control that
+ * focuses itself in the gesture has it after a touch.
+ */
+function holdsRow(
+  header: HTMLElement,
+  active: Element,
+  pointed: boolean
+): boolean {
+  const toolbar = header.querySelector(TOOLBAR);
+  if (!toolbar?.contains(active)) return true;
+  const popup = active.closest(POPUPS);
+  if (popup && toolbar.contains(popup)) return true;
+  // Another window has the focus: it stays where it is.
+  if (!header.ownerDocument.hasFocus()) return true;
+  if (active.matches(TEXT_FIELDS)) return true;
+  return !pointed && active.matches(':focus-visible');
+}
+
+/** Closed: out of the page, or kept in it and not shown. */
+const isClosed = (dialog: Element) =>
+  !dialog.isConnected ||
+  dialog.checkVisibility?.({ checkVisibilityCSS: true }) === false;
 
 /** What a part's widths follow, read without a layout: its elements, classes and text (not inline styles). */
 function markupKey(root: Element | null): string {
@@ -920,6 +1127,8 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       withoutBackground = false,
       navigation,
       pageActions,
+      toolbar,
+      toolbarSize = 'sm',
       pageHeaderOffset = 0,
       subtitle,
       tags = [],
@@ -951,8 +1160,39 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
     const fadeRef = useLatest(fade);
     const el = useRef<HTMLElement>(null);
     const titleId = `page-header-title-${useId().replace(/:/g, '')}`;
-    const reduced = usePrefersReducedMotion();
+    const reduced = useMotionLevelOn(el).level !== 'full';
     const [collapsed, setCollapsed] = useState(collapseHeader);
+    /*
+     * Tabs whose line spans the navigation's width: that line is the header's
+     * edge, so content goes under it without the soft edge (page-header.scss,
+     * `[data-ph-ruled]`). Read off the tabs as laid out, and again as they
+     * resize.
+     */
+    const [ruled, setRuled] = useState(false);
+    useLayoutEffect(() => {
+      const nav = el.current?.querySelector<HTMLElement>(
+        '[data-ph-part="nav"]'
+      );
+      if (!nav) return setRuled(false);
+      const read = () => {
+        const tabs = nav.firstElementChild as HTMLElement | null;
+        if (!tabs) return setRuled(false);
+        const s = getComputedStyle(tabs);
+        const line =
+          parseFloat(s.borderBottomWidth) > 0 ||
+          (/inset/.test(s.boxShadow) && /-1px/.test(s.boxShadow));
+        const n = getComputedStyle(nav);
+        const room =
+          nav.clientWidth -
+          (parseFloat(n.paddingLeft) || 0) -
+          (parseFloat(n.paddingRight) || 0);
+        setRuled(line && tabs.getBoundingClientRect().width >= room - 1);
+      };
+      read();
+      const ro = new ResizeObserver(read);
+      ro.observe(nav);
+      return () => ro.disconnect();
+    }, [navigation]);
     const collapsedRef = useLatest(collapsed);
     const reducedRef = useLatest(reduced);
     const timeScaleRef = useLatest(timeScale);
@@ -979,6 +1219,34 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       PAGE_HEADER_DENSITY[useKitDefaults().density ?? 'default'];
     const controlSize = CONTROL_SIZES[headerDensity];
     const stacked = sizeClass === 'compact';
+    const hasToolbar = toolbar != null && toolbar !== false && toolbar !== '';
+    // A collapsed compact header hides its toolbar, unless the focus is in it.
+    const [toolsHeld, setToolsHeld] = useState(false);
+    const toolsHeldRef = useLatest(toolsHeld);
+    const toolsAway = hasToolbar && stacked && collapsed && !toolsHeld;
+    const stackedRef = useLatest(stacked);
+    const hasToolbarRef = useLatest(hasToolbar);
+    /** The focus is in the toolbar, its menus and popovers included (React's events follow the tree). */
+    const toolsFocus = useRef(false);
+    /** The last of them to have it: where another window, or a dialog, gives it back. */
+    const toolsLast = useRef<Element | null>(null);
+    /** The dialog that one was in, if any. */
+    const toolsDialog = useRef<Element | null>(null);
+    /** A pointer went down in the toolbar (its popups included), and no key since. */
+    const pointed = useRef(false);
+    /** The toolbar's focus was that pointer's (`holdsRow`). */
+    const focusPointed = useRef(false);
+    /** What the toolbar's row waits for before it is let go: a press's end, a dialog's. */
+    const waiting = useRef<AbortController | null>(null);
+    useEffect(() => () => waiting.current?.abort(), []);
+    /** A pointer is down on the page: the rows hold still until it is up, so its click lands. */
+    const pressed = useRef(false);
+    /** The room taken before the toolbar's row was let go (the refit below gives it to the kept room). */
+    const letGoFrom = useRef<{ before: number; kept: number } | null>(null);
+    /** The kept room is the scroll's collapse's (a toggle's keeps none). */
+    const scrollKept = useRef(false);
+    /** A page action focused as the rows changed: if it folded away, its menu takes the focus. */
+    const focusedAction = useRef<Element | null>(null);
     const [metrics, setMetrics] = useState<Metrics | null>(null);
     const metricsRef = useLatest(metrics);
     const fitInputs: FitInputs = {
@@ -987,6 +1255,8 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       actionList: isActionList(pageActions) ? pageActions : null,
       actionBarItems,
       hasToggle: hasCollapseHeaderToggle,
+      hasToolbar,
+      toolsAway,
     };
     const fitInputsRef = useLatest(fitInputs);
     /** A refit's snapshot: the buttons as they were before new metrics moved some into or out of a menu. */
@@ -1113,6 +1383,19 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
     );
     /** An edge the scroll crossed while it moved, answered once it lands (the scroll's effect sets it). */
     const recheck = useRef<(() => void) | null>(null);
+    /** Its scroller's scroll anchoring, held while it collapses or expands (the scroll's effect sets it). */
+    const anchor = useRef<AnchorGate | null>(null);
+    /** Before the rows change under it: the page action that has the focus, if one does. */
+    const noteAction = useCallback(() => {
+      const header = el.current;
+      const active = header?.ownerDocument.activeElement;
+      focusedAction.current =
+        active &&
+        header?.contains(active) &&
+        active.closest('.cds-page-header__actions [data-ph-item^="page"]')
+          ? active
+          : null;
+    }, []);
     /**
      * Collapse or expand: the parts' boxes as they are now, then the change.
      * `keep`: a scroll's (see `keptRoom`). `clock`: what is left of the jump
@@ -1122,6 +1405,38 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       (next: boolean, keep = false, clock: number | null = null) => {
         if (next === collapsedRef.current) return;
         const header = el.current;
+        // Before anything lays out the change, so it can't move the scroll.
+        anchor.current?.hold();
+        if (next && hasToolbarRef.current && header) {
+          noteAction();
+          // The hold ends in this move unless something of the toolbar's is
+          // open, or the focus is still its: the keyboard's in it, or only lent
+          // (to a popup, another window). One on the page is neither: its
+          // control went. A tap's or click's is taken off what goes.
+          const doc = header.ownerDocument;
+          const active = doc.activeElement;
+          // Only the compact row hides it, so only there is the focus weighed.
+          const hides = stackedRef.current;
+          const open = hides && hasOpen(header);
+          const theirs =
+            !!active &&
+            active !== doc.body &&
+            (toolsFocus.current ||
+              active === toolsLast.current ||
+              !!dialogAway(header)) &&
+            (!hides || holdsRow(header, active, focusPointed.current));
+          if (open) {
+            toolsHeldRef.current = true;
+            setToolsHeld(true);
+          } else if (!theirs) {
+            toolsFocus.current = false;
+            toolsHeldRef.current = false;
+            waiting.current?.abort();
+            setToolsHeld(false);
+            if (hides && header.querySelector(TOOLBAR)?.contains(active))
+              (active as HTMLElement).blur();
+          }
+        }
         jumpMs.current = clock;
         pending.current =
           header && !reducedRef.current && (clock === null || clock > 0)
@@ -1142,8 +1457,202 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
         setCollapsed(next);
         onChangeRef.current?.(next);
       },
-      [collapsedRef, reducedRef, onChangeRef]
+      [
+        collapsedRef,
+        reducedRef,
+        onChangeRef,
+        hasToolbarRef,
+        stackedRef,
+        toolsHeldRef,
+        noteAction,
+      ]
     );
+
+    // The focus left the toolbar: the hold ends, and a collapsed compact header
+    // lets the toolbar's row go.
+    const letGo = useCallback(
+      (left: Element) => {
+        const header = el.current;
+        if (!header?.isConnected || toolsFocus.current) return;
+        if (!toolsHeldRef.current) return;
+        const doc = header.ownerDocument;
+        // The window losing the focus leaves it where it is.
+        if (doc.activeElement === left) return;
+        const again = () => void setTimeout(() => letGo(left));
+        /** Again at the next of `types` that is `due`, in place of an earlier wait. */
+        const next = (types: string[], due?: (event: Event) => boolean) => {
+          waiting.current?.abort();
+          const wait = (waiting.current = new AbortController());
+          const on = (event: Event) => {
+            if (due && !due(event)) return;
+            wait.abort();
+            again();
+          };
+          for (const type of types)
+            doc.addEventListener(type, on, {
+              capture: true,
+              signal: wait.signal,
+            });
+        };
+        // A dialog it may have opened gives the focus back: the row waits for
+        // the focus to leave it (moves inside it tell nothing, and a closing one
+        // has it on the page for a moment). One that closes and leaves it there
+        // is told by the next press.
+        const dialog = dialogAway(header);
+        if (dialog) {
+          next(['focusin', 'pointerdown'], (event) =>
+            event.type === 'focusin'
+              ? !dialog.contains(event.target as Node)
+              : isClosed(dialog)
+          );
+          return;
+        }
+        // A press moves the focus before its click: nothing moves until it ends.
+        if (pressed.current) {
+          next(['pointerup', 'pointercancel']);
+          return;
+        }
+        // Something of the toolbar's is still open: the row waits for it to close.
+        if (hasOpen(header)) {
+          next(['focusin', 'pointerup', 'keyup', 'scroll']);
+          return;
+        }
+        // A collapse or expand in progress lands first.
+        const lead = running.current[0];
+        if (
+          header.dataset.moving !== undefined &&
+          lead?.playState === 'running'
+        ) {
+          void lead.finished.then(again, again);
+          return;
+        }
+        toolsHeldRef.current = false;
+        if (collapsedRef.current && stackedRef.current) {
+          noteAction();
+          const kept = keptNow(header);
+          const height =
+            header.getBoundingClientRect().height / drawnScale(header).y;
+          letGoFrom.current = scrollKept.current
+            ? { before: height + kept, kept }
+            : null;
+          refit.current = reducedRef.current
+            ? null
+            : snapshot(header, false, true);
+          // Its height changes above the content, as in a collapse.
+          anchor.current?.hold();
+        }
+        setToolsHeld(false);
+      },
+      [toolsHeldRef, collapsedRef, stackedRef, reducedRef, noteAction]
+    );
+    const toolsFocused = (event: FocusEvent<HTMLElement>) => {
+      toolsFocus.current = true;
+      toolsLast.current = event.target;
+      toolsDialog.current = event.target.closest(DIALOGS);
+      focusPointed.current = pointed.current;
+      waiting.current?.abort();
+      // Ahead of the render: a release not yet drawn leaves the state as it was.
+      toolsHeldRef.current = true;
+      setToolsHeld(true);
+    };
+    const toolsBlurred = (event: FocusEvent<HTMLElement>) => {
+      toolsFocus.current = false;
+      const left = event.target;
+      // Once the focus has landed: a move within the toolbar keeps it.
+      setTimeout(() => letGo(left));
+    };
+    useEffect(() => {
+      const doc = el.current?.ownerDocument;
+      if (!hasToolbar || !doc) return;
+      const down = () => (pressed.current = true);
+      const up = () => (pressed.current = false);
+      // A key takes the focus back from the pointer.
+      const key = () => {
+        pointed.current = false;
+        focusPointed.current = false;
+      };
+      const on = [
+        ['pointerdown', down],
+        ['pointerup', up],
+        ['pointercancel', up],
+        ['keydown', key],
+      ] as const;
+      on.forEach(([type, f]) => doc.addEventListener(type, f, true));
+      return () => {
+        on.forEach(([type, f]) => doc.removeEventListener(type, f, true));
+        pressed.current = false;
+      };
+    }, [hasToolbar]);
+    // Collapsed with the row held: the page scrolling under it lets it go once
+    // nothing keeps it (a popup opened by a tap closed, and left the focus on
+    // its button).
+    useEffect(() => {
+      const header = el.current;
+      if (!toolsHeld || !collapsed || !stacked || !header) return;
+      const doc = header.ownerDocument;
+      const scrolled = () => {
+        if (pressed.current || header.dataset.moving !== undefined) return;
+        if (hasOpen(header)) return;
+        const active = doc.activeElement;
+        if (!header.querySelector(TOOLBAR)?.contains(active)) {
+          // Held for a popup that has closed, with no focus to leave. A dialog
+          // drawn elsewhere that closed on its own focus sent no blur. One
+          // still open keeps the row, though the control that had it has gone.
+          const dialog = toolsDialog.current;
+          if (dialog && active === doc.body && isClosed(dialog))
+            toolsFocus.current = false;
+          if (!toolsFocus.current) letGo(toolsLast.current ?? header);
+        } else if (!holdsRow(header, active!, focusPointed.current)) {
+          // Its blur lets the row go (`letGo`).
+          (active as HTMLElement).blur();
+        }
+      };
+      const how = { capture: true, passive: true };
+      doc.addEventListener('scroll', scrolled, how);
+      return () => doc.removeEventListener('scroll', scrolled, how);
+    }, [toolsHeld, collapsed, stacked, letGo]);
+    // A control that goes while it has the focus (a "Clear filter" chip) leaves
+    // no blur behind: React hears none of a node it removes.
+    useEffect(() => {
+      const header = el.current;
+      const row = header?.querySelector(TOOLBAR);
+      const view = header?.ownerDocument.defaultView;
+      if (!toolsHeld || !header || !row || !view) return;
+      const doc = header.ownerDocument;
+      let frame = 0;
+      const watch = new view.MutationObserver(() => {
+        const last = toolsLast.current;
+        if (!last || last.isConnected || doc.activeElement !== doc.body) return;
+        // Two frames, in which an app may move the focus to a neighbor.
+        view.cancelAnimationFrame(frame);
+        frame = view.requestAnimationFrame(() => {
+          frame = view.requestAnimationFrame(() => {
+            if (doc.activeElement !== doc.body) return;
+            toolsFocus.current = false;
+            letGo(last);
+          });
+        });
+      });
+      watch.observe(row, { childList: true, subtree: true });
+      return () => {
+        watch.disconnect();
+        view.cancelAnimationFrame(frame);
+      };
+    }, [toolsHeld, hasToolbar, letGo]);
+    useLayoutEffect(() => {
+      const was = focusedAction.current;
+      const header = el.current;
+      if (!was || was.isConnected || !header) return;
+      focusedAction.current = null;
+      if (header.ownerDocument.activeElement !== header.ownerDocument.body)
+        return;
+      const menu = header.querySelector<HTMLElement>(
+        '.cds-page-header__grid [data-ph-item="page-menu"]'
+      );
+      (menu?.matches('button') ? menu : menu?.querySelector('button'))?.focus({
+        preventScroll: true,
+      });
+    });
 
     // `collapseHeader`: collapsed while it's true; back with the scroll when it goes false.
     const mounted = useRef(false);
@@ -1222,7 +1731,7 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
           edgeRaf.current = requestAnimationFrame(tick);
         };
         edgeRaf.current = requestAnimationFrame(tick);
-        // Finished or cancelled from outside: the loop stops once all have
+        // Finished or canceled from outside: the loop stops once all have
         // settled, so a cancel never leaves it running every frame.
         void Promise.allSettled(until.map((a) => a.finished)).then(
           () => edgeEls.current === targets && stopEdge()
@@ -1337,6 +1846,10 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       // The room it keeps after this change, and from where (mid-move: where it is).
       const asked = room.current;
       room.current = null;
+      if (asked) {
+        anchor.current?.hold();
+        scrollKept.current = collapsed && asked.keep;
+      }
       const kept =
         header && asked
           ? keptRoom(header, collapsed && asked.keep, asked.before, asked.kept)
@@ -1430,6 +1943,7 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
         }
       );
       running.current.push(lead.animation);
+      anchor.current?.hold(lead.animation);
       // The room it keeps moves with its height, on its clock and its curve,
       // so the two add up to the same on every frame and nothing below moves.
       if (kept && Math.abs(kept.to - kept.from) >= 0.5)
@@ -1475,14 +1989,15 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       const until: Animation[] = [lead.animation];
 
       // The title: two copies, swapped in place, with no travel across the
-      // header and no scale. Collapsing, everything goes up:
-      // the large title's copy slides up a whole line, out through a soft edge
-      // at its top, on the first third of the clock (exit-productive, the
-      // jump's share: it leaves faster); then the compact row's title comes up
-      // a whole line from below, in through a soft edge at its bottom, on the
-      // rest (entrance-productive), landing with the header. Expanding, the
-      // mirror: the small one leaves down, the large one comes down from above.
-      // Out, then in: never both drawn whole. The edge is `min(16px, h, H − h)`
+      // header. Collapsing, the large title's copy shrinks in place on the
+      // jump's out (the selection kit's jump on boxes, `jumpBoxes`: to 97% from
+      // its center, exit-productive, opaque to its last frame) on the
+      // first third of the clock; then the compact row's title comes up a whole
+      // line from below, in through a soft edge at its bottom, on the rest
+      // (entrance-productive), landing with the header. Expanding, the mirror:
+      // the small one leaves down a line, and the large one comes back in place
+      // on the jump's in (from 97%, entrance-snap). Out, then in: never
+      // both drawn whole. The edge is `min(16px, h, H − h)`
       // for the h of its line H in view (the disclosure's), so it grows from
       // nothing and closes to nothing (page-header.scss, `[data-ph-roll]`). The
       // breadcrumb's last slash, the one before the compact title, comes and
@@ -1527,14 +2042,39 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       const swapsTitle = !!snap.title && !!live && liveLine > 0;
       if (snap.title && live && swapsTitle) {
         const t = snap.title;
-        outMs = leave(t);
-        arrive(
-          live,
-          liveLine,
-          t.waiting != null && Math.sign(t.waiting) === -dir
-            ? t.waiting
-            : undefined
-        );
+        if (collapsing) {
+          // The large title: the jump's out, in place, on the collapse's clock.
+          const wrap = document.createElement('div');
+          t.node.removeAttribute('data-ph-roll');
+          wrap.appendChild(t.node);
+          ghostAt(header, wrap, t.rect);
+          const jump = jumpBoxes({
+            out: [wrap],
+            clock: ms,
+            text: TITLE_JUMP,
+          });
+          running.current.push(...jump.animations);
+          underEdge.push(wrap);
+          outMs = jump.outMs;
+          arrive(
+            live,
+            liveLine,
+            t.waiting != null && Math.sign(t.waiting) === -dir
+              ? t.waiting
+              : undefined
+          );
+        } else {
+          // The small title rolls away down; the large one jumps in at its place.
+          outMs = leave(t);
+          live.removeAttribute('data-ph-roll');
+          const jump = jumpBoxes({
+            in: [live],
+            clock: ms,
+            text: TITLE_JUMP,
+          });
+          running.current.push(...jump.animations);
+          until.push(...jump.animations);
+        }
       }
       // The breadcrumb, where one form has it and the other doesn't (compact:
       // the collapsed row has no room for it), goes and comes the title's way:
@@ -1664,6 +2204,11 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       const snap = refit.current;
       refit.current = null;
       const header = el.current;
+      // The toolbar's row let go: the kept room grows by as much, so nothing below moves.
+      const gone = letGoFrom.current;
+      letGoFrom.current = null;
+      const kept =
+        header && gone ? keptRoom(header, true, gone.before, gone.kept) : null;
       if (!snap || !header || header.dataset.moving !== undefined) return;
       const { animations, out } = foldJump(
         header,
@@ -1694,6 +2239,21 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
             level: 'full',
           }
         );
+        if (kept) {
+          anchor.current?.hold(animation);
+          running.current.push(
+            kept.host.animate(
+              [
+                { marginBlockEnd: `${kept.base + kept.from}px` },
+                { marginBlockEnd: `${kept.base + kept.to}px` },
+              ],
+              {
+                duration: Math.max(DURATION_FLOOR_MS, t.ms),
+                easing: `cubic-bezier(${t.ease.join(', ')})`,
+              }
+            )
+          );
+        }
         header.dataset.phResizing = '';
         // Only the latest refit clears the clip, so an overlapping one keeps it.
         resizing.current = animation;
@@ -1703,13 +2263,13 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
         animation.finished.then(done, done);
         running.current.push(animation);
       }
-      const gone = () => {
+      const cleared = () => {
         for (const g of out) {
           g.remove();
           ghosts.current = ghosts.current.filter((n) => n !== g);
         }
       };
-      Promise.all(animations.map((a) => a.finished)).then(gone, gone);
+      Promise.all(animations.map((a) => a.finished)).then(cleared, cleared);
     });
 
     // Which rows the copy has (the observer below watches each).
@@ -1719,6 +2279,7 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       isActionList(pageActions) && pageActions.length > 0,
       actionBarItems.length,
       hasCollapseHeaderToggle,
+      fitInputs.hasToolbar,
     ].join();
 
     // The fit's metrics: after every commit that changed the copy, the node actions or the title (`markupKey`,
@@ -1731,11 +2292,15 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       const grid = header.querySelector(':scope > .cds-page-header__grid');
       const gs = grid ? getComputedStyle(grid) : null;
       const key = [
+        header.querySelector('.cds-page-header__crumbs')?.textContent,
         gs ? `${gs.paddingInlineStart} ${gs.paddingInlineEnd}` : '',
         markupKey(header.querySelector(':scope > .cds-page-header__sizer')),
         markupKey(
           header.querySelector('.cds-page-header__actions[data-ph-fixed]')
         ),
+        markupKey(header.querySelector(TOOLBAR)),
+        // The class it is read in can restyle what is measured.
+        header.getAttribute('data-size-class'),
         header.querySelector('.cds-page-header__title-text')?.textContent,
       ].join('\u0000');
       if (key === measuredKey.current) return;
@@ -1749,9 +2314,46 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       if (!header || !sizer || typeof ResizeObserver === 'undefined') return;
       const ro = new ResizeObserver(() => remeasure());
       ro.observe(header);
+      // Its content box: the gutter can change with no render and no change of
+      // the header's own size (a PageBody mounting after it).
+      const grid = header.querySelector(':scope > .cds-page-header__grid');
+      if (grid) ro.observe(grid);
       for (const row of sizer.children) ro.observe(row);
       return () => ro.disconnect();
     }, [remeasure, sizerShape]);
+
+    // With a toolbar at compact the details draw above the actions
+    // (page-header.scss), so they stand before them in the DOM too, for the Tab
+    // order. Only the details node moves, never the actions or the toolbar, so
+    // those keep their state and focus across a width change.
+    useLayoutEffect(() => {
+      const grid = el.current?.querySelector(':scope > .cds-page-header__grid');
+      const part = (name: string) =>
+        grid?.querySelector(`:scope > .cds-page-header__${name}`) ?? null;
+      const details = part('details');
+      if (!grid || !details) return;
+      const follows = (a: Element, b: Element) =>
+        !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const title = part('title-cell');
+      const actions = part('actions');
+      let target: Element | null;
+      if (fitInputs.hasToolbar && sizeClass === 'compact' && actions) {
+        const placed =
+          follows(details, actions) && !(title && follows(details, title));
+        if (placed) return;
+        target = actions;
+      } else {
+        // Its own place: after the actions and the bar, before the nav.
+        const last = part('bar') ?? actions;
+        if (!last || !follows(details, last)) return;
+        target = part('nav');
+      }
+      // Moving a node drops the focus inside it: a link in the subtitle keeps it.
+      const active = details.ownerDocument.activeElement as HTMLElement | null;
+      const held = active && details.contains(active) ? active : null;
+      grid.insertBefore(details, target);
+      held?.focus({ preventScroll: true });
+    });
 
     // The scroll: collapse past COLLAPSE_AT, expand at the top. Edges only, so
     // a collapse from the toggle holds until the next crossing.
@@ -1760,13 +2362,13 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
       if (!header) return;
       const scroller = scrollContainer ?? scrollerOf(header);
       const target: HTMLElement | Window = scroller ?? window;
-      const anchorEl =
-        scroller ?? (document.scrollingElement as HTMLElement | null);
-      // The header's height changing above the content must not move the
-      // scroll position (scroll anchoring would, and expand it again).
-      const prevAnchor =
-        anchorEl?.style.getPropertyValue('overflow-anchor') ?? '';
-      anchorEl?.style.setProperty('overflow-anchor', 'none');
+      // While it collapses or expands (`change`), its height changing above the
+      // content must not move the scroll position (scroll anchoring would, and
+      // expand it again). The rest of the time anchoring is the page's own.
+      const gate = anchorGate(
+        scroller ?? (document.scrollingElement as HTMLElement | null)
+      );
+      anchor.current = gate;
       const read = () => (scroller ? scroller.scrollTop : window.scrollY);
       let zone: 'top' | 'past' | 'between' = 'top';
       // An edge crossed while it moves: answered once it lands (`recheck`), so
@@ -1819,9 +2421,8 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
         under.stop();
         target.removeEventListener('scroll', onScrollAll);
         window.removeEventListener('resize', under.reset);
-        if (prevAnchor)
-          anchorEl?.style.setProperty('overflow-anchor', prevAnchor);
-        else anchorEl?.style.removeProperty('overflow-anchor');
+        gate.drop();
+        anchor.current = null;
       };
     }, [scrollContainer, change, collapsedRef, forcedRef]);
 
@@ -1841,6 +2442,19 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
     const TitleIcon = typeof title === 'object' ? title?.icon : undefined;
     const hasDetails = subtitle != null || children != null || tags.length > 0;
     const actionList = fitInputs.actionList;
+    // Beside described actions it jumps on its own, as they do; beside a node, or alone, the
+    // region is one box.
+    const tools = hasToolbar ? (
+      <div
+        className="cds-page-header__toolbar"
+        data-ph-item={actionList ? 'toolbar' : undefined}
+        hidden={toolsAway}
+        onPointerDownCapture={() => (pointed.current = true)}
+        onFocus={toolsFocused}
+        onBlur={toolsBlurred}>
+        <KitDefaults controlSize={toolbarSize}>{toolbar}</KitDefaults>
+      </div>
+    ) : null;
     const hasBar = actionBarItems.length > 0 || hasCollapseHeaderToggle;
 
     // The fit (fit.ts): for this form, at this width, from the metrics.
@@ -1976,13 +2590,16 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
             'cds-page-header--clear',
           navigation != null && 'cds-page-header--with-nav',
           breadcrumbs.length === 0 && 'cds-page-header--no-crumbs',
+          hasToolbar && 'cds-page-header--with-toolbar',
           corners === 'rounded' && 'cds-page-header--rounded',
           frame === 'ghost' && 'cds-page-header--ghost',
           className
         )}
         data-frame={frame}
         data-collapsed={collapsed || undefined}
+        data-ph-ruled={ruled || undefined}
         data-ph-fade={fade ? undefined : 'none'}
+        data-ph-tools={toolsAway ? 'away' : undefined}
         data-size-class={sizeClass}
         data-overflow={
           fit.pageFolded || fit.bar.length
@@ -2016,21 +2633,22 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
               </h1>
             </div>
           ) : null}
-          {pageActions != null ? (
+          {pageActions != null || hasToolbar ? (
             <div
               className="cds-page-header__actions"
               data-ph-part="actions"
               data-ph-fixed={actionList ? undefined : ''}
               // A node of your own moves as one box (it jumps: foldJump).
               data-ph-item={actionList ? undefined : 'page:node'}>
+              {tools}
               {actionList ? (
                 (pageMenu ?? actionList.map((a) => pageButton(a)))
-              ) : (
+              ) : pageActions != null ? (
                 // Its controls at the header's size, as the header's own (PAGE_HEADER_DENSITY).
                 <KitDefaults density={headerDensity}>
                   {pageActions as ReactNode}
                 </KitDefaults>
-              )}
+              ) : null}
             </div>
           ) : null}
           {hasBar ? (
@@ -2102,6 +2720,25 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(
             className="cds-page-header__sizer-gap cds-page-header__sizer-gap--collapsed"
             data-ph-size="gap-collapsed"
           />
+          {hasToolbar ? (
+            <span
+              className="cds-page-header__sizer-title-floor"
+              data-ph-size="title-floor"
+            />
+          ) : null}
+          {/* With a toolbar the actions take what the title leaves, so the fit reads it. */}
+          {hasToolbar && actionList?.length && titleText ? (
+            <span
+              className="cds-page-header__sizer-row cds-page-header__sizer-title"
+              data-ph-size="title">
+              {TitleIcon ? (
+                <span className="cds-page-header__title-icon">
+                  <TitleIcon size={32} />
+                </span>
+              ) : null}
+              {titleText}
+            </span>
+          ) : null}
           {actionList?.length ? (
             <>
               <span

@@ -71,6 +71,8 @@ export default {
     breadcrumbs: { control: false },
     actionBarItems: { control: false },
     pageActions: { control: false },
+    toolbar: { control: false },
+    toolbarSize: { control: 'inline-radio', options: ['xs', 'sm'] },
     tags: { control: false },
     navigation: { control: false },
     children: { control: false },
@@ -226,6 +228,34 @@ export const Default = {
   render: (args: PageHeaderProps) => (
     <ScrollingPage
       header={(navigation) => <PageHeader {...args} navigation={navigation} />}
+    />
+  ),
+};
+
+/** `toolbar`: the page's tools in the actions' region, before the page actions, its controls at `toolbarSize` (32px, or 24px). */
+export const WithToolbar = {
+  args: { toolbarSize: 'sm' },
+  render: (args: PageHeaderProps) => (
+    <ScrollingPage
+      header={(navigation) => (
+        <PageHeader
+          title="Deployments"
+          subtitle="Every service, in every region."
+          toolbarSize={args.toolbarSize}
+          toolbar={
+            <>
+              <Button variant="outlined" renderIcon={Settings}>
+                Columns
+              </Button>
+              <Button frame="ghost" renderIcon={Download}>
+                Export
+              </Button>
+            </>
+          }
+          pageActions={[{ key: 'deploy', label: 'Deploy' }]}
+          navigation={navigation}
+        />
+      )}
     />
   ),
 };

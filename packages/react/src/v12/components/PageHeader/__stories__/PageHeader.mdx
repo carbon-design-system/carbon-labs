@@ -5,22 +5,9 @@ import * as PageHeaderStories from './PageHeader.stories.tsx';
 
 # PageHeader
 
-The top of a page: a breadcrumb, a title, a subtitle, `children`, tags, page
-actions, an action bar and tabs (`navigation`). It sticks to the top of its
-scroll container, `pageHeaderOffset` below it. Past 16px of scroll it collapses
-to one 48px row of the breadcrumb, the title, the page actions and the action
-bar, then the tabs. Back at the top it expands. `collapseHeader` holds it
-collapsed, and `hasCollapseHeaderToggle` adds a button for it. Its layout
-follows its own width, not the window's. Below 672px the page actions go under
-the title, and the collapsed row has no breadcrumb. Each row is split 60/40
-between the title or breadcrumb and the actions from 672px up, and 75/25 below.
-Page actions given as descriptions fold as a set into a "Page actions" menu
-button when they don't fit; a node of your own stays as it is. The action bar
-gives its trailing items to an overflow menu. The title truncates on one line,
-with its full text in a tooltip. Its controls sit one size down from the density
-around it. `frame="flush"`, the default, is the quiet surface and its hairline;
-`ghost` paints the ground it sits on, with no hairline. `corners="rounded"`
-rounds it in the page or in a card.
+The top of a page: a breadcrumb, a title and subtitle, page actions, an action
+bar and tabs. It sticks as the page scrolls, collapses to one compact row, and
+expands again at the top.
 
 <Canvas of={PageHeaderStories.Default} />
 
@@ -34,46 +21,62 @@ rounds it in the page or in a card.
 
 <Canvas of={PageHeaderStories.WithJumpTo} />
 
+<Canvas of={PageHeaderStories.WithToolbar} />
+
+## Layout
+
+- Past 16px of scroll it collapses to one row: the breadcrumb, the title, the
+  page actions and the action bar, then the tabs.
+- Its layout follows its own width. Below 672px the page actions go under the
+  title, and the collapsed row has no breadcrumb.
+- At rest, before a `PageBody`, with no breadcrumb, action bar, tabs or
+  `toolbar`, a title and subtitle are 76px tall. A title alone is 56px, a title
+  with tags and no subtitle 84px, and a subtitle that wraps to two lines makes
+  it 96px. Below 672px the page actions take their own row, so a title and
+  subtitle with actions are 124px.
+- Page actions given as descriptions fold into a "Page actions" menu when they
+  don't fit. The action bar's trailing items go to an overflow menu. In the
+  collapsed row the two share 40% of the width (25% below 672px). With a
+  `toolbar` they have what the breadcrumb and 8rem of title leave, so they fold
+  only when there isn't room; a long title truncates first.
+- The title truncates on one line, with its full text in a tooltip.
+- `toolbar` holds the page's tools (filters, a view switch) in the actions'
+  region, before the page actions, its controls at `toolbarSize`: `sm` 32px by
+  default, or `xs` 24px, set through `KitDefaults controlSize`. A control's own
+  `size` wins, and what takes no size from `KitDefaults` keeps its own. It moves
+  as one box, never folds into a menu, and wraps where its column is too narrow.
+  An overlay declared inside it (a menu, popover or modal) gets the size too,
+  unless it sets a density of its own; declare one outside to keep its sizes.
+- With a `toolbar`, from 672px up the title takes its own width, up to its
+  share, and the actions' region the rest, so the toolbar wraps only when the
+  title leaves it too little. Below that, the actions and the toolbar sit under
+  the subtitle, in the Tab order too, the toolbar on a line of its own where
+  they don't fit together. Collapsed, the toolbar is hidden and the header is
+  one row, with the page actions in it: scroll back to the top to reach the
+  toolbar. While the keyboard's focus is in the toolbar (a text field's focus
+  counts, however it was reached), or a menu, popover or dialog opened from it
+  is open, it stays, on a row under the title, until the focus leaves it. A
+  button or switch that was only tapped or clicked doesn't hold it: the focus is
+  taken off it as the row goes.
+
 ## Motion
 
-- **Collapse and expand:** one layout transaction. The header's height leads,
-  and the breadcrumb and the tabs move from where they were to where they land,
-  on its clock. The clock is the step for the farthest travel, one step faster
-  collapsing, on standard-productive.
-- **Title swap:** the title doesn't travel. Two copies swap in place, out then
-  in. Collapsing, the large title rolls up a line and away through a soft edge,
-  then the compact one rolls up into place from a line below, landing with the
-  header. Expanding is the mirror. The breadcrumb's last slash comes and goes on
-  the same beats.
-- **Details:** the subtitle, `children` and the tags fade in place on the
-  title's beats, out collapsing and in expanding. The edge that moves with the
-  header cuts them where it ends.
-- **The jump:** every button that changes place jumps: into or out of a menu
-  button, between its rows and the collapsed row, and on a resize. Copies of the
-  leaving buttons shrink out 4px, opaque, over the first third of the clock.
-  Then the arriving ones grow in from 4px small over the rest. In a collapse or
-  expand the clock is the move's; on a resize it is fast-01. A button within 4px
-  of its old place stays put.
-- **Ghost hairline:** with `frame="ghost"`, the collapsed row's hairline fades
-  in on fast-00 as the compact title lands, and out as the large one starts
-  back.
-- **Soft edge:** content scrolling under the header leaves into a soft edge at
-  its bottom, which grows over the first 16px of content under it.
-- **The room it keeps:** collapsing on the scroll, it keeps the room it gives up
-  as a margin below, moving with its height. Nothing below moves, the page's
-  height doesn't change, and a short page collapses too. A collapse from
-  `collapseHeader` or the toggle keeps no room: the content follows the header.
-- **No fade:** with `motion={{ fade: false }}`, the titles roll through a hard
-  edge, the edge over the details is hard, and the slash comes and goes on its
-  beats with no fade.
-- **Interruption:** a turn mid-move goes on from where everything is. An edge
-  the scroll crosses mid-move is answered when the move lands. A resize across
-  672px changes the layout at once.
-- **A jump's scroll:** when JumpTo's glide carries the scroll across an edge,
-  the collapse or expand is part of the jump. It runs on what is left of the
-  glide's clock, so both land together. An edge crossed as the glide lands, such
-  as the top on Back to top, lands at once, with no motion after the jump.
-- `timeScale` multiplies the clock.
+- **Collapse and expand:** the height leads, and the breadcrumb and the tabs
+  move to their new places with it.
+- **Title swap:** the large title shrinks slightly and goes, then the compact
+  one rolls up into place; expanding runs the other way. The details fade on the
+  same beats.
+- **The jump:** a button that changes place shrinks out, then grows in where it
+  lands.
+- **Soft edge:** content scrolling under the header fades into a soft edge, or
+  meets the tabs' line.
+- **The room it keeps:** collapsing on the scroll, it keeps the room it gives
+  up, so nothing below moves. A collapse from `collapseHeader` or the toggle
+  keeps none.
+- **With JumpTo:** a jump's glide that crosses an edge carries the collapse or
+  expand, and both land together.
+- `motion={{ fade: false }}` makes every edge hard; `timeScale` multiplies the
+  clock.
 
 ## Reduced motion
 

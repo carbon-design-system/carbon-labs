@@ -41,7 +41,7 @@ import {
   snapProfileOn,
   snapSidePanel,
   stepDown,
-  useMotionPreference,
+  useMotionLevelOn,
   useSnapSurface,
   type MotionLevel,
   type SnapOrigin,
@@ -668,14 +668,17 @@ const SidePanelShell = forwardRef<
     pad: 'paddingInlineEnd' | 'paddingInlineStart';
   } | null>(null);
   const slides = useRef<Animation[]>([]);
-  const { level } = useMotionPreference();
+  // The level at the panel itself: a wrapper's `data-motion-level` lowers it.
+  const motion = useMotionLevelOn(surfaceRef);
   const uid = useId().replace(/:/g, '');
   const titleId = `${uid}-title`;
   const latest = useLatest({
     exit,
     frame,
     placement,
-    level,
+    get level() {
+      return motion.read();
+    },
     timeScale,
     slideIn,
     selectorPageContent,
@@ -706,7 +709,9 @@ const SidePanelShell = forwardRef<
         surfaceRef.current,
         sidePanelScalesIn(latest.current)
       ),
-    level,
+    get level() {
+      return motion.read();
+    },
     timeScale,
     // A floating panel is raised over the page: the floating surfaces' cast shadow, when asked for.
     shadow: frame === 'floating' ? elevation : null,

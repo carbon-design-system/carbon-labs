@@ -5,30 +5,13 @@ import * as AppShellStories from './AppShell.stories.tsx';
 
 # AppShell
 
-The frame an app sits in: a header, a nav, the page, and an optional side panel.
-`AppShell` takes the header, the nav (a SideNav) and a `panel`; the page is its
-children.
-
-The shell sizes itself from its own width, not the window's:
-
-| Size class | Width          | Nav                           | Panel            |
-| ---------- | -------------- | ----------------------------- | ---------------- |
-| Compact    | under 672px    | overlay, from the menu button | full-width sheet |
-| Medium     | 672 to 1055px  | rail of icons                 | covers the page  |
-| Expanded   | 1056 to 1311px | column                        | pushes the page  |
-| Large      | 1312px and up  | column                        | pushes the page  |
-
-- `scope="page"` fixes the header and scrolls the page with the window;
-  `scope="container"` fills its container.
-- `frame="inset"` puts the page on a rounded workspace, and
-  `headerPlacement="nav"` puts the header at the top of the nav column.
-- The header and nav are ghost by default, on chrome that is dark in every theme
-  (`chromeTheme`). The page follows the theme; `mainTheme` gives it one of its
-  own, and `inverse` is the opposite of the theme's.
-- `Header` is the 48px global header, `NavOverlay` the overlay nav alone, and
-  `Region` one area of a screen, with its surface, corners and scroll.
+The frame an app sits in: a global header, a side nav, the page and an optional
+side panel. It sizes itself from its own width, so the nav and the panel change
+shape with the space.
 
 <Canvas of={AppShellStories.TryIt} />
+
+<Canvas of={AppShellStories.ReferenceLayout} />
 
 <Canvas of={AppShellStories.Default} />
 
@@ -49,6 +32,15 @@ The shell sizes itself from its own width, not the window's:
 <Canvas of={AppShellStories.HeaderFrames} />
 
 <Canvas of={AppShellStories.Regions} />
+
+## Size classes
+
+| Size class | Width          | Nav                           | Panel            |
+| ---------- | -------------- | ----------------------------- | ---------------- |
+| Compact    | under 672px    | overlay, from the menu button | full-width sheet |
+| Medium     | 672 to 1055px  | rail of icons                 | covers the page  |
+| Expanded   | 1056 to 1311px | column                        | pushes the page  |
+| Large      | 1312px and up  | column                        | pushes the page  |
 
 ## Chrome
 
@@ -73,41 +65,73 @@ the name is centered in the whole band rather than the bar alone. A flush
 workspace at compact sits on the bar and does not move them; neither does a
 header in the nav column.
 
+## Parts
+
+- `Header` is the 48px global header.
+- `NavOverlay` is the overlay nav on its own.
+- `Region` is one area of a screen, with its surface, corners and scroll.
+- The nav column sets `--cds-nav-fold`, from 0 open to 1 folded, so its content
+  can move with the fold.
+
+## Opening a side panel
+
+Where the panel pushes the page, the page is laid out at a new width, so what is
+above the row a person pressed restacks. The shell keeps that row where it was,
+as the panel opens and as it closes, at every motion level. This needs nothing
+from the app. With no press to go by (a panel opened by the app), it keeps what
+is at the top of the view. A wheel, a touch, a press, a key or any other scroll
+ends the hold, so it never moves a person who is moving.
+
+A row in a list that scrolls by itself is kept too, the page scrolling with the
+list; a sticky or fixed list is held only against its own scroll. A smooth
+scroll of your own runs on when you start it in an effect, once the panel is
+open or closed. One started in the press's own handler, before the page has
+changed, is stopped.
+
+`panelPush` says how a pushing panel makes its room:
+
+- `reveal` (default): the panel is revealed as the page moves aside, and what
+  restacked slides to its new place.
+- `held`: the panel plays its own opening, and the page, laid out once at its
+  final width, holds still while its edge moves with the panel's. Where the page
+  would keep less than 20rem, the panel lies over it.
+
+Neither makes room where the size class's panel is over the page or a sheet. To
+push at medium too:
+
+```jsx
+<AppShell
+  panelPush="held"
+  layout={{ medium: { panel: 'push' } }}
+  panel={<SidePanel open={open} onRequestClose={close} />}>
+```
+
 ## Motion
 
-Most of the motion is the parts' own: the rail's fold is the SideNav's, and the
-overlay nav and the panel move as side panels.
+Most of the motion belongs to the parts: SideNav for the rail, SidePanel for the
+overlay nav and the panel.
 
-- **Fold:** with `foldTo="hide"`, the column's width moves to a 56px strip and
-  back in one motion, and main follows its edge. The content holds its open
-  width while the edge passes over it, and the strip swaps in when it lands. The
-  clock is the step for the width's travel, on entrance-productive; shrinking,
-  one step faster, on exit-productive. Pressed mid-fold, it turns round from the
-  width drawn. The strip is the toggle with an equal inset either side, up to
-  the workspace; `foldToggle="header"` puts the toggle at the column's top,
-  above what the strip shows. The column carries the fold's progress as
-  `--cds-nav-fold`, 0 open to 1 folded, on the same clock, so what is in it can
-  move with the fold. `foldTo="overlay"` folds the column away and opens the nav
-  from the menu button.
-- **Overlay nav:** at compact, the nav is a SidePanel at the start, under the
-  header. It snaps in timed by its width, leaves a step shorter, and its content
-  rides the opening. The dim fades on the side panel's overlay clocks.
-- **Panel push:** at expanded and large, the panel is SidePanel's `slideIn`:
-  main makes room on the panel's clock.
-- **Class edge:** crossing a size class edge while the panel is open re-places
-  it at once. It is the same panel, with no second entrance, its content and
-  focus kept. Main's room is given or taken at once.
-- **Menu button:** while the overlay is open, the header's menu button is its
-  Close. The Menu icon match-cuts to Close, and the button's name changes with
-  it.
-- **Home link:** the product name has the family's rollover, a glow inset 4px
-  from the bar.
+- **Rail fold:** the column follows the SideNav's fold, and the page follows the
+  column. The fold toggle stays in place.
+- **Hide fold:** the column narrows to a strip holding the toggle, and the page
+  follows its edge. Pressed mid-fold, it turns back from where it is.
+- **Float:** the rail floats open over the page and its pin docks it, with the
+  SideNav's motion.
+- **Overlay nav:** at compact, the nav slides in from the start, under the
+  header, over a dimmed page.
+- **Panel push:** at expanded and large, the panel slides in and the page makes
+  room on the same clock. Held, the page's edge moves on the panel's width clock
+  and curve.
+- **Size class change:** crossing a size edge with the panel open moves it at
+  once, keeping its content and focus.
+- **Menu button:** while the overlay is open, the menu button is its Close. The
+  Menu icon turns into Close, and the button's name changes with it.
+- **Home link:** the product name glows on hover.
 
 ## Reduced motion
 
-The hide fold moves at once. The overlay nav and its dim fade on the reduced
-clock. Main makes room for the panel at once. The menu icon changes at once. A
-class edge is at once either way.
+Folds, the panel push and the menu icon change at once. The overlay nav, its dim
+and a floating rail's labels fade.
 
 ## Props
 

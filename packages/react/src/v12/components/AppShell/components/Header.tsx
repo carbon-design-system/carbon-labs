@@ -24,10 +24,7 @@ import {
   type Ref,
 } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  attachRollover,
-  usePrefersReducedMotion,
-} from '@carbon-labs/v12-motion';
+import { attachRollover, useMotionLevelOn } from '@carbon-labs/v12-motion';
 import { MenuToggle } from '@carbon-labs/react-motion-icons';
 import { IconButton } from '@carbon-labs/react-tooltip';
 import {
@@ -40,7 +37,7 @@ import {
 } from './context';
 import { ThemeZone, type ZoneTheme } from '@carbon-labs/react-theme-zone';
 import './app-shell.scss';
-import { assignRef } from '@carbon-labs/react-util';
+import { assignRef, inertProps } from '@carbon-labs/react-util';
 import { isRtl, useLevelGetter } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -61,9 +58,9 @@ import { isRtl, useLevelGetter } from '@carbon-labs/react-util';
  *             round it) can be given
  *   in the nav column (AppShell `headerPlacement="nav"`, medium and wider)
  *             the name is the column's top row and the actions are pinned to
- *             its foot (AppShellFootSlotContext), ghost; on a rail, the logo
- *             alone (the name kept for assistive tech) and the actions
- *             stacked as the rail's icons
+ *             its foot (AppShellFootSlotContext), ghost, stacked on the
+ *             rows' icon line; on a rail the column's edge clips the row
+ *             past the fold toggle, and the header is out of reach
  *
  *   menu      a ghost lg IconButton, `corners="full"`, shown while the shell's nav is an
  *             overlay; it opens the nav and, while it's open, is its Close
@@ -124,7 +121,13 @@ export interface HeaderProps extends Omit<
   linkProps?: Record<string, unknown>;
   /** The global actions: IconButtons, `frame="ghost"`, `size="lg"`, `corners="full"`. */
   actions?: ReactNode;
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  /**
+   * The search action, kept in the header's own row: the first action in a
+   * bar (Carbon's UI shell), and past the name in the nav column, where the
+   * other actions go to the column's foot.
+   */
+  search?: ReactNode;
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `flush` (a bar on the quiet surface, a hairline under it) or `ghost` (no surface, no hairline). Default `ghost` in an AppShell (`HEADER_FRAME_AT`), `flush` outside one. */
   frame?: HeaderFrame;
   /** `light`, `dark`, `page` (the theme round it) or `inverse`. Default the frame's (`HEADER_THEME`): flush `dark`, as Carbon's UI shell; ghost `page`. */
@@ -181,6 +184,7 @@ export function Header({
   linkAs,
   linkProps,
   actions,
+  search,
   frame: frameProp,
   theme: themeProp,
   menuButton,
@@ -206,7 +210,7 @@ export function Header({
   const theme = themeProp ?? HEADER_THEME[frame];
   const rootRef = useRef<HTMLElement | null>(null);
   const homeRef = useRef<HTMLElement | null>(null);
-  const reduced = usePrefersReducedMotion();
+  const reduced = useMotionLevelOn(rootRef).level !== 'full';
   const rolloverLevel = useLevelGetter();
 
   // Hover, Press, Release on the home link.
@@ -216,7 +220,7 @@ export function Header({
     return attachRollover(home, {
       selector: '.cds-app-header__home',
       timeScale,
-      level: rolloverLevel,
+      level: () => rolloverLevel(home),
     });
   }, [timeScale, rolloverLevel]);
 
@@ -230,12 +234,18 @@ export function Header({
   );
 
   const showMenu = menuButton ?? shell?.navMode === 'overlay';
-  // In the shell's nav column: the actions at its foot, the logo alone on a rail.
+  // In the shell's nav column: the actions at its foot. On a rail the row
+  // past the fold toggle is clipped by the column's edge, and out of reach.
   const inNav = placed === 'nav';
-  const logoOnly = inNav && shell?.navMode === 'rail' && logo != null;
+  const railed = inNav && shell?.navMode === 'rail';
 
   // The actions, and how many of them (from the start) are in the overlay.
-  const items = actionList(actions);
+  // In a bar the search is the first of them; in the nav column it stays in
+  // the header's row (below), the others at the column's foot.
+  const items = [
+    ...(search != null && !inNav ? actionList(search) : []),
+    ...actionList(actions),
+  ];
   const n = items.length;
   const overflowOn =
     !inNav && (actionsOverflow ?? shell?.navMode === 'overlay') && n > 0;
@@ -336,19 +346,19 @@ export function Header({
         className="cds-app-header__home"
         data-motion-icon-frame="">
         {logo != null && <span className="cds-app-header__logo">{logo}</span>}
-        {/* On a rail, the logo alone: the name kept for assistive tech. */}
-        <span
-          className={
-            logoOnly
-              ? 'cds-app-header__words cds-app-header__words--hidden'
-              : 'cds-app-header__words'
-          }>
+        <span className="cds-app-header__words">
           <span className="cds-app-header__name">{name}</span>
           {product != null && (
             <span className="cds-app-header__product">{product}</span>
           )}
         </span>
       </Home>
+      {/* In the nav column: the search in the header's row, past the name. */}
+      {inNav && search != null && (
+        <span className="cds-app-header__action cds-app-header__search">
+          {search}
+        </span>
+      )}
       {/* In the nav column: the actions pinned to its foot. */}
       {inNav &&
         n > 0 &&
@@ -397,7 +407,6 @@ export function Header({
     `cds-app-header--${frame}`,
     showMenu && 'cds-app-header--menu',
     inNav && 'cds-app-header--in-nav',
-    logoOnly && 'cds-app-header--logo-only',
     className,
   ]
     .filter(Boolean)
@@ -405,6 +414,7 @@ export function Header({
   const attrs = {
     'data-actions-overflow': overflow > 0 ? overflow : undefined,
     'data-frame': frame,
+    ...inertProps(railed),
   };
   if (theme !== 'page')
     return (

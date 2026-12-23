@@ -312,6 +312,20 @@ export const SIDE_PANEL_MOTION = {
 const tokenCss = (name: keyof typeof motionTokens.easing) => easingCss(name);
 
 /**
+ * Tells what holds the page that its room is about to change (an event that
+ * bubbles from the page), and returns what it asked to have called once the
+ * new layout is in, before anything in it is measured. The app shell keeps
+ * the person's place in the page across it.
+ */
+function announceRoom(page: HTMLElement): (() => void) | undefined {
+  const detail: { after?: () => void } = {};
+  page.dispatchEvent(
+    new CustomEvent('cds-side-panel-room', { bubbles: true, detail })
+  );
+  return detail.after;
+}
+
+/**
  * The side panel's overlay (its dim) from where it is to shown (`on`) or
  * gone, on its clocks (`SIDE_PANEL_MOTION`: in `moderate-01` on
  * entrance-productive, out `fast-02` on exit-productive), times `timeScale`;
@@ -943,6 +957,7 @@ const SidePanelShell = forwardRef<
     const live =
       (parseFloat(getComputedStyle(page)[prop]) || 0) + clipOf(win, right);
     const first = level !== 'full' ? null : flipFirst(win);
+    const laid = announceRoom(page);
     stopPush();
     const base = parseFloat(getComputedStyle(page)[prop]) || 0;
     const own = widthClock(to === 'open' ? 'in' : 'out');
@@ -967,6 +982,7 @@ const SidePanelShell = forwardRef<
     // Reduced: straight to where it settles, at once.
     if (level !== 'full' || !first || Math.abs(step.to - step.from) < 0.5) {
       settle();
+      laid?.();
       return null;
     }
     // The final layout, once, in a box the wider of the two; the window's
@@ -978,6 +994,7 @@ const SidePanelShell = forwardRef<
     if (held.pad > 0) {
       win.style[pad] = `${basePad + held.pad}px`;
     }
+    laid?.();
     const radius = getComputedStyle(win).borderTopLeftRadius;
     // The transaction's root is the page itself, not its parent: only what
     // the push resizes is in the move. On its parent (the app shell's body)

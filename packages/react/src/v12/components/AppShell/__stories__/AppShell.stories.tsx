@@ -5,16 +5,30 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { useRef, useState } from 'react';
-import type { CSSProperties, ElementType, MouseEvent, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import type {
+  CSSProperties,
+  ElementType,
+  MouseEvent,
+  ReactNode,
+  Ref,
+} from 'react';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import {
   Add,
   Analytics,
   Calendar,
+  ChatLaunch,
   Dashboard,
   Folder,
   Help,
+  Logout,
   Notification,
   Search,
   Settings,
@@ -22,14 +36,23 @@ import {
   UserAvatar,
 } from '@carbon-labs/react-motion-icons';
 import { Popover, PopoverContent } from '@carbon-labs/react-popover';
+import { Search as SearchField } from '@carbon-labs/react-search';
+import {
+  Menu,
+  MenuItem,
+  MenuItemDivider,
+  MenuItemRadioGroup,
+} from '@carbon-labs/react-menu';
 import { IconButton } from '@carbon-labs/react-tooltip';
 import { SidePanel } from '@carbon-labs/react-side-panel';
 import {
   SideNav,
+  SideNavButton,
   SideNavGroup,
   SideNavLink,
 } from '@carbon-labs/react-side-nav';
 import { PageHeader } from '@carbon-labs/react-page-header';
+import { themeZoneAt, zoneClass } from '@carbon-labs/react-theme-zone';
 import { DataTableReveal } from '@carbon-labs/react-data-table';
 import type {
   DataTableColumn,
@@ -44,6 +67,7 @@ import {
 import { EmptyState } from '@carbon-labs/react-empty-state';
 import { ContentSwitcher, Switch } from '@carbon-labs/react-content-switcher';
 import { Scroller } from '@carbon-labs/react-scroller';
+import { useViewSweep } from '@carbon-labs/v12-motion';
 import {
   AppShell,
   Header,
@@ -99,6 +123,8 @@ export default {
         'panel-push',
         'class-edge',
         'menu-button',
+        'float',
+        'pin',
       ],
       reduced: {
         fold: 'at-once',
@@ -106,6 +132,8 @@ export default {
         'panel-push': 'at-once',
         'class-edge': 'at-once',
         'menu-button': 'at-once',
+        float: 'shorter-clock',
+        pin: 'at-once',
       },
       states: ['compact', 'medium', 'expanded', 'large'],
     },
@@ -120,7 +148,7 @@ export default {
       control: 'inline-radio',
       options: ['header', 'foot', 'nav'],
     },
-    foldTo: { control: 'inline-radio', options: FOLDS },
+    foldTo: { control: 'inline-radio', options: [...FOLDS, 'float'] },
     sizeClass: { control: 'select', options: SIZE_CLASSES },
     timeScale: { control: { type: 'range', min: 0.1, max: 4, step: 0.1 } },
     header: { control: false },
@@ -229,18 +257,92 @@ function Logo() {
   );
 }
 
-/** The global actions: ghost lg IconButtons with `corners="full"`. */
-function HeaderActions() {
+/** Where the story's search sends a page: the app's own navigation (HarborApp). */
+const HarborGo = createContext<(page: PageId) => void>(() => {});
+
+const searchBox: CSSProperties = {
+  display: 'grid',
+  gap: 8,
+  inlineSize: 280,
+  padding: 12,
+};
+const searchHits: CSSProperties = {
+  display: 'grid',
+  gap: 4,
+  padding: 0,
+  margin: 0,
+  listStyle: 'none',
+};
+
+/** Search, in the header's row: a field over the app's pages; choosing one goes there. */
+function HarborSearch() {
+  const go = useContext(HarborGo);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (open) {
+      field.current?.focus();
+    }
+  }, [open]);
+  const q = query.trim().toLowerCase();
+  const hits = (Object.keys(TITLE) as PageId[]).filter((id) =>
+    TITLE[id].toLowerCase().includes(q)
+  );
   return (
-    <>
+    <Popover
+      open={open}
+      align="bottom-end"
+      autoAlign
+      variant="outlined"
+      onRequestClose={() => setOpen(false)}>
       <IconButton
         frame="ghost"
         size="lg"
         corners="full"
         align="bottom-end"
-        label="Search">
+        label="Search"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}>
         <Search size={20} />
       </IconButton>
+      <PopoverContent>
+        <div style={searchBox} role="search">
+          <SearchField
+            ref={field}
+            size="md"
+            labelText="Search pages"
+            placeholder="Search pages"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <ul style={searchHits} aria-label="Pages">
+            {hits.map((id) => (
+              <li key={id}>
+                <Link
+                  href={`#${id}`}
+                  onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                    e.preventDefault();
+                    go(id);
+                    setOpen(false);
+                    setQuery('');
+                  }}>
+                  {TITLE[id]}
+                </Link>
+              </li>
+            ))}
+            {hits.length === 0 && <li style={note}>No pages match.</li>}
+          </ul>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** The global actions: ghost lg IconButtons with `corners="full"` (the search is the header's own, `search`). */
+function HeaderActions() {
+  return (
+    <>
       <IconButton
         frame="ghost"
         size="lg"
@@ -288,6 +390,7 @@ function HarborHeader({
       href="#"
       frame={frame}
       theme={theme}
+      search={<HarborSearch />}
       actions={
         <>
           {before}
@@ -348,7 +451,8 @@ function HarborNav({
       aria-label="Harbor Insights"
       collapsible={shell.collapsible}
       collapsed={shell.collapsed}
-      onCollapsedChange={shell.onCollapsedChange}>
+      onCollapsedChange={shell.onCollapsedChange}
+      pinnable={shell.pinnable}>
       {TOP.map((i) => link(i.id, i.label, i.icon))}
       <SideNavGroup title="Reports" renderIcon={Analytics}>
         {REPORTS.map((i) => link(i.id, i.label))}
@@ -541,39 +645,45 @@ function HarborApp({
   const [open, setOpen] = useState<Project | null>(null);
   const from = useRef<HTMLElement | null>(null);
   return (
-    <AppShell
-      scope="container"
-      {...shell}
-      header={header ?? <HarborHeader />}
-      nav={(n: AppShellNavRenderProps) => (
-        <HarborNav
-          shell={n}
-          current={page}
-          go={(p) => {
-            setPage(p);
-            setOpen(null);
+    <HarborGo.Provider
+      value={(p) => {
+        setPage(p);
+        setOpen(null);
+      }}>
+      <AppShell
+        scope="container"
+        {...shell}
+        header={header ?? <HarborHeader />}
+        nav={(n: AppShellNavRenderProps) => (
+          <HarborNav
+            shell={n}
+            current={page}
+            go={(p) => {
+              setPage(p);
+              setOpen(null);
+            }}
+          />
+        )}
+        panel={
+          <SidePanel
+            open={open !== null}
+            size="sm"
+            title={open?.name ?? ''}
+            subtitle="Project"
+            launcherButtonRef={from}
+            onRequestClose={() => setOpen(null)}>
+            {open && <ProjectDetails project={open} />}
+          </SidePanel>
+        }>
+        <HarborPage
+          page={page}
+          onOpen={(p, el) => {
+            from.current = el;
+            setOpen(p);
           }}
         />
-      )}
-      panel={
-        <SidePanel
-          open={open !== null}
-          size="sm"
-          title={open?.name ?? ''}
-          subtitle="Project"
-          launcherButtonRef={from}
-          onRequestClose={() => setOpen(null)}>
-          {open && <ProjectDetails project={open} />}
-        </SidePanel>
-      }>
-      <HarborPage
-        page={page}
-        onOpen={(p, el) => {
-          from.current = el;
-          setOpen(p);
-        }}
-      />
-    </AppShell>
+      </AppShell>
+    </HarborGo.Provider>
   );
 }
 
@@ -600,13 +710,22 @@ const note: CSSProperties = {
 };
 
 /** A frame of a set width, as tall as the story: the shell fills it and reads its class from its width. */
-function Frame({ width, children }: { width?: number; children: ReactNode }) {
+function Frame({
+  width,
+  boxRef,
+  children,
+}: {
+  width?: number;
+  boxRef?: Ref<HTMLDivElement>;
+  children: ReactNode;
+}) {
   return (
     <Scroller
       axis="x"
       style={{ flex: '1 1 0', minBlockSize: 0 }}
       viewportProps={{ style: { blockSize: '100%' } }}>
       <div
+        ref={boxRef}
         style={{
           position: 'relative',
           boxSizing: 'border-box',
@@ -766,6 +885,7 @@ const VIEW_CHOICES: {
     label: 'The nav folds to',
     options: [
       ['rail', 'A rail'],
+      ['float', 'Floating'],
       ['overlay', 'An overlay'],
       ['hide', 'Hidden'],
     ],
@@ -858,8 +978,9 @@ function ViewMenu({
  * panel, and fold the nav from the foot of its column. View, in the header,
  * changes the rest: the app's width (each size class), the workspace's frame
  * and theme, where the header sits and how it looks, and what the nav folds
- * to. Open it full screen and resize the window to see the classes change
- * on their own.
+ * to (floating, it pins from its own head and the header stays a bar). Open
+ * it full screen and resize the window to see the classes change on their
+ * own.
  */
 export const TryIt = {
   name: 'Try it',
@@ -897,6 +1018,75 @@ export const TryIt = {
               foldTo: view.foldTo,
             }}
           />
+        </Frame>
+      </div>
+    );
+  },
+};
+
+/**
+ * The reference layout: no header bar. The nav carries the product's mark and
+ * the global controls in its head, and rests as a rail of icons at every
+ * width from medium up (`layout`). Resting the pointer on it, or Tab, floats
+ * it open over the page on a darker fill (`foldTo="float"`); the pin in its
+ * head docks it beside the page, and pressed again folds it back. The
+ * assistant, help and the profile (its theme and settings) stay at its foot.
+ * At compact a bar holds the menu, the mark and search.
+ */
+export const ReferenceLayout = {
+  name: 'Reference layout',
+  render: function ReferenceLayoutStory() {
+    const [size, setSize] = useState<SizeClass>('expanded');
+    const [theme, setTheme] = useState<ThemeName>('dark');
+    const [page, setPage] = useState<PageId>('overview');
+    // A theme change reveals the framed shell's new theme from the press that
+    // chose it (the view sweep; from the frame's center when a key did).
+    const shellBox = useRef<HTMLDivElement>(null);
+    const sweep = useViewSweep({ container: shellBox });
+    return (
+      <div style={screen}>
+        <div style={bar}>
+          <ClassSwitcher value={size} onChange={setSize} />
+          <p style={note}>
+            Rest the pointer on the rail, or Tab into it. Pin it from its head;
+            Escape folds it.
+          </p>
+        </div>
+        <Frame width={CLASS_WIDTH[size]} boxRef={shellBox}>
+          {/* One shell through every width: a pinned nav stays pinned as the class changes. */}
+          <HarborGo.Provider value={setPage}>
+            <AppShell
+              scope="container"
+              frame="inset"
+              foldTo="float"
+              layout={{ expanded: { nav: 'rail' }, large: { nav: 'rail' } }}
+              chromeTheme={theme}
+              mainTheme={theme}
+              header={
+                // Compact: a bar for the menu, the mark and search; the rest stays in the nav.
+                size === 'compact' ? (
+                  <Header
+                    aria-label="Harbor Insights"
+                    name="Harbor"
+                    product="Insights"
+                    logo={<Logo />}
+                    href="#"
+                    search={<HarborSearch />}
+                  />
+                ) : undefined
+              }
+              nav={(n: AppShellNavRenderProps) => (
+                <FloatNav
+                  shell={n}
+                  current={page}
+                  go={setPage}
+                  theme={theme}
+                  onTheme={(t, from) => void sweep(() => setTheme(t), from)}
+                />
+              )}>
+              <HarborPage page={page} onOpen={() => {}} />
+            </AppShell>
+          </HarborGo.Provider>
         </Frame>
       </div>
     );
@@ -1051,6 +1241,185 @@ export const Fold = {
     );
   },
 };
+
+/* ── the floating rail (`foldTo="float"`) ─────────────────────────────── */
+
+type ThemeName = 'light' | 'dark';
+const THEMES: ThemeName[] = ['light', 'dark'];
+
+/** A pinnable nav: the mark and actions in its head, the assistant, help and the profile at its foot. */
+function FloatNav({
+  shell,
+  current,
+  go,
+  theme,
+  onTheme,
+}: {
+  shell: AppShellNavRenderProps;
+  current: PageId;
+  go: (page: PageId) => void;
+  theme: ThemeName;
+  /** The theme picked, and the press that picked it (null from a key). */
+  onTheme: (theme: ThemeName, from: PointerEvent | null) => void;
+}) {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profile = useRef<HTMLButtonElement>(null);
+  // Search: the nav's filter, shown from the head's Search and focused.
+  const [searching, setSearching] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (searching) {
+      field.current?.focus();
+    }
+  }, [searching]);
+  // The press inside the profile menu, for the theme's sweep (null from a key).
+  const press = useRef<PointerEvent | null>(null);
+  // The menu is portalled out of the shell: it carries the nav's theme zone
+  // (a portal reads only Carbon's own white and g100 from its trigger), read
+  // as it renders, so it leaves in the theme it opened in.
+  const navZone = themeZoneAt(profile.current);
+  const profileZone = navZone
+    ? `${zoneClass(navZone)} cds--layer-one`
+    : undefined;
+  const link = (id: PageId, label: string, icon?: ElementType) => (
+    <SideNavLink
+      key={id}
+      href={`#${id}`}
+      current={id === current}
+      renderIcon={icon}
+      onClick={(e: MouseEvent) => {
+        e.preventDefault();
+        go(id);
+        shell.close();
+      }}>
+      {label}
+    </SideNavLink>
+  );
+  const action = (
+    label: string,
+    Icon: ElementType,
+    onClick?: () => void,
+    ref?: Ref<HTMLButtonElement>
+  ) => (
+    <IconButton
+      ref={ref}
+      frame="ghost"
+      size="sm"
+      corners="full"
+      align="bottom"
+      label={label}
+      onClick={onClick}>
+      <Icon size={16} />
+    </IconButton>
+  );
+  return (
+    <>
+      <SideNav
+        aria-label="Harbor Insights"
+        collapsible={shell.collapsible}
+        collapsed={shell.collapsed}
+        onCollapsedChange={shell.onCollapsedChange}
+        pinnable={shell.pinnable}
+        filter={
+          searching
+            ? {
+                labelText: 'Search pages',
+                shortcut: false,
+                inputRef: field,
+                // Escape in the empty field closes it, focus back on Search.
+                onEscape: () => {
+                  searchButton.current?.focus();
+                  setSearching(false);
+                },
+              }
+            : undefined
+        }
+        mark={
+          <a
+            href="#overview"
+            aria-label="Harbor Insights home"
+            style={{
+              display: 'inline-flex',
+              color: 'inherit',
+              fill: 'currentColor',
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              go('overview');
+            }}>
+            <Logo />
+          </a>
+        }
+        actions={
+          <>
+            {action(
+              'Search',
+              Search,
+              () => (searching ? field.current?.focus() : setSearching(true)),
+              searchButton
+            )}
+            {action('Notifications', Notification)}
+          </>
+        }
+        bottom={
+          <>
+            <SideNavButton renderIcon={ChatLaunch}>Assistant</SideNavButton>
+            <SideNavButton renderIcon={Help}>Help</SideNavButton>
+            <SideNavButton
+              ref={profile}
+              renderIcon={UserAvatar}
+              aria-haspopup="menu"
+              aria-expanded={profileOpen}
+              onClick={() => {
+                press.current = null;
+                setProfileOpen((o) => !o);
+              }}>
+              Jordan Lee
+            </SideNavButton>
+          </>
+        }>
+        {TOP.map((i) => link(i.id, i.label, i.icon))}
+        <SideNavGroup title="Reports" renderIcon={Analytics}>
+          {REPORTS.map((i) => link(i.id, i.label))}
+        </SideNavGroup>
+        {link('calendar', 'Calendar', Calendar)}
+      </SideNav>
+      {/* The menu is portalled: its presses still bubble here, so the theme knows where it was chosen. */}
+      <div
+        style={{ display: 'contents' }}
+        onPointerUp={(e) => {
+          press.current = e.nativeEvent;
+        }}
+        onKeyDown={() => {
+          press.current = null;
+        }}>
+        <Menu
+          label="Profile"
+          className={profileZone}
+          open={profileOpen}
+          onClose={() => setProfileOpen(false)}
+          anchor={profile.current}
+          menuAlignment="top-start">
+          <MenuItemRadioGroup<ThemeName>
+            label="Theme"
+            items={THEMES}
+            selectedItem={theme}
+            itemToString={(t) => (t === 'light' ? 'Light' : 'Dark')}
+            onChange={(t) => onTheme(t, press.current)}
+          />
+          <MenuItemDivider />
+          <MenuItem
+            label="Settings"
+            renderIcon={Settings}
+            onClick={() => go('settings')}
+          />
+          <MenuItem label="Log out" renderIcon={Logout} />
+        </Menu>
+      </div>
+    </>
+  );
+}
 
 /** The size class the shell reads, and what it sets from it. */
 export const SizeClassReadout = {

@@ -17,7 +17,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import { useMotionLevelOn } from '@carbon-labs/v12-motion';
 import { KitDefaults } from '@carbon-labs/react-kit-defaults';
 import {
   SidePanel,
@@ -107,9 +107,12 @@ export function NavOverlay({
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const release = useRef<(() => void) | null>(null);
-  const reduced = usePrefersReducedMotion();
+  // The level at the panel itself, which a wrapper's `data-motion-level` lowers.
+  const motion = useMotionLevelOn(surfaceRef);
   const latest = useLatest({
-    reduced,
+    get reduced() {
+      return motion.read() !== 'full';
+    },
     timeScale,
     onRequestClose,
     menuButtonRef,

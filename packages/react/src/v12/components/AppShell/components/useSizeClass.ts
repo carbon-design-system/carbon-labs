@@ -21,7 +21,7 @@ import { afterLayout, inLayout } from '@carbon-labs/v12-motion';
 
 export type SizeClass = 'compact' | 'medium' | 'expanded' | 'large';
 
-/** The narrowest width, px, of each class above compact. CSS takes them from styles/_size-classes.scss (a test keeps the two equal). */
+/** The narrowest width, px, of each class above compact. CSS takes them from `@carbon-labs/v12-styles/scss/size-classes`; keep the two equal. */
 export const SIZE_CLASS_EDGES = {
   medium: 672,
   expanded: 1056,
@@ -60,6 +60,7 @@ function widthOf(el: Element, entry?: ResizeObserverEntry): number {
 }
 
 /** `ref`'s element's size class from its own width, measured before the first paint; `initial` until it mounts.
+ *  An element with no box (hidden, say a page kept mounted) keeps the class it had.
  *  `holdInLayout`: a width change inside a layout transaction takes effect once it lands, so it flips once. */
 export function useSizeClass(
   ref: RefObject<Element | null>,
@@ -79,6 +80,13 @@ export function useSizeClass(
     }
     let waiting = false;
     let live = true;
+    // A hidden element reports a width of 0, which is no width to take a
+    // class from.
+    const resize = (width: number) => {
+      if (width > 0) {
+        setSizeClass(sizeClassOf(width));
+      }
+    };
     const ro = new ResizeObserver((entries) => {
       const entry = entries[entries.length - 1];
       if (!entry) {
@@ -93,12 +101,12 @@ export function useSizeClass(
         void afterLayout(el).then(() => {
           waiting = false;
           if (live) {
-            setSizeClass(sizeClassOf(widthOf(el)));
+            resize(widthOf(el));
           }
         });
         return;
       }
-      setSizeClass(sizeClassOf(widthOf(el, entry)));
+      resize(widthOf(el, entry));
     });
     ro.observe(el);
     return () => {

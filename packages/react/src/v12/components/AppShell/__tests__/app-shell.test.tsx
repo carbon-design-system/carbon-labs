@@ -286,6 +286,89 @@ describe('AppShell panel mode', () => {
   });
 });
 
+describe('AppShell nav column attributes', () => {
+  const body = () =>
+    shell().querySelector(':scope > .cds-app-shell__body') as HTMLElement;
+  const scroller = () =>
+    body().querySelector('.cds-app-shell__nav') as HTMLElement;
+
+  it('marks the column with the nav’s size, none at md', () => {
+    const { rerender } = render(<Shell sizeClass="large" nav={() => nav} />);
+    const col = () =>
+      body().querySelector(':scope > .cds-app-shell__nav-col') as HTMLElement;
+    const ofSize = (size: 'sm' | 'md' | 'lg') => (
+      <Shell
+        sizeClass="large"
+        foldToggle="foot"
+        nav={() => (
+          <SideNav aria-label="Main" size={size}>
+            <SideNavLink href="#home">Home</SideNavLink>
+          </SideNav>
+        )}
+      />
+    );
+    rerender(ofSize('sm'));
+    expect(col().dataset.navSize).toBe('sm');
+    rerender(ofSize('lg'));
+    expect(col().dataset.navSize).toBe('lg');
+    rerender(ofSize('md'));
+    expect(col().dataset.navSize).toBeUndefined();
+  });
+
+  it('marks the nav’s scroller when the nav folds itself', () => {
+    render(<Shell sizeClass="large" />);
+    const folds = !!body().querySelector('.sidenav[data-collapsible]');
+    expect('navFolds' in scroller().dataset).toBe(folds);
+  });
+
+  it('marks the body while a hidden nav leaves its strip', () => {
+    render(
+      <Shell
+        sizeClass="large"
+        foldTo="hide"
+        foldToggle="foot"
+        nav={() => nav}
+      />
+    );
+    expect(body().dataset.navStrip).toBeUndefined();
+    fireEvent.click(
+      shell().querySelector('.cds-app-shell__fold') as HTMLElement
+    );
+    expect(body().querySelector('.cds-app-shell__nav-strip')).not.toBeNull();
+    expect(body().dataset.navStrip).toBe('');
+  });
+
+  it('keeps a hidden nav mounted in the strip, out of reach', () => {
+    render(
+      <Shell
+        sizeClass="large"
+        foldTo="hide"
+        foldToggle="foot"
+        nav={() => nav}
+      />
+    );
+    const kept = body().querySelector('.sidenav');
+    const fold = () =>
+      fireEvent.click(
+        shell().querySelector('.cds-app-shell__fold') as HTMLElement
+      );
+    fold();
+    const strip = body().querySelector<HTMLElement>(
+      '.cds-app-shell__nav-strip'
+    );
+    const scroller = strip?.querySelector<HTMLElement>(
+      ':scope > .cds-app-shell__nav'
+    );
+    expect(strip?.contains(kept)).toBe(true);
+    expect(scroller?.inert).toBe(true);
+    expect(strip?.dataset.navSize).toBeUndefined();
+    fold();
+    expect(body().querySelector('.cds-app-shell__nav-strip')).toBeNull();
+    expect(body().querySelector('.sidenav')).toBe(kept);
+    expect(scroller?.inert).toBe(false);
+  });
+});
+
 describe('AppShell chrome theme', () => {
   // The chrome in the page's theme (styles/_ground.scss, app-shell.scss) is the quiet step off the page's ground,
   // and it keys on the shell carrying no theme zone of its own: `chromeTheme="page"` adds no `data-cds-theme`, the

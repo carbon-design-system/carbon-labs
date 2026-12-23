@@ -106,21 +106,54 @@
   syntax: '*';
 }
 
+@property --scroller-band-top {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@property --scroller-band-bottom {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+/* The block sides' inset band (`--cds-scroll-edge-inset`, softEdge.ts): a
+ * band clear of content before the edge, so a frame's padding stays its own
+ * ink and the content fades out at the padding's line. It opens once the edge
+ * has formed (past the token), up to the inset; 0 by default. */
 :where(.cds-scroller__viewport, .cds-scroll-edge) {
+  --scroller-band-top: min(
+    var(--cds-scroll-edge-inset, 0px),
+    max(0px, var(--scroller-past-top) - var(--cds-motion-soft-edge, 16px))
+  );
+  --scroller-band-bottom: min(
+    var(--cds-scroll-edge-inset, 0px),
+    max(0px, var(--scroller-past-bottom) - var(--cds-motion-soft-edge, 16px))
+  );
   --cds-scroll-edge-mask:
     linear-gradient(
       to bottom,
       transparent 0,
-      #000000
-        min(var(--cds-motion-soft-edge, 16px), 50%, var(--scroller-past-top)),
+      transparent var(--scroller-band-top),
       #000000
         calc(
-          100% - min(
+          var(--scroller-band-top) +
+            min(
+              var(--cds-motion-soft-edge, 16px),
+              50%,
+              var(--scroller-past-top)
+            )
+        ),
+      #000000
+        calc(
+          100% - var(--scroller-band-bottom) - min(
               var(--cds-motion-soft-edge, 16px),
               50%,
               var(--scroller-past-bottom)
             )
         ),
+      transparent calc(100% - var(--scroller-band-bottom)),
       transparent 100%
     ),
     linear-gradient(
@@ -443,6 +476,16 @@ html[data-scroller-window] body::-webkit-scrollbar {
       var(--cds-motion-duration-fast-01) * var(--cds-motion-reduced-clock, 0.5)
     )
     linear;
+}
+
+/* At `none` (the engine's `data-level`) nothing fades: the pill and its
+   painted surface land at once. */
+[data-level='none'] .cds-scroller__pill,
+[data-level='none']
+  .cds-scroller__rail[data-scroller-shown]
+  > .cds-scroller__pill,
+[data-level='none'] .cds-scroller__rail > .cds-scroller__pill::before {
+  transition: none;
 }
 
 @media (forced-colors: active) {

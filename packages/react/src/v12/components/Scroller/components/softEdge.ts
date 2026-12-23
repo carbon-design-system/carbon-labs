@@ -25,6 +25,12 @@
  * registered properties on the viewport; the mask is scroller.scss's. At
  * rest at the top, or when nothing overflows, there is no mask at all.
  *
+ * An edge inset (`--cds-scroll-edge-inset`, on the viewport or round it)
+ * keeps a band of that depth at the block sides clear of content as well,
+ * so in a frame with padding the content fades out into the frame's own
+ * ink at the padding's line, not at the frame's border: the edge forms over
+ * the first 16px scrolled, then the band opens over the next `inset`.
+ *
  * A side where something is stuck to it (a `position: sticky` or `fixed`
  * element at that edge, or within the edge's depth of it: a page header, a
  * filter field, a contextual bar docked 8px clear of the top) has no edge:
@@ -43,6 +49,30 @@ export type SoftEdgeSides = {
   left: number;
 };
 
+/**
+ * A custom property's length in px. Unregistered custom properties keep the
+ * value as written, so a spacing token arrives as `1rem`. Read: px (or a bare
+ * number), rem against the root's font size and em against the element's.
+ * Anything else (`%`, `vw`, `pt`, `calc()`, `var()`) is unset and reads as 0,
+ * so the caller's default stands: write these lengths in px, rem or em.
+ */
+export function lengthPx(value: string, el: Element): number {
+  const m = value.trim().match(/^(-?(?:\d+\.?\d*|\.\d+))(px|rem|em)?$/i);
+  if (!m) {
+    return 0;
+  }
+  const n = Number(m[1]);
+  const unit = (m[2] ?? 'px').toLowerCase();
+  const font = (e: Element) => parseFloat(getComputedStyle(e).fontSize) || 16;
+  if (unit === 'rem') {
+    return n * font(el.ownerDocument.documentElement);
+  }
+  if (unit === 'em') {
+    return n * font(el);
+  }
+  return n;
+}
+
 /** Each side's amount of content past it, px, clamped to `cap`. Physical sides; `rtl` maps a negative scrollLeft. */
 export function scrolledPast(
   m: {
@@ -55,10 +85,14 @@ export function scrolledPast(
   },
   axis: { x: boolean; y: boolean },
   cap: number,
-  rtl = false
+  rtl = false,
+  inset = 0
 ): SoftEdgeSides {
-  const c = (v: number) =>
-    Math.max(0, Math.min(cap, Math.round(v * 100) / 100));
+  const clamp = (v: number, to: number) =>
+    Math.max(0, Math.min(to, Math.round(v * 100) / 100));
+  const c = (v: number) => clamp(v, cap);
+  // The block sides run on past the edge by the inset band (softEdge's head).
+  const cy = (v: number) => clamp(v, cap + inset);
   const maxY = Math.max(0, m.scrollHeight - m.clientHeight);
   const maxX = Math.max(0, m.scrollWidth - m.clientWidth);
   // Below 1px of overflow is rounding, not content.
@@ -67,8 +101,8 @@ export function scrolledPast(
   // RTL: scrollLeft runs 0 → −max, the start (right) side hiding −scrollLeft.
   const leftHidden = rtl ? maxX + m.scrollLeft : m.scrollLeft;
   return {
-    top: y ? c(m.scrollTop) : 0,
-    bottom: y ? c(maxY - m.scrollTop) : 0,
+    top: y ? cy(m.scrollTop) : 0,
+    bottom: y ? cy(maxY - m.scrollTop) : 0,
     left: x ? c(leftHidden) : 0,
     right: x ? c(maxX - leftHidden) : 0,
   };
@@ -247,6 +281,7 @@ export function attachScrollSoftEdge(
 ): () => void {
   let raf = 0;
   let cap = 16;
+  let inset = 0;
   let rtl = false;
   const last: SoftEdgeSides = { top: 0, right: 0, bottom: 0, left: 0 };
   /** Its sticky and fixed descendants. */
@@ -265,7 +300,11 @@ export function attachScrollSoftEdge(
   };
   const readCap = () => {
     const cs = getComputedStyle(vp);
-    cap = parseFloat(cs.getPropertyValue('--cds-motion-soft-edge')) || 16;
+    cap = lengthPx(cs.getPropertyValue('--cds-motion-soft-edge'), vp) || 16;
+    inset = Math.max(
+      0,
+      lengthPx(cs.getPropertyValue('--cds-scroll-edge-inset'), vp)
+    );
     rtl = cs.direction === 'rtl';
   };
   /** Added subtrees, and elements whose class changed, not scanned yet. */
@@ -365,7 +404,7 @@ export function attachScrollSoftEdge(
     if (!vp.isConnected) {
       return;
     }
-    const e = scrolledPast(vp, axis, cap, rtl);
+    const e = scrolledPast(vp, axis, cap, rtl, inset);
     if (stuck.size && (e.top || e.bottom || e.left || e.right)) {
       for (const el of stuck) {
         if (!el.isConnected) {

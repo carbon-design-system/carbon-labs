@@ -59,10 +59,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@carbon-labs/motion-charts": "^0.3.3",
-    "@carbon-labs/motion-core": "^0.3.3",
-    "@carbon-labs/motion-gpu": "^0.3.3",
-    "@carbon-labs/motion-react": "^0.3.3"
+    "@carbon-labs/motion-charts": "^0.3.6",
+    "@carbon-labs/motion-core": "^0.3.6",
+    "@carbon-labs/motion-gpu": "^0.3.6",
+    "@carbon-labs/motion-react": "^0.3.6"
   },
   "peerDependencies": {
     "echarts": "~6.1.0",

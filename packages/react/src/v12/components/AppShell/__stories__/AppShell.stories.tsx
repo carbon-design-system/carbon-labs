@@ -1031,7 +1031,8 @@ export const TryIt = {
  * it open over the page on a darker fill (`foldTo="float"`); the pin in its
  * head docks it beside the page, and pressed again folds it back. The
  * assistant, help and the profile (its theme and settings) stay at its foot.
- * At compact a bar holds the menu, the mark and search.
+ * At compact a bar holds the menu, the mark and search, and the nav the menu
+ * opens keeps the other controls in its head.
  */
 export const PinnableRail = {
   name: 'Pinnable rail',
@@ -1282,6 +1283,8 @@ function FloatNav({
   const profileZone = navZone
     ? `${zoneClass(navZone)} cds--layer-one`
     : undefined;
+  // Compact: the header's bar already holds the mark and search.
+  const overlay = shell.mode === 'overlay';
   const link = (id: PageId, label: string, icon?: ElementType) => (
     <SideNavLink
       key={id}
@@ -1336,29 +1339,32 @@ function FloatNav({
             : undefined
         }
         mark={
-          <a
-            href="#overview"
-            aria-label="Harbor Insights home"
-            style={{
-              display: 'inline-flex',
-              color: 'inherit',
-              fill: 'currentColor',
-            }}
-            onClick={(e) => {
-              e.preventDefault();
-              go('overview');
-            }}>
-            <Logo />
-          </a>
+          !overlay && (
+            <a
+              href="#overview"
+              aria-label="Harbor Insights home"
+              style={{
+                display: 'inline-flex',
+                color: 'inherit',
+                fill: 'currentColor',
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                go('overview');
+              }}>
+              <Logo />
+            </a>
+          )
         }
         actions={
           <>
-            {action(
-              'Search',
-              Search,
-              () => (searching ? field.current?.focus() : setSearching(true)),
-              searchButton
-            )}
+            {!overlay &&
+              action(
+                'Search',
+                Search,
+                () => (searching ? field.current?.focus() : setSearching(true)),
+                searchButton
+              )}
             {action('Notifications', Notification)}
           </>
         }

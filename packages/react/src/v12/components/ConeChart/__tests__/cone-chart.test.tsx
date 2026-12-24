@@ -732,6 +732,32 @@ describe('a multiple that needs attention', () => {
     );
   });
 
+  it.each([
+    ['a v12 theme', false, ['Good', 'Warning', 'Needs attention']],
+    ['a v11 theme', true, ['Needs attention']],
+  ])('speaks only the statuses %s draws', (_name, classic, drawn) => {
+    const style = document.createElement('style');
+    style.textContent = classic ? '* { --cds-chart-classic: none; }' : '';
+    document.head.appendChild(style);
+    const kinds = ['success', 'warning', 'danger'] as const;
+    mount({
+      ...first,
+      multiples: first.multiples.map((m, i) => ({ ...m, kind: kinds[i] })),
+    });
+    const id = screen.getByRole('img').getAttribute('aria-describedby')!;
+    const summary = document.getElementById(id)!.textContent!;
+    for (const word of ['Good', 'Warning', 'Needs attention']) {
+      expect(summary.includes(`, ${word}`), word).toBe(drawn.includes(word));
+    }
+    // The cursor starts on the first multiple, a success.
+    for (const option of screen.getAllByRole('option')) {
+      expect(option.getAttribute('aria-label')!.endsWith(', Good')).toBe(
+        drawn.includes('Good')
+      );
+    }
+    style.remove();
+  });
+
   it('uses the words it is given', () => {
     mount(first, {
       labels: {

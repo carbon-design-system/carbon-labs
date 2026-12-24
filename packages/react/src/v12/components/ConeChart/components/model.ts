@@ -419,22 +419,24 @@ export const statusWord = (
 
 /**
  * A time on a multiple in words: its name and the time, the reading or the
- * range there, whether it is measured or projected, and, for a multiple that
- * needs attention, that too.
+ * range there, whether it is measured or projected, and the status it is
+ * drawn with, if any.
  *
  * @param model The model.
  * @param region The multiple.
  * @param t The time.
+ * @param classic Whether the theme is a v11 one.
  * @returns The text, such as `Region A, 9:30 AM: 43%, Measured`.
  */
 export function describeAt(
   model: ConeModel,
   region: Region,
-  t: number
+  t: number,
+  classic?: boolean
 ): string {
   const words = model.words();
   const when = `${region.label}, ${writeTime(model, t)}`;
-  const status = statusWord(region.kind, words);
+  const status = statusWord(shownKind(region.kind, classic), words);
   const flag = status ? `, ${status}` : '';
   if (t <= region.now.t) {
     const reading = region.measured.find((r) => r.t === t) ?? region.now;
@@ -449,13 +451,14 @@ export function describeAt(
  * reading and its range at the horizon.
  *
  * @param model The model.
+ * @param classic Whether the theme is a v11 one.
  * @returns The text.
  */
-export function summaryOf(model: ConeModel): string {
+export function summaryOf(model: ConeModel, classic?: boolean): string {
   return model.regions
     .map(
       (r) =>
-        `${describeAt(model, r, r.now.t)}; ${describeAt(model, r, r.horizon.t)}.`
+        `${describeAt(model, r, r.now.t, classic)}; ${describeAt(model, r, r.horizon.t, classic)}.`
     )
     .join(' ');
 }

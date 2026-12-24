@@ -359,9 +359,11 @@ const ConePlot = forwardRef<ConeChartHandle, PlotProps>(function ConePlot(
     ({ index, seriesId: key }: MarkCursorPosition) => {
       const region = model.regions[model.byKey.get(key) ?? -1];
       const t = timeAt(key, index);
-      return region && t !== undefined ? describeAt(model, region, t) : '';
+      return region && t !== undefined
+        ? describeAt(model, region, t, plot.classic)
+        : '';
     },
-    [model, timeAt]
+    [model, timeAt, plot.classic]
   );
   const onMove = useCallback(
     (position: MarkCursorPosition | null) => {
@@ -423,7 +425,7 @@ const ConePlot = forwardRef<ConeChartHandle, PlotProps>(function ConePlot(
           aria-describedby={summaryId}
         />
         <p id={summaryId} className="cds-cone-chart__summary">
-          {summaryOf(model)}
+          {summaryOf(model, plot.classic)}
         </p>
         <div
           ref={labels}

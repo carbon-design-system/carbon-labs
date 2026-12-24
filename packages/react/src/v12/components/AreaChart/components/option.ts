@@ -445,7 +445,7 @@ export function areaOption(
           : null;
       })
       .filter(Boolean);
-    // Under gray fills a gray band is faint, so its two ends are ruled.
+    // Under gray fills a gray band is faint, so its two ends get a hairline.
     const ends = neutralLines(model)
       ? bands.flatMap((band) => {
           const { x, y, width, height } = band!.shape;
@@ -453,7 +453,7 @@ export function areaOption(
             type: 'line',
             shape: { x1: crisp(at), y1: y, x2: crisp(at), y2: y + height },
             style: {
-              stroke: roleColor(skin, CHART_DESIGN.color.rule),
+              stroke: roleColor(skin, CHART_DESIGN.color.grid),
               lineWidth: 1,
             },
             transition: ['shape'],

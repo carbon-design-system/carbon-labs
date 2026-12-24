@@ -586,6 +586,8 @@ export function markPlace(
  * A bar too short to hold it has it just past the far end of its column,
  * clear of the reference's line, where nothing is between them but short
  * segments with shapes of their own: under any other it stays on its segment.
+ * A longer bar's shape that would touch the line goes deeper into the bar, or,
+ * where it doesn't fit there and the bar ends its column, past the line.
  *
  * @param model The model.
  * @param mark The mark.
@@ -651,6 +653,19 @@ function statusAt(
         break;
       }
       at += 2 * room;
+    }
+  } else if (
+    mark.shape === 'bar' &&
+    !short(mark) &&
+    Math.abs(at - line) < clear
+  ) {
+    const span = Math.abs(toPx(mark.hi) - toPx(mark.lo));
+    const size = mark.stacked && span >= GAP_MIN ? span - STACK_GAP : span;
+    const deeper = Math.min(far(mark) - room, line - clear);
+    if (far(mark) - deeper + room <= size) {
+      at = deeper;
+    } else if (under(mark, () => false)) {
+      at = Math.max(far(mark) + room, line + clear);
     }
   }
   if (horizontal) {

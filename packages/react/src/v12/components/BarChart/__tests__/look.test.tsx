@@ -269,6 +269,7 @@ describe('a status mark on a bar too short to hold it', () => {
   it.each([
     ['a taller segment', 1, 60, 30, {}],
     ['a short one with no shape', 1, 1, 30, {}],
+    ['a segment too long for it, at the line', 4.5, 60, 4.5, {}],
   ] as const)('stays on its segment under %s', (_name, a, b, value) => {
     mount(
       rows({
@@ -293,6 +294,46 @@ describe('a status mark on a bar too short to hold it', () => {
     const [{ rect, points }] = shortOnes();
     expect(span(points, 1)[1]).toBeLessThan(rect.y);
   });
+
+  describe.each(['vertical', 'horizontal'] as const)(
+    'a longer bar ending near the limit, %s',
+    (orientation) => {
+      const axis = orientation === 'vertical' ? 1 : 0;
+      /** The shape's span outward from the baseline, and a value's px so. */
+      const drawn = (value: number, limit: number) => {
+        mount(
+          rows({
+            orientation,
+            // Single bars: the shape is centered on the end by default.
+            layout: 'single',
+            series: [short('a', value)],
+            reference: { value: limit, label: 'Planned limit' },
+          })
+        );
+        const [{ points }] = shortOnes();
+        const out = (px: number) => (axis ? 300 - px : px);
+        const [lo, hi] = span(points, axis)
+          .map(out)
+          .sort((p, q) => p - q);
+        return { lo, hi, end: value * 3, line: limit * 3 };
+      };
+
+      it('has its shape inside it, clear of the line', () => {
+        // The line is 3px past a 30px bar's end.
+        const { lo, hi, end, line } = drawn(10, 11);
+        expect(hi).toBeLessThanOrEqual(end);
+        expect(lo).toBeGreaterThan(0);
+        expect(hi).toBeLessThan(line - 1.5);
+      });
+
+      it('has its shape past the line where it doesn’t fit inside', () => {
+        // 15px, with the line 1px inside its end.
+        const { lo, end, line } = drawn(5, 4.7);
+        expect(lo).toBeGreaterThan(line + 1.5);
+        expect(lo).toBeGreaterThan(end);
+      });
+    }
+  );
 
   it('leaves a pill’s shape on the pill', () => {
     mount(

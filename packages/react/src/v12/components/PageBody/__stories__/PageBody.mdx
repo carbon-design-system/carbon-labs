@@ -29,11 +29,39 @@ gap apart.
   spacious. `gap` sets it, else the density (`KitDefaults density`). A compact
   shell is 16px whatever the density, unless `gap` says otherwise.
 - **Under the last section:** 64px.
+- **Lining up the header:** a `PageHeader` before the body takes the body's
+  gutter, so the title is on the sections' edge (below).
 
 | Custom property     | Sets                     | Default                |
 | ------------------- | ------------------------ | ---------------------- |
 | `--cds-page-gutter` | The inset at the sides   | `2rem`, compact `1rem` |
 | `--cds-page-gap`    | The space between blocks | `1.5rem`, by density   |
+
+## With a PageHeader
+
+With no inset set, a header before the body takes the body's gutter: 32px, 16px
+in a compact shell, or `--cds-page-gutter` set on a box round them both.
+`--cds-page-header-inset`, set on the header or round it, still wins. A header
+before a `flush` body keeps its own 16px.
+
+Such a header with no breadcrumb and no action bar also keeps no breadcrumb row:
+its title is 16px from the top, and nothing is under its subtitle, so with a
+subtitle it is 76px tall and the body's gap follows. Children or tags keep 8px
+under them. Set `--cds-page-gutter` to `1rem` round the two and the title is
+16px in too.
+
+It is CSS, so it holds from the first paint. It applies when:
+
+- the header, or up to two boxes round it (such as a sticky wrapper), is a
+  sibling before the body;
+- the body is that sibling, or is one box inside a later sibling.
+
+Otherwise the header keeps 16px, so set `--cds-page-header-inset` yourself: for
+a body deeper than that (such as inside a scroll container the header is outside
+of), and for `--cds-page-gutter` set on the body itself.
+
+The title moves to the body's gutter when the body mounts, so render it from the
+start, with what loads inside it, rather than in its place once loaded.
 
 ## Motion
 

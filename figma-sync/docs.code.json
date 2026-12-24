@@ -795,6 +795,7 @@
       "summary": "The body under a page header: the page's gutter at its sides, and its sections a gap apart. ```tsx <PageHeader title=\"Deployments\" /> <PageBody> <CardGrid></CardGrid> <DataTable … /> </PageBody> ```",
       "sections": [
         "Layout",
+        "With a PageHeader",
         "Motion"
       ]
     },

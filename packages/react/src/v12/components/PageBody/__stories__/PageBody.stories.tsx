@@ -42,7 +42,7 @@ const section: CSSProperties = {
 
 const SECTIONS = ['Summary', 'Traffic', 'Recent deployments'];
 
-/** A page header and the body under it. */
+/** A page header and the body under it: the title on the sections' edge, with no inset set. */
 export const Default = {
   render: (args: PageBodyProps) => (
     <div>

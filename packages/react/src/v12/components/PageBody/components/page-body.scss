@@ -7,7 +7,16 @@
 
 /* PageBody (PageBody.tsx). The gutter and the gap are `--cds-page-gutter` and
    `--cds-page-gap` where they are set, else the values here, by the shell's
-   size class and the density; a prop wins over both. */
+   size class and the density; a prop wins over both.
+
+   A PageHeader paired with a body takes the body's gutter, so its title is on
+   the sections' edge (the end of this file). */
+
+@use '@carbon/react/scss/spacing' as *;
+
+/* The bodies a header pairs with: a `flush` one has no gutter to share. */
+$_body: ".cds-page-body:not([data-inset='flush'])";
+$_compact-body: ".cds-page-body[data-size-class='compact']:not([data-inset='flush'])";
 
 .cds-page-body {
   --_page-gutter: var(--cds-page-gutter, 2rem);
@@ -52,4 +61,34 @@
 
 .cds-page-body.cds-page-body[data-inset='flush'] {
   --_page-gutter: 0px;
+}
+
+/* The pairing: the header, or a box round it (up to two: a sticky wrapper, a
+   Region), is a sibling before the body, or before a box round the body. The
+   value is only the header's fallback: `--cds-page-header-inset` still wins
+   (page-header.scss). CSS alone, so it holds from the first paint. */
+@function _paired($body) {
+  $before: ':has(~ #{$body}, ~ * > #{$body})';
+
+  @return '.cds-page-header#{$before}, #{$before} > .cds-page-header, #{$before} > * > .cds-page-header';
+}
+
+#{_paired($_body)} {
+  --_page-header-gutter: var(--cds-page-gutter, 2rem);
+  /* With no breadcrumb and no action bar (page-header.scss): no breadcrumb row, 8px in its
+     place, so with the title's own 8px the title is 16px down, as every page's is. 4px to the
+     subtitle and nothing under it, so the header is 76px; the body's gap follows. Children or
+     tags keep 8px under them. */
+  --_page-header-crumbs: #{$spacing-03};
+  --_page-header-title-pad: #{$spacing-03} #{$spacing-02};
+  --_page-header-details-pad: 0px;
+  --_page-header-rows-pad: #{$spacing-03};
+  /* Over tabs the details keep their 8px. */
+  --_page-header-nav-pad: #{$spacing-03};
+}
+
+/* Compact as the body is: by the shell round them, or its own size class. */
+[data-size-class='compact'] :is(#{_paired($_body)}),
+#{_paired($_compact-body)} {
+  --_page-header-gutter: var(--cds-page-gutter, 1rem);
 }

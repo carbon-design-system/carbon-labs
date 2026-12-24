@@ -6,8 +6,9 @@
  */
 
 // The body's stylesheet as compiled: the gutter and the gap, what changes
-// them and in what order.
+// them and in what order, and the header paired with a body.
 
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'sass';
@@ -72,6 +73,141 @@ describe('the page body’s stylesheet', () => {
     ).toBe('0px');
     expect(css.indexOf('data-gap=')).toBeGreaterThan(
       css.indexOf('data-size-class=')
+    );
+  });
+});
+
+/** The rules that hand a header the body's gutter: selector and value. */
+const paired = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(
+  ([, head, body]) => {
+    const value = body.match(/--_page-header-gutter:\s*([^;]+);/)?.[1];
+    return value ? [{ head: head.replace(/\s+/g, ' ').trim(), value }] : [];
+  }
+);
+
+describe('a page header before a body', () => {
+  const FLUSH = ':not([data-inset=flush])';
+  const before = `:has(~ .cds-page-body${FLUSH}, ~ * > .cds-page-body${FLUSH})`;
+
+  it('takes the body’s gutter: 32px, and 16px where the body is compact', () => {
+    expect(paired.map((r) => r.value)).toEqual([
+      'var(--cds-page-gutter, 2rem)',
+      'var(--cds-page-gutter, 1rem)',
+    ]);
+    expect(paired[1].head).toContain('[data-size-class=compact] :is(');
+    expect(paired[1].head).toContain(
+      `.cds-page-body[data-size-class=compact]${FLUSH}`
+    );
+  });
+
+  it('is the header, or up to two boxes round it, before the body', () => {
+    expect(paired[0].head).toBe(
+      [
+        `.cds-page-header${before}`,
+        `${before} > .cds-page-header`,
+        `${before} > * > .cds-page-header`,
+      ].join(', ')
+    );
+  });
+
+  it('never pairs with a flush body', () => {
+    for (const { head } of paired) {
+      const bodies = head.match(/~ (\* > )?\.cds-page-body[^,)]*(\))?/g)!;
+      expect(bodies.every((b) => b.includes(':not([data-inset=flush]'))).toBe(
+        true
+      );
+    }
+  });
+
+  it('is only the header’s fallback: the page’s own inset wins', () => {
+    const header = readFileSync(
+      path.join(here, '../../PageHeader/components/page-header.scss'),
+      'utf8'
+    );
+    expect(header.replace(/\s+/g, ' ')).toContain(
+      'padding-inline: var( --cds-page-header-inset, var(--_page-header-gutter, #{$_x}) );'
+    );
+  });
+});
+
+describe('a page header before a body, with no breadcrumb', () => {
+  const header = compile(
+    path.join(here, '../../PageHeader/components/page-header.scss'),
+    {
+      loadPaths: [path.resolve(here, '../../../../../../../node_modules')],
+      quietDeps: true,
+      style: 'expanded',
+    }
+  )
+    .css.replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  const flat = (text: string) =>
+    text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+
+  // 8px in the breadcrumb row's place and the title's own 8px: 16px over the
+  // title. 8 + 8 + 36 + 4 + 20 and nothing under it: a 76px header.
+  it('puts the title 16px down, with nothing under the subtitle', () => {
+    for (const declared of [
+      '--_page-header-crumbs: 0.5rem;',
+      '--_page-header-title-pad: 0.5rem 0.25rem;',
+      '--_page-header-details-pad: 0px;',
+    ]) {
+      expect(flat(css)).toContain(declared);
+    }
+  });
+
+  it('keeps 8px under children and tags', () => {
+    expect(flat(css)).toContain('--_page-header-rows-pad: 0.5rem;');
+    expect(flat(header)).toContain(
+      '.cds-page-header__details:has(> .cds-page-header__available, > .cds-page-header__tags) { padding-block-end: var(--_page-header-rows-pad, 1rem); }'
+    );
+  });
+
+  it('keeps the space over tabs', () => {
+    expect(flat(css)).toContain('--_page-header-nav-pad: 0.5rem;');
+    expect(flat(header)).toContain(
+      'padding-block-end: var(--_page-header-nav-pad, 1rem);'
+    );
+  });
+
+  // 8px under the last row and the actions' own 4px over the toolbar: 12px, as
+  // the 12px under it.
+  it('keeps a compact toolbar’s 12px over and under it', () => {
+    expect(flat(header)).toMatch(
+      /\.cds-page-header--with-toolbar[^{}]*\[data-size-class=compact\]:not\(:has\(\.cds-page-header__bar\)\) \.cds-page-header__details \{ padding-block-end: var\(--_page-header-rows-pad, 1rem\); \}/
+    );
+    expect(flat(header)).toContain(
+      '.cds-page-header--expanded[data-size-class=compact] .cds-page-header__actions { justify-content: flex-start; padding-block-end: 0.75rem; }'
+    );
+    // Nothing paired changes the toolbar's own space.
+    expect(flat(css)).not.toContain('--_page-header-tools-pad');
+  });
+
+  it('is where the list recipe’s title is too: 16px in, by the same spacing', () => {
+    const recipes = readFileSync(
+      path.join(here, '../../Recipes/components/recipes.scss'),
+      'utf8'
+    );
+    // spacing-05 is 16px.
+    expect(recipes).toContain('--cds-recipe-inset: #{$spacing-05};');
+    // No spacing of its own over or under the title.
+    expect(recipes).not.toContain('--_page-header-');
+  });
+
+  it('is as before on its own: each value falls back to the header’s', () => {
+    for (const declared of [
+      'min-block-size: var(--_page-header-crumbs, 3rem);',
+      'padding-block: var(--_page-header-title-pad, 0.5rem 0.75rem);',
+      'padding-block-end: var(--_page-header-details-pad, 1rem);',
+    ]) {
+      expect(header).toContain(declared);
+    }
+  });
+
+  it('keeps the row where the action bar is in it', () => {
+    expect(header.replace(/\( /g, '(').replace(/ \)/g, ')')).toContain(
+      '.cds-page-header--expanded.cds-page-header--no-crumbs:not(:has(.cds-page-header__bar)) .cds-page-header__crumbs'
     );
   });
 });

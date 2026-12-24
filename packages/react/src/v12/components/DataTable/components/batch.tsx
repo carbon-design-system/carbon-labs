@@ -76,7 +76,7 @@ export interface TableBatchActionsProps extends HTMLAttributes<HTMLDivElement> {
   onCancel: MouseEventHandler<HTMLButtonElement>;
   /** v11's: shows Select all. */
   onSelectAll?: MouseEventHandler<HTMLButtonElement>;
-  /** v11's strings. The count's string may start with the number; the rest rolls beside it. */
+  /** v11's strings. A count string that says the number is shown once; one without it follows the number. */
   translateWithId?(
     id: TableBatchActionsMessageId,
     args?: { totalSelected?: number; totalCount?: number }
@@ -85,6 +85,22 @@ export interface TableBatchActionsProps extends HTMLAttributes<HTMLDivElement> {
   'aria-label'?: string;
   /** A lab's slow motion for the bar, its count and its swap. Default 1. */
   timeScale?: number;
+}
+
+/**
+ * Whether `text` says the count: in digits of its own, grouped or not, Latin,
+ * full-width or Arabic-Indic.
+ */
+function saysCount(text: string, count: number) {
+  const plain = text
+    .normalize('NFKC')
+    // Both Arabic-Indic blocks hold their digit in the code's low four bits.
+    .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (d) =>
+      String(d.charCodeAt(0) & 0xf)
+    )
+    // The marks between groups of three: 1,234 or 1 234.
+    .replace(/(\d)[,.'’\s\u066c](?=\d{3}(?!\d))/g, '$1');
+  return new RegExp(`(?<!\\d)${count}(?!\\d)`).test(plain);
 }
 
 /**
@@ -324,16 +340,19 @@ export const TableBatchActions = forwardRef<
     id: TableBatchActionsMessageId,
     args: { totalSelected?: number; totalCount?: number } = {}
   ) => translateWithId?.(id, args) ?? STRINGS[id];
-  // The count's words: v11's string for it, less its number (which rolls on its own).
-  const words = (n: number) => {
-    const s = t(
-      n === 1
-        ? 'carbon.table.batch.item.selected'
-        : 'carbon.table.batch.items.selected',
-      { totalSelected: n, totalCount }
-    );
-    return s.startsWith(`${n} `) ? s.slice(`${n} `.length) : s;
-  };
+  // v11's string for the count. One that starts with the number gives the words
+  // beside it, the number rolling on its own; one that says it anywhere else
+  // ("Selected: 2 items") rolls whole; one without it follows the number.
+  const counted = t(
+    totalSelected === 1
+      ? 'carbon.table.batch.item.selected'
+      : 'carbon.table.batch.items.selected',
+    { totalSelected, totalCount }
+  );
+  const lead = `${totalSelected} `;
+  const led = counted.startsWith(lead);
+  const whole = !led && saysCount(counted, totalSelected);
+  const words = led ? counted.slice(lead.length) : counted;
   const selectAll = translateWithId
     ? t('carbon.table.batch.selectAll', { totalCount })
     : `${STRINGS['carbon.table.batch.selectAll']} (${totalCount})`;
@@ -368,7 +387,11 @@ export const TableBatchActions = forwardRef<
       className={['cds-data-table__batch', className]
         .filter(Boolean)
         .join(' ')}>
-      <ContextualBar.Count value={totalSelected} label={words} />
+      <ContextualBar.Count
+        value={totalSelected}
+        format={whole ? () => counted : undefined}
+        label={whole ? undefined : words}
+      />
       <span className="cds-data-table__batch-actions">
         <Toolbar aria-label={label} size="sm" overflow="none">
           <BatchActionsScroll>

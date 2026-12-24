@@ -155,3 +155,42 @@ describe('DataTable: the batch actions', () => {
     expect(toolbar()).not.toHaveAttribute('data-cds-contextual-bar-toolbar');
   });
 });
+
+describe('DataTable: the selection count from translateWithId', () => {
+  const count = (total: number, words: string) => {
+    render(
+      <TableBatchActions
+        shouldShowBatchActions
+        totalSelected={total}
+        onCancel={() => {}}
+        translateWithId={(id) =>
+          id === 'carbon.table.batch.items.selected' ? words : id
+        }>
+        <TableBatchAction>Delete</TableBatchAction>
+      </TableBatchActions>
+    );
+    return document.querySelector('.cds-contextual-bar__count')?.textContent;
+  };
+
+  it.each([
+    [2, '2件選択済み'],
+    [2, '已选择 2 项'],
+    [2, 'Selected: 2 items'],
+    [2, 'تم تحديد ٢ عناصر'],
+    [1234, '1,234 items selected'],
+    [1234, '1\u202f234 éléments sélectionnés'],
+  ])('says %i once in “%s”', (total, words) => {
+    expect(count(total, words)).toBe(words);
+  });
+
+  it.each([
+    [2, '2 items selected', '2 items selected'],
+    [2, 'éléments sélectionnés', '2 éléments sélectionnés'],
+    [2, 'items selected of 20', '2 items selected of 20'],
+  ])('rolls %i beside the words of “%s”', (total, words, shown) => {
+    expect(count(total, words)).toBe(shown);
+    expect(
+      document.querySelector('.cds-contextual-bar__count-label')
+    ).not.toBeNull();
+  });
+});

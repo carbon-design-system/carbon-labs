@@ -143,8 +143,11 @@ export function useLabelTravel(
         delete ghost.dataset.label;
         ghost.dataset.leaving = '';
         root.append(ghost);
+        // It leaves from the opacity it has: a fade-in not yet done holds
+        // there, and the fade out, with no first keyframe, starts from it.
+        ghost.getAnimations?.().forEach((coming) => coming.pause());
         const out = ghost.animate(
-          [{ opacity: 1 }, { opacity: 0 }],
+          [{ opacity: 0 }],
           level === 'reduced'
             ? { duration: fade.durationMs, easing: fade.css, fill: 'forwards' }
             : {

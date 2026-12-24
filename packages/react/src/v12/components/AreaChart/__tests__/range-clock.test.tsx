@@ -175,7 +175,8 @@ describe('a data change on one clock', () => {
     expect(gone).toHaveLength(leaving.length);
     for (const el of gone) {
       const call = dom.animations.find((a) => a.el === el)!;
-      expect(call.keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }]);
+      // From what the tick shows, which at rest is all of it.
+      expect(call.keyframes).toEqual([{ opacity: 0 }]);
     }
     for (const key of coming) {
       const el = document.querySelector(`[data-label="${key}"]`)!;

@@ -45,8 +45,10 @@ const SIZES = {
 
 interface Call {
   el: HTMLElement;
+  keyframes: Keyframe[];
   from: unknown;
   cancel: ReturnType<typeof vi.fn>;
+  pause: ReturnType<typeof vi.fn>;
 }
 
 /** How far along every running animation is, from 0 to 1. */
@@ -69,17 +71,25 @@ beforeEach(() => {
     keyframes: Keyframe[]
   ) {
     const cancel = vi.fn();
-    calls.push({ el: this, from: keyframes[0].translate, cancel });
+    const pause = vi.fn();
+    const from = keyframes[0].translate;
+    calls.push({ el: this, keyframes, from, cancel, pause });
     return {
       cancel,
+      pause,
       effect: { getComputedTiming: () => ({ progress }) },
     } as unknown as Animation;
   } as typeof HTMLElement.prototype.animate;
+  HTMLElement.prototype.getAnimations = function (this: HTMLElement) {
+    return calls.filter(
+      (c) => c.el === this && !c.cancel.mock.calls.length
+    ) as unknown as Animation[];
+  };
 });
 
 afterEach(() => {
   cleanup();
-  for (const key of [...Object.keys(SIZES), 'animate']) {
+  for (const key of [...Object.keys(SIZES), 'animate', 'getAnimations']) {
     delete (HTMLElement.prototype as unknown as Record<string, unknown>)[key];
   }
 });
@@ -120,6 +130,18 @@ describe('a data change that cuts into another', () => {
     expect(movesOf('a')[0].cancel).toHaveBeenCalled();
     const gone = view.container.querySelector<HTMLElement>('[data-leaving]')!;
     expect([gone.style.left, gone.style.top]).toEqual(['100px', '20px']);
+  });
+
+  it('fades a label out from the opacity it has, not from full', () => {
+    const view = render(<Labels data={1} at={{ a: [0, 0] }} />);
+    view.rerender(<Labels data={2} at={{ a: [0, 0], b: [100, 0] }} />);
+    progress = 0.1;
+    // `b` leaves while it is still fading in.
+    view.rerender(<Labels data={3} at={{ a: [0, 0] }} />);
+    const [coming, going] = calls.filter((c) => c.el.textContent === 'b');
+    expect(coming.pause).toHaveBeenCalled();
+    // With no first keyframe, it starts from what the label shows.
+    expect(going.keyframes).toEqual([{ opacity: 0 }]);
   });
 
   it('takes away the copies still fading from the change before', () => {

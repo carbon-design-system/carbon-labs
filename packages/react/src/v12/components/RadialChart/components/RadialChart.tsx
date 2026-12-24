@@ -633,9 +633,18 @@ function PlotView({
         : 'light'
       : theme;
   const keyInk = inkOn(tipTheme);
+  const keyEdges = rings.map((r) =>
+    chartStatusEdge(
+      ringState(r.value, limit) === 'near' ? 'warning' : undefined,
+      tipTheme,
+      plot
+    )
+  );
   tipFor.current = (mark) => {
     const at = drawnRef.current ?? layout;
-    return at ? radialTarget(data, mark, at, words, format, ink, keyInk) : null;
+    return at
+      ? radialTarget(data, mark, at, words, format, ink, keyInk, keyEdges)
+      : null;
   };
   // New data, words, colors or size: the mark in hover says and points
   // anew, or, gone from the data, lets go, a pinned tooltip too.

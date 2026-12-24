@@ -43,6 +43,8 @@ export interface SwatchOptions {
   tint?: number;
   /** A solid band's body color, in place of the color at `opacity`. */
   fill?: string;
+  /** An outline round a bar, a solid line or a solid band, where its color alone is faint on its surface: what `chartStatusEdge` returns. */
+  edge?: { stroke: string; lineWidth: number } | null;
 }
 
 /** The custom property a key's added stroke is read from, px. */
@@ -92,6 +94,18 @@ const filled = (color: string, alpha: number): string =>
   `fill="${color}"${alpha < 1 ? ` fill-opacity="${num(alpha)}"` : ''}`;
 
 /**
+ * A mark's edge as a stroke.
+ *
+ * @param edge The edge.
+ * @param width The stroke's width, px: the edge's own, or more under a line.
+ * @returns The `stroke` and `stroke-width` attributes.
+ */
+const edged = (
+  edge: NonNullable<SwatchOptions['edge']>,
+  width = edge.lineWidth
+): string => `stroke="${edge.stroke}" stroke-width="${num(width)}"`;
+
+/**
  * A series key.
  *
  * @param kind What it draws.
@@ -118,7 +132,10 @@ export function swatchSvg(
     const body = opts.fill
       ? `fill="${opts.fill}"`
       : filled(color, opts.opacity ?? 0.3);
-    return `${OPEN}<rect x="0" y="${num(1 + r)}" width="14" height="${num(6 - mark)}" ${body} />${edge(num(1 + r))}${edge(num(7 - r))}</svg>`;
+    const rim = opts.edge
+      ? `<rect x="0" y="1" width="14" height="6" fill="none" ${edged(opts.edge)} />`
+      : '';
+    return `${OPEN}<rect x="0" y="${num(1 + r)}" width="14" height="${num(6 - mark)}" ${body} />${edge(num(1 + r))}${edge(num(7 - r))}${rim}</svg>`;
   }
   if (kind === 'dots' || kind === 'pill' || kind === 'none') {
     let body = '';
@@ -159,8 +176,12 @@ export function swatchSvg(
     kind === 'band'
       ? `<rect x="0" y="1" width="14" height="6" ${filled(color, 0.22)} ${outlined(color, 0.22)} />`
       : kind === 'bar'
-        ? `<rect x="3" y="0" width="8" height="8" fill="${color}" ${outlined(color)} />`
-        : `<line x1="0" y1="4" x2="14" y2="4" stroke="${color}" ${stroked(opts.width ?? 2)}` +
+        ? `<rect x="3" y="0" width="8" height="8" fill="${color}" ${opts.edge ? edged(opts.edge) : outlined(color)} />`
+        : // A solid line's edge is a wider line under it.
+          (kind === 'solid' && opts.edge
+            ? `<line x1="0" y1="4" x2="14" y2="4" ${edged(opts.edge, (opts.width ?? 2) + opts.edge.lineWidth)} />`
+            : '') +
+          `<line x1="0" y1="4" x2="14" y2="4" stroke="${color}" ${stroked(opts.width ?? 2)}` +
           (kind === 'dashed'
             ? ` stroke-dasharray="${opts.dash ?? '4 2'}"`
             : '') +

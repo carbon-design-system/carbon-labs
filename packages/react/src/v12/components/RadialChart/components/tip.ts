@@ -14,6 +14,7 @@ import {
   formatChartNumber,
   swatchSvg,
   type ChartFormat,
+  type SwatchOptions,
 } from '@carbon-labs/react-charts';
 import type {
   ChartHoverRow,
@@ -44,6 +45,7 @@ export interface RadialTip {
  * @param words The words.
  * @param format How values are written.
  * @param ink Each ring's color in the tooltip's theme, for its key.
+ * @param edges Each ring's key's edge there, where its color alone is faint.
  * @returns The heading and the rows, or null for no such mark.
  */
 export function radialTip(
@@ -51,7 +53,8 @@ export function radialTip(
   mark: RadialMark,
   words: RadialLabels,
   format: ChartFormat,
-  ink: readonly string[]
+  ink: readonly string[],
+  edges: readonly SwatchOptions['edge'][] = []
 ): RadialTip | null {
   const ring = data.rings[mark.index];
   const { threshold } = data;
@@ -76,7 +79,10 @@ export function radialTip(
   }
   const rows: ChartHoverRow[] = [
     {
-      swatch: swatchSvg('bar', ink[mark.index] ?? ink[0], { area: 'bar' }),
+      swatch: swatchSvg('bar', ink[mark.index] ?? ink[0], {
+        area: 'bar',
+        edge: edges[mark.index],
+      }),
       label: words.now,
       value: fmt(ring.value),
     },
@@ -105,6 +111,7 @@ export function radialTip(
  * @param format How values are written.
  * @param ink Each ring's color on the card, and its key's unless `keyInk` is given.
  * @param keyInk Each ring's color in the tooltip's theme, for its key.
+ * @param keyEdges Each ring's key's edge there.
  * @returns The target, or null.
  */
 export function radialTarget(
@@ -114,9 +121,10 @@ export function radialTarget(
   words: RadialLabels,
   format: ChartFormat,
   ink: readonly string[],
-  keyInk: readonly string[] = ink
+  keyInk: readonly string[] = ink,
+  keyEdges?: readonly SwatchOptions['edge'][]
 ): ChartHoverTarget | null {
-  const tip = radialTip(data, mark, words, format, keyInk);
+  const tip = radialTip(data, mark, words, format, keyInk, keyEdges);
   const ring = data.rings[mark.index];
   const band = layout.rings[mark.index];
   if (!tip || !ring || !band) {

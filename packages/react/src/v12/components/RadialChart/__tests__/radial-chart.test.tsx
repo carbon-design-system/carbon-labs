@@ -27,6 +27,7 @@ import type { MotionLevel } from '@carbon-labs/v12-motion';
 import { getInstanceByDom } from 'echarts/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  chartStatusEdge,
   measuredRamp,
   neutralSteps,
   paletteSeriesByMark,
@@ -90,10 +91,11 @@ afterEach(() => {
 function mount(
   props: Partial<RadialChartProps> = {},
   level?: MotionLevel,
-  dir?: 'rtl'
+  dir?: 'rtl',
+  zone: 'light' | 'dark' = 'light'
 ) {
   const tree = (extra: Partial<RadialChartProps>) => (
-    <div className="cds--v12-light" dir={dir}>
+    <div className={`cds--v12-${zone}`} dir={dir}>
       <div data-motion-level={level}>
         <RadialChart
           title="Cluster capacity"
@@ -544,6 +546,37 @@ describe('the hover', () => {
     const key = tip().querySelector('.cds-chart-hover__key svg')!.innerHTML;
     expect(key).toContain(paletteSeriesByMark('dark', RINGS.length).large[1]);
   });
+
+  it.each(['light', 'dark'] as const)(
+    'edges a near ring’s key where the tooltip is light, on a %s card',
+    (zone) => {
+      // The second ring is near the limit, the third well under it.
+      mount(
+        {
+          rings: [
+            { label: 'Compute', value: 95, max: 100 },
+            { label: 'Memory', value: 75, max: 100 },
+            { label: 'Storage', value: 44, max: 100 },
+          ],
+        },
+        undefined,
+        undefined,
+        zone
+      );
+      const edge = chartStatusEdge('warning', 'light', { classic: false })!;
+      const keyOf = (dataIndex: number) => {
+        trigger('mouseover', { seriesId: 'rings', dataIndex });
+        return tip().querySelector('.cds-chart-hover__key svg')!.innerHTML;
+      };
+      const near = keyOf(1);
+      if (zone === 'dark') {
+        expect(near).toContain(`stroke="${edge.stroke}"`);
+      } else {
+        expect(near).not.toContain(edge.stroke);
+      }
+      expect(keyOf(2)).not.toContain(edge.stroke);
+    }
+  );
 
   it('follows the keyboard cursor over the pointer', () => {
     mount();

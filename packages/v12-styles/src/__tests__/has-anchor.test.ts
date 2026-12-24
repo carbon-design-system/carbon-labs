@@ -7,7 +7,7 @@
 
 // No v12 stylesheet uses `:has()` on an element with nothing to anchor it: a
 // class, type, id or attribute on the element that carries it. An unanchored
-// one, such as `:has(~ .a) > .b` or `:root:has(.a)`, makes any element a
+// one, such as `:has(~ .a) > .b` or `*:has(.a)`, makes any element a
 // candidate, and a small write to the DOM can then restyle the whole page.
 //
 // An anchor is what this checks, not a cost: `div:has(…)` passes, and is no
@@ -197,12 +197,6 @@ const sheets = [
     )
 );
 
-/**
- * The rules that have an unanchored `:has()` already, by stylesheet. Take a
- * line out once its rule is anchored; add none.
- */
-const KNOWN: Record<string, string[]> = {};
-
 describe('the v12 stylesheets', () => {
   it('put :has() only on an element with an anchor', () => {
     const found: Record<string, string[]> = {};
@@ -224,6 +218,6 @@ describe('the v12 stylesheets', () => {
       }
     }
     expect(sheets.length).toBeGreaterThan(100);
-    expect(found).toEqual(KNOWN);
+    expect(found).toEqual({});
   }, 180_000);
 });

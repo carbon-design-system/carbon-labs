@@ -13,6 +13,7 @@
 
 import {
   CHART_DESIGN,
+  chartStatusEdge,
   chartFill,
   chartCurve,
   roleColor,
@@ -45,6 +46,7 @@ import type { HoverAt } from './hover';
 import {
   keepLines,
   linePoints,
+  shownKind,
   type ConeModel,
   type LineMemory,
 } from './model';
@@ -150,15 +152,13 @@ export function coneOption(
   }
 
   const series = model.regions.map((region, i) => {
-    const danger = region.kind === 'danger';
-    const ink = roleColor(
-      skin,
-      danger ? design.color.danger : design.color.measured
-    );
-    const coneInk = roleColor(
-      skin,
-      danger ? design.color.danger : design.color.projected
-    );
+    // A status's color, else the neutral roles.
+    const kind = shownKind(region.kind, skin.classic);
+    const status = kind === 'default' ? null : kind;
+    // A warning line on a light card takes an edge under it.
+    const rim = chartStatusEdge(kind, theme, skin);
+    const ink = roleColor(skin, design.color[status ?? 'measured']);
+    const coneInk = roleColor(skin, design.color[status ?? 'projected']);
     const outline = fillOutline(fill, coneInk);
     const solid = solidFillColor(fill, coneInk, skin.layer);
     const { points: line, dropped } = linePoints(region, shared.memory);
@@ -204,6 +204,7 @@ export function coneOption(
         };
         const linePx = line.map((p) => at(p.t, p.v));
         const chain = chainOf(linePx, first, ink, settled, growShare);
+        chain.rim = rim?.stroke;
         shared.chains.set(region.key, chain);
         const st = multipleState(reveal, region.key, settled.pNow);
         const draw = chainDraw(chain, st.line).line;
@@ -279,13 +280,18 @@ export function coneOption(
             },
             { type: 'polyline', name: 'upper', ...edge('upper') },
             { type: 'polyline', name: 'lower', ...edge('lower') },
-            {
+            // The line, and under it its edge where it takes one: one shape
+            // and one clock.
+            ...['rim', 'line'].map((name) => ({
               type: 'polyline',
-              name: 'line',
+              name,
+              invisible: name === 'rim' && !rim,
               shape: { points: linePx, smooth: 0 },
               style: {
-                stroke: ink,
-                lineWidth: CONE_MARKS.lineWidth,
+                stroke: name === 'rim' ? rim?.stroke : ink,
+                lineWidth:
+                  CONE_MARKS.lineWidth +
+                  (name === 'rim' ? (rim?.lineWidth ?? 0) : 0),
                 fill: null,
                 lineJoin: 'round',
                 lineCap: 'round',
@@ -303,7 +309,7 @@ export function coneOption(
                 },
               },
               ...move,
-            },
+            })),
           ],
         };
       },

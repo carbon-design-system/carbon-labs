@@ -62,7 +62,19 @@ export interface AreaModel {
   domain: [number, number];
   ticks: number[];
   regions: AreaRegion[];
+  /** The series take the palette's hues: the caller asked, or a v11 theme. */
+  category: boolean;
 }
+
+/**
+ * The model as a theme draws it: in a v11 theme the series keep their hues.
+ *
+ * @param model The model.
+ * @param classic Whether the theme is a v11 one.
+ * @returns The model, with `category` set for v11.
+ */
+export const inLook = (model: AreaModel, classic?: boolean): AreaModel =>
+  classic && !model.category ? { ...model, category: true } : model;
 
 /**
  * A round number at or over a value: 1, 2, 2.5 or 5 times a power of ten.
@@ -195,7 +207,14 @@ export function plottedSeries(
 export function areaModel(
   data: Pick<
     AreaChartData,
-    'series' | 'now' | 'regions' | 'domain' | 'ticks' | 'otherValue' | 'labels'
+    | 'series'
+    | 'now'
+    | 'regions'
+    | 'domain'
+    | 'ticks'
+    | 'otherValue'
+    | 'labels'
+    | 'seriesColors'
   >,
   hidden?: ReadonlySet<string>
 ): AreaModel {
@@ -257,6 +276,7 @@ export function areaModel(
     domain: [low, high],
     ticks,
     regions: (data.regions ?? []).filter((r) => finite(r.from) && finite(r.to)),
+    category: data.seriesColors === 'category',
   };
 }
 

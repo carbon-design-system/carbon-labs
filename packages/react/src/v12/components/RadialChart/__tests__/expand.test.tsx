@@ -28,6 +28,9 @@ import { RadialChart, type RadialChartProps } from '../index';
 import { EXIT_BY, expandClocks } from '../components/expand';
 import { installPlotDom, type PlotDom } from '../../Charts/__tests__/plot-dom';
 
+// By class: a status mark in the key is an image too.
+const plotOf = () => document.querySelector<HTMLElement>('.cds-chart-plot')!;
+
 const RINGS = [
   { label: 'Compute', value: 72, projected: 84, max: 100 },
   { label: 'Memory', value: 61, projected: 65, max: 100 },
@@ -153,10 +156,10 @@ describe('asking for the other size', () => {
 
   it('keeps the same chart, and does not replay', () => {
     render(<Held level="none" />);
-    const chart = getInstanceByDom(screen.getByRole('img'))!;
+    const chart = getInstanceByDom(plotOf())!;
     const clear = vi.spyOn(chart, 'clear');
     fireEvent.click(button());
-    expect(getInstanceByDom(screen.getByRole('img'))).toBe(chart);
+    expect(getInstanceByDom(plotOf())).toBe(chart);
     expect(clear).not.toHaveBeenCalled();
   });
 });
@@ -218,8 +221,8 @@ describe('the glide', () => {
     );
     expect(host().style.backgroundColor).toBe('');
     // The chart's box is its own again.
-    expect(screen.getByRole('img').style.width).toBe('');
-    expect(screen.getByRole('img').style.left).toBe('');
+    expect(plotOf().style.width).toBe('');
+    expect(plotOf().style.left).toBe('');
   });
 });
 
@@ -302,7 +305,7 @@ function watchRadii(chart: NonNullable<ReturnType<typeof getInstanceByDom>>) {
 describe('asking to move again mid-glide', () => {
   it('starts the second move from where the rings are, not from the first move’s end', async () => {
     render(<Held />);
-    const chart = getInstanceByDom(screen.getByRole('img'))!;
+    const chart = getInstanceByDom(plotOf())!;
     const calls = watchRadii(chart);
     fireEvent.click(button());
     // Let the rings get part of the way.
@@ -326,7 +329,7 @@ describe('asking to move again mid-glide', () => {
 describe('a data change mid-glide', () => {
   it('is what the card settles on, not the data the glide began with', async () => {
     const { rerender } = render(<Held />);
-    const chart = getInstanceByDom(screen.getByRole('img'))!;
+    const chart = getInstanceByDom(plotOf())!;
     const calls = watchRadii(chart);
     fireEvent.click(button());
     await act(async () => {

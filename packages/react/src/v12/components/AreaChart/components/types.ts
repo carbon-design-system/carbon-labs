@@ -10,6 +10,7 @@
 import type {
   ChartFormat,
   ChartSeries,
+  ChartSeriesColors,
   OtherCombine,
 } from '@carbon-labs/react-charts';
 
@@ -81,6 +82,14 @@ export interface AreaChartData {
    * shares, where a sum would claim more than any series measured.
    */
   otherValue?: OtherCombine;
+  /**
+   * What tells the series apart. Default `neutral`, so color is for status.
+   *
+   * `neutral`: one or two series take neutral shades. `category`: the
+   * palette's hues. Three series or more take hues either way, so their lines
+   * stay apart where they cross.
+   */
+  seriesColors?: ChartSeriesColors;
   /** What is drawn under the lines: `wash` (default), or `none` for the lines alone, keyed as lines. */
   fill?: AreaFill;
   /** The words the plot writes, for another language. Each defaults to the English. */

@@ -22,10 +22,18 @@ import {
 } from '@testing-library/react';
 import { getInstanceByDom } from 'echarts/core';
 import type { ChartSeries } from '@carbon-labs/react-charts';
-import { paletteOther, paletteSeriesByMark } from '@carbon-labs/react-charts';
+import {
+  PALETTE_NEUTRALS,
+  paletteColor,
+  paletteOther,
+  paletteSeriesByMark,
+  chartKeyColor,
+  resolveChartSkin,
+} from '@carbon-labs/react-charts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { AreaChartProps } from '../index';
 import { AreaChartStory as AreaChart } from '../components/AreaChart';
+import { tipKey } from '../../Charts/__tests__/tip-keys';
 import { SERIES } from '../components/option';
 import { CHART_FIXTURES } from '../../Charts/__fixtures__';
 import { installPlotDom, type PlotDom } from './plot-dom';
@@ -115,6 +123,7 @@ function inkOf(id: string): { stroke: string; wash: string } {
 describe.each(['light', 'dark'] as const)(
   'the area chart’s colors with 12 series, in the %s theme',
   (theme) => {
+    const tip = theme === 'light' ? 'dark' : 'light';
     const mount = () =>
       render(
         <div className={`cds--v12-${theme}`}>
@@ -140,7 +149,7 @@ describe.each(['light', 'dark'] as const)(
       expect(paletteOther(theme)).not.toBe(lines[9]);
     });
 
-    it('keys Other in the neutral in the projected tooltip', () => {
+    it('keys Other in the tooltip theme’s neutral in the projected tooltip', () => {
       mount();
       const options = screen.getAllByRole('option');
       act(() => options[0].focus());
@@ -151,10 +160,57 @@ describe.each(['light', 'dark'] as const)(
       const keyOf = (text: string) =>
         rows
           .find((r) => r.textContent?.includes(text))!
-          .querySelector('.cds-chart-hover__key svg')!
-          .outerHTML.toLowerCase();
-      expect(keyOf('Other (3)')).toContain(paletteOther(theme));
-      expect(keyOf('Region B')).not.toContain(paletteOther(theme));
+          .querySelector('.cds-chart-hover__key svg')!.outerHTML;
+      const neutral = chartKeyColor(
+        theme,
+        resolveChartSkin(theme),
+        paletteOther(theme)
+      );
+      expect(tipKey(neutral, tip)).toBe(paletteOther(tip));
+      expect(keyOf('Other (3)')).toContain(neutral);
+      expect(keyOf('Region B')).not.toContain(neutral);
+    });
+
+    it('keys two gray lines in the tooltip theme’s neutrals', () => {
+      render(
+        <div className={`cds--v12-${theme}`}>
+          <div data-motion-level="none">
+            <AreaChart
+              {...propsOf()}
+              series={more(area.sizes.sm.data.series, 2)}
+            />
+          </div>
+        </div>
+      );
+      act(() => screen.getAllByRole('option')[0].focus());
+      const strokes = [
+        ...document.querySelectorAll('.cds-chart-hover__key line'),
+      ].map((l) => tipKey(l.getAttribute('stroke'), tip));
+      const small = PALETTE_NEUTRALS[tip].small;
+      expect(strokes).toEqual(
+        [small[0], small[small.length - 1]].map(paletteColor)
+      );
     });
   }
 );
+
+describe('the area chart in a v11 theme', () => {
+  it('keeps the palette hues for two series', () => {
+    const style = document.createElement('style');
+    style.textContent = '* { --cds-chart-classic: none; }';
+    document.head.appendChild(style);
+    const props = propsOf();
+    render(
+      <div className="cds--white">
+        <div data-motion-level="none">
+          <AreaChart {...props} series={more(area.sizes.sm.data.series, 2)} />
+        </div>
+      </div>
+    );
+    const hues = paletteSeriesByMark('light', 2).small;
+    more(area.sizes.sm.data.series, 2).forEach((s, i) =>
+      expect(inkOf(s.id).stroke, `line ${i}`).toBe(hues[i])
+    );
+    style.remove();
+  });
+});

@@ -148,7 +148,7 @@
   },
   "V12/AreaChart": {
     "title": "AreaChart",
-    "summary": "Areas over time on the chart family's card: each series measured up to now and\nprojected after it. The card's props (the title, the metric and its delta, the\ntext, the status, the buttons, the sizes and the loading, empty and error\nstates) are `ChartCard`'s; the data props draw the plot.\n\n- **Data:** `series` holds the points, x a time in ms; `now` is the last\n  measured time. Between two points the value is read on the line that joins\n  them.\n- **Measured:** a line over a wash of its hue that fades toward the baseline.\n- **Projected:** a dotted line in the series' own color over a solid of its hue\n  at a low alpha, down to the baseline. Where projected areas overlap, the fills\n  show through each other, so many series stay apart.\n- **Fill:** `fill=\"none\"` draws the lines alone: no wash under the measured line\n  and no solid under the projected one. The entrance, the projection's dots, the\n  legend and the hover are as they are with the wash; its keys are lines. The\n  [LineChart](?path=/docs/v12-linechart--overview) is this.\n- **Regions:** `regions` are labeled windows of time, drawn as quiet bands\n  behind the areas. A region's label is written above the plot, on the rule's\n  line, from the band's start; it is cut to what that line leaves, and left out\n  when not even a few letters fit.\n- **Range:** `range` holds the span in view. Leave it out and the chart holds\n  its own, from `defaultRange`. The range selector that changes it is opt-in:\n  set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it\n  is a slider's thumb: a pill with a 1px outline and a 24px hit area, the\n  Slider's hover, press and keyboard ring, and the arrow, Page and Home and End\n  keys. The window's box and the strip's base line are one hairline.\n- **Legend:** more than one series is keyed in chips under the plot. A chip\n  hides its series, and pointing at one dims the others. `legend=\"none\"` leaves\n  it out.\n- **Words:** `labels` holds every word the plot writes, each English by default.",
+    "summary": "Areas over time on the chart family's card: each series measured up to now and\nprojected after it. The card's props (the title, the metric and its delta, the\ntext, the status, the buttons, the sizes and the loading, empty and error\nstates) are `ChartCard`'s; the data props draw the plot.\n\n- **Data:** `series` holds the points, x a time in ms; `now` is the last\n  measured time. Between two points the value is read on the line that joins\n  them.\n- **Color:** one or two series are neutral by default, so color is left for\n  status. Three series or more take the palette's hues, so their lines stay\n  apart where they cross. `seriesColors=\"category\"` asks for the hues. A v11\n  theme (white, g10, g90, g100) keeps the hues for any count.\n- **Measured:** a line over a wash of its color that fades toward the baseline.\n- **Projected:** a dotted line in the series' own color over a solid of it at a\n  low alpha, down to the baseline. Where projected areas overlap, the fills show\n  through each other, so many series stay apart.\n- **Fill:** `fill=\"none\"` draws the lines alone: no wash under the measured line\n  and no solid under the projected one. The entrance, the projection's dots, the\n  legend and the hover are as they are with the wash; its keys are lines. The\n  [LineChart](?path=/docs/v12-linechart--overview) is this.\n- **Regions:** `regions` are labeled windows of time, drawn as quiet bands\n  behind the areas. A region's label is written above the plot, on the rule's\n  line, from the band's start; it is cut to what that line leaves, and left out\n  when not even a few letters fit.\n- **Range:** `range` holds the span in view. Leave it out and the chart holds\n  its own, from `defaultRange`. The range selector that changes it is opt-in:\n  set `rangeSelector`, and `onRangeChange` is called as it moves. Each end of it\n  is a slider's thumb: a pill with a 1px outline and a 24px hit area, the\n  Slider's hover, press and keyboard ring, and the arrow, Page and Home and End\n  keys. The window's box and the strip's base line are one hairline.\n- **Legend:** more than one series is keyed in chips under the plot. A chip\n  hides its series, and pointing at one dims the others. `legend=\"none\"` leaves\n  it out.\n- **Words:** `labels` holds every word the plot writes, each English by default.",
     "sections": [
       {
         "title": "Many series",
@@ -176,8 +176,8 @@
         "slow-01"
       ],
       "unit": {
-        "files": 17,
-        "cases": 222
+        "files": 21,
+        "cases": 245
       },
       "scenes": 0,
       "a11y": 0,
@@ -186,11 +186,19 @@
   },
   "V12/BarChart": {
     "title": "BarChart",
-    "summary": "Bars on the chart family's card: measured up to now, projected after it. The\ncard's props (the title, the metric and its delta, the text, the status, the\nbuttons, the sizes and the loading, empty and error states) are `ChartCard`'s;\nthe data props draw the plot.\n\n- **Data:** `series` holds the points. A point with `basis: 'projected'` is\n  projected; `now` is the last measured x. Give `categories` when x is an index\n  into them; otherwise x is a time, written through `format.x`.\n- **Projected:** a textured bar to its value by default. With\n  `projection=\"range\"` it is its likely range (`low` to `high`), and the\n  measured values are pills at their level.\n- **Rule and reference:** the rule between measured and projected says\n  `labels.now`. A `reference` is a labeled value across the plot, as round dots.\n- **Negative values:** a bar below zero grows down from the baseline, and the\n  value axis reaches below zero. Stacks assume values of one sign.\n- **Words:** `labels` holds every word the plot writes (the rule, the tooltip's\n  names, a span of values, the legend's name), each English by default.\n- **Kind:** the measured bars' role. `danger`, `warning` or `success` draws a\n  single series in that status color; neutral by default. Say the status in the\n  card's text too: color is never the only signal.",
+    "summary": "Bars on the chart family's card: measured up to now, projected after it. The\ncard's props (the title, the metric and its delta, the text, the status, the\nbuttons, the sizes and the loading, empty and error states) are `ChartCard`'s;\nthe data props draw the plot.\n\n- **Data:** `series` holds the points. A point with `basis: 'projected'` is\n  projected; `now` is the last measured x. Give `categories` when x is an index\n  into them; otherwise x is a time, written through `format.x`.\n- **Projected:** a textured bar to its value by default. With\n  `projection=\"range\"` it is its likely range (`low` to `high`), and the\n  measured values are pills at their level.\n- **Rule and reference:** the rule between measured and projected says\n  `labels.now`. A `reference` is a labeled value across the plot, as round dots.\n- **Negative values:** a bar below zero grows down from the baseline, and the\n  value axis reaches below zero. Stacks assume values of one sign.\n- **Words:** `labels` holds every word the plot writes (the rule, the tooltip's\n  names, a span of values, the legend's name), each English by default.\n- **Color:** bars are neutral by default, and color appears for a status only. A\n  status is what the data says, never read from a rise or a fall.",
     "sections": [
       {
+        "title": "Status",
+        "text": "- **A bar's own:** set a point's `kind` to `success`, `warning` or `danger` and\n  its bar takes that color, projected or measured, in any layout.\n- **The chart's:** `kind` draws a single series' measured bars in that status\n  color. A point's own `kind` goes over it.\n- **Not by color alone:** each status has a shape (a circle, a diamond, a\n  square) and a word, in a key under the plot. Where points have a status of\n  their own, each bar with a status is marked with its shape. The chart's `kind`\n  alone is one status for every measured bar, so the bars are not marked. The\n  tooltip, the keyboard cursor and the plot's name say its word, which `labels`\n  holds.\n- **With many series:** with status colors, use eight series or fewer. The ninth\n  series color sits close to the `danger` red.\n\nA v11 theme (white, g10, g90, g100) keeps the earlier look: the chart's `kind`\ndraws no key, and horizontal stacks take the palette's hues."
+      },
+      {
+        "title": "Category hues",
+        "text": "`seriesColors=\"category\"` draws the palette's hues: a hue per series, or per\ncategory for one series with `categories`."
+      },
+      {
         "title": "Layouts",
-        "text": "- **Grouped:** `layout=\"grouped\"` puts one bar per series side by side at each\n  category. Each series takes a step of the measured ramp, or a palette hue with\n  more than three series.\n- **Stacked:** `layout=\"stacked\"` stacks each series on the ones before it, the\n  measured segments under the projected ones. `target` marks a value per bar.\n- **Horizontal:** `orientation=\"horizontal\"` turns the bars on their side: the\n  categories in a column on the left and each row's total at its bar's end. A\n  projected value at the same x as a measured one continues that bar, so a row\n  is the period so far, then the rest of it as projected. There is no rule.\n\nMore than one series is keyed in a legend under the plot: a chip hides its\nseries, and pointing at one dims the others."
+        "text": "- **Grouped:** `layout=\"grouped\"` puts one bar per series side by side at each\n  category. Each series takes a neutral step, the same ones a stack takes, or a\n  palette hue with more than three series, which neutral steps can't tell apart.\n- **Stacked:** `layout=\"stacked\"` stacks each series on the ones before it, the\n  measured segments under the projected ones. In neutrals, Other takes the step\n  of its place, so no two measured segments share a gray. `target` marks a value\n  per bar.\n- **Horizontal:** `orientation=\"horizontal\"` turns the bars on their side: the\n  categories in a column on the left and each row's total at its bar's end. A\n  projected value at the same x as a measured one continues that bar, so a row\n  is the period so far, then the rest of it as projected. There is no rule.\n\nMore than one series is keyed in a legend under the plot: a chip hides its\nseries, and pointing at one dims the others."
       },
       {
         "title": "Many series",
@@ -202,7 +210,7 @@
       },
       {
         "title": "Hover and keyboard",
-        "text": "A quiet wash marks the column (or row) in hover and glides between them on the\ntooltip's clock: one time for the distance, one curve, and a move that turns\nmid-way starts from where the wash is. At reduced motion and `none` the wash is\nat the next column at once, as the box is. The bar under the pointer lifts, its\nfill stepping toward the hover shade; at reduced motion and `none` the lift\nlands in one frame. Set `pips` to also show a value pip on the hovered bar (a\ndisc, or a ring where the bar is projected; on a thin pill or range it shrinks\nto fit, to half the pill and no less than 4px). The pip is still: it appears\nwith the tooltip, jumps from bar to bar and fades out with the tooltip, with no\nmotion of its own. Under a mouse or pen, the dots of a projected bar also ease\nout from the pointer, a little, inside that bar only, and settle back when it\nleaves; a tap, the keyboard cursor, forced colors, reduced motion and `none`\nleave the dots still. The tooltip names the slot, its\nbasis and its values. The first tooltip snaps in, the next ones glide from one\nslot to the next with their text changed in the first frame, and the last snaps\nout. The wash and the box glide the same for the pointer, the keyboard cursor, a\ntap's pin and forced colors; a pip jumps to the next bar with them. A tap pins\nthe tooltip; Escape or a tap outside the plot lets it go. The plot is one tab\nstop: Left and Right, Home and End move along the slots, Up and Down between the\nseries, and the wash and the tooltip follow, over the pointer's. Escape puts the\ncursor away."
+        "text": "A quiet wash marks the column (or row) in hover and glides between them on the\ntooltip's clock: one time for the distance, one curve, and a move that turns\nmid-way starts from where the wash is. At reduced motion and `none` the wash is\nat the next column at once, as the box is. The bar under the pointer lifts, its\nfill stepping toward the hover shade; at reduced motion and `none` the lift\nlands in one frame. A chart of several series told apart by their grays does not\nlift: the wash marks the column, and each bar keeps its series' gray. Set `pips`\nto also show a value pip on the hovered bar (a disc, or a ring where the bar is\nprojected; on a thin pill or range it shrinks to fit, to half the pill and no\nless than 4px). The pip is still: it appears with the tooltip, jumps from bar to\nbar and fades out with the tooltip, with no motion of its own. Under a mouse or\npen, the dots of a projected bar also ease out from the pointer, a little,\ninside that bar only, and settle back when it leaves; a tap, the keyboard\ncursor, forced colors, reduced motion and `none` leave the dots still. The\ntooltip names the slot, its basis and its values. The first tooltip snaps in,\nthe next ones glide from one slot to the next with their text changed in the\nfirst frame, and the last snaps out. The wash and the box glide the same for the\npointer, the keyboard cursor, a tap's pin and forced colors; a pip jumps to the\nnext bar with them. A tap pins the tooltip; Escape or a tap outside the plot\nlets it go. The plot is one tab stop: Left and Right, Home and End move along\nthe slots, Up and Down between the series, and the wash and the tooltip follow,\nover the pointer's. Escape puts the cursor away."
       }
     ],
     "facts": {
@@ -214,8 +222,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 13,
-        "cases": 143
+        "files": 18,
+        "cases": 215
       },
       "scenes": 0,
       "a11y": 0,
@@ -296,7 +304,7 @@
     "sections": [
       {
         "title": "Parts",
-        "text": "- With `onClick`, the card is one button named by its title, and its own buttons\n  sit beside it.\n- `ProductiveCard` has its actions at the top. `ExpressiveCard` has media or a\n  pictogram, with its actions at the bottom.\n- `CardSkeleton` stands in while a card loads.\n- `decorator` and `slug` are accepted but render nothing."
+        "text": "- With `onClick`, the card is one button named by its title, and its own buttons\n  sit beside it.\n- `ProductiveCard` has its actions at the top. `ExpressiveCard` has media or a\n  pictogram, with its actions at the bottom.\n- `CardSkeleton` stands in while a card loads.\n- `outline` draws a 1px hairline inside the edge, off by default, for a card on\n  a page its fill barely differs from. A card in an inverse zone draws none.\n- `decorator` and `slug` are accepted but render nothing."
       },
       {
         "title": "Motion",
@@ -315,8 +323,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 4,
-        "cases": 35
+        "files": 5,
+        "cases": 39
       },
       "scenes": 0,
       "a11y": 0,
@@ -333,11 +341,11 @@
       },
       {
         "title": "The chart card",
-        "text": "`ChartCard` holds a title and overflow menu, the metric and its delta, the plot,\na headline and description, a status line, and up to two buttons.\n\n- **Delta:** it takes its `kind`'s color. A `warning` delta keeps the text color\n  and shows the warning mark.\n- **States:** `loading` shows a skeleton; `empty` and `error` show a message\n  where the plot goes.\n- **Accessibility:** a group named by its title. The metric and delta read as\n  one line, such as \"12.4K requests, up 8%\".\n- **Legend:** `legend` is a slot under the plot for a `SeriesLegend`. It is left\n  out while loading and with no data.\n- **Right to left:** the header, metric, legend and foot mirror; the plot stays\n  left to right.\n- **Motion:** a new value rolls only the characters that change."
+        "text": "`ChartCard` holds a title and overflow menu, the metric and its delta, the plot,\na headline and description, a status line, and up to two buttons.\n\n- **Width and the plot:** at a fixed width the `md` card's plot runs to the\n  card's edges; with `width=\"fill\"` it stays inside the card's padding.\n  `plotBleed` sets it either way, and the cards built on this one (area, line,\n  bar, radial and status) take it.\n- **Delta:** it is in the muted text color unless the data gives it a `kind`,\n  never by its direction. With a kind it takes its color and its status mark,\n  and the kind is said aloud. A `warning` delta keeps the text color.\n- **States:** `loading` shows a skeleton; `empty` and `error` show a message\n  where the plot goes.\n- **Accessibility:** a group named by its title. The metric and delta read as\n  one line, such as \"12.4K requests, up 8%\".\n- **Legend:** `legend` is a slot under the plot for a `SeriesLegend`. It is left\n  out while loading and with no data.\n- **Right to left:** the header, metric, legend and foot mirror; the plot stays\n  left to right.\n- **Motion:** a new value rolls only the characters that change."
       },
       {
         "title": "The series legend",
-        "text": "`SeriesLegend` lists a chart's series. Each one shows its key, drawn as its mark\nlooks (`swatchSvg`), its label and an optional value. `useSeriesLegend` holds\nits state, and the plot reads the same state on every paint: `shown(id)` is 1 or\n0, `dim(id)` is the series' opacity while another is in focus, `weight(id)` is\nthe stroke it adds in focus, in px, and `mix(id)` is its own highlight.\n\n- **Chips:** in `chips` mode, the default, each series is a toggle button.\n  Click, Enter or Space hides its series, and the chip shows it off: the key\n  becomes an outline in the series color, and the chip rests at 0.6 opacity.\n- **Focus:** point at a chip, or move to it with the keyboard, and the other\n  series dim to 0.55 opacity, in the legend and in the plot. A chip that is off\n  dims from its own 0.6, to 0.33. The focused series takes 1px more stroke in\n  its key and its marks: a line's width, a filled mark's outline. A plot does\n  the same for the marks under the pointer with `point(id)`.\n- **Hover:** the chip takes a solid, even fill and does not grow, with the\n  lane's press and release. The fill is the selectable Tag's: the text color at\n  8% on hover and 16% pressed. It has the in-page corner, 8px. The keyboard's\n  ring is the lane's, in the text color, outside the chip.\n- **The last series stays:** the last visible chip is disabled. Pointing at it\n  still focuses its series.\n- **Hidden series:** leave them to the legend (`defaultHidden`), or hold them\n  yourself (`hidden` and `onHiddenChange`).\n- **Static:** `mode=\"static\"` draws plain rows in a list. Nothing hides.\n- **Keyboard:** the chips are one tab stop. ← and → move between them and stop\n  at the ends; Home and End go to the first and last. In right to left, ← goes\n  to the next chip.\n- **Accessibility:** the chips are a toolbar of toggle buttons, named by `label`\n  (\"Series\" by default). Each button says whether it is pressed.\n- **Right to left:** the chips' order and each chip's layout mirror."
+        "text": "`SeriesLegend` lists a chart's series. Each one shows its key, drawn as its mark\nlooks (`swatchSvg`), its label and an optional value. `useSeriesLegend` holds\nits state, and the plot reads the same state on every paint: `shown(id)` is 1 or\n0, `dim(id)` is the series' opacity while another is in focus, `weight(id)` is\nthe stroke it adds in focus, in px, and `mix(id)` is its own highlight.\n\n- **Chips:** in `chips` mode, the default, each series is a toggle button.\n  Click, Enter or Space hides its series, and the chip shows it off: the key\n  becomes an outline in the series color, and the chip rests at 0.6 opacity.\n- **Focus:** point at a chip, or move to it with the keyboard, and the other\n  series dim to 0.55 opacity, in the legend and in the plot; a bar chart in\n  grays alone dims its bars further, to 0.3. A chip that is off dims from its\n  own 0.6, to 0.33. The focused series takes 1px more stroke in its key and its\n  marks: a line's width, a filled mark's outline. A plot does the same for the\n  marks under the pointer with `point(id)`.\n- **Hover:** the chip takes a solid, even fill and does not grow, with the kit's\n  press and release. The fill is the selectable Tag's: the text color at 8% on\n  hover and 16% pressed. It has the in-page corner, 8px. The keyboard's ring is\n  the kit's, in the text color, outside the chip.\n- **The last series stays:** the last visible chip is disabled. Pointing at it\n  still focuses its series.\n- **Hidden series:** leave them to the legend (`defaultHidden`), or hold them\n  yourself (`hidden` and `onHiddenChange`).\n- **Static:** `mode=\"static\"` draws plain rows in a list. Nothing hides.\n- **Keyboard:** the chips are one tab stop. ← and → move between them and stop\n  at the ends; Home and End go to the first and last. In right to left, ← goes\n  to the next chip.\n- **Accessibility:** the chips are a toolbar of toggle buttons, named by `label`\n  (\"Series\" by default). Each button says whether it is pressed.\n- **Right to left:** the chips' order and each chip's layout mirror."
       },
       {
         "title": "The keyboard cursor",
@@ -349,7 +357,7 @@
       },
       {
         "title": "Color",
-        "text": "- Text holds 4.5:1 on the page and the card.\n- Large marks (bars, arcs, areas) hold 3:1; small marks (dots, thin lines) hold\n  4.5:1.\n- A chart that shows status leaves magenta out."
+        "text": "- Marks are neutral by default, and green, yellow and red come only from a\n  status the data gives. The palette's hues are opt-in (`seriesColors`), and are\n  also taken where neutral shades can't tell series apart.\n- Text holds 4.5:1 on the page and the card.\n- Large marks (bars, arcs, areas) hold 3:1; small marks (dots, thin lines) hold\n  4.5:1.\n- A chart that shows status deals magenta last, once the other hues run out."
       },
       {
         "title": "Data",
@@ -358,6 +366,10 @@
       {
         "title": "Sizes",
         "text": "`sm` is 380px, `md` 405px (the summary card) and `lg` 640px."
+      },
+      {
+        "title": "Width",
+        "text": "`width` is `fixed` (default), the size's width, or `fill`: the card takes its\ncolumn, wider than its size's width in a wider column and narrower in a narrower\none. In a row of flex items a card that fills is not shrunk below its size's\nwidth, or the row's if that is narrower. Every chart card takes it: `AreaChart`,\n`BarChart`, `LineChart`, `RadialChart` and `StatusCard`."
       },
       {
         "title": "Demo data",
@@ -391,8 +403,8 @@
         "slow-03"
       ],
       "unit": {
-        "files": 25,
-        "cases": 349
+        "files": 30,
+        "cases": 392
       },
       "scenes": 0,
       "a11y": 0,
@@ -723,7 +735,7 @@
     "sections": [
       {
         "title": "Data",
-        "text": "- **`multiples`** has one entry for each small multiple, three across. Its\n  `label` names it and is its key through data changes. Its `points` are the\n  measured readings by `x`, a time in ms for a time axis.\n- **`cone`** is the range the multiple is projected to: `low` and `high` at the\n  horizon, `mid` the projection itself (the middle of the range unless the range\n  is cut at the floor of the domain) and `at` the horizon's time. The range\n  opens from the last reading.\n- **`kind`** is `danger` for the multiple that needs attention; its label, line\n  and cone take the danger color, and its label a circled mark.\n- **`now`** is the last measured time. Readings after it are not drawn.\n- **`domain`** is the lowest and highest value, shared by every multiple. It is\n  fitted to the data, from zero, when it is left out.\n- **`format`** writes the values and the times in the tooltip and the cursor's\n  text, through `Intl` in its locale.\n- **`label`** names the plot: say what the data shows.\n- **`labels`** has the words the chart says that aren't data, for a locale to\n  translate: `attention`, `measured` and `projected`."
+        "text": "- **`multiples`** has one entry for each small multiple, three across. Its\n  `label` names it and is its key through data changes. Its `points` are the\n  measured readings by `x`, a time in ms for a time axis.\n- **`cone`** is the range the multiple is projected to: `low` and `high` at the\n  horizon, `mid` the projection itself (the middle of the range unless the range\n  is cut at the floor of the domain) and `at` the horizon's time. The range\n  opens from the last reading.\n- **`kind`** is the multiple's status, as the data says it: `danger` for the one\n  that needs attention, or `warning` or `success`. Its line and cone take the\n  status color and its label a mark of its own shape; a `danger` label takes the\n  color too. With none, the multiple is neutral. A v11 theme (white, g10, g90,\n  g100) marks `danger` alone.\n- **`now`** is the last measured time. Readings after it are not drawn.\n- **`domain`** is the lowest and highest value, shared by every multiple. It is\n  fitted to the data, from zero, when it is left out.\n- **`format`** writes the values and the times in the tooltip and the cursor's\n  text, through `Intl` in its locale.\n- **`label`** names the plot: say what the data shows.\n- **`labels`** has the words the chart says that aren't data, for a locale to\n  translate: `attention`, `warning`, `success`, `measured` and `projected`."
       },
       {
         "title": "Marks",
@@ -731,7 +743,7 @@
       },
       {
         "title": "Hover and keyboard",
-        "text": "- **Hover:** one hairline marks the time nearest the pointer across every\n  multiple, with a pip on each multiple's reading there, and the multiple under\n  the pointer shows its tooltip: its name and the time, the value. Past the\n  rule, the tooltip says the range at that time. The first tooltip snaps in; the\n  next ones appear in place. A tap pins it; Escape or a tap outside lets it go.\n- **Keyboard:** the plot is one tab stop. ← and → move along a multiple's\n  readings and on to its horizon, ↓ goes to the multiple under it (and past the\n  last row on to the next column), ↑ back; Escape puts the cursor away. The\n  hairline, the pips and the tooltip follow it, over the pointer's. In right to\n  left the plot stays left to right, and so do the arrows.\n- **Accessibility:** the plot is an image named by `label` and described by a\n  summary of every multiple: its last reading and its range. The cursor is a\n  list box with one option for each position, read as its reading: \"Region A,\n  9:30 AM: 43%, Measured\". A multiple with `kind=\"danger\"` says so in words, in\n  its option names, its tooltip and the summary (\"Needs attention\"), and its\n  label carries a circled mark: it is never color alone."
+        "text": "- **Hover:** one hairline marks the time nearest the pointer across every\n  multiple, with a pip on each multiple's reading there, and the multiple under\n  the pointer shows its tooltip: its name and the time, the value. Past the\n  rule, the tooltip says the range at that time. The first tooltip snaps in; the\n  next ones appear in place. A tap pins it; Escape or a tap outside lets it go.\n- **Keyboard:** the plot is one tab stop. ← and → move along a multiple's\n  readings and on to its horizon, ↓ goes to the multiple under it (and past the\n  last row on to the next column), ↑ back; Escape puts the cursor away. The\n  hairline, the pips and the tooltip follow it, over the pointer's. In right to\n  left the plot stays left to right, and so do the arrows.\n- **Accessibility:** the plot is an image named by `label` and described by a\n  summary of every multiple: its last reading and its range. The cursor is a\n  list box with one option for each position, read as its reading: \"Region A,\n  9:30 AM: 43%, Measured\". A multiple with `kind=\"danger\"` says so in words, in\n  its option names, its tooltip and the summary (\"Needs attention\"), and its\n  label carries a circled mark: it is never color alone. `warning` and `success`\n  are said and marked the same way."
       },
       {
         "title": "Motion",
@@ -747,8 +759,8 @@
       "blocks": [],
       "durations": [],
       "unit": {
-        "files": 10,
-        "cases": 144
+        "files": 12,
+        "cases": 152
       },
       "scenes": 0,
       "a11y": 0,
@@ -1775,7 +1787,7 @@
   },
   "V12/LineChart": {
     "title": "LineChart",
-    "summary": "Lines over time on the chart family's card: each series measured up to now and\nprojected after it, with nothing drawn under the lines. It is the\n[AreaChart](?path=/docs/v12-areachart--overview) with its wash off\n(`fill=\"none\"`), so everything the two share is the AreaChart's, and its props\nare the AreaChart's but `fill`.\n\n- **Measured:** a line in the series' hue.\n- **Projected:** the same line, dotted, with no fill under it.\n- **Shared with the AreaChart:** the data props (`series`, `now`, `regions`,\n  `domain`, `ticks`, `format`), the range and its selector, the legend, the\n  hover and the keyboard reading, the entrance and the data change, and the\n  reduced and `none` motion levels. See the AreaChart's page for each.\n- **Words:** `labels` holds every word the plot writes, each English by default.\n  The plot's name is a summary of the data unless `label` is given.",
+    "summary": "Lines over time on the chart family's card: each series measured up to now and\nprojected after it, with nothing drawn under the lines. It is the\n[AreaChart](?path=/docs/v12-areachart--overview) with its wash off\n(`fill=\"none\"`), so everything the two share is the AreaChart's, and its props\nare the AreaChart's but `fill`.\n\n- **Measured:** a line in the series' color: neutral for one or two series, a\n  palette hue for three or more, or where asked for. A v11 theme (white, g10,\n  g90, g100) keeps the hues.\n- **Projected:** the same line, dotted, with no fill under it.\n- **Shared with the AreaChart:** the data props (`series`, `now`, `regions`,\n  `domain`, `ticks`, `format`), the range and its selector, the legend, the\n  hover and the keyboard reading, the entrance and the data change, and the\n  reduced and `none` motion levels. See the AreaChart's page for each.\n- **Words:** `labels` holds every word the plot writes, each English by default.\n  The plot's name is a summary of the data unless `label` is given.",
     "sections": [
       {
         "title": "Many series",
@@ -1788,7 +1800,7 @@
       "durations": [],
       "unit": {
         "files": 2,
-        "cases": 17
+        "cases": 18
       },
       "scenes": 0,
       "a11y": 0,
@@ -2369,8 +2381,8 @@
         "slow-03"
       ],
       "unit": {
-        "files": 25,
-        "cases": 349
+        "files": 30,
+        "cases": 392
       },
       "scenes": 0,
       "a11y": 0,
@@ -2589,7 +2601,7 @@
       },
       {
         "title": "The limit and a ring's color",
-        "text": "A ring keeps its palette color while it is well under the limit. From 80% of the\nlimit it turns the warning color, and at the limit and past it the error color.\nOn the light theme the warning arc has an outline in Carbon's yellow-50, so it\nkeeps 3:1 against the card. With no `threshold` the rings are always their\npalette colors.\n\nColor is not the only cue. The tick, where the arc ends against it, the limit's\nlabel, the legend's value and the tooltip (it says \"Reached\" once a ring is at\nthe limit, and the limit's tooltip gives the headroom) carry the same meaning,\nand the plot's name gives every value and the limit in words."
+        "text": "A ring is neutral while it is well under the limit, so color means status. Up to\nthree rings take neutral shades; more take the palette's hues, so their keys\nstay apart, and `seriesColors=\"category\"` asks for the hues. From 80% of the\nlimit a ring turns the warning color, and at the limit and past it the error\ncolor. On the light theme the warning arc has an outline in Carbon's yellow-50,\nso it keeps 3:1 against the card. With no `threshold` the rings keep their own\ncolors. A ring near the limit or past it takes its status mark beside its name\nin the key. A v11 theme (white, g10, g90, g100) keeps the palette's hues for any\ncount, with no mark in the key.\n\nColor is not the only cue. The tick, where the arc ends against it, the limit's\nlabel, the legend's value and the tooltip (it says \"Reached\" once a ring is at\nthe limit, and the limit's tooltip gives the headroom) carry the same meaning,\nand the plot's name gives every value and the limit in words."
       },
       {
         "title": "Expanding",
@@ -2631,7 +2643,7 @@
       ],
       "unit": {
         "files": 12,
-        "cases": 165
+        "cases": 179
       },
       "scenes": 0,
       "a11y": 0,
@@ -3226,7 +3238,11 @@
     "sections": [
       {
         "title": "The forecast plot",
-        "text": "Give `forecast` its `points` (the readings, then the projected ones, as the\nchart family's points with `basis: 'projected'`) and the card draws them: the\nreadings as a line, the projection as a dotted line in its standing's color, and\nthe `limit` as a dashed rule with its label. No chart runtime is loaded.\n\n- **Pips:** the standing at the latest reading, and at each earlier reading in\n  `marks`, is a small solid shape on the line: a circle for good, a diamond for\n  warning, a square for critical. A new reading leaves the earlier pips where\n  they were. Keep the first and the last x the same between readings, so the\n  line extends and nothing rescales.\n- **A reading's surface:** a press on a pip opens that reading (its standing, as\n  the lane's status icon and label, its time, value and detail) in a popover,\n  from the press. The pips stay on the plot. One is open at a time; the pip\n  again, Escape or a press elsewhere closes it. A press on another pip moves the\n  open surface there.\n- **Keys:** the plot is one tab stop. Left and Right, Home and End move between\n  the readings, earlier to later in either page direction, and an open surface\n  goes along. Enter or Space opens a reading.\n- **Crossing:** where the projection meets the limit: the standing's pip on the\n  limit, a rule down to the floor and a tag that says when. It is part of the\n  plot's text alternative."
+        "text": "Give `forecast` its `points` (the readings, then the projected ones, as the\nchart family's points with `basis: 'projected'`) and the card draws them: the\nreadings as a line, the projection as a dotted line in its standing's color, and\nthe `limit` as a dashed rule with its label. No chart runtime is loaded.\n\n- **Pips:** the standing at the latest reading, and at each earlier reading in\n  `marks`, is a small solid shape on the line: a circle for good, a diamond for\n  warning, a square for critical. A new reading leaves the earlier pips where\n  they were. Keep the first and the last x the same between readings, so the\n  line extends and nothing rescales.\n- **A reading's surface:** a press on a pip opens that reading (its standing, as\n  the kit's status icon and label, its time, value and detail) in a popover,\n  from the press. The pips stay on the plot. One is open at a time; the pip\n  again, Escape or a press elsewhere closes it. A press on another pip moves the\n  open surface there.\n- **Keys:** the plot is one tab stop. Left and Right, Home and End move between\n  the readings, earlier to later in either page direction, and an open surface\n  goes along. Enter or Space opens a reading.\n- **Crossing:** where the projection meets the limit: the standing's pip on the\n  limit, a rule down to the floor and a tag that says when. It is part of the\n  plot's text alternative."
+      },
+      {
+        "title": "Width",
+        "text": "`width` is `fixed` (default), the size's width, or `fill`: the card takes its\ncolumn, wider than its size's width in a wider column and narrower in a narrower\none. In a row taller than itself, the forecast plot takes the spare height, or\nelse the strip of readings, never less than its own height. The strip grows only\nas far as `$spacing-12` (6rem); the height left over goes above and below it and\nany meter, which stay together in the middle. A meter alone keeps its drawing,\nin the middle. The plot stays inside the card's padding; `plotBleed` runs it to\nthe edges."
       },
       {
         "title": "A group",
@@ -3266,8 +3282,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 6,
-        "cases": 75
+        "files": 7,
+        "cases": 87
       },
       "scenes": 0,
       "a11y": 0,

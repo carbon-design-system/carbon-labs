@@ -39,4 +39,8 @@ export interface RadialLabels {
   expand: string;
   /** The collapse button's name. Default "Collapse". */
   collapse: string;
+  /** The mark of a ring near the limit, in the key. Default "Warning". */
+  warning?: string;
+  /** The mark of a ring at or past the limit. Default "Critical". */
+  danger?: string;
 }

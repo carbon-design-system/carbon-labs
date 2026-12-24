@@ -13,12 +13,15 @@
 // no frame handler behind.
 
 import React from 'react';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { getInstanceByDom } from 'echarts/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RadialChart } from '../index';
 import { childNamed, itemElement } from '../components/shared/chart-items';
 import { installPlotDom, type PlotDom } from '../../Charts/__tests__/plot-dom';
+
+// By class: a status mark in the key is an image too.
+const plotOf = () => document.querySelector<HTMLElement>('.cds-chart-plot')!;
 
 const FORMAT = {
   value: { style: 'unit', unit: 'percent', maximumFractionDigits: 0 },
@@ -79,7 +82,7 @@ const WAIT_CAP = 6000;
 
 /** Where each ring's arc ends now, rad, for a series. */
 const endsOf = (series: 'rings' | 'projected', count: number) => {
-  const chart = getInstanceByDom(screen.getByRole('img'))!;
+  const chart = getInstanceByDom(plotOf())!;
   return Array.from({ length: count }, (_, i) => {
     const fill = childNamed(itemElement(chart, series, i), 'fill');
     return fill!.shape.endAngle as number;
@@ -150,7 +153,7 @@ describe('unmounting mid-entrance', () => {
   /** Frame handlers left on the chart's clock after an unmount `ms` in. */
   async function leftAfter(ms: number | 'still') {
     const view = render(tree(3));
-    const chart = getInstanceByDom(screen.getByRole('img'))!;
+    const chart = getInstanceByDom(plotOf())!;
     const animation = chart.getZr().animation as unknown as {
       _$handlers?: { frame?: unknown[] };
     };

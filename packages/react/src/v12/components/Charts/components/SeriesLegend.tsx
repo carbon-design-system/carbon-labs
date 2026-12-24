@@ -18,6 +18,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { StatusMark } from '@carbon-labs/react-feedback';
 import { useSelectionList } from '@carbon-labs/react-selection-kit/list';
 import { assignRef, cx } from '@carbon-labs/react-util';
 import {
@@ -45,7 +46,7 @@ import './legend.scss';
  *             hover highlight's clock, with the marks
  *   hover     the rollover: a solid fill, its press and its release. No
  *             growth: a swept row would swell chip by chip. Keyboard focus
- *             takes the fill and the lane's ring, inside the chip
+ *             takes the fill and the kit's ring, inside the chip
  *   on / off  a toggle button (`aria-pressed`). Off, the key is an outline
  *             in the series color and the content sits at the dim. It
  *             switches at once, at every motion level
@@ -75,6 +76,12 @@ export interface SeriesLegendItem {
   color: string;
   /** The key's footprint: the band and line keys' 14 by 6 (default), or the bar key's 8 by 8. */
   area?: SwatchOptions['area'];
+  /** A status of the series: its mark beside the label, named by `label`. `edge` outlines a mark, and its key, where the status color alone is faint. */
+  status?: {
+    kind: 'success' | 'warning' | 'danger';
+    label: string;
+    edge?: string;
+  };
 }
 
 export interface SeriesLegendProps extends Omit<
@@ -101,8 +108,18 @@ const VARS = {
 
 /** A chip's or a row's content: the key, the label and the value. */
 function Content({ item, on }: { item: SeriesLegendItem; on: boolean }) {
+  const edge = item.status?.edge;
   return (
-    <span className="cds-chart-legend__content">
+    <span
+      className={cx(
+        'cds-chart-legend__content',
+        edge && 'cds-chart-legend__content--edged'
+      )}
+      style={
+        edge
+          ? ({ '--cds-chart-legend-edge': edge } as CSSProperties)
+          : undefined
+      }>
       <span
         className="cds-chart-legend__key"
         aria-hidden="true"
@@ -112,7 +129,17 @@ function Content({ item, on }: { item: SeriesLegendItem; on: boolean }) {
             : swatchSvg('outline', item.color, { area: item.area }),
         }}
       />
-      <span className="cds-chart-legend__label">{item.label}</span>
+      <span className="cds-chart-legend__label">
+        {item.label}
+        {item.status ? (
+          <StatusMark
+            kind={item.status.kind === 'danger' ? 'error' : item.status.kind}
+            description={item.status.label}
+            size={16}
+            arriveAfter={null}
+          />
+        ) : null}
+      </span>
       {item.value != null ? (
         <span className="cds-chart-legend__value">{item.value}</span>
       ) : null}
@@ -143,7 +170,7 @@ export const SeriesLegend = forwardRef<HTMLElement, SeriesLegendProps>(
     // A legend that goes away holds no series in focus.
     useEffect(() => () => legendProps.onChipFocus(null), [legendProps]);
 
-    // The chips' hover, press and release: the lane's rollover, at the
+    // The chips' hover, press and release: the kit's rollover, at the
     // legend's motion level.
     const root = useRef<HTMLElement | null>(null);
     const reduced = useLatest(usePrefersReducedMotion());

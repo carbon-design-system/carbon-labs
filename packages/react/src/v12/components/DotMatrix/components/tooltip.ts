@@ -57,19 +57,21 @@ export function tooltipTheme(card: ChartTheme): ChartTheme {
  * @param at The cell.
  * @param model The model.
  * @param theme The theme the key sits in.
+ * @param classic Whether the theme is a v11 one.
  * @returns An inline SVG.
  */
 export function keySvg(
   at: CellAt,
   model: MatrixModel,
-  theme: ChartTheme
+  theme: ChartTheme,
+  classic?: boolean
 ): string {
   const mid = KEY / 2;
   let shapes: string;
   if (at.series === MEASURED) {
     shapes = `<circle cx="${mid}" cy="${mid}" r="${mid - 0.5}" fill="${measuredColor(model, at.cell, theme)}" />`;
   } else {
-    const skin = resolveChartSkin(theme);
+    const skin = resolveChartSkin(theme, undefined, classic);
     const ink = roleColor(skin, CHART_DESIGN.color.projected);
     const fill = chartFill('C3', theme === 'dark');
     const outline = fillOutline(fill, ink);
@@ -119,12 +121,14 @@ export interface CellTip {
  * @param at The cell.
  * @param model The model.
  * @param card The card's theme.
+ * @param classic Whether the theme is a v11 one.
  * @returns The heading, the row and the note.
  */
 export function cellTip(
   at: CellAt,
   model: MatrixModel,
-  card: ChartTheme
+  card: ChartTheme,
+  classic?: boolean
 ): CellTip {
   const measured = at.series === MEASURED;
   const band = measured
@@ -136,7 +140,7 @@ export function cellTip(
     heading: cellName(model, at.cell),
     rows: [
       {
-        swatch: keySvg(at, model, tooltipTheme(card)),
+        swatch: keySvg(at, model, tooltipTheme(card), classic),
         label: measured ? 'Measured' : 'Projected',
         value: writeValue(model, at.cell.value),
       },

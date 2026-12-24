@@ -1018,6 +1018,11 @@
             "id": {
               "type": "string"
             },
+            "kindLabels": {
+              "type": "object",
+              "unchecked": "Partial<Record<ChartKind, string>>",
+              "description": "A delta's kind as it is read aloud. Default \"good\", \"warning\", \"critical\"."
+            },
             "label": {
               "type": "string",
               "description": "The plot's accessible name: what the data shows. By default, a summary of the data."
@@ -1066,6 +1071,10 @@
               ],
               "description": "How the series past the ninth combine into Other at each time: `sum`"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge (Card's `outline`). Default false. A card of `theme=\"inverse\"` draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]",
@@ -1074,6 +1083,10 @@
             "overflowAriaLabel": {
               "type": "string",
               "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "plotBleed": {
+              "type": "boolean",
+              "description": "Whether the plot runs to the card's edges. Default: `md` does, unless `width=\"fill\"`."
             },
             "range": {
               "type": "object",
@@ -1093,6 +1106,13 @@
               "type": "array",
               "unchecked": "readonly ChartSeries[]",
               "description": "One area per series, over time: x is a time in ms. A series is measured"
+            },
+            "seriesColors": {
+              "enum": [
+                "category",
+                "neutral"
+              ],
+              "description": "What tells the series apart. Default `neutral`, so color is for status."
             },
             "size": {
               "enum": [
@@ -1133,6 +1153,13 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            },
+            "width": {
+              "enum": [
+                "fill",
+                "fixed"
+              ],
+              "description": "`fixed` (default): the size's width, 380, 405 or 640. `fill`: the card takes its column: as"
             }
           }
         }
@@ -1231,6 +1258,11 @@
               ],
               "description": "The measured bars' role: `danger`, `warning` or `success` draws a single"
             },
+            "kindLabels": {
+              "type": "object",
+              "unchecked": "Partial<Record<ChartKind, string>>",
+              "description": "A delta's kind as it is read aloud. Default \"good\", \"warning\", \"critical\"."
+            },
             "label": {
               "type": "string",
               "description": "The plot's accessible name: what the data shows. By default, a summary of the data."
@@ -1281,6 +1313,10 @@
               ],
               "description": "How the series past the ninth combine into Other at each x: `sum`"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge (Card's `outline`). Default false. A card of `theme=\"inverse\"` draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]",
@@ -1293,6 +1329,10 @@
             "pips": {
               "type": "boolean",
               "description": "Show a value pip on the hovered bar (disc for measured, ring for projected), still: it jumps with the tooltip and leaves with it. Off by default."
+            },
+            "plotBleed": {
+              "type": "boolean",
+              "description": "Whether the plot runs to the card's edges. Default: `md` does, unless `width=\"fill\"`."
             },
             "projection": {
               "enum": [
@@ -1310,6 +1350,13 @@
               "type": "array",
               "unchecked": "readonly ChartSeries[]",
               "description": "One series per color. A series is measured up to `now` and projected after"
+            },
+            "seriesColors": {
+              "enum": [
+                "category",
+                "neutral"
+              ],
+              "description": "What tells the bars apart. Default `neutral`, so color is for status."
             },
             "size": {
               "enum": [
@@ -1355,6 +1402,13 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            },
+            "width": {
+              "enum": [
+                "fill",
+                "fixed"
+              ],
+              "description": "`fixed` (default): the size's width, 380, 405 or 640. `fill`: the card takes its column: as"
             }
           }
         }
@@ -2139,6 +2193,10 @@
             "onSubmit": {
               "$ref": "#/$defs/event"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge. Default false. A card in an inverse zone draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]"
@@ -2339,6 +2397,10 @@
             "onSubmit": {
               "$ref": "#/$defs/event"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge. Default false. A card in an inverse zone draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]"
@@ -2536,6 +2598,10 @@
             "onSubmit": {
               "$ref": "#/$defs/event"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge. Default false. A card in an inverse zone draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]"
@@ -2711,6 +2777,10 @@
             },
             "onSubmit": {
               "$ref": "#/$defs/event"
+            },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge. Default false. A card in an inverse zone draws none."
             },
             "overflowActions": {
               "type": "array",
@@ -2892,6 +2962,11 @@
             "id": {
               "type": "string"
             },
+            "kindLabels": {
+              "type": "object",
+              "unchecked": "Partial<Record<ChartKind, string>>",
+              "description": "A delta's kind as it is read aloud. Default \"good\", \"warning\", \"critical\"."
+            },
             "legend": {
               "$ref": "#/$defs/node",
               "description": "The plot's legend, under it: a `SeriesLegend`. Not shown while loading, or with no data."
@@ -2913,6 +2988,10 @@
             "onSubmit": {
               "$ref": "#/$defs/event"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge (Card's `outline`). Default false. A card of `theme=\"inverse\"` draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]",
@@ -2921,6 +3000,10 @@
             "overflowAriaLabel": {
               "type": "string",
               "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "plotBleed": {
+              "type": "boolean",
+              "description": "Whether the plot runs to the card's edges. Default: `md` does, unless `width=\"fill\"`."
             },
             "size": {
               "enum": [
@@ -2956,6 +3039,13 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            },
+            "width": {
+              "enum": [
+                "fill",
+                "fixed"
+              ],
+              "description": "`fixed` (default): the size's width, 380, 405 or 640. `fill`: the card takes its column: as"
             }
           }
         },
@@ -12313,6 +12403,11 @@
             "id": {
               "type": "string"
             },
+            "kindLabels": {
+              "type": "object",
+              "unchecked": "Partial<Record<ChartKind, string>>",
+              "description": "A delta's kind as it is read aloud. Default \"good\", \"warning\", \"critical\"."
+            },
             "label": {
               "type": "string",
               "description": "The plot's accessible name: what the data shows. By default, a summary of the data."
@@ -12361,6 +12456,10 @@
               ],
               "description": "How the series past the ninth combine into Other at each time: `sum`"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge (Card's `outline`). Default false. A card of `theme=\"inverse\"` draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]",
@@ -12369,6 +12468,10 @@
             "overflowAriaLabel": {
               "type": "string",
               "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "plotBleed": {
+              "type": "boolean",
+              "description": "Whether the plot runs to the card's edges. Default: `md` does, unless `width=\"fill\"`."
             },
             "range": {
               "type": "object",
@@ -12388,6 +12491,13 @@
               "type": "array",
               "unchecked": "readonly ChartSeries[]",
               "description": "One area per series, over time: x is a time in ms. A series is measured"
+            },
+            "seriesColors": {
+              "enum": [
+                "category",
+                "neutral"
+              ],
+              "description": "What tells the series apart. Default `neutral`, so color is for status."
             },
             "size": {
               "enum": [
@@ -12428,6 +12538,13 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            },
+            "width": {
+              "enum": [
+                "fill",
+                "fixed"
+              ],
+              "description": "`fixed` (default): the size's width, 380, 405 or 640. `fill`: the card takes its column: as"
             }
           }
         }
@@ -14799,13 +14916,13 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
                 },
                 {
                   "const": "info"
@@ -16521,13 +16638,13 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
                 },
                 {
                   "const": "info"
@@ -17373,13 +17490,13 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
                 },
                 {
                   "const": "info"
@@ -17511,13 +17628,13 @@
                   "type": "boolean"
                 },
                 {
-                  "const": "error"
-                },
-                {
                   "const": "success"
                 },
                 {
                   "const": "warning"
+                },
+                {
+                  "const": "error"
                 },
                 {
                   "const": "info"
@@ -25209,6 +25326,11 @@
             "id": {
               "type": "string"
             },
+            "kindLabels": {
+              "type": "object",
+              "unchecked": "Partial<Record<ChartKind, string>>",
+              "description": "A delta's kind as it is read aloud. Default \"good\", \"warning\", \"critical\"."
+            },
             "label": {
               "type": "string",
               "description": "The plot's accessible name: what the rings show."
@@ -25239,6 +25361,10 @@
             "onSubmit": {
               "$ref": "#/$defs/event"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge (Card's `outline`). Default false. A card of `theme=\"inverse\"` draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]",
@@ -25248,10 +25374,21 @@
               "type": "string",
               "description": "The overflow menu's name. Default \"Options\"."
             },
+            "plotBleed": {
+              "type": "boolean",
+              "description": "Whether the plot runs to the card's edges. Default: `md` does, unless `width=\"fill\"`."
+            },
             "rings": {
               "type": "array",
               "unchecked": "readonly RadialRing[]",
               "description": "The rings, the outer first. A plot holds at most six: the rest are not"
+            },
+            "seriesColors": {
+              "enum": [
+                "category",
+                "neutral"
+              ],
+              "description": "What tells the rings apart under the limit. Default `neutral`."
             },
             "size": {
               "enum": [
@@ -25299,6 +25436,13 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            },
+            "width": {
+              "enum": [
+                "fill",
+                "fixed"
+              ],
+              "description": "`fixed` (default): the size's width, 380, 405 or 640. `fill`: the card takes its column: as"
             }
           }
         }
@@ -26246,6 +26390,10 @@
                 "vertical"
               ],
               "description": "`vertical` (default) or `horizontal`."
+            },
+            "durationMs": {
+              "type": "number",
+              "description": "The roll's duration in ms; the `moderate-01` step by default."
             },
             "order": {
               "type": "number",
@@ -28639,6 +28787,11 @@
             "id": {
               "type": "string"
             },
+            "kindLabels": {
+              "type": "object",
+              "unchecked": "Partial<Record<ChartKind, string>>",
+              "description": "A delta's kind as it is read aloud. Default \"good\", \"warning\", \"critical\"."
+            },
             "legend": {
               "$ref": "#/$defs/node",
               "description": "The plot's legend, under it: a `SeriesLegend`. Not shown while loading, or with no data."
@@ -28665,6 +28818,10 @@
             "onSubmit": {
               "$ref": "#/$defs/event"
             },
+            "outline": {
+              "type": "boolean",
+              "description": "A 1px hairline inside the card's edge (Card's `outline`). Default false. A card of `theme=\"inverse\"` draws none."
+            },
             "overflowActions": {
               "type": "array",
               "unchecked": "readonly CardOverflowAction[]",
@@ -28673,6 +28830,10 @@
             "overflowAriaLabel": {
               "type": "string",
               "description": "The overflow menu's name. Default \"Options\"."
+            },
+            "plotBleed": {
+              "type": "boolean",
+              "description": "Whether the plot runs to the card's edges. Default: `md` does, unless `width=\"fill\"`."
             },
             "readings": {
               "type": "object",
@@ -28717,6 +28878,13 @@
             "title": {
               "type": "string",
               "description": "The card's title, at its top. It names the card."
+            },
+            "width": {
+              "enum": [
+                "fill",
+                "fixed"
+              ],
+              "description": "`fixed` (default): the size's width, 380, 405 or 640. `fill`: the card takes its column: as"
             }
           }
         },

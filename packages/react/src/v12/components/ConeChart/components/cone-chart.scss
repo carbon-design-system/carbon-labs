@@ -7,6 +7,7 @@
 
 @use '@carbon/react/scss/type' as *;
 @use '@carbon/react/scss/utilities/visually-hidden' as *;
+@use '@carbon-labs/v12-styles/scss/chart-look';
 @use '@carbon-labs/v12-styles/scss/corners';
 
 /* ConeChart (ConeChart.tsx). The chart fills the plot; the labels are DOM,
@@ -45,7 +46,7 @@
   pointer-events: none;
 }
 
-/* A multiple's name: the card's caption, the lane's label-01. */
+/* A multiple's name: the card's caption, the kit's label-01. */
 .cds-cone-chart__label {
   position: absolute;
   margin: 0;
@@ -59,8 +60,8 @@
   white-space: nowrap;
 }
 
-/* A multiple that needs attention says so in a shape as well as its color: a
-   circled mark after its name. */
+/* A multiple with a status says so in a shape as well as its color: a mark
+   after its name, circled for success and danger, a triangle for warning. */
 .cds-cone-chart__flag {
   display: inline-flex;
   align-items: center;
@@ -72,6 +73,15 @@
   line-height: 1;
   margin-inline-start: 0.5em;
   vertical-align: top;
+
+  &[data-status='warning'] {
+    border: 0;
+  }
+}
+
+/* A v11 theme marks danger alone, as it did. */
+.cds-cone-chart__flag:not([data-status='danger']) {
+  display: var(--cds-chart-classic, inline-flex);
 }
 
 /* What the multiples show, for assistive technology. */

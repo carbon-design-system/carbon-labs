@@ -5,6 +5,8 @@
 // LICENSE file in the root directory of this source tree.
 //
 
+@use '@carbon-labs/v12-styles/scss/chart-look';
+
 /* The plot (Plot.tsx): it fills the slot its card gives it. The chart sizes
    its canvases to this box. */
 .cds-chart-plot {

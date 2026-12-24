@@ -32,6 +32,14 @@
   inset-block-start: 0;
 }
 
+/* Bars that are grays alone: under the legend's focus the other series dim
+   further than the legend's 0.55, which leaves a darker gray standing out
+   more than the lighter one in focus. The chips keep the legend's, so their
+   words still read. */
+.cds-bar-chart__plot[data-gray] {
+  --cds-chart-gray-dim: 0.3;
+}
+
 /* Rows: the band spans the plot's width; MarkCursor's options do too, so
    the band marks the row in place of the cursor's ring. */
 .cds-bar-chart__plot[data-orientation='horizontal'] {
@@ -43,7 +51,7 @@
     display: none;
   }
 
-  /* The lane's focus ring, inside the band. */
+  /* The kit's focus ring, inside the band. */
   .cds-bar-chart__band:has(~ .cds-chart-cursor:focus-within) {
     @include focus.focus-ring;
 
@@ -68,7 +76,7 @@
   pointer-events: none;
 }
 
-/* The card's caption: the lane's label-01, in sentence case. */
+/* The card's caption: the kit's label-01, in sentence case. */
 .cds-bar-chart__label {
   position: absolute;
   color: var(--cds-chart-color-caption, #{theme.$text-secondary});
@@ -87,10 +95,53 @@
   transform: translateY(calc(-100% - 2px));
 }
 
+/* Over a bar, or with no clear spot: the card's surface behind the text's own
+   box, so it reads against the card. */
+.cds-bar-chart__label--backed {
+  background: var(--cds-surface, #{theme.$layer});
+}
+
 .cds-bar-chart__label--x {
   inset-block-end: 4px;
 
   &[data-end] {
     transform: translateX(-100%);
   }
+}
+
+/* The status key under the plot: each status's shape and word. */
+.cds-bar-chart__statuses {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  color: var(--cds-chart-color-caption, #{theme.$text-secondary});
+  font-size: var(--cds-chart-caption);
+  gap: var(--cds-chart-status-gap) calc(var(--cds-chart-status-gap) * 2);
+  line-height: var(--cds-chart-caption-line);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--cds-chart-status-gap);
+  }
+
+  svg {
+    fill: var(--cds-bar-status-color);
+    stroke: var(--cds-bar-status-edge, none);
+  }
+}
+
+/* In forced colors the shapes take the text's color: each still says its
+   status by its shape. */
+@media (forced-colors: active) {
+  .cds-bar-chart__statuses svg {
+    fill: CanvasText;
+    stroke: none;
+  }
+}
+
+.cds-chart-legend + .cds-bar-chart__statuses {
+  margin-block-start: var(--cds-chart-status-gap);
 }

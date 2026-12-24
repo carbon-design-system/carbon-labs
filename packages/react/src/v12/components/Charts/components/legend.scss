@@ -82,7 +82,7 @@ $_pad: 6px;
   text-align: start;
   white-space: nowrap;
 
-  /* The lane's focus ring (styles/_focus.scss). */
+  /* The kit's focus ring (styles/_focus.scss). */
   @include focus.focus-visible;
 
   &[aria-disabled='true'] {
@@ -128,6 +128,42 @@ $_pad: 6px;
 
   svg {
     display: block;
+  }
+}
+
+/* A status mark sits beside its name. */
+.cds-chart-legend__label:has(.fb-mark) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* A warning on a light v12 card, where its yellow is under 3:1: the bar
+   marks' edge round the key and the mark's disc, and the mark's "!", which is
+   cut out of the disc, in ink. `--cds-chart-legend-edge` is set only there. */
+.cds-chart-legend__content--edged .cds-chart-legend__key {
+  --cds-chart-swatch-weight: 1.5px;
+
+  rect {
+    stroke: var(--cds-chart-legend-edge);
+  }
+}
+
+@media (forced-colors: none) {
+  .cds-chart-legend__content--edged .fb-mark {
+    background: radial-gradient(
+      closest-side,
+      #{theme.$text-primary} 60%,
+      transparent 62%
+    );
+
+    &::after {
+      position: absolute;
+      border: 1.5px solid var(--cds-chart-legend-edge);
+      border-radius: corners.$full;
+      content: '';
+      inset: 0.25px;
+    }
   }
 }
 

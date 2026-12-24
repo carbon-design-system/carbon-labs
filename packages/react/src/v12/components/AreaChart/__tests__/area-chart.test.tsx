@@ -384,26 +384,47 @@ describe('the area chart', () => {
     expect(pips()[0].hasAttribute('data-projected')).toBe(true);
   });
 
-  it('keeps the pips still: they jump between readings and never animate', () => {
-    const animated: Element[] = [];
+  it('slides the pips with the hairline between readings, on its one clock', () => {
+    const animated: {
+      el: Element;
+      keys: Record<string, unknown>;
+      timing: { duration?: number; easing?: string };
+    }[] = [];
     const proto = Element.prototype as { animate?: unknown };
     const had = Object.prototype.hasOwnProperty.call(proto, 'animate');
     const original = proto.animate;
-    proto.animate = function (this: Element) {
-      animated.push(this);
-      return { cancel() {}, finished: Promise.resolve(), onfinish: null };
+    proto.animate = function (
+      this: Element,
+      keys: Record<string, unknown>,
+      timing: { duration?: number; easing?: string }
+    ) {
+      animated.push({ el: this, keys, timing });
+      return {
+        cancel() {},
+        finished: Promise.resolve(),
+        onfinish: null,
+        effect: { getComputedTiming: () => ({ progress: 0 }) },
+      };
     };
     try {
       mount(propsOf(), 'full');
       const options = screen.getAllByRole('option');
       act(() => options[0].focus());
+      animated.length = 0;
       fireEvent.keyDown(options[0], { key: 'End' });
-      expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(
-        2
-      );
-      expect(
-        animated.filter((el) => el.classList.contains('cds-chart-hover__pip'))
-      ).toHaveLength(0);
+      const of = (cls: string) =>
+        animated.filter(
+          (a) => a.el.classList.contains(cls) && a.keys && 'translate' in a.keys
+        );
+      const pips = of('cds-chart-hover__pip');
+      const rules = of('cds-chart-hover__rule');
+      expect(pips.length).toBeGreaterThan(0);
+      expect(rules.length).toBeGreaterThan(0);
+      // Each pip travels on the hairline's duration and curve.
+      for (const p of pips) {
+        expect(p.timing.duration).toBe(rules[0].timing.duration);
+        expect(p.timing.easing).toBe(rules[0].timing.easing);
+      }
     } finally {
       if (had) {
         proto.animate = original;
@@ -1238,4 +1259,87 @@ describe('the area chart', () => {
       expect(onRangeChange).toHaveBeenLastCalledWith([xs[6], xs.at(-1)]);
     });
   });
+});
+
+describe('the card’s width', () => {
+  it('is the size’s by default, and the column’s with `width="fill"`', () => {
+    mount();
+    const el = () => document.querySelector<HTMLElement>('.cds-chart-card')!;
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('380px');
+    expect(el().hasAttribute('data-width')).toBe(false);
+    cleanup();
+    mount(propsOf(undefined, { width: 'fill' }));
+    expect(el().style.getPropertyValue('--cds-chart-width')).toBe('100%');
+    expect(el().getAttribute('data-width')).toBe('fill');
+  });
+});
+
+describe('the grid on a change of tick count', () => {
+  /** The grid's drawn lines: its one item's line children. */
+  const lines = () =>
+    (
+      chartOf() as unknown as {
+        getModel: () => {
+          getSeries: () => {
+            id: string;
+            getData: () => {
+              getItemGraphicEl: (i: number) => {
+                childrenRef: () => {
+                  type: string;
+                  shape: { x1: number; x2: number; y1: number; y2: number };
+                  stopAnimation: (scope?: string, toLast?: boolean) => void;
+                }[];
+              };
+            };
+          }[];
+        };
+      }
+    )
+      .getModel()
+      .getSeries()
+      .find((s) => s.id === SERIES.grid)!
+      .getData()
+      .getItemGraphicEl(0)
+      .childrenRef()
+      .filter((c) => c.type === 'line')
+      .map((c) => {
+        c.stopAnimation(undefined, true);
+        return c;
+      });
+
+  it.each([
+    [3, 5],
+    [5, 3],
+    [4, 5],
+  ])(
+    'keeps each region end upright and each gridline level, %i to %i ticks',
+    (from, to) => {
+      const [lo, hi] = area.sizes.sm.data.domain!;
+      const ticked = (count: number) =>
+        propsOf(area.sizes.sm, {
+          ticks: Array.from(
+            { length: count },
+            (_, i) => lo + ((hi - lo) * (i + 1)) / count
+          ),
+        });
+      const view = mount(ticked(from));
+      const upright = lines().filter((l) => l.shape.x1 === l.shape.x2);
+      const level = lines().filter((l) => l.shape.y1 === l.shape.y2);
+      expect(upright.length).toBeGreaterThan(0);
+      view.rerender(ticked(to));
+      const now = lines();
+      for (const line of upright) {
+        if (now.includes(line)) {
+          expect(line.shape.x1).toBe(line.shape.x2);
+        }
+      }
+      for (const line of level) {
+        if (now.includes(line)) {
+          expect(line.shape.y1).toBe(line.shape.y2);
+        }
+      }
+      // The ends stay the same lines: they are not remade from gridlines.
+      expect(now.filter((l) => l.shape.x1 === l.shape.x2)).toEqual(upright);
+    }
+  );
 });

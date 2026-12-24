@@ -17,6 +17,8 @@
 //             tap moves it; Escape or a tap outside the plot lets it go
 //   escape    hides a pointer's target until the pointer leaves or moves to
 //             another mark (the keyboard cursor's Escape is its own)
+//   hide      Escape hiding a pointer's target tells the family (`onHide`);
+//             `show` says whether what it was given shows
 //   dismiss   a pin let go tells the family (`onDismiss`), so a tap on the
 //             same mark shows it again
 //   clear     the family's mark went away (new data, a new range): every
@@ -98,12 +100,20 @@ export interface ChartHoverOptions {
   plot: RefObject<HTMLElement | null>;
   /** A pinned target was let go (Escape, a tap outside): forget the tapped mark. */
   onDismiss?: () => void;
+  /**
+   * Escape hid the pointer's target: it stays hidden until the pointer leaves
+   * or moves to another mark.
+   */
+  onHide?: () => void;
 }
 
 /** A plot's hover. */
 export interface ChartHover {
-  /** Puts the hover on a target, or takes it away (null). */
-  show: (target: ChartHoverTarget | null, source?: ChartHoverSource) => void;
+  /**
+   * Puts the hover on a target, or takes it away (null). False for none, and
+   * for the pointer's target that Escape hid.
+   */
+  show: (target: ChartHoverTarget | null, source?: ChartHoverSource) => boolean;
   /**
    * New data or a new size for a target held: replaces the held target with
    * its id, from whichever source holds it, and keeps its pin.
@@ -153,6 +163,7 @@ export function shownTarget(held: Held): ChartHoverTarget | null {
 export function useChartHover({
   plot,
   onDismiss,
+  onHide,
 }: ChartHoverOptions): ChartHover {
   const [held] = useState<Held>(() => ({
     pointer: null,
@@ -165,7 +176,7 @@ export function useChartHover({
     target: ChartHoverTarget | null;
     pinned: boolean;
   }>({ target: null, pinned: false });
-  const latest = useLatest({ onDismiss });
+  const latest = useLatest({ onDismiss, onHide });
 
   const sync = useCallback(() => {
     const target = shownTarget(held);
@@ -188,6 +199,7 @@ export function useChartHover({
     // moves on. The family keeps its mark, so nothing shows it again.
     held.dismissed = held.pointer?.id ?? null;
     sync();
+    latest.current.onHide?.();
   }, [held, sync, latest]);
 
   const clear = useCallback(() => {
@@ -203,17 +215,17 @@ export function useChartHover({
       if (source === 'keyboard') {
         held.keyboard = target;
         sync();
-        return;
+        return !!target;
       }
       if (!target) {
         // Lifting a finger, or the pointer leaving after a tap, keeps a pin.
         if (held.pinned) {
-          return;
+          return false;
         }
         held.pointer = null;
         held.dismissed = null;
         sync();
-        return;
+        return false;
       }
       if (held.dismissed !== null && held.dismissed !== target.id) {
         held.dismissed = null;
@@ -221,6 +233,7 @@ export function useChartHover({
       held.pointer = target;
       held.pinned = held.touch;
       sync();
+      return held.dismissed === null;
     },
     [held, sync]
   );

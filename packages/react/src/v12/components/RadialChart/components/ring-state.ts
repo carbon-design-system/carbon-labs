@@ -6,14 +6,20 @@
  */
 
 // A ring's state against the limit, and the color it is drawn in: the
-// palette's while it is well under the limit, the status colors near it and
+// neutral or a palette hue while it is well under the limit, the status colors near it and
 // past it. Color is never the only cue: the tick, the arc's end against it,
 // the limit's label, the legend's value and the tooltip say the same.
 
 import {
+  PALETTE_NEUTRALS,
+  WARNING_EDGE,
+  WARNING_EDGE_WIDTH,
+  neutralSteps,
   oklchToHex,
+  paletteColor,
+  paletteSeriesByMark,
   type ChartSkin,
-  type Oklch,
+  type ChartTheme,
 } from '@carbon-labs/react-charts';
 
 /** A ring's state: under the limit, near it, or at it and past it. */
@@ -22,16 +28,7 @@ export type RingState = 'under' | 'near' | 'over';
 /** Where "near" starts, as a share of the limit. The boundary is near. */
 export const NEAR_SHARE = 0.8;
 
-/**
- * The warning's edge on a light card, in OKLCH: Carbon's yellow-50 (#b28600),
- * a step lighter than the status pip's edge. The warning yellow is under 3:1
- * on a light card, and the edge brings the arc's outline to 3:1. A dark card
- * needs none.
- */
-export const WARNING_EDGE: Oklch = { l: 0.645, c: 0.1322, h: 85.25 };
-
-/** The edge's stroke width, px. */
-export const WARNING_EDGE_WIDTH = 1.5;
+export { WARNING_EDGE, WARNING_EDGE_WIDTH };
 
 /**
  * A ring's state against the limit.
@@ -52,7 +49,32 @@ export function ringState(value: number, limit: number | undefined): RingState {
 }
 
 /**
- * A ring's color: the palette's under the limit, the card's warning color
+ * Each ring's own color, under the limit. Up to three rings take neutral
+ * shades, so color is left for the limit's status; more, or `category`, take
+ * the palette's hues, so their keys stay apart.
+ *
+ * @param theme The card's theme.
+ * @param count How many rings.
+ * @param category Whether the hues are asked for.
+ * @returns A color per ring for its large marks and for its small ones.
+ */
+export function ringPalette(
+  theme: ChartTheme,
+  count: number,
+  category = false
+): { large: string[]; small: string[] } {
+  const ramp = neutralSteps(theme);
+  if (category || count > ramp.length) {
+    return paletteSeriesByMark(theme, count);
+  }
+  return {
+    large: ramp.slice(0, count),
+    small: PALETTE_NEUTRALS[theme].small.slice(0, count).map(paletteColor),
+  };
+}
+
+/**
+ * A ring's color: its own under the limit, the card's warning color
  * near it, and its error color at and past it.
  *
  * @param palette The ring's palette color.

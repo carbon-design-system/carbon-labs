@@ -22,13 +22,15 @@ import {
   within,
 } from '@testing-library/react';
 import type { MotionLevel } from '@carbon-labs/v12-motion';
-import { resolveChartMotion } from '@carbon-labs/react-charts';
+import { chartStatusEdge, resolveChartMotion } from '@carbon-labs/react-charts';
 import { getInstanceByDom } from 'echarts/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHART_FIXTURES } from '../../Charts/__fixtures__';
 import { installPlotDom, type PlotDom } from '../../Charts/__tests__/plot-dom';
 import { liveGroup } from '../components/draw';
 import { panelBox } from '../components/geometry';
+import { buildModel } from '../components/model';
+import { coneTip } from '../components/tooltip';
 import { ConeChart, type ConeChartHandle } from '../index';
 
 // The chart's frame drivers, kept so a test can see them stop.
@@ -71,6 +73,7 @@ interface MountOptions {
   dir?: 'ltr' | 'rtl';
   state?: 'ready' | 'loading' | 'empty' | 'error';
   labels?: ComponentProps<typeof ConeChart>['labels'];
+  zone?: 'light' | 'dark';
 }
 
 /**
@@ -83,7 +86,7 @@ interface MountOptions {
 function mount(data = first, extra: MountOptions = {}) {
   const handle = createRef<ConeChartHandle>();
   const tree = (d: typeof first) => (
-    <div className="cds--v12-light" dir={extra.dir}>
+    <div className={`cds--v12-${extra.zone ?? 'light'}`} dir={extra.dir}>
       <div data-motion-level={extra.level} data-testid="scope">
         <ConeChart
           ref={handle}
@@ -212,7 +215,54 @@ describe('the plot', () => {
     });
     expect(first.multiples.some((m) => m.kind === 'danger')).toBe(true);
   });
+
+  it('flags a status with a sign of its own beside its color', () => {
+    const kinds = ['success', 'warning', 'danger'] as const;
+    mount({
+      ...first,
+      multiples: first.multiples.map((m, i) => ({ ...m, kind: kinds[i] })),
+    });
+    const flags = [
+      ...document.querySelectorAll<HTMLElement>('.cds-cone-chart__label'),
+    ].map((label) => label.querySelector('[data-status]'));
+    expect(
+      flags.slice(0, 3).map((f) => f?.getAttribute('data-status'))
+    ).toEqual([...kinds]);
+    expect(new Set(flags.slice(0, 3).map((f) => f?.textContent)).size).toBe(3);
+    expect(flags[3]).toBeNull();
+  });
 });
+
+describe.each(['light', 'dark'] as const)(
+  'a warning’s keys, %s card',
+  (zone) => {
+    const data = {
+      ...first,
+      multiples: first.multiples.map((m) => ({
+        ...m,
+        kind: 'warning' as const,
+      })),
+    };
+    // The tooltip takes the theme opposite the card's: a dark card's is light.
+    const edge = chartStatusEdge('warning', 'light', {
+      classic: false,
+    })!.stroke;
+    const edged = (swatch: string) =>
+      expect(swatch.includes(`stroke="${edge}"`)).toBe(zone === 'dark');
+
+    it('edges the reading’s line key where the tooltip is light', () => {
+      mount(data, { zone });
+      act(() => screen.getAllByRole('option')[0].focus());
+      edged(tip().querySelector('.cds-chart-hover__key svg')!.innerHTML);
+    });
+
+    it('edges the cone’s key where the tooltip is light', () => {
+      const model = buildModel(data);
+      const t = model.regions[0].horizon.t;
+      edged(coneTip(model, 0, t, zone)!.rows[0].swatch!);
+    });
+  }
+);
 
 describe('the keyboard cursor', () => {
   const columns = Math.max(...first.multiples.map((m) => m.points.length)) + 1;
@@ -714,6 +764,32 @@ describe('a multiple that needs attention', () => {
     expect(summary.textContent!.match(/Projected/g)).toHaveLength(
       first.multiples.length
     );
+  });
+
+  it.each([
+    ['a v12 theme', false, ['Good', 'Warning', 'Needs attention']],
+    ['a v11 theme', true, ['Needs attention']],
+  ])('speaks only the statuses %s draws', (_name, classic, drawn) => {
+    const style = document.createElement('style');
+    style.textContent = classic ? '* { --cds-chart-classic: none; }' : '';
+    document.head.appendChild(style);
+    const kinds = ['success', 'warning', 'danger'] as const;
+    mount({
+      ...first,
+      multiples: first.multiples.map((m, i) => ({ ...m, kind: kinds[i] })),
+    });
+    const id = screen.getByRole('img').getAttribute('aria-describedby')!;
+    const summary = document.getElementById(id)!.textContent!;
+    for (const word of ['Good', 'Warning', 'Needs attention']) {
+      expect(summary.includes(`, ${word}`), word).toBe(drawn.includes(word));
+    }
+    // The cursor starts on the first multiple, a success.
+    for (const option of screen.getAllByRole('option')) {
+      expect(option.getAttribute('aria-label')!.endsWith(', Good')).toBe(
+        drawn.includes('Good')
+      );
+    }
+    style.remove();
   });
 
   it('uses the words it is given', () => {

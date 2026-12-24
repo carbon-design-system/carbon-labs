@@ -6,7 +6,11 @@
  */
 
 import React from 'react';
-import type { ChartSize, ChartState } from '@carbon-labs/react-charts';
+import type {
+  ChartSize,
+  ChartState,
+  ChartWidth,
+} from '@carbon-labs/react-charts';
 import {
   StatusCard,
   StatusCardGroup,
@@ -48,6 +52,7 @@ interface CardArgs {
   state: ChartState;
   theme: 'page' | 'light' | 'dark' | 'inverse';
   actions: boolean;
+  width?: ChartWidth;
   /** A fixture in the feed's place. */
   fixture?: StatusCardFixture;
   /** The forecast plot at this many readings, in the feed's place; one more appends a reading. */
@@ -71,6 +76,7 @@ function FeedCard({
   state,
   theme,
   actions,
+  width,
   fixture: given,
   reading,
   standing,
@@ -108,6 +114,7 @@ function FeedCard({
       size={size}
       state={state}
       theme={theme}
+      width={width}
       overflowActions={[
         { id: 'export', itemText: 'Export data' },
         { id: 'hide', itemText: 'Hide card' },
@@ -163,6 +170,7 @@ export default {
       options: ['page', 'light', 'dark', 'inverse'],
     },
     actions: { control: 'boolean' },
+    width: { control: 'inline-radio', options: ['fixed', 'fill'] },
     fixture: { table: { disable: true } },
     reading: {
       control: { type: 'range', min: 4, max: 23, step: 1 },
@@ -212,13 +220,25 @@ export const Paused = { args: { fixture: PAUSED } };
 /** The 380 card. */
 export const Small = { args: { size: 'sm' } };
 
+/** `width="fill"`: the card takes its column, here 560px wide. The default, `fixed`, is the size's width. */
+export const FillsItsColumn = {
+  args: { width: 'fill' },
+  decorators: [
+    (Story: React.ComponentType) => (
+      <div style={{ inlineSize: 560 }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 /** The 405 summary card. */
 export const Medium = { args: { size: 'md' } };
 
 /** The 640 card, with its buttons. */
 export const Large = { args: { size: 'lg', actions: true } };
 
-/** Loading: the lane's skeleton. */
+/** Loading: the kit's skeleton. */
 export const Loading = { args: { state: 'loading' } };
 
 /** No data. */

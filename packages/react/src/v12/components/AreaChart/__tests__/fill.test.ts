@@ -13,7 +13,12 @@
 // lines.
 
 import { describe, expect, it } from 'vitest';
-import { resolveChartSkin, type ChartSeries } from '@carbon-labs/react-charts';
+import {
+  CHART_DESIGN,
+  resolveChartSkin,
+  roleColor,
+  type ChartSeries,
+} from '@carbon-labs/react-charts';
 import type { PlotContext } from '@carbon-labs/react-charts/plot';
 import { entrancePlan } from '../components/entrance';
 import { areaModel, type AreaModel } from '../components/model';
@@ -110,6 +115,28 @@ const numbers = (v: unknown, out: number[] = []): number[] => {
   }
   return out;
 };
+
+describe('a region under gray fills', () => {
+  it('has a light hairline at each end, the gridlines’ color', () => {
+    const skin = resolveChartSkin('light');
+    const m = areaModel({
+      series: [series('a', [1, 2, 3, 2])],
+      regions: [{ from: 10, to: 20, label: 'Maintenance' }],
+    });
+    const grid = build(m).at(Infinity)(SERIES.grid, 'grid');
+    // The upright lines: the gridlines lie flat.
+    const ends = (grid.children as Loose[]).filter(
+      (c) => c.type === 'line' && c.shape.x1 === c.shape.x2
+    );
+    expect(ends).toHaveLength(2);
+    for (const end of ends) {
+      expect(end.style.stroke).toBe(roleColor(skin, CHART_DESIGN.color.grid));
+      expect(end.style.stroke).not.toBe(
+        roleColor(skin, CHART_DESIGN.color.rule)
+      );
+    }
+  });
+});
 
 describe('the default fill', () => {
   it('is the wash: naming it changes nothing in what is drawn', () => {

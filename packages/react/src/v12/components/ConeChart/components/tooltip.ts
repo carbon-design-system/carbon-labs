@@ -13,10 +13,12 @@
 import {
   CHART_DESIGN,
   chartFill,
+  chartStatusEdge,
   resolveChartSkin,
   roleColor,
   swatchSvg,
   type ChartTheme,
+  type SwatchOptions,
 } from '@carbon-labs/react-charts';
 import {
   solidFillColor,
@@ -31,6 +33,8 @@ import {
   writeValue,
   type ConeModel,
   type Region,
+  statusWord,
+  shownKind,
 } from './model';
 
 /**
@@ -53,20 +57,20 @@ export function tooltipTheme(card: ChartTheme): ChartTheme {
  *
  * @param kind The multiple's kind.
  * @param theme The theme.
+ * @param classic Whether the theme is a v11 one.
  * @returns The two colors, and the skin's card color.
  */
-export function regionInks(kind: Region['kind'], theme: ChartTheme) {
-  const skin = resolveChartSkin(theme);
-  const danger = kind === 'danger';
+export function regionInks(
+  kind: Region['kind'],
+  theme: ChartTheme,
+  classic?: boolean
+) {
+  const skin = resolveChartSkin(theme, undefined, classic);
+  const shown = shownKind(kind, classic);
+  const status = shown === 'default' ? null : shown;
   return {
-    line: roleColor(
-      skin,
-      danger ? CHART_DESIGN.color.danger : CHART_DESIGN.color.measured
-    ),
-    cone: roleColor(
-      skin,
-      danger ? CHART_DESIGN.color.danger : CHART_DESIGN.color.projected
-    ),
+    line: roleColor(skin, CHART_DESIGN.color[status ?? 'measured']),
+    cone: roleColor(skin, CHART_DESIGN.color[status ?? 'projected']),
     layer: skin.layer,
   };
 }
@@ -77,15 +81,22 @@ export function regionInks(kind: Region['kind'], theme: ChartTheme) {
  * @param ink The cone's color.
  * @param layer The card's color under the plot.
  * @param theme The theme the key sits in.
+ * @param edge The key's edge there, where its color alone is faint.
  * @returns An inline SVG.
  */
-export function coneKey(ink: string, layer: string, theme: ChartTheme): string {
+export function coneKey(
+  ink: string,
+  layer: string,
+  theme: ChartTheme,
+  edge?: SwatchOptions['edge']
+): string {
   const fill = chartFill('C5', theme === 'dark');
   const outline = fillOutline(fill, ink);
   return swatchSvg('solidBand', ink, {
     mark: outline ? +outline.lineWidth.toFixed(3) : 0.01,
     pitch: outline?.lineDash?.[1],
     fill: solidFillColor(fill, ink, layer),
+    edge,
   });
 }
 
@@ -105,24 +116,29 @@ export interface ConeTip {
  * @param index The multiple.
  * @param t The time.
  * @param card The card's theme.
+ * @param classic Whether the theme is a v11 one.
  * @returns The heading, the note and the row, or null for no multiple.
  */
 export function coneTip(
   model: ConeModel,
   index: number,
   t: number,
-  card: ChartTheme
+  card: ChartTheme,
+  classic?: boolean
 ): ConeTip | null {
   const region = model.regions[index];
   if (!region) {
     return null;
   }
   const theme = tooltipTheme(card);
-  const ink = regionInks(region.kind, theme);
+  const ink = regionInks(region.kind, theme, classic);
+  const edge = chartStatusEdge(shownKind(region.kind, classic), theme, {
+    classic,
+  });
   const measured = t <= region.now.t;
   const words = model.words();
   const heading = `${region.label} · ${writeTime(model, t)}`;
-  const note = region.kind === 'danger' ? words.attention : undefined;
+  const note = statusWord(shownKind(region.kind, classic), words);
   if (measured) {
     const reading = region.measured.find((r) => r.t === t) ?? region.now;
     return {
@@ -132,6 +148,7 @@ export function coneTip(
         {
           swatch: swatchSvg('solid', ink.line, {
             width: +CONE_MARKS.lineWidth.toFixed(2),
+            edge,
           }),
           label: words.measured,
           value: writeValue(model, reading.v),
@@ -145,7 +162,7 @@ export function coneTip(
     note,
     rows: [
       {
-        swatch: coneKey(ink.cone, ink.layer, theme),
+        swatch: coneKey(ink.cone, ink.layer, theme, edge),
         label: words.projected,
         value: writeRange(model, range.low, range.high),
       },

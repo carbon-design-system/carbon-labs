@@ -383,7 +383,13 @@ export function RangeBrush({
             height={STRIP_HEIGHT}
             aria-hidden="true">
             {model.lines.map((line) => {
-              const ink = seriesInk(theme, count, line.index, !!line.grouped);
+              const ink = seriesInk(
+                theme,
+                count,
+                line.index,
+                !!line.grouped,
+                model.category
+              );
               return (
                 <g key={line.id}>
                   <polyline

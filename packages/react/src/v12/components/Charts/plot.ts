@@ -12,6 +12,7 @@
 // library and the chart and fill motion; the root entry never does.
 
 export { Plot, type PlotHandle, type PlotProps } from './components/plot/Plot';
+export { useChartClock, type ChartClockPort } from './components/clock';
 export {
   usePlot,
   type PlotApi,

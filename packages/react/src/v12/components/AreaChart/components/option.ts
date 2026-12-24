@@ -45,7 +45,7 @@ import {
   type AreaLine,
   type AreaModel,
 } from './model';
-import { PROJECTED_ALPHA, WASH_ALPHA, seriesInk } from './text';
+import { PROJECTED_ALPHA, WASH_ALPHA, neutralLines, seriesInk } from './text';
 import type { AreaFill } from './types';
 import {
   dotCascade,
@@ -427,31 +427,60 @@ export function areaOption(
     const s = scaleOf(api);
     const right = s.box.x + s.box.w;
     const gridColor = roleColor(skin, CHART_DESIGN.color.grid);
+    // Every part is named: a change of tick count moves a gridline to a
+    // gridline and a region's end to the same end, never one into the other.
     const bands = model.regions
-      .map((r) => {
+      .map((r, i) => {
         const a = Math.max(s.box.x, s.x(r.from));
         const b = Math.min(right, s.x(r.to));
         return b > a
           ? {
               type: 'rect',
+              name: `band:${i}`,
               shape: { x: a, y: s.box.y, width: b - a, height: s.box.h },
               style: {
                 fill: roleColor(skin, CHART_DESIGN.hover.washRole),
                 opacity: CHART_DESIGN.hover.wash,
               },
+              transition: ['shape'],
+              updateAnimation: travel,
             }
           : null;
       })
       .filter(Boolean);
-    const lines = [model.domain[0], ...model.ticks].map((v) => {
+    // Under gray fills a gray band is faint, so its two ends get a hairline.
+    const ends = neutralLines(model)
+      ? bands.flatMap((band) => {
+          const { x, y, width, height } = band!.shape;
+          return [x, x + width].map((at, side) => ({
+            type: 'line',
+            name: `${band!.name}:${side}`,
+            shape: { x1: crisp(at), y1: y, x2: crisp(at), y2: y + height },
+            style: {
+              stroke: roleColor(skin, CHART_DESIGN.color.grid),
+              lineWidth: 1,
+            },
+            transition: ['shape'],
+            updateAnimation: travel,
+          }));
+        })
+      : [];
+    const lines = [model.domain[0], ...model.ticks].map((v, i) => {
       const y = crisp(s.y(v));
       return {
         type: 'line',
+        name: `line:${i}`,
         shape: { x1: PLOT_PAD.left, y1: y, x2: right, y2: y },
         style: { stroke: gridColor, lineWidth: 1 },
+        transition: ['shape'],
+        updateAnimation: travel,
       };
     });
-    return { type: 'group', children: [...bands, ...lines] };
+    return {
+      type: 'group',
+      diffChildrenByName: true,
+      children: [...bands, ...lines, ...ends],
+    };
   };
 
   /**
@@ -528,7 +557,13 @@ export function areaOption(
       return null;
     }
     const s = scaleOf(api);
-    const ink = seriesInk(theme, count, line.index, !!line.grouped);
+    const ink = seriesInk(
+      theme,
+      count,
+      line.index,
+      !!line.grouped,
+      model.category
+    );
     const rest = toPx(line.measured, s);
     const right = s.box.x + s.box.w;
     const top = lineTop(rest, s.box.x, Math.min(s.xNow, right), s.box.y);
@@ -549,7 +584,13 @@ export function areaOption(
       return null;
     }
     const s = scaleOf(api);
-    const ink = seriesInk(theme, count, line.index, !!line.grouped);
+    const ink = seriesInk(
+      theme,
+      count,
+      line.index,
+      !!line.grouped,
+      model.category
+    );
     const rest = toPx(line.measured, s);
     const rise = riseAt(plan, s.box, entranceAt(), places[params.dataIndex]);
     const edge = edgeOf(params.dataIndex, line, s, rise);
@@ -606,7 +647,13 @@ export function areaOption(
       return null;
     }
     const s = scaleOf(api);
-    const ink = seriesInk(theme, count, line.index, !!line.grouped);
+    const ink = seriesInk(
+      theme,
+      count,
+      line.index,
+      !!line.grouped,
+      model.category
+    );
     const rest = toPx(line.projected, s);
     const t = entranceAt();
     const place = places[params.dataIndex];

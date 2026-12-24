@@ -42,7 +42,10 @@ export interface ConeMultiple {
   /** The measured readings, by time. */
   points: readonly ChartPoint[];
   cone: ConeRange;
-  /** `danger` marks the one that needs attention. */
+  /**
+   * The multiple's status, as the data says it: `danger` marks the one that
+   * needs attention, `warning` and `success` the others a status is known of.
+   */
   kind?: ChartKind;
 }
 
@@ -120,8 +123,12 @@ export function keepLines(memory: LineMemory, keys: ReadonlySet<string>): void {
  * The words the chart says that aren't data, for a locale to translate.
  */
 export interface ConeWords {
-  /** Said of a multiple that needs attention. */
+  /** Said of a multiple that needs attention: `kind` danger. */
   attention: string;
+  /** Said of a multiple in warning. */
+  warning?: string;
+  /** Said of a multiple that is doing well: `kind` success. */
+  success?: string;
   /** A reading. */
   measured: string;
   /** A time in the range. */
@@ -131,6 +138,8 @@ export interface ConeWords {
 /** The words by default. */
 export const DEFAULT_WORDS: ConeWords = {
   attention: 'Needs attention',
+  warning: 'Warning',
+  success: 'Good',
   measured: 'Measured',
   projected: 'Projected',
 };
@@ -381,23 +390,54 @@ export function writeRange(
 }
 
 /**
+ * The kind a multiple is drawn in. A v11 theme marks `danger` alone, as
+ * before.
+ *
+ * @param kind The multiple's kind.
+ * @param classic Whether the theme is a v11 one.
+ * @returns The kind to draw.
+ */
+export const shownKind = (kind: ChartKind, classic?: boolean): ChartKind =>
+  classic && kind !== 'danger' ? 'default' : kind;
+
+/**
+ * What a multiple's status is said as; none for one with no status.
+ *
+ * @param kind The multiple's kind.
+ * @param words The words.
+ * @returns The word, or undefined.
+ */
+export const statusWord = (
+  kind: ChartKind,
+  words: ConeWords
+): string | undefined =>
+  kind === 'danger'
+    ? words.attention
+    : kind === 'default'
+      ? undefined
+      : words[kind];
+
+/**
  * A time on a multiple in words: its name and the time, the reading or the
- * range there, whether it is measured or projected, and, for a multiple that
- * needs attention, that too.
+ * range there, whether it is measured or projected, and the status it is
+ * drawn with, if any.
  *
  * @param model The model.
  * @param region The multiple.
  * @param t The time.
+ * @param classic Whether the theme is a v11 one.
  * @returns The text, such as `Region A, 9:30 AM: 43%, Measured`.
  */
 export function describeAt(
   model: ConeModel,
   region: Region,
-  t: number
+  t: number,
+  classic?: boolean
 ): string {
   const words = model.words();
   const when = `${region.label}, ${writeTime(model, t)}`;
-  const flag = region.kind === 'danger' ? `, ${words.attention}` : '';
+  const status = statusWord(shownKind(region.kind, classic), words);
+  const flag = status ? `, ${status}` : '';
   if (t <= region.now.t) {
     const reading = region.measured.find((r) => r.t === t) ?? region.now;
     return `${when}: ${writeValue(model, reading.v)}, ${words.measured}${flag}`;
@@ -411,13 +451,14 @@ export function describeAt(
  * reading and its range at the horizon.
  *
  * @param model The model.
+ * @param classic Whether the theme is a v11 one.
  * @returns The text.
  */
-export function summaryOf(model: ConeModel): string {
+export function summaryOf(model: ConeModel, classic?: boolean): string {
   return model.regions
     .map(
       (r) =>
-        `${describeAt(model, r, r.now.t)}; ${describeAt(model, r, r.horizon.t)}.`
+        `${describeAt(model, r, r.now.t, classic)}; ${describeAt(model, r, r.horizon.t, classic)}.`
     )
     .join(' ');
 }

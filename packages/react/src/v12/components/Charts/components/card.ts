@@ -11,7 +11,7 @@
 import type { CSSProperties } from 'react';
 import { chartColorVar } from './color';
 import { CHART_DESIGN, type TrackingRole } from './design';
-import type { ChartKind, ChartSize } from './types';
+import type { ChartKind, ChartSize, ChartWidth } from './types';
 
 /** The card sizes, smallest first. */
 export const CHART_SIZES: readonly ChartSize[] = ['sm', 'md', 'lg'];
@@ -32,9 +32,15 @@ const px = (n: number): string => `${n}px`;
  * properties, for the card's stylesheet to read.
  *
  * @param size The card's size.
+ * @param width `fixed` (default) takes the size's width; `fill` takes the
+ *   column (`--cds-chart-min-width` is the size's width, the least a flex item
+ *   keeps).
  * @returns The properties.
  */
-export function chartCardVars(size: ChartSize): CSSProperties {
+export function chartCardVars(
+  size: ChartSize,
+  width: ChartWidth = 'fixed'
+): CSSProperties {
   const l = CHART_DESIGN.layout[size];
   const t = CHART_DESIGN.type[size];
   const c = CHART_DESIGN.color;
@@ -46,7 +52,8 @@ export function chartCardVars(size: ChartSize): CSSProperties {
   );
   return {
     ...tracking,
-    '--cds-chart-width': px(l.width),
+    '--cds-chart-width': width === 'fill' ? '100%' : px(l.width),
+    ...(width === 'fill' ? { '--cds-chart-min-width': px(l.width) } : null),
     '--cds-chart-radius': px(l.radius),
     '--cds-chart-pad-x': px(l.padX),
     '--cds-chart-pad-top': px(l.padTop),

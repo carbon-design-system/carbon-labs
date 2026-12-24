@@ -13,6 +13,8 @@ import {
   formatChartNumber,
   formatChartX,
   OTHER_WORD,
+  PALETTE_NEUTRALS,
+  paletteColor,
   paletteOther,
   paletteSeriesByMark,
   seriesName,
@@ -67,26 +69,46 @@ export interface AreaInk {
   projected: string;
 }
 
+/** The most series neutral shades tell apart where lines cross. */
+const NEUTRAL_SERIES = 2;
+
 /**
- * A series' colors: the palette's hue for its place, the line and the
- * projected line on the small marks' tier (2px marks), the wash on the large
- * marks' tier. The series grouped past the ninth (Other) takes the palette's
- * neutral in all three, in place of a slot.
+ * Whether a model's series draw in neutrals.
+ *
+ * @param model The model.
+ * @returns Whether they do.
+ */
+export const neutralLines = (
+  model: Pick<AreaModel, 'series' | 'category'>
+): boolean => !model.category && model.series.length <= NEUTRAL_SERIES;
+
+/**
+ * A series' colors. One or two series take neutral shades, unless the hues
+ * are asked for: the first the ink, the second the lightest that holds a
+ * small mark's contrast. Else the palette's hue for its place, the line and
+ * the projected line on the small marks' tier (2px marks), the wash on the
+ * large marks' tier. The series grouped past the ninth (Other) takes the
+ * palette's neutral in all three, in place of a slot.
  *
  * @param theme The theme.
  * @param count How many series in all.
  * @param index The series' place.
  * @param other Whether it is the grouped series.
+ * @param category Whether the hues are asked for.
  * @returns The colors.
  */
 export function seriesInk(
   theme: ChartTheme,
   count: number,
   index: number,
-  other = false
+  other = false,
+  category = false
 ): AreaInk {
-  if (other) {
-    const neutral = paletteOther(theme);
+  if (other || (!category && count <= NEUTRAL_SERIES)) {
+    const { small } = PALETTE_NEUTRALS[theme];
+    const neutral = other
+      ? paletteOther(theme)
+      : paletteColor(small[index === 0 ? 0 : small.length - 1]);
     return { line: neutral, wash: neutral, projected: neutral };
   }
   const { large, small } = paletteSeriesByMark(theme, Math.max(1, count));
@@ -305,7 +327,8 @@ export interface AreaTooltip {
  * @param x The slot's time.
  * @param format The format.
  * @param words The words.
- * @param theme The theme the keys are drawn in.
+ * @param theme The theme the series' colors are picked for: the card's.
+ * @param keyed A key's color as the tooltip's surface takes it (`chartKeyColor`).
  * @returns The heading and the rows.
  */
 export function tooltipFor(
@@ -313,16 +336,23 @@ export function tooltipFor(
   x: number,
   format: ChartFormat,
   words: AreaLabels,
-  theme: ChartTheme
+  theme: ChartTheme,
+  keyed: (color: string) => string = (color) => color
 ): AreaTooltip {
   const projected = x > model.now;
   const count = model.series.length;
   const rows: ChartHoverRow[] = valuesAt(model, x).map(({ line, value }) => {
-    const ink = seriesInk(theme, count, line.index, !!line.grouped);
+    const ink = seriesInk(
+      theme,
+      count,
+      line.index,
+      !!line.grouped,
+      model.category
+    );
     return {
       swatch: projected
-        ? areaProjectedSwatch(ink)
-        : swatchSvg('solid', ink.line),
+        ? areaProjectedSwatch({ ...ink, projected: keyed(ink.projected) })
+        : swatchSvg('solid', keyed(ink.line)),
       label: line.label,
       value: valueText(value, format),
     };

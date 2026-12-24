@@ -12,6 +12,7 @@ import type {
   ChartKind,
   ChartReference,
   ChartSeries,
+  ChartSeriesColors,
   OtherCombine,
 } from '@carbon-labs/react-charts';
 
@@ -61,10 +62,18 @@ export interface BarChartData {
   projection?: BarProjection;
   /**
    * The measured bars' role: `danger`, `warning` or `success` draws a single
-   * series in that status color. Neutral by default. Say the status in the
-   * card's text too: color is never the only signal.
+   * series in that status color, and a key under the plot names it with its
+   * shape. Neutral by default. A bar's own status is its point's `kind`.
    */
   kind?: ChartKind;
+  /**
+   * What tells the bars apart. Default `neutral`, so color is for status.
+   *
+   * `neutral`: shades of the ink. `category`: the palette's hues, a hue per
+   * series, or per category for one series with `categories`. More than three
+   * series, and projected rows stacked sideways, take hues either way.
+   */
+  seriesColors?: ChartSeriesColors;
   /**
    * How the series past the ninth combine into Other at each x: `sum`
    * (default), for counts and amounts, or `mean`, for averages, rates and
@@ -86,6 +95,14 @@ export interface BarLabels {
   range: string;
   /** A stacked bar's target, in the tooltip. Default "Target". */
   target: string;
+  /** A success status, in the key, the tooltip and aloud. Default "Good". */
+  success?: string;
+  /** A warning status. Default "Warning". */
+  warning?: string;
+  /** A danger status. Default "Critical". */
+  danger?: string;
+  /** The status key's name. Default "Status". */
+  status?: string;
   /** A slot's basis when it is the latest measured one. Default "now". */
   basisNow: string;
   /** A slot's basis when it is projected. Default "projected". */

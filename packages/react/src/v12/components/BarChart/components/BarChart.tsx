@@ -19,6 +19,7 @@ import {
 import {
   ChartCard,
   SeriesLegend,
+  chartStatusEdge,
   swatchSvg,
   useSeriesLegend,
   type ChartCardProps,
@@ -28,8 +29,10 @@ import {
 import type { PlotHandle } from '@carbon-labs/react-charts/plot';
 import { cx } from '@carbon-labs/react-util';
 import { BarPlot } from './BarPlot';
-import { plottedSeries } from './model';
-import { huedSeries, seriesInk } from './option';
+import { hasProjected, plottedSeries } from './model';
+import { huedSeries, seriesInk, stepped } from './option';
+import { hasStatus, statusesOf } from './status';
+import { StatusKey } from './StatusKey';
 import { barLabels, nameOf } from './text';
 import type { BarChartData } from './types';
 import './bar-chart.scss';
@@ -43,7 +46,8 @@ import './bar-chart.scss';
  *              `categories` or a time axis, `reference`, `domain`, `ticks`,
  *              `format`
  *   options    `layout`, `orientation`, `projection` (a value or its range),
- *              `kind` (the measured bars' role), `labels` (the words)
+ *              `kind` (the measured bars' status), `seriesColors` (neutral or
+ *              the palette's hues), `labels` (the words)
  *   a11y       the plot is an image named by `label` (a summary of the data
  *              by default) with a keyboard cursor over its slots
  *   replay     story-only: `BarChartStory` takes `plotRef`, whose `replay()`
@@ -79,6 +83,7 @@ export const BarChartStory = forwardRef<HTMLDivElement, BarChartStoryProps>(
       orientation,
       projection,
       kind,
+      seriesColors,
       otherValue,
       labels,
       label,
@@ -113,10 +118,34 @@ export const BarChartStory = forwardRef<HTMLDivElement, BarChartStoryProps>(
       onFrame: () => paint.current(),
     });
     const [theme, setTheme] = useState<ChartTheme>('light');
-    const hued = huedSeries(layout, orientation, series.length);
+    // A v11 theme: the chart keeps the look it had there.
+    const [classic, setClassic] = useState(false);
+    const hued = huedSeries(layout, orientation, series.length, {
+      category: seriesColors === 'category',
+      projected: classic || hasProjected(series),
+    });
+    // A status on the plot is named under it, by its shape and its word. A
+    // v11 theme names only the points' own.
+    const statuses = statusesOf(
+      series,
+      layout,
+      classic ? undefined : kind,
+      legend.hidden
+    );
+    const inks = {
+      stepped: stepped(layout, classic),
+      showsStatus: hasStatus(series),
+    };
     const items = keyed
       ? series.map((s, i) => {
-          const color = seriesInk(hued, theme, series.length, i, !!s.grouped);
+          const color = seriesInk(
+            hued,
+            theme,
+            series.length,
+            i,
+            !!s.grouped,
+            inks
+          );
           return {
             id: s.id,
             label: s.label,
@@ -135,12 +164,25 @@ export const BarChartStory = forwardRef<HTMLDivElement, BarChartStoryProps>(
         format={format}
         className={cx('cds-bar-chart', className)}
         legend={
-          keyed ? (
-            <SeriesLegend
-              legend={legend}
-              label={words.legend(card.title)}
-              items={items}
-            />
+          keyed || statuses.length ? (
+            <>
+              {keyed ? (
+                <SeriesLegend
+                  legend={legend}
+                  label={words.legend(card.title)}
+                  items={items}
+                />
+              ) : null}
+              {statuses.length ? (
+                <StatusKey
+                  statuses={statuses}
+                  words={words}
+                  edge={(status) =>
+                    chartStatusEdge(status, theme, { classic })?.stroke
+                  }
+                />
+              ) : null}
+            </>
           ) : undefined
         }>
         <BarPlot
@@ -157,12 +199,16 @@ export const BarChartStory = forwardRef<HTMLDivElement, BarChartStoryProps>(
           orientation={orientation}
           projection={projection}
           kind={kind}
+          seriesColors={seriesColors}
           otherValue={otherValue}
           labels={labels}
           label={label}
           pips={pips}
           legend={keyed ? legend : undefined}
-          onTheme={setTheme}
+          onTheme={(next, v11) => {
+            setTheme(next);
+            setClassic(v11);
+          }}
           onLegendFrame={(repaint) => {
             paint.current = repaint;
           }}

@@ -173,13 +173,15 @@ const CELL_ID = 'cell:';
  * @param model The model.
  * @param geom The grid.
  * @param theme The card's theme, for the tooltip's key.
+ * @param classic Whether the theme is a v11 one.
  * @returns The target.
  */
 export function cellTarget(
   at: CellAt,
   model: MatrixModel,
   geom: MatrixGeom,
-  theme: PlotContext['theme']
+  theme: PlotContext['theme'],
+  classic?: boolean
 ): ChartHoverTarget {
   const x = geom.cx(at.cell.column);
   const y = geom.cy(at.cell.row);
@@ -195,7 +197,7 @@ export function cellTarget(
       round: true,
       ring: HALO === 'ring',
     },
-    ...cellTip(at, model, theme),
+    ...cellTip(at, model, theme, classic),
   };
 }
 
@@ -214,8 +216,10 @@ const MatrixPlot = forwardRef<DotMatrixHandle, PlotProps>(function MatrixPlot(
     []
   );
   const theme = useRef<PlotContext['theme']>('light');
+  const classic = useRef(false);
   const option = useCallback((data: MatrixModel, ctx: PlotContext) => {
     theme.current = ctx.theme;
+    classic.current = !!ctx.skin.classic;
     return matrixOption(data, ctx);
   }, []);
   const plot = usePlot({
@@ -245,7 +249,13 @@ const MatrixPlot = forwardRef<DotMatrixHandle, PlotProps>(function MatrixPlot(
     (at, source) =>
       layer.show(
         at
-          ? cellTarget(at, live.current.model, live.current.geom, theme.current)
+          ? cellTarget(
+              at,
+              live.current.model,
+              live.current.geom,
+              theme.current,
+              classic.current
+            )
           : null,
         source
       ),

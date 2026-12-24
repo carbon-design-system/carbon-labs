@@ -115,7 +115,7 @@ describe('ChartCard', () => {
     renderCard({});
     const card = screen.getByRole('group', { name: 'Requests' });
     const spoken = card.querySelector('.cds-chart-card__spoken')!;
-    expect(spoken.textContent).toBe('12.4K requests, up 8%');
+    expect(spoken.textContent).toBe('12.4K requests, up 8%, good');
     // The drawn number, unit and delta are hidden from assistive technology.
     for (const el of card.querySelectorAll(
       '.cds-chart-card__value, .cds-chart-card__fraction, .cds-chart-card__unit, .cds-chart-card__delta'
@@ -179,6 +179,23 @@ describe('ChartCard', () => {
     expect(screen.queryByRole('button', { name: 'Live' })).toBeNull();
   });
 
+  it('draws no second mark for a status the footer states', () => {
+    const mark = () => document.querySelector('.cds-chart-card__delta-mark');
+    const delta = { value: 3, direction: 'up', unit: '%' } as const;
+    renderCard({ delta: { ...delta, kind: 'success' } });
+    expect(mark()).toBeNull();
+    cleanup();
+    renderCard({ delta: { ...delta, kind: 'danger' } });
+    expect(mark()).not.toBeNull();
+    cleanup();
+    // Warning's mark stands in for its color, which text can't take.
+    renderCard({
+      delta: { ...delta, kind: 'warning' },
+      status: { kind: 'warning', label: 'Rising' },
+    });
+    expect(mark()).not.toBeNull();
+  });
+
   it.each<[ChartKind | undefined, ChartKind]>([
     ['success', 'success'],
     ['danger', 'danger'],
@@ -186,7 +203,10 @@ describe('ChartCard', () => {
     ['default', 'default'],
     [undefined, 'default'],
   ])('colors a %s delta by its kind', (kind, expected) => {
-    renderCard({ delta: { value: 3, direction: 'down', unit: '%', kind } });
+    renderCard({
+      delta: { value: 3, direction: 'down', unit: '%', kind },
+      status: undefined,
+    });
     const delta = document.querySelector<HTMLElement>(
       '.cds-chart-card__delta'
     )!;
@@ -194,8 +214,9 @@ describe('ChartCard', () => {
     // Warning's color is too light for text: the ink, and its mark.
     const ink = expected === 'warning' ? 'default' : expected;
     expect(delta.style.color).toBe(chartKindColor(ink));
+    // Every kind has its mark, so color is never the only signal.
     expect(delta.querySelector('.cds-chart-card__delta-mark') !== null).toBe(
-      expected === 'warning'
+      expected !== 'default'
     );
   });
 
@@ -308,5 +329,17 @@ describe('the metric’s text', () => {
       spokenMetric(null, { value: -2, direction: 'down', unit: 'pts' })
     ).toBe('down 2 pts');
     expect(spokenMetric({ text: '82.4' }, undefined)).toBe('82.4');
+  });
+
+  it('says a delta’s kind in the caller’s words', () => {
+    const delta = { value: 4, direction: 'up', unit: 'pts' } as const;
+    expect(
+      spokenMetric(null, { ...delta, kind: 'danger' }, undefined, {
+        danger: 'Crítico',
+      })
+    ).toBe('up 4 pts, Crítico');
+    expect(spokenMetric(null, { ...delta, kind: 'warning' })).toBe(
+      'up 4 pts, warning'
+    );
   });
 });

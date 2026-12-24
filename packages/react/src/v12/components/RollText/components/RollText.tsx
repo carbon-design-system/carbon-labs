@@ -8,8 +8,12 @@
 /** @jsxRuntime automatic */
 
 import { useLayoutEffect, useRef } from 'react';
-import { motionTokens, toEasing, cubicBezier } from '@carbon-labs/v12-motion';
-import { usePrefersReducedMotion } from '@carbon-labs/v12-motion';
+import {
+  motionTokens,
+  toEasing,
+  cubicBezier,
+  useMotionLevelOn,
+} from '@carbon-labs/v12-motion';
 import { rollParts, type RollPart } from './rollParts';
 import './roll-text.scss';
 
@@ -64,7 +68,9 @@ import './roll-text.scss';
  *              run's), up to 2.4px at 9px a frame and over (a held stepper at
  *              full speed), held through the move and easing off as it lands
  *   timing     big number counter's productive reel: moderate-01 (160ms) on the
- *              productive standard ease; a roll that interrupts one already
+ *              productive standard ease (`durationMs` takes the clock from
+ *              the event the roll belongs to, a chart's data change, so the
+ *              text and the plot move as one: the same ease, its duration); a roll that interrupts one already
  *              moving carries on at speed, on the productive entrance ease.
  *              Every window, and its size, runs on that one clock: a window
  *              grows in the first 40% (the arriving text has room) and shrinks
@@ -473,6 +479,14 @@ export interface RollTextProps {
   /** Multiplies the duration (slow motion). */
   timeScale?: number;
   /**
+   * The roll's duration in ms; the `moderate-01` step by default.
+   *
+   * A roll that is one part of a larger event takes that event's clock (a chart's data change),
+   * so every part of the event runs on one clock. Read when the text changes, so a new value in
+   * the middle of a roll doesn't retime it. Not a number above zero: the default.
+   */
+  durationMs?: number;
+  /**
    * A roll that starts while another runs carries on from where the text is at the speed it
    * has, instead of restarting the entrance ease, so a quick run of values (a held stepper)
    * is one motion. Default false.
@@ -487,6 +501,7 @@ export function RollText({
   tone,
   direction = 'vertical',
   timeScale = 1,
+  durationMs,
   continuous = false,
   className,
 }: RollTextProps) {
@@ -494,8 +509,11 @@ export function RollText({
   const prev = useRef({ text, order, tone });
   /** The text mid-change (null at rest, when it is one plain run). */
   const line = useRef<Line | null>(null);
-  const reduced = usePrefersReducedMotion();
+  const reduced = useMotionLevelOn(host).level !== 'full';
   const across = direction === 'horizontal';
+  // The caller's clock, read when the text changes (a clock of its own is no reason to roll again).
+  const clock = useRef(durationMs);
+  clock.current = durationMs;
 
   useLayoutEffect(() => {
     if (!reduced) ensureBlurFilters();
@@ -525,7 +543,12 @@ export function RollText({
 
     const r: Roll = {
       dir: order >= p.order ? 1 : -1,
-      ms: rollMs() * timeScale,
+      ms:
+        (clock.current != null &&
+        Number.isFinite(clock.current) &&
+        clock.current > 0
+          ? clock.current
+          : rollMs()) * timeScale,
       across,
       tone,
       moving: false,

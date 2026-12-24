@@ -69,7 +69,7 @@ the `limit` as a dashed rule with its label. No chart runtime is loaded.
   they were. Keep the first and the last x the same between readings, so the
   line extends and nothing rescales.
 - **A reading's surface:** a press on a pip opens that reading (its standing, as
-  the lane's status icon and label, its time, value and detail) in a popover,
+  the kit's status icon and label, its time, value and detail) in a popover,
   from the press. The pips stay on the plot. One is open at a time; the pip
   again, Escape or a press elsewhere closes it. A press on another pip moves the
   open surface there.
@@ -81,6 +81,19 @@ the `limit` as a dashed rule with its label. No chart runtime is loaded.
   plot's text alternative.
 
 <Canvas of={StatusCardStories.WithForecastPlot} />
+
+## Width
+
+`width` is `fixed` (default), the size's width, or `fill`: the card takes its
+column, wider than its size's width in a wider column and narrower in a narrower
+one. In a row taller than itself, the forecast plot takes the spare height, or
+else the strip of readings, never less than its own height. The strip grows only
+as far as `$spacing-12` (6rem); the height left over goes above and below it and
+any meter, which stay together in the middle. A meter alone keeps its drawing,
+in the middle. The plot stays inside the card's padding; `plotBleed` runs it to
+the edges.
+
+<Canvas of={StatusCardStories.FillsItsColumn} />
 
 ## A group
 

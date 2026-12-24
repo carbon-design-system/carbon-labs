@@ -22,8 +22,10 @@ import {
   CHART_DESIGN,
   LINE_WIDTH,
   MarkCursor,
+  chartKeyColor,
   resolveChartMotion,
   type ChartFormat,
+  type ChartSkin,
   type ChartTheme,
   type MarkCursorColumn,
   type SeriesLegendState,
@@ -32,6 +34,7 @@ import {
   ChartHoverLayer,
   ChartHoverRules,
   registerAreaPlot,
+  useChartClock,
   useChartHover,
   usePlot,
   type ChartHoverTarget,
@@ -49,7 +52,7 @@ import type { MotionLevel } from '@carbon-labs/v12-motion';
 import { dataStep, slotsInView, timeTicks } from './axis';
 import { areaTiming, entrancePlan, ruleDraw } from './entrance';
 import { useSlotHover, type MarkHoverHandler } from './hover';
-import { plotMarks, valuesAt, type AreaModel } from './model';
+import { inLook, plotMarks, valuesAt, type AreaModel } from './model';
 import {
   PLOT_PAD,
   SERIES,
@@ -116,8 +119,8 @@ export interface AreaPlotProps extends Pick<
   legend?: SeriesLegendState;
   /** Hands the owner of the legend the plot's repaint, for the legend's frames. */
   onLegendFrame?: (repaint: () => void) => void;
-  /** The theme the plot resolved, for the legend's keys. */
-  onTheme?: (theme: ChartTheme) => void;
+  /** The theme the plot resolved, and whether it is a v11 one, for the legend's keys. */
+  onTheme?: (theme: ChartTheme, classic: boolean) => void;
   /** Where the shared hover layer plugs in. */
   onMarkHover?: MarkHoverHandler;
   /** The plot's accessible name. By default, a summary of the data. */
@@ -129,12 +132,12 @@ const NO_FORMAT: ChartFormat = {};
 /** The rule's label sits this far after the rule, px. */
 const RULE_LABEL_GAP = 6;
 /**
- * How the hover's pips move: not at all, as the bar chart's don't. They appear
- * and go with the hairline and jump between readings; the tooltip glides
- * alone. `pop` would pop them in and out; `slide` would slide them between
- * readings too.
+ * How the hover's pips move: they pop in as a run opens, and between readings
+ * slide with the hairline and the tooltip, on the glide's one clock and
+ * curve, so the hairline stays on them every frame. Still pips jumped ahead
+ * of the gliding hairline and it trailed them.
  */
-const PIP_MOTION: ChartPipMotion = 'still';
+const PIP_MOTION: ChartPipMotion = 'slide';
 /** A value label sits this far above its gridline, px. */
 const VALUE_LABEL_GAP = 2;
 /** A region's label ends this far before the rule's label, px. */
@@ -217,7 +220,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
   // The plot's context, for the entrance's frames; the theme goes up, for
   // the legend's keys.
   const context = useRef<PlotContext | null>(null);
-  const theme = useRef<ChartTheme | null>(null);
+  const seen = useRef<ChartSkin | null>(null);
   const latestOnTheme = useRef(onTheme);
   latestOnTheme.current = onTheme;
   // A new range redraws at once; a data change travels.
@@ -225,13 +228,13 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
   const option = useCallback(
     (m: AreaModel, ctx: PlotContext) => {
       context.current = ctx;
-      if (theme.current !== ctx.theme) {
-        theme.current = ctx.theme;
-        latestOnTheme.current?.(ctx.theme);
+      if (seen.current !== ctx.skin) {
+        seen.current = ctx.skin;
+        latestOnTheme.current?.(ctx.theme, !!ctx.skin.classic);
       }
       const instant = drawnView.current !== range;
       drawnView.current = range;
-      return areaOption(m, ctx, {
+      return areaOption(inLook(m, ctx.skin.classic), ctx, {
         view: range,
         plan,
         hoverSlots,
@@ -275,7 +278,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
       }
       const { model: m, range: v, hoverSlots: h } = live.current;
       chart.setOption({
-        ...areaOption(m, ctx, {
+        ...areaOption(inLook(m, ctx.skin.classic), ctx, {
           view: v,
           plan,
           hoverSlots: h,
@@ -356,6 +359,20 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
   // On a data change the labels travel with the marks.
   useLabelTravel(labelsRef, model, level, () => reveal.travel());
 
+  // The card's headline rolls on the same clock: a data change is one event.
+  // Given in the commit that draws the change, after the plot has set its
+  // clock, for the card to read before it paints.
+  const giveClock = useChartClock();
+  const clocked = useRef(model);
+  useLayoutEffect(() => {
+    if (clocked.current === model) {
+      return;
+    }
+    clocked.current = model;
+    const { duration } = reveal.travel();
+    giveClock(duration > 0 ? duration : undefined);
+  });
+
   // The legend's focus dims the other series and adds weight to the
   // focused line: on each of its frames, and after every option.
   const dimmed = useRef(false);
@@ -393,6 +410,8 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
   const targetAt = (slot: number): ChartHoverTarget | null => {
     const x = hoverSlots[slot];
     const theme = context.current?.theme ?? 'light';
+    const skin = context.current?.skin;
+    const drawnAs = inLook(model, skin?.classic);
     if (x == null || width <= 0 || height <= 0) {
       return null;
     }
@@ -402,7 +421,13 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
     const pips = valuesAt(model, x).map(({ line, value }) => ({
       x: at,
       y: s.y(value),
-      color: seriesInk(theme, count, line.index).line,
+      color: seriesInk(
+        theme,
+        count,
+        line.index,
+        !!line.grouped,
+        drawnAs.category
+      ).line,
       projected,
     }));
     const top = Math.min(...pips.map((p) => p.y), s.baseY);
@@ -411,7 +436,14 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
       anchor: { x: at, y: top },
       rules: [{ x: at, top: s.box.y, bottom: s.box.y + s.box.h }],
       pips,
-      ...tooltipFor(model, x, format, words, theme),
+      ...tooltipFor(
+        drawnAs,
+        x,
+        format,
+        words,
+        theme,
+        skin && ((color) => chartKeyColor(theme, skin, color))
+      ),
     };
   };
   const latestTarget = useRef(targetAt);
@@ -554,6 +586,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
           ? model.ticks.map((v) => (
               <span
                 key={`y:${v}`}
+                data-label={`y:${v}`}
                 className="cds-area-chart__label cds-area-chart__label--y"
                 style={{ left: PLOT_PAD.left, top: s.y(v) - VALUE_LABEL_GAP }}>
                 {valueText(v, format)}
@@ -569,6 +602,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
             ).map((t) => (
               <span
                 key={`x:${t}`}
+                data-label={`x:${t}`}
                 className="cds-area-chart__label cds-area-chart__label--x"
                 style={{ left: s.x(t), top: s.box.y + s.box.h + 5 }}>
                 {timeText(t, format)}
@@ -581,6 +615,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
               return text ? (
                 <span
                   key={`region:${id}`}
+                  data-label-still=""
                   className="cds-area-chart__label cds-area-chart__label--region"
                   style={{ left: a, top: s.box.y - 3 }}>
                   {text}

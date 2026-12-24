@@ -676,6 +676,9 @@
       "title": "V12/BarChart",
       "stories": [
         "v12-barchart--default",
+        "v12-barchart--statuses",
+        "v12-barchart--whole-status",
+        "v12-barchart--category-colors",
         "v12-barchart--range",
         "v12-barchart--grouped",
         "v12-barchart--stacked",
@@ -722,6 +725,26 @@
         },
         "pips": {
           "figma": "BOOLEAN"
+        },
+        "statuses": {
+          "figma": "BOOLEAN"
+        },
+        "kind": {
+          "figma": "VARIANT",
+          "values": [
+            "default",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "surface": true
+        },
+        "seriesColors": {
+          "figma": "VARIANT",
+          "values": [
+            "neutral",
+            "category"
+          ]
         },
         "theme": {
           "figma": "VARIANT",
@@ -1124,6 +1147,7 @@
       "title": "V12/Card",
       "stories": [
         "v12-card--default",
+        "v12-card--outline",
         "v12-card--clickable",
         "v12-card--with-controls",
         "v12-card--cast-shadow",
@@ -1338,6 +1362,7 @@
         "v12-charts--small",
         "v12-charts--medium",
         "v12-charts--large",
+        "v12-charts--fills-its-column",
         "v12-charts--loading",
         "v12-charts--empty",
         "v12-charts--load-error",
@@ -1392,6 +1417,13 @@
         },
         "live": {
           "figma": "BOOLEAN"
+        },
+        "width": {
+          "figma": "VARIANT",
+          "values": [
+            "fixed",
+            "fill"
+          ]
         },
         "look": {
           "figma": "VARIANT",
@@ -10170,6 +10202,7 @@
         "v12-statuscard--failed",
         "v12-statuscard--paused",
         "v12-statuscard--small",
+        "v12-statuscard--fills-its-column",
         "v12-statuscard--medium",
         "v12-statuscard--large",
         "v12-statuscard--loading",
@@ -10232,6 +10265,13 @@
         },
         "actions": {
           "figma": "BOOLEAN"
+        },
+        "width": {
+          "figma": "VARIANT",
+          "values": [
+            "fixed",
+            "fill"
+          ]
         },
         "standing": {
           "figma": "VARIANT",

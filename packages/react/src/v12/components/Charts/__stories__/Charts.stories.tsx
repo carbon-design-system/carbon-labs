@@ -32,6 +32,7 @@ import {
   type ChartPoint,
   type ChartSeries,
   type ChartSize,
+  type ChartWidth,
   type ChartState,
   type ChartTheme,
   type MarkCursorPosition,
@@ -135,6 +136,7 @@ interface CardArgs {
   state: ChartState;
   theme: 'page' | 'light' | 'dark' | 'inverse';
   live: boolean;
+  width?: ChartWidth;
 }
 
 /**
@@ -143,7 +145,7 @@ interface CardArgs {
  * @param args The story's args.
  * @returns The card.
  */
-function FixtureCard({ dataset, size, state, theme, live }: CardArgs) {
+function FixtureCard({ dataset, size, state, theme, live, width }: CardArgs) {
   const set = DATASETS[dataset] ?? DATASETS[NAMES[0]];
   const fixture = (live ? set.next : set.sizes)[size === 'lg' ? 'lg' : 'sm'];
   const { card, format } = fixture;
@@ -161,7 +163,8 @@ function FixtureCard({ dataset, size, state, theme, live }: CardArgs) {
       overflowAriaLabel={`${card.eyebrow} options`}
       size={size}
       state={state}
-      theme={theme}>
+      theme={theme}
+      width={width}>
       <PlotStandIn fixture={fixture} />
     </ChartCard>
   );
@@ -221,6 +224,7 @@ export default {
       options: ['page', 'light', 'dark', 'inverse'],
     },
     live: { control: 'boolean', name: 'live update' },
+    width: { control: 'inline-radio', options: ['fixed', 'fill'] },
   },
   args: {
     dataset: NAMES[0],
@@ -244,7 +248,19 @@ export const Medium = { args: { size: 'md' } };
 /** The 640 card: the delta follows the unit, the actions in its foot. */
 export const Large = { args: { size: 'lg', dataset: BARS } };
 
-/** Loading: the lane's skeleton, the plot as a block. */
+/** `width="fill"`: the card takes its column, here 560px wide. The default, `fixed`, is the size's width. */
+export const FillsItsColumn = {
+  args: { width: 'fill' },
+  decorators: [
+    (Story: React.ComponentType) => (
+      <div style={{ inlineSize: 560 }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+/** Loading: the kit's skeleton, the plot as a block. */
 export const Loading = { args: { state: 'loading' } };
 
 /** No data: a message in the plot's place. */

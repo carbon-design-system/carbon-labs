@@ -20,6 +20,8 @@ import { getInstanceByDom } from 'echarts/core';
 import type { ChartSeries } from '@carbon-labs/react-charts';
 import {
   LINE_WIDTH,
+  PALETTE_NEUTRALS,
+  paletteColor,
   contrastRatio,
   oklchToHex,
   paletteOther,
@@ -38,6 +40,12 @@ import { CHART_FIXTURES } from '../../Charts/__fixtures__';
 import { installPlotDom, type PlotDom } from './plot-dom';
 
 const { area } = CHART_FIXTURES.area;
+
+/** The hex of a neutral step, by its place among the small marks'. */
+const neutral = (theme: 'light' | 'dark', step: 'first' | 'last') => {
+  const { small } = PALETTE_NEUTRALS[theme];
+  return paletteColor(small[step === 'first' ? 0 : small.length - 1]);
+};
 
 /** The fixture's series and more like them, `count` in all. */
 function more(base: readonly ChartSeries[], count: number): ChartSeries[] {
@@ -66,6 +74,8 @@ function propsOf(count: number): AreaChartProps {
     now: data.now,
     regions: data.regions,
     format: { ...format, x: () => 'slot' },
+    // The hues are asked for: one or two series are neutral without it.
+    seriesColors: 'category',
   };
 }
 
@@ -166,6 +176,26 @@ describe.each(['light', 'dark'] as const)(
         });
       }
     );
+
+    it('draws one or two series in the neutrals unless hues are asked for', () => {
+      render(
+        <div className={`cds--v12-${theme}`}>
+          <div data-motion-level="none">
+            <AreaChart {...propsOf(2)} seriesColors={undefined} />
+          </div>
+        </div>
+      );
+      const lines = idsOf(2).map(
+        (id) =>
+          drawn(SERIES.projected, id).children.find(
+            (c: Loose) => c.name === 'top'
+          ).style.stroke
+      );
+      expect(lines).toEqual([neutral(theme, 'first'), neutral(theme, 'last')]);
+      for (const ink of lines) {
+        expect(contrastRatio(ink, card)).toBeGreaterThanOrEqual(3);
+      }
+    });
 
     it('keeps the dotted line at 3:1 or more against the page and the card, for all ten drawn', () => {
       for (const ink of paletteSeriesByMark(theme, 10).small) {

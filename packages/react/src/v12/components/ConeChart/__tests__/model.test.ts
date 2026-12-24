@@ -23,6 +23,7 @@ import {
   writeTime,
   writeValue,
   type ConeMultiple,
+  shownKind,
 } from '../components/model';
 
 const { sizes, next } = CHART_FIXTURES.cone.cones;
@@ -410,6 +411,17 @@ describe('describeAt and summaryOf', () => {
     expect(text).toContain('A, ');
     expect(text.match(/Needs attention/g)).toHaveLength(2);
     expect(text.match(/Projected/g)).toHaveLength(2);
+  });
+});
+
+describe('shownKind', () => {
+  it('draws the data’s kind, and danger alone in a v11 theme', () => {
+    for (const kind of ['default', 'success', 'warning', 'danger'] as const) {
+      expect(shownKind(kind)).toBe(kind);
+      expect(shownKind(kind, true)).toBe(
+        kind === 'danger' ? 'danger' : 'default'
+      );
+    }
   });
 });
 

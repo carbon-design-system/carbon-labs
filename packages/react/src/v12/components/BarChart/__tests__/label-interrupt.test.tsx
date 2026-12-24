@@ -1,0 +1,139 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// @vitest-environment jsdom
+
+// A second data change may cut into the first. Every label then starts from
+// where it is drawn, and is checked against the others from there.
+
+import React, { useRef } from 'react';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { RevealClock } from '@carbon-labs/react-charts/plot';
+import { useLabelTravel } from '../components/shared/labelTravel';
+
+const CLOCK = { duration: 240, delay: 0 } as RevealClock;
+
+/** Where each label is laid out, by key: left, top. */
+type Places = Record<string, [number, number]>;
+
+function Labels({ data, at }: { data: unknown; at: Places }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLabelTravel(ref, data, 'full', () => CLOCK);
+  return (
+    <div ref={ref}>
+      {Object.entries(at).map(([key, [left, top]]) => (
+        <span key={key} data-label={key} style={{ left, top }}>
+          {key}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** A reference label, on its line. */
+function Ruled({ data, line }: { data: unknown; line: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLabelTravel(ref, data, 'full', () => CLOCK);
+  return (
+    <div ref={ref}>
+      <span data-label="rule" data-line={line} style={{ left: 0, top: line }}>
+        rule
+      </span>
+    </div>
+  );
+}
+
+// jsdom lays nothing out: a label sits where its style puts it.
+const SIZES = {
+  offsetLeft: (el: HTMLElement) => parseFloat(el.style.left) || 0,
+  offsetTop: (el: HTMLElement) => parseFloat(el.style.top) || 0,
+  offsetWidth: () => 40,
+  offsetHeight: () => 16,
+};
+
+interface Call {
+  el: HTMLElement;
+  from: unknown;
+  cancel: ReturnType<typeof vi.fn>;
+}
+
+/** How far along every running animation is, from 0 to 1. */
+let progress = 0;
+let calls: Call[] = [];
+
+beforeEach(() => {
+  progress = 0;
+  calls = [];
+  for (const [key, read] of Object.entries(SIZES)) {
+    Object.defineProperty(HTMLElement.prototype, key, {
+      configurable: true,
+      get(this: HTMLElement) {
+        return read(this);
+      },
+    });
+  }
+  HTMLElement.prototype.animate = function (
+    this: HTMLElement,
+    keyframes: Keyframe[]
+  ) {
+    const cancel = vi.fn();
+    calls.push({ el: this, from: keyframes[0].translate, cancel });
+    return {
+      cancel,
+      effect: { getComputedTiming: () => ({ progress }) },
+    } as unknown as Animation;
+  } as typeof HTMLElement.prototype.animate;
+});
+
+afterEach(() => {
+  cleanup();
+  for (const key of [...Object.keys(SIZES), 'animate']) {
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)[key];
+  }
+});
+
+/** The moves a label has had, in order. */
+const movesOf = (key: string) =>
+  calls.filter((c) => c.el.textContent === key && c.from !== undefined);
+
+describe('a data change that cuts into another', () => {
+  it('moves a label on from where it is drawn', () => {
+    const view = render(<Labels data={1} at={{ a: [0, 0] }} />);
+    view.rerender(<Labels data={2} at={{ a: [200, 0] }} />);
+    progress = 0.5;
+    view.rerender(<Labels data={3} at={{ a: [300, 0] }} />);
+    const [first, second] = movesOf('a');
+    expect(first.cancel).toHaveBeenCalled();
+    // Drawn at 100, laid out at 300.
+    expect(second.from).toBe('-200px 0px');
+    expect(second.cancel).not.toHaveBeenCalled();
+  });
+
+  it('counts a label still on its way where it is, not where it lands', () => {
+    const view = render(<Labels data={1} at={{ a: [0, 0], b: [150, 30] }} />);
+    view.rerender(<Labels data={2} at={{ a: [300, 0], b: [150, 30] }} />);
+    progress = 0.5;
+    // `b` passes through the row where `a` is, well short of where `a` lands.
+    view.rerender(<Labels data={3} at={{ a: [300, 0], b: [150, -200] }} />);
+    expect(movesOf('a')[1].from).toBe('-150px 0px');
+    // They would meet on the way, so one of the two lands at once.
+    expect(movesOf('a')[1].cancel).toHaveBeenCalled();
+  });
+
+  it('moves a label on a line on from where its line is drawn', () => {
+    const tree = (data: number, line: number) => (
+      <Ruled data={data} line={line} />
+    );
+    const view = render(tree(1, 0));
+    view.rerender(tree(2, 100));
+    progress = 0.5;
+    view.rerender(tree(3, 200));
+    // The line is drawn at 50, laid out at 200.
+    expect(movesOf('rule')[1].from).toBe('0px -150px');
+  });
+});

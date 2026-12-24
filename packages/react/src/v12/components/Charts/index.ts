@@ -26,8 +26,11 @@ export {
   CHART_THEMES,
   CHART_TOKEN_VALUES,
   V12_NEUTRAL,
+  WARNING_EDGE,
+  WARNING_EDGE_WIDTH,
   chartColorVar,
   chartRoleOklch,
+  chartStatusEdge,
   resolveChartSkin,
   roleColor,
   skinFieldOf,
@@ -77,6 +80,11 @@ export {
   formatMetric,
 } from './components/format';
 export {
+  endLabelMoves,
+  stopLabelClashes,
+  type ChartLabelMove,
+} from './components/labels';
+export {
   useSeriesLegend,
   type SeriesLegendMode,
   type SeriesLegendOptions,
@@ -119,7 +127,9 @@ export {
   PALETTE_STEP_RANGE,
   PALETTE_STEPS,
   SMALL_MARK_MIN,
+  chartKeyColor,
   measuredRamp,
+  neutralSteps,
   paletteColor,
   paletteOklch,
   paletteOther,
@@ -177,7 +187,9 @@ export type {
   ChartPoint,
   ChartReference,
   ChartSeries,
+  ChartSeriesColors,
   ChartSize,
   ChartState,
   ChartStatus,
+  ChartWidth,
 } from './components/types';

@@ -14,7 +14,11 @@
 
 import type { BandFillPulse, FillShape } from '@carbon-labs/v12-motion/gpu';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPlotFill, type FillLook } from '../components/plot/fill';
+import {
+  createPlotFill,
+  flushFillOpens,
+  type FillLook,
+} from '../components/plot/fill';
 import type { PlotChart } from '../components/plot/runtime';
 
 const world = vi.hoisted(() => ({
@@ -78,6 +82,13 @@ vi.mock('@carbon-labs/v12-motion/charts', () => ({
   },
 }));
 
+// A WebGL surface opens on a frame of its own: these open it at once.
+const opened = (...args: Parameters<typeof createPlotFill>) => {
+  const fill = createPlotFill(...args);
+  flushFillOpens();
+  return fill;
+};
+
 const chart = {
   isDisposed: () => false,
   getWidth: () => 200,
@@ -127,7 +138,7 @@ describe('the lens on a fill', () => {
   // the pointer, in the field, with the pointer's place.
   it('hands the surface the mark under the pointer', () => {
     const marks = shapes();
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => marks,
       look: () => DOTS,
       lens: () => true,
@@ -147,7 +158,7 @@ describe('the lens on a fill', () => {
   // Catches the fill's own paint dropping the lens: a paint draws again
   // from the shapes the chart just drew, with the field as it is.
   it('keeps the field through a chart paint', () => {
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => shapes(),
       look: () => DOTS,
       lens: () => true,
@@ -164,7 +175,7 @@ describe('the lens on a fill', () => {
   // Catches a family that did not ask for a lens getting one: its marks
   // never move, and nothing listens.
   it('gives a family that did not opt in no listener and no pulse', () => {
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => shapes(),
       look: () => DOTS,
     });
@@ -180,7 +191,7 @@ describe('the lens on a fill', () => {
   it('moves nothing on a texture that is not a lattice, or on no marks', () => {
     for (const look of [HATCH, null]) {
       world.pulses = [];
-      const fill = createPlotFill(chart, {
+      const fill = opened(chart, {
         shapes: () => shapes(),
         look: () => look,
         lens: () => true,
@@ -197,7 +208,7 @@ describe('the lens on a fill', () => {
   // once and the pointer does not start it again.
   it('lets go when the family says not now, and stays off', () => {
     let allowed = true;
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => shapes(),
       look: () => DOTS,
       lens: () => allowed,
@@ -223,7 +234,7 @@ describe('the lens on a fill', () => {
   // Catches a lens that starts off when the plot mounts into a level that
   // says no: nothing is ever handed the surface.
   it('starts off when it is not allowed at mount', () => {
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => shapes(),
       look: () => DOTS,
       lens: () => false,
@@ -238,7 +249,7 @@ describe('the lens on a fill', () => {
   // it, so a slot never lands on a mark that is not the one it was.
   it('drops the field when the number of marks changes', () => {
     let marks = shapes();
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => marks,
       look: () => DOTS,
       lens: () => true,
@@ -255,7 +266,7 @@ describe('the lens on a fill', () => {
   // Catches handlers, frames or draws left after dispose, or after rapid
   // moves, or a leave in the middle of an ease.
   it('leaves nothing behind', () => {
-    const fill = createPlotFill(chart, {
+    const fill = opened(chart, {
       shapes: () => shapes(),
       look: () => DOTS,
       lens: () => true,

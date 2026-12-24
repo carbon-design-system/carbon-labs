@@ -29,6 +29,7 @@ import {
   type PlotMark,
   type PlotOption,
 } from '../plot';
+import { flushFillOpens } from '../components/plot/fill';
 import { chartFill } from '../index';
 import { installPlotDom, type PlotDom } from './plot-dom';
 
@@ -36,25 +37,29 @@ const world = vi.hoisted(() => ({
   pulses: [] as (BandFillPulse | null)[],
   shapes: [] as readonly unknown[],
   frames: [] as (() => void)[],
+  opened: 0,
 }));
 
 vi.mock('@carbon-labs/v12-motion/gpu', async (original) => ({
   ...(await original<typeof import('@carbon-labs/v12-motion/gpu')>()),
   detectGpu: () => ({ tier: 1, webgl2: true }),
-  createBandFill: () => ({
-    lost: false,
-    setFrame() {},
-    setParams() {},
-    setShape(shape: { shapes: readonly unknown[] }) {
-      world.shapes = shape.shapes;
-    },
-    setPulse(pulse: BandFillPulse | null) {
-      world.pulses.push(pulse);
-    },
-    draw() {},
-    clear() {},
-    dispose() {},
-  }),
+  createBandFill: () => {
+    world.opened += 1;
+    return {
+      lost: false,
+      setFrame() {},
+      setParams() {},
+      setShape(shape: { shapes: readonly unknown[] }) {
+        world.shapes = shape.shapes;
+      },
+      setPulse(pulse: BandFillPulse | null) {
+        world.pulses.push(pulse);
+      },
+      draw() {},
+      clear() {},
+      dispose() {},
+    };
+  },
 }));
 
 type Data = { values: number[]; projectedFrom: number };
@@ -134,6 +139,8 @@ function mount(level: MotionLevel | undefined, lensOff = false, data = FIRST) {
     </div>
   );
   const view = render(tree(lensOff, data));
+  // The fill's WebGL surface opens on a frame of its own.
+  act(() => flushFillOpens());
   // The entrance has played out: a mark is hit only once it shows.
   act(() => seen!.reveal.settle());
   return {
@@ -176,6 +183,7 @@ beforeEach(() => {
   world.pulses = [];
   world.shapes = [];
   world.frames = [];
+  world.opened = 0;
   now = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => now);
   vi.stubGlobal('requestAnimationFrame', (cb: () => void) =>
@@ -191,6 +199,43 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
+});
+
+describe('opening the fill', () => {
+  const tree = (level: MotionLevel) => (
+    <div className="cds--v12-light">
+      <div data-motion-level={level}>
+        <Plot
+          label="Jobs waiting"
+          register={registerBarPlot}
+          data={FIRST}
+          marks={marks}
+          option={option}
+          fill={fill}
+        />
+      </div>
+    </div>
+  );
+
+  // Catches the plot leaving the fill to its own frame where no entrance
+  // hides the wait: the projected marks would paint hollow, then fill.
+  it.each(['reduced', 'none'] as const)(
+    'opens WebGL with the first paint at %s',
+    (level) => {
+      render(tree(level));
+      expect(world.opened).toBe(1);
+      expect(world.shapes).toHaveLength(2);
+    }
+  );
+
+  // Catches the full level opening in the mount's frame, where the entrance
+  // hides the wait and a page of charts would compile together.
+  it('leaves WebGL to a frame of its own at full', () => {
+    render(tree('full'));
+    expect(world.opened).toBe(0);
+    act(() => flushFillOpens());
+    expect(world.opened).toBe(1);
+  });
 });
 
 describe('the lens through a plot', () => {

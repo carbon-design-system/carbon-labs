@@ -16,12 +16,12 @@
     "gzip": 11564
   },
   "AreaChart": {
-    "raw": 35272,
-    "gzip": 13954
+    "raw": 36836,
+    "gzip": 14496
   },
   "BarChart": {
-    "raw": 31533,
-    "gzip": 12112
+    "raw": 38737,
+    "gzip": 15171
   },
   "Breadcrumb": {
     "raw": 3026,
@@ -32,16 +32,16 @@
     "gzip": 4837
   },
   "Card": {
-    "raw": 5751,
-    "gzip": 2243
+    "raw": 5793,
+    "gzip": 2257
   },
   "Charts": {
-    "raw": 40153,
-    "gzip": 15354
+    "raw": 42813,
+    "gzip": 16364
   },
   "Charts:plot": {
-    "raw": 47202,
-    "gzip": 17875
+    "raw": 48113,
+    "gzip": 18290
   },
   "Charts:runtime": {
     "raw": 470336,
@@ -80,8 +80,8 @@
     "gzip": 2168
   },
   "ConeChart": {
-    "raw": 23071,
-    "gzip": 9567
+    "raw": 23586,
+    "gzip": 9858
   },
   "ContainedList": {
     "raw": 7397,
@@ -120,8 +120,8 @@
     "gzip": 2992
   },
   "DotMatrix": {
-    "raw": 14471,
-    "gzip": 5905
+    "raw": 14537,
+    "gzip": 5929
   },
   "Dropdown": {
     "raw": 47323,
@@ -284,8 +284,8 @@
     "gzip": 457
   },
   "RadialChart": {
-    "raw": 32704,
-    "gzip": 13104
+    "raw": 33366,
+    "gzip": 13432
   },
   "RadioButton": {
     "raw": 4307,
@@ -304,8 +304,8 @@
     "gzip": 5572
   },
   "RollText": {
-    "raw": 8482,
-    "gzip": 3734
+    "raw": 8555,
+    "gzip": 3776
   },
   "Scroller": {
     "raw": 10301,

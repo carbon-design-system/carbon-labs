@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest';
 import { MULTI_BODY_CAP, motionTokens } from '@carbon-labs/v12-motion';
 import {
   chartCurve,
+  contrastRatio,
   resolveChartMotion,
   resolveChartSkin,
 } from '@carbon-labs/react-charts';
@@ -103,14 +104,20 @@ function apiOf(model: BarModel, width = 600, height = 200) {
 }
 
 /** The option and what each series draws for item `i`. */
-function drawn(data: BarChartData, layers = 1) {
+function drawn(data: BarChartData, layers = 1, classic = false) {
   const model = barModel(data);
   const reveal = revealOf(model, layers);
-  const option = barOption(model, contextOf(model, reveal), {
-    frame: barFrame(model),
-  }) as unknown as {
+  const context = contextOf(model, reveal);
+  const option = barOption(
+    model,
+    classic
+      ? { ...context, skin: resolveChartSkin('light', undefined, true) }
+      : context,
+    { frame: barFrame(model) }
+  ) as unknown as {
     series: {
       id: string;
+      z?: number;
       renderItem: (p: { dataIndex: number }, api: unknown) => never;
     }[];
   };
@@ -125,7 +132,7 @@ function drawn(data: BarChartData, layers = 1) {
       any
     >;
   };
-  return { model, reveal, item, api };
+  return { model, reveal, item, api, series: option.series };
 }
 
 describe('the bar chart entrance clocks', () => {
@@ -240,9 +247,10 @@ describe('the bar chart entrance in its option', () => {
     const { item, reveal } = drawn(single);
     const line = item(SERIES.reference);
     const t = reveal.timing.measured;
-    // It starts at the left edge and draws to the right, on the front's
+    // It starts at its first dot and draws to the right, on the front's
     // curve, over the front's travel, meeting each bar half way up its grow.
-    expect(line.enterFrom).toEqual({ shape: { x2: 0 } });
+    const r = line.style.lineWidth / 2;
+    expect(line.enterFrom).toEqual({ shape: { x2: r } });
     expect(line.enterAnimation.duration).toBe(t.frontMs - t.moveMs);
     expect(line.enterAnimation.delay).toBe(t.moveMs / 2);
     expect(line.enterAnimation.easing).toBe(t.frontEase);
@@ -250,6 +258,180 @@ describe('the bar chart entrance in its option', () => {
     expect(
       line.enterAnimation.duration + line.enterAnimation.delay
     ).toBeLessThan(t.frontMs);
+  });
+
+  it('runs the planned limit in whole dots, with no halo, behind the bars', () => {
+    const { item, series } = drawn(single);
+    const line = item(SERIES.reference);
+    // One line: a ring of the surface round each dot read as hollow on a bar.
+    expect(line.type).toBe('line');
+    const r = line.style.lineWidth / 2;
+    const [dot, space] = line.style.lineDash;
+    // The first dot sits its radius in, and the run ends on a whole dot.
+    expect(line.shape.x1).toBe(r);
+    expect((line.shape.x2 - line.shape.x1) % (dot + space)).toBe(0);
+    // Under the bars, whose z is the library's 2, so they draw the crossing.
+    expect(series.find((s) => s.id === SERIES.reference)!.z).toBeLessThan(2);
+  });
+
+  it.each(['vertical', 'horizontal'] as const)(
+    'draws the dots that cross a solid bar over it, in a color that stands out, %s',
+    (orientation) => {
+      const skin = resolveChartSkin('light');
+      const { item, model } = drawn({
+        layout: 'stacked',
+        orientation,
+        series: ['a', 'b', 'c', 'd'].map((id) => ({
+          id,
+          label: id,
+          points: [{ x: 0, y: 20 }],
+        })),
+        reference: { value: 50, label: 'Planned limit' },
+      });
+      const line = item(SERIES.reference);
+      const [dot, space] = line.style.lineDash;
+      const strokes = model.marks.map((_, i) => {
+        const bar = item(SERIES.bars, i);
+        const rect = bar.children[0];
+        const dots = bar.children.at(-1);
+        expect(dots.type).toBe('line');
+        // Cut to the bar, and grown with it.
+        expect(dots.clipPath.shape).toEqual(rect.shape);
+        expect(dots.clipPath.enterFrom).toEqual(rect.enterFrom);
+        const paint = rect.style.fill;
+        expect(dots.style.stroke).toBe(
+          contrastRatio(skin.layer, paint) > contrastRatio(skin.ink, paint)
+            ? skin.layer
+            : skin.ink
+        );
+        // On the limit, and on the beat of the dots between the bars.
+        const [along, cross, place] =
+          orientation === 'vertical'
+            ? (['x', 'y', bar.x] as const)
+            : (['y', 'x', bar.y] as const);
+        expect(dots.shape[`${cross}1`]).toBe(line[cross]);
+        const head = place + dots.shape[`${along}1`];
+        expect((head - line.shape[`${along}1`]) % (dot + space)).toBeCloseTo(0);
+        expect(dots.shape[`${along}1`]).toBeLessThanOrEqual(
+          rect.shape[along] + line.style.lineWidth
+        );
+        expect(dots.shape[`${along}2`]).toBeGreaterThanOrEqual(
+          rect.shape[along] + rect.shape[along === 'x' ? 'width' : 'height']
+        );
+        return dots.style.stroke;
+      });
+      // The ramp runs from dark to light, so both colors are used.
+      expect(new Set(strokes).size).toBe(2);
+    }
+  );
+
+  it.each(['vertical', 'horizontal'] as const)(
+    'clears a textured bar’s dots from round the limit’s with a ring, %s',
+    (orientation) => {
+      const skin = resolveChartSkin('light');
+      const { item, model, reveal } = drawn({ ...single, orientation });
+      const line = item(SERIES.reference);
+      const pending = item(SERIES.bars, 6);
+      expect(model.marks[6].projected).toBe(true);
+      const crossing = pending.children.at(-1);
+      expect(crossing.type).toBe('group');
+      const [ring, dots] = crossing.children;
+      // The line's own dots, each on a wider one of the surface.
+      expect(dots.style).toEqual(line.style);
+      expect(ring.style).toEqual({
+        ...line.style,
+        stroke: skin.layer,
+        lineWidth: ring.style.lineWidth,
+      });
+      expect(ring.style.lineWidth).toBeGreaterThan(line.style.lineWidth);
+      expect(ring.shape).toEqual(dots.shape);
+      // They come in as the line's sweep gets there, not ahead of it.
+      const clock = reveal.enter('projected', model.marks[6].key, 'dissolve');
+      expect(dots.enterAnimation.delay).toBe(
+        clock.delay + reveal.timing.projected.moveMs / 2
+      );
+      expect(ring.enterAnimation).toEqual(dots.enterAnimation);
+      // Both cut to the bar, so nothing round a solid bar or a gap changes.
+      const bar = pending.children[1].shape;
+      expect(ring.clipPath.shape).toEqual(bar);
+      expect(dots.clipPath.shape).toEqual(bar);
+      // A solid bar keeps its plain dots, no ring.
+      expect(item(SERIES.bars, 0).children.at(-1).type).toBe('line');
+    }
+  );
+
+  it('draws a v11 theme’s limit as one line over the whole plot', () => {
+    const { item, series } = drawn(single, 1, true);
+    const line = item(SERIES.reference);
+    expect(line.shape).toEqual({ x1: 0, y1: 0, x2: 600, y2: 0 });
+    expect(line.enterFrom).toEqual({ shape: { x2: 0 } });
+    expect(series.find((s) => s.id === SERIES.reference)!.z).toBe(4);
+    expect(item(SERIES.bars, 0).children.at(-1).type).toBe('rect');
+    expect(item(SERIES.bars, 6).children.at(-1).type).toBe('rect');
+  });
+
+  it('draws the gridlines itself, on the change clock, not by the axis', () => {
+    // A data change is one motion: the value axis' gridlines move with the
+    // marks, not with the axis, which redraws at once.
+    const model = barModel(single);
+    const reveal = revealOf(model);
+    const option = barOption(model, contextOf(model, reveal), {
+      frame: barFrame(model),
+    }) as unknown as { yAxis: { splitLine: { show: boolean } } };
+    expect(option.yAxis.splitLine.show).toBe(false);
+    const { item } = drawn(single);
+    const lines = item(SERIES.grid).children as Record<string, any>[];
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) {
+      expect(line.type).toBe('line');
+      expect(line.transition).toEqual(['shape']);
+      expect(line.updateAnimation).toEqual(reveal.travel());
+    }
+  });
+
+  it('keeps a gridline at the top of the range when the ticks stop short', () => {
+    const { item } = drawn({
+      ...single,
+      domain: [0, 600],
+      ticks: [0, 200, 400],
+    });
+    const lines = item(SERIES.grid).children as Record<string, any>[];
+    expect(lines).toHaveLength(4);
+  });
+
+  it('draws no gridline for a tick outside the range', () => {
+    const { item } = drawn({
+      ...single,
+      domain: [0, 100],
+      ticks: [-5, 0, 50, 105],
+    });
+    const lines = item(SERIES.grid).children as Record<string, any>[];
+    // The range's ends and the one tick between them.
+    expect(lines).toHaveLength(3);
+  });
+
+  it('keeps the stack’s gap between segments, projected ones too', () => {
+    const stacked: BarChartData = {
+      layout: 'stacked',
+      series: [
+        { id: 'a', label: 'A', points: points([37], [41]) },
+        { id: 'b', label: 'B', points: points([29], [43]) },
+      ],
+    };
+    const { item, model } = drawn(stacked);
+    const span = (slot: number, series: string) => {
+      const i = model.marks.findIndex(
+        (m) => m.slot === slot && m.seriesId === series
+      );
+      const { y, height } = item(SERIES.bars, i).children[1].shape;
+      return { top: y as number, bottom: (y as number) + (height as number) };
+    };
+    // Measured in slot 0, projected in slot 1: the split between the series
+    // shows in both.
+    for (const slot of [0, 1]) {
+      const [lower, upper] = [span(slot, 'a'), span(slot, 'b')];
+      expect(lower.top - upper.bottom).toBeCloseTo(2, 6);
+    }
   });
 
   it('draws each bar from its baseline over the cap, measured or projected', () => {

@@ -7,11 +7,12 @@
 
 // What a hovered bar shows besides the tooltip and the column's wash:
 //
-//   lift   the slot's bars step toward their hover color: the lane's
+//   lift   the slot's bars step toward their hover color: the kit's
 //          matched-lightness step (`lightnessColors`, the rollover's own: the
 //          fill a step darker, or a step lighter where it is already dark),
 //          and a projected bar's dots step the same way. Nothing else
-//          dims and nothing grows
+//          dims and nothing grows. Several series told apart by their grays
+//          do not lift: a step would move a bar toward another's gray
 //   pip    the far end of each hovered bar carries the series' pip: a disc in
 //          the series color, a ring for a projected bar; the hover layer
 //          draws it (`ChartHoverTarget.pips`). A pill (a measured value
@@ -43,7 +44,7 @@ function hex([r, g, b]: RGBA): string {
 }
 
 /**
- * A color's hover step: the lane's matched lightness, as the rollover takes
+ * A color's hover step: the kit's matched lightness, as the rollover takes
  * it against the surface the mark sits on. A color the parser can't read is
  * returned as it is.
  *

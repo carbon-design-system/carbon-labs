@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHART_COLOR_ROLE_NAMES,
+  CHART_DESIGN,
   chartColorVar,
   formatChartNumber,
   formatChartX,
@@ -17,6 +18,7 @@ import {
   paletteStepAway,
   paletteThemeOf,
   paletteTierFor,
+  resolveChartSkin,
   roleColor,
   skinFieldOf,
   smoothFor,
@@ -36,6 +38,16 @@ describe('the color lookup', () => {
       CHART_COLOR_ROLE_NAMES.map((r) => [skinFieldOf(r), r])
     ) as ChartSkin;
     expect(roleColor(skin, 'interactive')).toBe('interactive');
+  });
+
+  it('draws projected marks in the interactive color for a skin that names none', () => {
+    const skin: ChartSkin = resolveChartSkin('light');
+    const { color } = CHART_DESIGN;
+    expect(roleColor(skin, color.projected)).toBe(skin.projected);
+    expect(skin.projected).not.toBe(skin.accent);
+    // A skin built by hand may leave the field out.
+    delete skin.projected;
+    expect(roleColor(skin, color.projected)).toBe(skin.accent);
   });
 });
 
@@ -57,6 +69,18 @@ describe('the palette', () => {
     const slots = paletteSlots('dark', 8, { showsStatus: true });
     expect(slots.some((s) => s.hue === 'magenta')).toBe(false);
     expect(slots).toHaveLength(8);
+  });
+
+  it('deals magenta last, so ten series with a status share no color', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const slots = paletteSlots(theme, 10, { showsStatus: true });
+      expect(new Set(slots.map((s) => s.token)).size).toBe(10);
+      expect(slots.map((s) => s.hue === 'magenta')).toEqual([
+        ...Array(8).fill(false),
+        true,
+        true,
+      ]);
+    }
   });
 
   it('steps away from the card, within the range', () => {

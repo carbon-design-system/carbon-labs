@@ -9,7 +9,11 @@
 
 import {
   forwardRef,
+  useCallback,
   useId,
+  useLayoutEffect,
+  useRef,
+  useState,
   type CSSProperties,
   type HTMLAttributes,
   type MouseEvent,
@@ -28,6 +32,7 @@ import { RollText } from '@carbon-labs/react-roll-text';
 import { ThemeZone } from '@carbon-labs/react-theme-zone';
 import { cx } from '@carbon-labs/react-util';
 import { chartCardVars, chartKindColor } from './card';
+import { ChartClockContext } from './clock';
 import { CHART_DESIGN } from './design';
 import { formatDelta } from './format';
 import type {
@@ -38,17 +43,19 @@ import type {
   ChartSize,
   ChartState,
   ChartStatus,
+  ChartWidth,
 } from './types';
 import './card.scss';
 
 /* ============================================================================
- * ChartCard: the card every chart in the family sits in, on the lane's Card.
+ * ChartCard: the card every chart in the family sits in, on the kit's Card.
  *
  *   header    the title, and at its end the overflow menu (Card's own) and
  *             then `headerActions`, the card's own controls (Card's slot)
  *   metric    the big number, its fraction and unit, and the delta: an arrow
- *             and the change, in the delta's kind color (warning: the ink
- *             and its mark). The delta sits at the row's end, or after the
+ *             and the change. With a kind, the delta takes its color and
+ *             its status mark (warning's text stays the ink), and the kind
+ *             is said aloud. The delta sits at the row's end, or after the
  *             unit (`lg`)
  *   plot      the chart's slot, at the size's plot height; `md` runs it to
  *             the card's edges. The plot stays left to right
@@ -59,11 +66,14 @@ import './card.scss';
  *   sizes     `sm` 380, `md` the 405 summary card, `lg` 640: geometry, type
  *             and text colors from `chartCardVars`
  *   theme     the page's, or a theme of its own through ThemeZone
- *   states    `loading`: the lane's skeleton, the plot as a block;
+ *   states    `loading`: the kit's skeleton, the plot as a block;
  *             `empty` and `error`: a message in the plot's place, no metric
  *   motion    a new value rolls only the characters that changed (RollText),
  *             the number and the delta each on their own roll; a new status
- *             cues its mark (StatusMark). Reduced: both land at once
+ *             cues its mark (StatusMark). A plot in the card that draws a
+ *             data change gives the card its clock (`useChartClock`), and the
+ *             rolls take it: the text and the plot are one event on one
+ *             clock. Reduced: both land at once
  *   a11y      a group named by its title; the metric and delta read as one
  *             line of text ("12.4K, up 8%"); the overflow menu has a name
  * ========================================================================== */
@@ -90,6 +100,8 @@ export interface ChartCardProps extends Omit<
   metric?: ChartMetric;
   /** The change beside the big number. */
   delta?: ChartDelta;
+  /** A delta's kind as it is read aloud. Default "good", "warning", "critical". */
+  kindLabels?: Partial<Record<ChartKind, string>>;
   /** How the metric is written, and in which locale. */
   format?: ChartFormat;
   /** A sentence under the plot that says what the data shows. */
@@ -110,6 +122,15 @@ export interface ChartCardProps extends Omit<
   headerActions?: ReactNode;
   /** `sm` 380, `md` the 405 summary card, `lg` 640. Default `sm`. */
   size?: ChartSize;
+  /**
+   * `fixed` (default): the size's width, 380, 405 or 640. `fill`: the card takes its column: as
+   * wide as the column, wider than the size's width in a wider one and narrower in a narrower one.
+   */
+  width?: ChartWidth;
+  /** Whether the plot runs to the card's edges. Default: `md` does, unless `width="fill"`. */
+  plotBleed?: boolean;
+  /** A 1px hairline inside the card's edge (Card's `outline`). Default false. A card of `theme="inverse"` draws none. */
+  outline?: boolean;
   /** What the card shows: its data, a skeleton, its empty state or its error. Default `ready`. */
   state?: ChartState;
   /** What the plot's place says when there is no data. */
@@ -130,6 +151,13 @@ const STATUS_MARK: Record<ChartKind, StatusMarkKind | null> = {
   warning: 'warning',
   danger: 'error',
   default: null,
+};
+
+/** A delta's kind, as it is said after it: the color and the mark, in words. */
+const KIND_LABELS: Partial<Record<ChartKind, string>> = {
+  success: 'good',
+  warning: 'warning',
+  danger: 'critical',
 };
 
 /** The metric's text, split at its decimal point: the whole part, and the rest. */
@@ -183,17 +211,19 @@ export function metricText(
 
 /**
  * The metric and delta as one line of text, for assistive technology:
- * "12.4K requests, up 8%".
+ * "12.4K requests, up 8%", with the delta's kind after it where it has one.
  *
  * @param metric The metric, as text, and its unit.
  * @param delta The change.
  * @param locale The locale.
+ * @param kindLabels Each kind's word, over the English.
  * @returns The line.
  */
 export function spokenMetric(
   metric: { text: string; unit?: string } | null,
   delta: ChartDelta | undefined,
-  locale?: string
+  locale?: string,
+  kindLabels?: ChartCardProps['kindLabels']
 ): string {
   const parts: string[] = [];
   if (metric) {
@@ -201,35 +231,140 @@ export function spokenMetric(
   }
   if (delta) {
     parts.push(`${delta.direction} ${formatDelta(delta, locale)}`);
+    const kind = { ...KIND_LABELS, ...kindLabels }[delta.kind ?? 'default'];
+    if (kind) {
+      parts.push(kind);
+    }
   }
   return parts.join(', ');
 }
 
+/** What the metric row says: the number, its unit and the change, as text. */
+interface Headline {
+  /** The number as text; none without a metric. */
+  number: MetricText | null;
+  unit: string | undefined;
+  /** The number's order: a new value rolls up when it rises. */
+  value: number;
+  /** The change beside it, as text. */
+  delta: {
+    text: string;
+    /** The change's order, in its direction. */
+    order: number;
+    up: boolean;
+    kind: ChartKind | undefined;
+  } | null;
+  /** The line assistive technology reads. */
+  spoken: string;
+}
+
+/**
+ * What the metric row says for a metric and a delta.
+ *
+ * @param metric The metric.
+ * @param delta The change.
+ * @param format The card's format.
+ * @param kindLabels Each kind's word.
+ * @returns The headline.
+ */
+function headlineOf(
+  metric: ChartMetric | undefined,
+  delta: ChartDelta | undefined,
+  format: ChartFormat | undefined,
+  kindLabels: ChartCardProps['kindLabels']
+): Headline {
+  const number = metric ? metricText(metric, format) : null;
+  const locale = format?.locale;
+  const up = delta?.direction === 'up';
+  return {
+    number,
+    unit: metric?.unit,
+    value: metric?.value ?? 0,
+    delta: delta
+      ? {
+          text: formatDelta(delta, locale),
+          order: up ? delta.value : -delta.value,
+          up,
+          kind: delta.kind,
+        }
+      : null,
+    spoken: spokenMetric(
+      number ? { text: number.text, unit: metric?.unit } : null,
+      delta,
+      locale,
+      kindLabels
+    ),
+  };
+}
+
+/**
+ * The headline the metric row shows, and the clock its rolls take. A data
+ * change is one event on one clock, and the plot sets that clock in its own
+ * layout effect, which runs after the headline's rolls would have started. So a
+ * new headline is held back one render: the plot gives its clock, then at the
+ * end of the same commit, before anything is painted, the card shows the new
+ * headline with it. A headline that isn't on screen (loading, a message, its
+ * first draw) takes the new one at once, and a roll never starts at the
+ * wrong clock.
+ *
+ * @param live The headline the props say.
+ * @param shown Whether the metric row is on screen.
+ * @returns The headline to show, the clock to roll it on, and the plot's port.
+ */
+function useHeldHeadline(live: Headline, shown: boolean) {
+  const key = JSON.stringify(live);
+  const [held, setHeld] = useState<{
+    key: string;
+    live: Headline;
+    clock: number | undefined;
+  }>({ key, live, clock: undefined });
+  // The clock the plot gave in this commit.
+  const given = useRef<number | undefined>(undefined);
+  const port = useCallback((ms: number | undefined) => {
+    given.current = ms;
+  }, []);
+  // Whether the row was on screen at the last commit: only then is it a change that rolls.
+  const was = useRef(false);
+  // Every commit: the plot's clock is read in the commit it is given in, and no other.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const clock = given.current;
+    given.current = undefined;
+    was.current = shown;
+    if (held.key !== key) {
+      setHeld({ key, live, clock });
+    }
+  });
+  const holding = was.current && held.key !== key;
+  return { headline: holding ? held.live : live, clock: held.clock, port };
+}
+
 /** The metric row: the number, its fraction and unit, and the delta. */
 function MetricRow({
-  metric,
-  delta,
-  format,
+  headline,
   size,
   loading,
+  clock,
+  saidBelow,
 }: {
-  metric?: ChartMetric;
-  delta?: ChartDelta;
-  format?: ChartFormat;
+  /** The kind the status line states, with its own mark. */
+  saidBelow?: ChartKind;
+  headline: Headline;
   size: ChartSize;
   loading: boolean;
+  /** The data change's clock, ms: the rolls' duration. Their own step by default. */
+  clock?: number;
 }) {
-  const text = metric ? metricText(metric, format) : null;
-  const locale = format?.locale;
+  const { number: text, unit, value, delta, spoken } = headline;
   const end = CHART_DESIGN.layout[size].deltaAlign === 'end';
-  const deltaText = delta ? formatDelta(delta, locale) : '';
-  const up = delta?.direction === 'up';
-  const Arrow = up ? ArrowUpRight : ArrowDownRight;
-  const spoken = spokenMetric(
-    text ? { text: text.text, unit: metric?.unit } : null,
-    delta,
-    locale
-  );
+  const Arrow = delta?.up ? ArrowUpRight : ArrowDownRight;
+  // A kind has a mark of its own shape beside the arrow, which says only the
+  // direction. Not twice: where the status line states the kind, its mark and
+  // word do, and the change keeps the number's line. Warning keeps its mark,
+  // its text taking the ink.
+  const kind = delta?.kind ?? 'default';
+  const mark =
+    kind === 'warning' || kind !== saidBelow ? STATUS_MARK[kind] : null;
 
   if (loading) {
     return (
@@ -253,17 +388,21 @@ function MetricRow({
           {/* One number: its parts keep their order in right to left. */}
           <span className="cds-chart-card__number" dir="ltr">
             <span className="cds-chart-card__value" aria-hidden="true">
-              <RollText text={text.whole} order={metric!.value} />
+              <RollText text={text.whole} order={value} durationMs={clock} />
             </span>
             {text.fraction ? (
               <span className="cds-chart-card__fraction" aria-hidden="true">
-                <RollText text={text.fraction} order={metric!.value} />
+                <RollText
+                  text={text.fraction}
+                  order={value}
+                  durationMs={clock}
+                />
               </span>
             ) : null}
           </span>
-          {metric?.unit ? (
+          {unit ? (
             <span className="cds-chart-card__unit" aria-hidden="true">
-              {metric.unit}
+              {unit}
             </span>
           ) : null}
         </>
@@ -282,13 +421,13 @@ function MetricRow({
           }}
           aria-hidden="true"
           data-motion-icon-frame="">
-          {delta.kind === 'warning' ? (
-            <span className="cds-chart-card__delta-mark">
-              <StatusMark kind="warning" size={16} arriveAfter={null} />
+          {mark ? (
+            <span className="cds-chart-card__delta-mark" data-kind={kind}>
+              <StatusMark kind={mark} size={16} arriveAfter={null} />
             </span>
           ) : null}
           <Arrow size={16} className="cds-chart-card__arrow" />
-          <RollText text={deltaText} order={up ? delta.value : -delta.value} />
+          <RollText text={delta.text} order={delta.order} durationMs={clock} />
         </span>
       ) : null}
     </p>
@@ -334,6 +473,7 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
       title,
       metric,
       delta,
+      kindLabels,
       format,
       headline,
       description,
@@ -344,6 +484,8 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
       overflowAriaLabel,
       headerActions,
       size = 'sm',
+      width = 'fixed',
+      plotBleed,
       state = 'ready',
       emptyText = 'No data to show',
       errorText = 'The data couldn’t be loaded',
@@ -363,6 +505,14 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
     const [primary, secondary] = actions;
     const layout = CHART_DESIGN.layout[size];
     const hasMetric = !message && (metric != null || delta != null);
+    const {
+      headline: row,
+      clock,
+      port,
+    } = useHeldHeadline(
+      headlineOf(metric, delta, format, kindLabels),
+      hasMetric && !loading
+    );
 
     const card = (
       <Card
@@ -376,10 +526,12 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
         className={cx(
           'cds-chart-card',
           `cds-chart-card--${size}`,
-          layout.plotBleed && 'cds-chart-card--bleed',
+          (plotBleed ?? (width !== 'fill' && layout.plotBleed)) &&
+            'cds-chart-card--bleed',
           className
         )}
-        style={{ ...chartCardVars(size), ...style } as CSSProperties}
+        data-width={width === 'fill' ? 'fill' : undefined}
+        style={{ ...chartCardVars(size, width), ...style } as CSSProperties}
         title={
           <span id={titleId}>
             {loading ? <SkeletonRun>{title}</SkeletonRun> : title}
@@ -400,11 +552,11 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
         onSecondaryButtonClick={secondary?.onClick}>
         {hasMetric ? (
           <MetricRow
-            metric={metric}
-            delta={delta}
-            format={format}
+            headline={row}
             size={size}
             loading={loading}
+            clock={clock}
+            saidBelow={status?.kind}
           />
         ) : null}
         {message ? (
@@ -457,12 +609,16 @@ export const ChartCard = forwardRef<HTMLDivElement, ChartCardProps>(
     ) : (
       card
     );
-    return theme === 'page' ? (
-      body
-    ) : (
-      <ThemeZone theme={theme} className="cds-chart-card-zone">
-        {body}
-      </ThemeZone>
+    return (
+      <ChartClockContext.Provider value={port}>
+        {theme === 'page' ? (
+          body
+        ) : (
+          <ThemeZone theme={theme} className="cds-chart-card-zone">
+            {body}
+          </ThemeZone>
+        )}
+      </ChartClockContext.Provider>
     );
   }
 );

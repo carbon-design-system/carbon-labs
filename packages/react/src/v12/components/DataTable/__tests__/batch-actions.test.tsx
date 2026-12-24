@@ -46,9 +46,18 @@ const HEADERS = [{ key: 'name', header: 'Name' }];
 
 /**
  * v11's selectable table: the batch actions in the toolbar, its search beside
- * them. `clears`: the action clears the selection. `bare`: no search.
+ * them. `clears`: the action clears the selection. `bare`: no search. `v11`:
+ * Carbon's select-all. `loose`: no TableContainer round the toolbar and table.
  */
-function Selectable({ clears = false, bare = false }) {
+function Selectable({
+  clears = false,
+  bare = false,
+  v11 = false,
+  loose = false,
+}) {
+  const SelectAll = (
+    v11 ? DataTable.TableSelectAll : TableSelectAll
+  ) as typeof TableSelectAll;
   return (
     <DataTable rows={ROWS} headers={HEADERS}>
       {({
@@ -63,53 +72,62 @@ function Selectable({ clears = false, bare = false }) {
         getTableContainerProps,
         selectRow,
         selectedRows,
-      }: DataTableRenderProps<(typeof ROWS)[number], unknown[]>) => (
-        <TableContainer title="Things" {...getTableContainerProps()}>
-          <TableToolbar {...getToolbarProps()} aria-label="Thing tools">
-            <TableBatchActions {...getBatchActionProps()}>
-              <TableBatchAction
-                onClick={() => {
-                  if (clears) selectedRows.forEach((r) => selectRow(r.id));
-                }}>
-                Delete
-              </TableBatchAction>
-            </TableBatchActions>
-            {bare ? null : (
-              <TableToolbarContent>
-                <TableToolbarSearch persistent onChange={() => {}} />
-              </TableToolbarContent>
-            )}
-          </TableToolbar>
-          <Table {...getTableProps()} aria-label="Things">
-            <TableHead>
-              <TableRow>
-                <TableSelectAll {...getSelectionProps()} />
-                {headers.map((header) => {
-                  const { key, ...props } = getHeaderProps({ header });
+      }: DataTableRenderProps<(typeof ROWS)[number], unknown[]>) => {
+        const parts = (
+          <>
+            <TableToolbar {...getToolbarProps()} aria-label="Thing tools">
+              <TableBatchActions {...getBatchActionProps()}>
+                <TableBatchAction
+                  onClick={() => {
+                    if (clears) selectedRows.forEach((r) => selectRow(r.id));
+                  }}>
+                  Delete
+                </TableBatchAction>
+              </TableBatchActions>
+              {bare ? null : (
+                <TableToolbarContent>
+                  <TableToolbarSearch persistent onChange={() => {}} />
+                </TableToolbarContent>
+              )}
+            </TableToolbar>
+            <Table {...getTableProps()} aria-label="Things">
+              <TableHead>
+                <TableRow>
+                  <SelectAll {...getSelectionProps()} />
+                  {headers.map((header) => {
+                    const { key, ...props } = getHeaderProps({ header });
+                    return (
+                      <TableHeader key={key} {...props}>
+                        {header.header}
+                      </TableHeader>
+                    );
+                  })}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {rows.map((r) => {
+                  const { key, ...props } = getRowProps({ row: r });
                   return (
-                    <TableHeader key={key} {...props}>
-                      {header.header}
-                    </TableHeader>
+                    <TableRow key={key} {...props}>
+                      <TableSelectRow {...getSelectionProps({ row: r })} />
+                      {r.cells.map((cell) => (
+                        <TableCell key={cell.id}>{cell.value}</TableCell>
+                      ))}
+                    </TableRow>
                   );
                 })}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {rows.map((r) => {
-                const { key, ...props } = getRowProps({ row: r });
-                return (
-                  <TableRow key={key} {...props}>
-                    <TableSelectRow {...getSelectionProps({ row: r })} />
-                    {r.cells.map((cell) => (
-                      <TableCell key={cell.id}>{cell.value}</TableCell>
-                    ))}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
+              </TableBody>
+            </Table>
+          </>
+        );
+        return loose ? (
+          parts
+        ) : (
+          <TableContainer title="Things" {...getTableContainerProps()}>
+            {parts}
+          </TableContainer>
+        );
+      }}
     </DataTable>
   );
 }
@@ -265,6 +283,41 @@ describe('DataTable: focus when the batch actions go', () => {
     await press('Cancel');
     expect(document.activeElement).toBe(
       document.querySelector('thead input[type="checkbox"]')
+    );
+  });
+
+  it('goes to Carbon’s own select-all too', async () => {
+    render(<Selectable bare v11 />);
+    await select();
+    await press('Cancel');
+    expect(document.activeElement).toBe(
+      document.querySelector('thead input[type="checkbox"]')
+    );
+  });
+
+  it('goes to the select-all after its toolbar, not a table before', async () => {
+    render(
+      <div>
+        <Table aria-label="Others">
+          <TableHead>
+            <TableRow>
+              <TableSelectAll
+                id="others"
+                name="others"
+                aria-label="Select the others"
+                checked={false}
+                onSelect={() => {}}
+              />
+            </TableRow>
+          </TableHead>
+        </Table>
+        <Selectable bare loose />
+      </div>
+    );
+    await select();
+    await press('Cancel');
+    expect(document.activeElement).toBe(
+      screen.getAllByRole('table')[1]!.querySelector('thead input')
     );
   });
 

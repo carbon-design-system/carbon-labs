@@ -139,7 +139,7 @@ function reveal(box: HTMLElement, item: Element) {
 
 /**
  * Focuses the first control of the toolbar row that takes it, else the table's
- * select-all checkbox.
+ * select-all checkbox: this package's or Carbon's, the first after the row.
  */
 function focusAfterBar(row: HTMLElement) {
   const table = row.closest('.cds--data-table-container') ?? row.parentElement;
@@ -151,8 +151,10 @@ function focusAfterBar(row: HTMLElement) {
     ).filter((el) => el.tabIndex >= 0 && !el.closest('.cds-contextual-bar')),
     ...Array.from(
       table?.querySelectorAll<HTMLElement>(
-        'thead .cds-data-table__select input'
+        'thead :is(.cds-data-table__select, .cds--table-column-checkbox) input'
       ) ?? []
+    ).filter(
+      (el) => row.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
     ),
   ];
   // A disabled or hidden one takes no focus: on to the next.

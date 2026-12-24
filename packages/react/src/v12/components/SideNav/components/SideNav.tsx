@@ -2267,7 +2267,7 @@ export function SideNav({
       `.sidenav__track ${ITEM}[aria-current="page"]`
     );
     const group = current?.closest(
-      '.sidenav__list:not(.sidenav__list--nested) > .sidenav__group'
+      '.sidenav__list:not(.sidenav__list--nested) > .sidenav__group, .sidenav__bottom > .sidenav__group'
     );
     (
       group?.querySelector<HTMLElement>(':scope > .sidenav__header') ??

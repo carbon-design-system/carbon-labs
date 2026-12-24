@@ -226,9 +226,9 @@ describe('SideNav pinnable, folding with focus on the pin', () => {
     vi.useRealTimers();
   });
 
-  const foldFromPin = (rows: ReactNode) => {
+  const foldFromPin = (rows: ReactNode, bottom?: ReactNode) => {
     const { container } = render(
-      <SideNav aria-label="Main" pinnable>
+      <SideNav aria-label="Main" pinnable bottom={bottom}>
         {rows}
       </SideNav>
     );
@@ -254,6 +254,20 @@ describe('SideNav pinnable, folding with focus on the pin', () => {
     );
     expect(document.activeElement).toBe(
       screen.getByRole('link', { name: 'Projects' })
+    );
+  });
+
+  it("goes to the header of a group at the foot that holds the current page's row", () => {
+    foldFromPin(
+      first,
+      <SideNavGroup title="Account" renderIcon={Icon} defaultOpen>
+        <SideNavLink href="#d" current>
+          Billing
+        </SideNavLink>
+      </SideNavGroup>
+    );
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Account' })
     );
   });
 

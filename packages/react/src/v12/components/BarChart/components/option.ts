@@ -587,10 +587,14 @@ export function markPlace(
  * it; elsewhere it is centered on the bar's far end.
  *
  * A bar too short to hold it has it just past the far end of its column,
- * clear of the reference's line, where nothing is between them but short
- * segments with shapes of their own: under any other it stays on its segment.
- * A longer bar's shape that would touch the line goes deeper into the bar, or,
- * where it doesn't fit there and the bar ends its column, past the line.
+ * where nothing is between them but short segments with shapes of their own:
+ * under any other it stays on its segment. A longer bar's shape that would
+ * touch the reference's line goes deeper into the bar.
+ *
+ * No shape crosses the line to find room, which would read as a value over
+ * it. Short of the line, one that doesn't fit between its column's end and
+ * the line stays on its bar, slid back off the line as far as the bar's
+ * middle. Over a line the column has passed, it goes on beyond it.
  *
  * No shape goes past the canvas, or so far that a row's value would pass the
  * card: without that room it stays on its segment. Of several past a column,
@@ -647,6 +651,9 @@ function statusAt(
     column.every((n) => far(n) <= far(m) || allows(n));
   const marked = (m: BarMark) => short(m) && !!markStatus(model, m, kind);
   const leaves = (m: BarMark) => short(m) && under(m, marked);
+  const top = Math.max(...column.map(far));
+  // Where the column ends at the line or short of it, the line bounds the room.
+  const cap = line > top - 0.5 ? line - clear : Infinity;
   // Past the domain's end there is room over a vertical plot's bars, and
   // beside a row's as far as its value leaves; none under the baseline's end.
   const spare = horizontal ? STATUS_ROOM : end ? 0 : PLOT_INSET.top;
@@ -659,7 +666,6 @@ function statusAt(
     const gone = column
       .filter((m) => marked(m) && leaves(m))
       .sort((a, b) => far(a) - far(b));
-    const top = Math.max(...column.map(far));
     for (let from = 0; from < gone.length; from++) {
       let next = top + room;
       const spots = gone.slice(from).map(() => {
@@ -667,7 +673,8 @@ function statusAt(
         next = spot + 2 * room;
         return spot;
       });
-      if (fits(spots[spots.length - 1])) {
+      const last = spots[spots.length - 1];
+      if (last <= cap && fits(last)) {
         at = spots[gone.indexOf(mark) - from] ?? at;
         break;
       }
@@ -682,10 +689,14 @@ function statusAt(
     const deeper = Math.min(far(mark) - room, line - clear);
     if (far(mark) - deeper + room <= size) {
       at = deeper;
-    } else if (under(mark, () => false)) {
+    } else if (cap === Infinity && under(mark, () => false)) {
       const past = Math.max(far(mark) + room, line + clear);
       at = fits(past) ? past : at;
     }
+  }
+  if (at > cap) {
+    const span = Math.abs(toPx(mark.hi) - toPx(mark.lo));
+    at = Math.min(at, Math.max(cap, far(mark) - span / 2));
   }
   if (horizontal) {
     x = away * at;

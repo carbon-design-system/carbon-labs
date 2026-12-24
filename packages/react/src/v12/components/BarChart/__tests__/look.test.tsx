@@ -241,19 +241,88 @@ describe('a status mark on a bar too short to hold it', () => {
     }
   });
 
-  it('stays clear of the planned limit’s line', () => {
-    // The line is 9px up, where the shape would sit over a 3px bar.
-    mount(
-      rows({
-        orientation: 'vertical',
-        series: [short('a', 1)],
-        reference: { value: 3, label: 'Planned limit' },
-      })
+  describe('a planned limit past the bar’s end', () => {
+    /**
+     * The shapes' spans and their column's end, all outward from the baseline
+     * in px, and the limit: `ratio` times the values' sum.
+     */
+    const drawn = (
+      orientation: 'vertical' | 'horizontal',
+      values: number[],
+      ratio: number
+    ) => {
+      const sum = values.reduce((a, b) => a + b, 0);
+      mount(
+        rows({
+          orientation,
+          layout: values.length > 1 ? 'stacked' : 'single',
+          // Room under a bar below zero: at the domain's floor the labels are.
+          domain: sum < 0 ? [-20, 60] : undefined,
+          series: values.map((value, i) => short(`s${i}`, value)),
+          reference: { value: sum * ratio, label: 'Planned limit' },
+        })
+      );
+      const shapes = shortOnes();
+      const axis = orientation === 'vertical' ? 1 : 0;
+      // Up and rightward are outward, down and leftward for a value below 0.
+      const way = (axis ? -1 : 1) * Math.sign(sum);
+      const out = (points: number[][]) =>
+        span(points, axis)
+          .map((px) => way * px)
+          .sort((a, b) => a - b);
+      const edges = (rect: (typeof shapes)[number]['rect']) =>
+        (axis
+          ? [rect.y, rect.y + rect.height]
+          : [rect.x, rect.x + rect.width]
+        ).map((px) => way * px);
+      const base = Math.min(...shapes.flatMap(({ rect }) => edges(rect)));
+      const end = Math.max(...shapes.flatMap(({ rect }) => edges(rect))) - base;
+      return {
+        end,
+        line: end * ratio,
+        spans: shapes.map(({ points }) => out(points).map((v) => v - base)),
+      };
+    };
+
+    it.each([
+      ['vertical', 3],
+      ['vertical', -3],
+      ['horizontal', 3],
+      ['horizontal', -3],
+    ] as const)(
+      'keeps a short bar’s shape on it, short of the line, %s %d',
+      (orientation, value) => {
+        // The line is one bar's length past the end.
+        const { spans, end, line } = drawn(orientation, [value], 2);
+        const [[lo, hi]] = spans;
+        expect((lo + hi) / 2).toBeLessThanOrEqual(end + 0.5);
+        expect(hi).toBeLessThan(line);
+      }
     );
-    const [{ points }] = shortOnes();
-    const [, hi] = span(points, 1);
-    // The line's px, less half a dot.
-    expect(hi).toBeLessThan(300 - 3 * 3 - 1.5);
+
+    it.each(['vertical', 'horizontal'] as const)(
+      'keeps both shapes of a stack on their segments, %s',
+      (orientation) => {
+        const { spans, end } = drawn(orientation, [2, 2], 2);
+        expect(spans).toHaveLength(2);
+        for (const [lo, hi] of spans) {
+          expect((lo + hi) / 2).toBeLessThanOrEqual(end);
+        }
+      }
+    );
+
+    it.each(['vertical', 'horizontal'] as const)(
+      'sends past a stack only what fits under the line, %s',
+      (orientation) => {
+        // 12px of column, and 36px to the line: room for one shape past it.
+        const { spans, end, line } = drawn(orientation, [2, 2], 3);
+        const past = spans.filter(([lo, hi]) => (lo + hi) / 2 > end);
+        expect(past).toHaveLength(1);
+        for (const [, hi] of spans) {
+          expect(hi).toBeLessThan(line);
+        }
+      }
+    );
   });
 
   it('stacks the shapes of two short segments past the column', () => {
@@ -328,7 +397,14 @@ describe('a status mark on a bar too short to hold it', () => {
         expect(hi).toBeLessThan(line - 1.5);
       });
 
-      it('has its shape past the line where it doesn’t fit inside', () => {
+      it('keeps its shape on it where the line is at its end', () => {
+        // 13.5px: too short to hold the shape inside, clear of the line.
+        const { lo, hi, end, line } = drawn(4.5, 4.5);
+        expect((lo + hi) / 2).toBeCloseTo(end / 2);
+        expect(hi).toBeLessThan(line + 1);
+      });
+
+      it('has its shape past a line it is already over', () => {
         // 15px, with the line 1px inside its end.
         const { lo, end, line } = drawn(5, 4.7);
         expect(lo).toBeGreaterThan(line + 1.5);

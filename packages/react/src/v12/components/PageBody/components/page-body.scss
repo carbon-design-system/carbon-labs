@@ -65,11 +65,25 @@ $_body: ".cds-page-body:not([data-inset='flush'])";
 /* The pairing: the header, or a box round it (up to two: a sticky wrapper, a
    Region), is a sibling before the body, or before a box round the body. The
    value is only the header's fallback: `--cds-page-header-inset` still wins
-   (page-header.scss). CSS alone, so it holds from the first paint. */
+   (page-header.scss). CSS alone, so it holds from the first paint.
+
+   A box is found by a `:has()` on whatever holds the header, and each element
+   that one is tried on can restyle everything in it after any small write to
+   the DOM. So it is tried on as few as can pair, none of which changes what
+   pairs:
+   - not for a header the body follows itself, the usual page (`:not()` on the
+     header, read before what holds it);
+   - not on a last child, which nothing follows: a page's one wrapper;
+   - not past a box that pairs already.
+   It still is where no body follows a header whose boxes have something after
+   them. The list of types and `[class]` is what the box may be, so that the
+   `:has()` is on a named element (v12-styles' has-anchor test). */
 @function _paired($body) {
   $before: ':has(~ #{$body}, ~ * > #{$body})';
+  $box: ':where(div, header, section, article, aside, nav, main, form, [class]):where(:not(:last-child))#{$before}';
+  $header: '.cds-page-header:where(:not(#{$before}))';
 
-  @return '.cds-page-header#{$before}, #{$before} > .cds-page-header, #{$before} > * > .cds-page-header';
+  @return '.cds-page-header#{$before}, #{$box} > #{$header}, #{$box} > :where(:not(#{$box})) > #{$header}';
 }
 
 #{_paired($_body)} {

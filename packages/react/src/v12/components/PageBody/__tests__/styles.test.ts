@@ -95,12 +95,15 @@ describe('a page header before a body', () => {
     ]);
   });
 
+  // pairing.test.ts has the cases, in a browser.
   it('is the header, or up to two boxes round it, before the body', () => {
+    const box = `:where(div, header, section, article, aside, nav, main, form, [class]):where(:not(:last-child))${before}`;
+    const header = `.cds-page-header:where(:not(${before}))`;
     expect(paired[0].head).toBe(
       [
         `.cds-page-header${before}`,
-        `${before} > .cds-page-header`,
-        `${before} > * > .cds-page-header`,
+        `${box} > ${header}`,
+        `${box} > :where(:not(${box})) > ${header}`,
       ].join(', ')
     );
   });

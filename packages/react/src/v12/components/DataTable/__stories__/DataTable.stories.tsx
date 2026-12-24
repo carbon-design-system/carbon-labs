@@ -562,3 +562,89 @@ export const Paged = {
     );
   },
 };
+
+const ACTIONS = [
+  { name: 'Start', icon: Play },
+  { name: 'Stop', icon: Stop },
+  { name: 'Delete', icon: TrashCan },
+];
+
+/** A selectable table whose last `links` batch actions are links. */
+function LinkedActions({ links }: { links: number }) {
+  return (
+    <DataTable rows={ROWS} headers={HEADERS}>
+      {({
+        rows,
+        headers,
+        getHeaderProps,
+        getRowProps,
+        getSelectionProps,
+        getToolbarProps,
+        getBatchActionProps,
+        getTableProps,
+        getTableContainerProps,
+        onInputChange,
+      }: RenderProps) => (
+        <TableContainer title="Resources" {...getTableContainerProps()}>
+          <TableToolbar {...getToolbarProps()} aria-label="Resource actions">
+            <TableBatchActions {...getBatchActionProps()}>
+              {ACTIONS.map(({ name, icon }, i) => (
+                <TableBatchAction
+                  key={name}
+                  renderIcon={icon}
+                  href={i < ACTIONS.length - links ? undefined : '#'}>
+                  {name}
+                </TableBatchAction>
+              ))}
+            </TableBatchActions>
+            <TableToolbarContent>
+              <TableToolbarSearch
+                persistent
+                placeholder="Filter resources"
+                onChange={(e) => onInputChange(e)}
+              />
+            </TableToolbarContent>
+          </TableToolbar>
+          <Table {...getTableProps()} aria-label="Resources">
+            <TableHead>
+              <TableRow>
+                <TableSelectAll {...getSelectionProps()} />
+                {headers.map((header) => {
+                  const { key, ...props } = getHeaderProps({ header });
+                  return (
+                    <TableHeader key={key} {...props}>
+                      {header.header}
+                    </TableHeader>
+                  );
+                })}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((r) => {
+                const { key, ...props } = getRowProps({ row: r });
+                return (
+                  <TableRow key={key} {...props}>
+                    <TableSelectRow {...getSelectionProps({ row: r })} />
+                    {r.cells.map((cell) => (
+                      <TableCell key={cell.id}>{cell.value}</TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </DataTable>
+  );
+}
+
+/** Batch actions with `href` are links, in the bar as the buttons are. */
+export const LinkActions = {
+  render: () => <LinkedActions links={ACTIONS.length} />,
+};
+
+/** Buttons and a link together. */
+export const MixedActions = {
+  render: () => <LinkedActions links={1} />,
+};

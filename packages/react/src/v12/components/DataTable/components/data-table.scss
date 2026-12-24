@@ -761,6 +761,7 @@ $_out: var(--cds-motion-duration-fast-01)
     --cds-tb-h: 1.5rem;
 
     flex: 1 1 auto;
+    flex-wrap: nowrap;
   }
 
   /* The window's unit: the room the divider and Cancel leave. */
@@ -810,6 +811,31 @@ $_out: var(--cds-motion-duration-fast-01)
 .cds-data-table__batch-actions {
   display: flex;
   align-items: center;
+}
+
+/* Actions too wide for a line of the bar wrap, so none, and not Cancel, runs
+   past its edge (a 24px toolbar's scroll instead, above). */
+.cds-data-table__batch-actions .cds-toolbar {
+  flex-wrap: wrap;
+}
+
+/* A divider whose neighbors wrapped apart would end a line with nothing after
+   it (batch.tsx). Hidden, it keeps its room, so the lines break as before. */
+.cds-data-table__batch-actions
+  .cds-toolbar__divider[data-cds-data-table-batch-dangling] {
+  visibility: hidden;
+}
+
+/* A wrapped bar pushes the table down rather than covering the column header:
+   the toolbar row takes the bar's height and the bar lies in it, its base on
+   the row's bottom edge (batch.tsx, on the bar's snap). */
+[data-cds-data-table-batch-room] {
+  min-block-size: var(--cds-data-table-batch-room);
+
+  > .cds-data-table__batch.cds-contextual-bar--toolbar {
+    inset-block-start: var(--cds-data-table-batch-top);
+    translate: none;
+  }
 }
 
 /* v11's danger kinds keep their red on the bar's buttons (batch.tsx):

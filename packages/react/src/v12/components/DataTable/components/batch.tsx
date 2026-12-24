@@ -11,8 +11,10 @@ import {
   Children,
   forwardRef,
   isValidElement,
+  useCallback,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type ElementType,
@@ -160,6 +162,145 @@ function BatchActionsScroll({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Marks each of the bar's dividers whose neighbors sit on different lines, which
+ * data-table.scss hides.
+ */
+function markDividers(dock: HTMLElement) {
+  const tools = dock.querySelector(
+    '.cds-data-table__batch-actions [role="toolbar"]'
+  );
+  // Every action, a link too.
+  const controls = Array.from(
+    tools?.querySelectorAll('.cds-toolbar__ctl') ?? []
+  );
+  tools?.querySelectorAll('.cds-toolbar__divider').forEach((divider) => {
+    const at = (side: number) => (control: Element) =>
+      !!(divider.compareDocumentPosition(control) & side);
+    const before = controls
+      .filter(at(Node.DOCUMENT_POSITION_PRECEDING))
+      .pop()
+      ?.getBoundingClientRect();
+    const after = controls
+      .find(at(Node.DOCUMENT_POSITION_FOLLOWING))
+      ?.getBoundingClientRect();
+    divider.toggleAttribute(
+      'data-cds-data-table-batch-dangling',
+      !!before &&
+        !!after &&
+        Math.abs(before.top - after.top) > before.height / 2
+    );
+  });
+}
+
+/**
+ * A bar that has wrapped is taller than the toolbar row it lies over and would
+ * cover the column header, so the row takes the bar's height and the table
+ * moves down (data-table.scss). The row's height follows the bar's surface
+ * frame by frame as it unfolds and folds away, on the snap's own clock and
+ * curve; a surface that doesn't move (reduced motion) takes or leaves the room
+ * at once. A bar on one line is left as it is: it takes no room.
+ */
+function useWrappedBarRoom(dock: HTMLElement | null, open: boolean) {
+  // How much of the room is in, 0 to 1: kept across a turn.
+  const shown = useRef(0);
+  const write = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    const row = dock?.parentElement;
+    const bar = dock?.querySelector<HTMLElement>('.cds-contextual-bar__bar');
+    const content = bar?.querySelector('.cds-contextual-bar__content');
+    if (!dock || !row || !bar || !content) {
+      return;
+    }
+    const clear = () => {
+      row.removeAttribute('data-cds-data-table-batch-room');
+      row.style.removeProperty('--cds-data-table-batch-room');
+      row.style.removeProperty('--cds-data-table-batch-top');
+    };
+    // The row's own height, and the bar's where it has wrapped (else 0).
+    let line = 0;
+    let tall = 0;
+    write.current = () => {
+      if (!tall) {
+        clear();
+        return;
+      }
+      const room = line + Math.max(0, tall - line) * shown.current;
+      row.setAttribute('data-cds-data-table-batch-room', '');
+      row.style.setProperty('--cds-data-table-batch-room', `${room}px`);
+      // The bar's base on the row's bottom edge while the room opens and
+      // closes; in a row already taller than the bar, the bar at its top.
+      row.style.setProperty(
+        '--cds-data-table-batch-top',
+        `${Math.min(0, room - tall)}px`
+      );
+    };
+    const read = () => {
+      clear();
+      line = row.offsetHeight;
+      const control = bar.querySelector<HTMLElement>('.cds-toolbar__ctl');
+      const pad = getComputedStyle(content);
+      const one =
+        (control?.offsetHeight ?? 0) +
+        (parseFloat(pad.paddingTop) || 0) +
+        (parseFloat(pad.paddingBottom) || 0);
+      tall = control && bar.offsetHeight > one + 1 ? bar.offsetHeight : 0;
+      write.current();
+      markDividers(dock);
+    };
+    read();
+    // A width change wraps or unwraps it.
+    const sizes =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+    sizes?.observe(bar);
+    return () => {
+      sizes?.disconnect();
+      write.current = () => {};
+      shown.current = 0;
+      clear();
+    };
+  }, [dock]);
+
+  useLayoutEffect(() => {
+    const bar = dock?.querySelector<HTMLElement>('.cds-contextual-bar__bar');
+    const surface = bar?.querySelector<HTMLElement>(
+      '.cds-contextual-bar__frame'
+    );
+    if (!bar || !surface) {
+      return;
+    }
+    let raf = 0;
+    // The fold starts a render after `open` turns false: wait for it.
+    let still = 0;
+    const step = () => {
+      const moving = !!surface
+        .getAnimations?.()
+        .some((a) => a.playState === 'running' || a.pending);
+      if (moving) {
+        still = 0;
+        // Both as drawn, so a scaled ancestor cancels out.
+        shown.current = Math.min(
+          1,
+          surface.getBoundingClientRect().height /
+            (bar.getBoundingClientRect().height || 1)
+        );
+      } else {
+        still += 1;
+        // At rest open, all of it; closing, it holds until the bar is gone.
+        if (open) {
+          shown.current = 1;
+        }
+      }
+      write.current();
+      if (moving || still < 4) {
+        raf = requestAnimationFrame(step);
+      }
+    };
+    step();
+    return () => cancelAnimationFrame(raf);
+  }, [dock, open]);
+}
+
 export const TableBatchActions = forwardRef<
   HTMLDivElement,
   TableBatchActionsProps
@@ -196,14 +337,34 @@ export const TableBatchActions = forwardRef<
   const selectAll = translateWithId
     ? t('carbon.table.batch.selectAll', { totalCount })
     : `${STRINGS['carbon.table.batch.selectAll']} (${totalCount})`;
+  const open = shouldShowBatchActions && totalSelected > 0;
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
+  const rootRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setDock(node);
+      if (typeof ref === 'function') {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref]
+  );
+  useWrappedBarRoom(dock, open);
+  // New actions can wrap the lines another way without changing the bar's size.
+  useLayoutEffect(() => {
+    if (dock) {
+      markDividers(dock);
+    }
+  });
   return (
     <ContextualBar
       label={label}
       placement="toolbar"
-      open={shouldShowBatchActions && totalSelected > 0}
+      open={open}
       timeScale={timeScale}
       rootProps={rest}
-      rootRef={ref}
+      rootRef={rootRef}
       className={['cds-data-table__batch', className]
         .filter(Boolean)
         .join(' ')}>

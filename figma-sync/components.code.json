@@ -2737,7 +2737,9 @@
         "v12-datatable--rounded",
         "v12-datatable--skeleton",
         "v12-datatable--reveal",
-        "v12-datatable--paged"
+        "v12-datatable--paged",
+        "v12-datatable--link-actions",
+        "v12-datatable--mixed-actions"
       ],
       "docs": "v12-datatable--overview",
       "props": {

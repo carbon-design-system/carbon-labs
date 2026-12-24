@@ -21,7 +21,8 @@ selected and expanded, and a wide table scrolls in place.
   the toolbar row while rows are selected. Its `TableBatchAction`s are ghost
   toolbar buttons before Cancel. In an `xs` table, two short actions such as
   Start and Stop fit beside the count when the table is at least 350px wide; in
-  a narrower one use the default row size.
+  a narrower one use the default row size. In any other size, a bar too narrow
+  for one line wraps, and the table moves down under it.
 - **Batch action props:** a `TableBatchAction` with a danger `kind` is red.
   `size`, the other `kind`s and Button's tooltip props are accepted and have no
   effect: the bar's toolbar sets each button's size and tooltip.
@@ -50,7 +51,9 @@ selected and expanded, and a wide table scrolls in place.
   one after another over the dissolving skeleton. Until they land, the sort
   buttons are disabled and select-all is off.
 - **Batch actions:** the bar grows from its base on the side of the press, and
-  its count rolls. On Cancel it folds back and the row's tools fade in.
+  its count rolls. On Cancel it folds back and the row's tools fade in. A bar
+  wrapped onto more lines pushes the table down as it grows, and lets it back up
+  as it folds; reduced, at once.
 - **Reflow:** in `DataTableReveal`, a filter, search or sort fades out leaving
   rows, moves the staying rows, then fades in arriving rows. Selection follows
   each row's id.

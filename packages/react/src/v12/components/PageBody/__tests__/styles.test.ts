@@ -40,9 +40,9 @@ function rule(selector: string): Record<string, string> {
 }
 
 describe('the page body’s stylesheet', () => {
-  it('is a column inset 32px, its blocks 24px apart, 64px under the last', () => {
+  it('is a column inset 16px, its blocks 24px apart, 64px under the last', () => {
     const base = rule('.cds-page-body');
-    expect(base['--_page-gutter']).toBe('var(--cds-page-gutter, 2rem)');
+    expect(base['--_page-gutter']).toBe('var(--cds-page-gutter, 1rem)');
     expect(base['--_page-gap']).toBe('var(--cds-page-gap, 1.5rem)');
     expect(base['flex-direction']).toBe('column');
     expect(base.padding).toBe('var(--_page-gap) var(--_page-gutter) 4rem');
@@ -50,11 +50,11 @@ describe('the page body’s stylesheet', () => {
     expect(base['min-inline-size']).toBe('0');
   });
 
-  it('is 16px in a compact shell, and the gap is the density’s', () => {
+  it('keeps the gutter in a compact shell, and the gap is the density’s', () => {
     const compact = rule(
       '[data-size-class=compact] .cds-page-body, .cds-page-body[data-size-class=compact]'
     );
-    expect(compact['--_page-gutter']).toBe('var(--cds-page-gutter, 1rem)');
+    expect(compact['--_page-gutter']).toBeUndefined();
     expect(compact['--_page-gap']).toBe('var(--cds-page-gap, 1rem)');
     expect(rule('.cds-page-body[data-density=compact]')['--_page-gap']).toBe(
       'var(--cds-page-gap, 1rem)'
@@ -89,15 +89,10 @@ describe('a page header before a body', () => {
   const FLUSH = ':not([data-inset=flush])';
   const before = `:has(~ .cds-page-body${FLUSH}, ~ * > .cds-page-body${FLUSH})`;
 
-  it('takes the body’s gutter: 32px, and 16px where the body is compact', () => {
+  it('takes the body’s gutter: 16px at every size', () => {
     expect(paired.map((r) => r.value)).toEqual([
-      'var(--cds-page-gutter, 2rem)',
       'var(--cds-page-gutter, 1rem)',
     ]);
-    expect(paired[1].head).toContain('[data-size-class=compact] :is(');
-    expect(paired[1].head).toContain(
-      `.cds-page-body[data-size-class=compact]${FLUSH}`
-    );
   });
 
   it('is the header, or up to two boxes round it, before the body', () => {

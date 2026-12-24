@@ -22,9 +22,9 @@ gap apart.
 
 ## Layout
 
-- **Gutter:** 32px at each side, 16px in a compact shell
-  (`data-size-class='compact'` on the body or round it). `inset="flush"` has
-  none, for a body in a box that has its own.
+- **Gutter:** 16px at each side, at every size. `--cds-page-gutter` sets another
+  (`2rem` for 32px). `inset="flush"` has none, for a body in a box that has its
+  own.
 - **Gap:** between sections and above the first: 24px; 16px compact, 32px
   spacious. `gap` sets it, else the density (`KitDefaults density`). A compact
   shell is 16px whatever the density, unless `gap` says otherwise.
@@ -32,23 +32,22 @@ gap apart.
 - **Lining up the header:** a `PageHeader` before the body takes the body's
   gutter, so the title is on the sections' edge (below).
 
-| Custom property     | Sets                     | Default                |
-| ------------------- | ------------------------ | ---------------------- |
-| `--cds-page-gutter` | The inset at the sides   | `2rem`, compact `1rem` |
-| `--cds-page-gap`    | The space between blocks | `1.5rem`, by density   |
+| Custom property     | Sets                     | Default              |
+| ------------------- | ------------------------ | -------------------- |
+| `--cds-page-gutter` | The inset at the sides   | `1rem`               |
+| `--cds-page-gap`    | The space between blocks | `1.5rem`, by density |
 
 ## With a PageHeader
 
-With no inset set, a header before the body takes the body's gutter: 32px, 16px
-in a compact shell, or `--cds-page-gutter` set on a box round them both.
-`--cds-page-header-inset`, set on the header or round it, still wins. A header
-before a `flush` body keeps its own 16px.
+With no inset set, a header before the body takes the body's gutter: 16px, or
+`--cds-page-gutter` set on a box round them both. `--cds-page-header-inset`, set
+on the header or round it, still wins. A header before a `flush` body keeps its
+own 16px.
 
 Such a header with no breadcrumb and no action bar also keeps no breadcrumb row:
-its title is 16px from the top, and nothing is under its subtitle, so with a
-subtitle it is 76px tall and the body's gap follows. Children or tags keep 8px
-under them. Set `--cds-page-gutter` to `1rem` round the two and the title is
-16px in too.
+its title is 16px in and 16px from the top, and nothing is under its subtitle,
+so with a subtitle it is 76px tall and the body's gap follows. Children or tags
+keep 8px under them.
 
 It is CSS, so it holds from the first paint. It applies when:
 
@@ -56,12 +55,14 @@ It is CSS, so it holds from the first paint. It applies when:
   sibling before the body;
 - the body is that sibling, or is one box inside a later sibling.
 
-Otherwise the header keeps 16px, so set `--cds-page-header-inset` yourself: for
-a body deeper than that (such as inside a scroll container the header is outside
-of), and for `--cds-page-gutter` set on the body itself.
+Otherwise the header keeps its own 16px. Where the body has another gutter, set
+`--cds-page-header-inset` yourself: for a body deeper than that (such as inside
+a scroll container the header is outside of), and for `--cds-page-gutter` set on
+the body itself.
 
-The title moves to the body's gutter when the body mounts, so render it from the
-start, with what loads inside it, rather than in its place once loaded.
+The title can move when the body mounts (to the body's gutter, and up where the
+header has no breadcrumb), so render the body from the start, with what loads
+inside it, rather than in its place once loaded.
 
 ## Motion
 

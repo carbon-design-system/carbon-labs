@@ -15,9 +15,8 @@ import './page-body.scss';
 /* ============================================================================
  * PageBody: the body under a page header, a column of sections.
  *
- *   gutter    `--cds-page-gutter` in from the sides: 32px; 16px in a
- *             compact shell (`data-size-class='compact'` on it or round
- *             it); none at `inset="flush"`
+ *   gutter    `--cds-page-gutter` in from the sides: 16px at every size;
+ *             none at `inset="flush"`
  *   gap       `--cds-page-gap` between sections, and above the first: 24px;
  *             16px compact (the shell or the density), 32px spacious. 64px
  *             under the last

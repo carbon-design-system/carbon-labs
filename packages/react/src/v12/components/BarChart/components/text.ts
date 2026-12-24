@@ -310,6 +310,13 @@ export function tooltipFor(
     return null;
   }
   const { skin, theme, measured } = ink;
+  // The theme the keys sit in: the tooltip's surface, not the card's.
+  const surface =
+    CHART_DESIGN.tooltip.contrast !== 'inverse'
+      ? theme
+      : theme === 'light'
+        ? 'dark'
+        : 'light';
   const keyed = ink.keyed ?? ((color: string) => color);
   const quiet = roleColor(skin, CHART_DESIGN.color.projected);
   const projectedInk = keyed(quiet);
@@ -335,7 +342,7 @@ export function tooltipFor(
         ? statusSvg(
             status,
             roleColor(skin, CHART_DESIGN.color[status]),
-            chartStatusEdge(status, ink.theme, skin)?.stroke
+            chartStatusEdge(status, surface, skin)?.stroke
           )
         : swatch;
     const said = (name: string) =>

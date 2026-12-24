@@ -12,10 +12,10 @@
 // comes with a shape and a word, and category hues are asked for.
 
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { getInstanceByDom } from 'echarts/core';
 import type { ChartSeries } from '@carbon-labs/react-charts';
-import { measuredRamp } from '@carbon-labs/react-charts';
+import { chartStatusEdge, measuredRamp } from '@carbon-labs/react-charts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { BarChartProps } from '../index';
 import { BarChartStory as BarChart } from '../components/BarChart';
@@ -132,6 +132,25 @@ describe.each(['light', 'dark'] as const)('bar status, %s', (theme) => {
       .map((o) => o.getAttribute('aria-label') ?? o.textContent);
     expect(names[1]).toContain('Warning');
     expect(names[0]).not.toContain('Warning');
+  });
+
+  it('edges the warning’s key in the tooltip where the tooltip is light', () => {
+    mount(propsOf({ series: seriesOf({ 1: 'warning' }) }), theme);
+    act(() => {
+      (
+        getInstanceByDom(screen.getByRole('img'))! as unknown as {
+          trigger: (type: string, event: unknown) => void;
+        }
+      ).trigger('mouseover', { seriesId: SERIES.hover, dataIndex: 1 });
+    });
+    const mark = document.querySelector<SVGElement>(
+      '.cds-chart-hover__key [data-status="warning"] > *'
+    )!;
+    // The tooltip takes the theme opposite the card's.
+    const edge = chartStatusEdge('warning', 'light', { classic: false })!;
+    expect(mark.getAttribute('style')).toContain(
+      `stroke:${theme === 'dark' ? edge.stroke : 'none'}`
+    );
   });
 
   it('keys and says the chart’s own status once, with no mark on each bar', () => {

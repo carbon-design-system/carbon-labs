@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest';
 import { MULTI_BODY_CAP, motionTokens } from '@carbon-labs/v12-motion';
 import {
   chartCurve,
+  contrastRatio,
   resolveChartMotion,
   resolveChartSkin,
 } from '@carbon-labs/react-charts';
@@ -103,14 +104,20 @@ function apiOf(model: BarModel, width = 600, height = 200) {
 }
 
 /** The option and what each series draws for item `i`. */
-function drawn(data: BarChartData, layers = 1) {
+function drawn(data: BarChartData, layers = 1, classic = false) {
   const model = barModel(data);
   const reveal = revealOf(model, layers);
-  const option = barOption(model, contextOf(model, reveal), {
-    frame: barFrame(model),
-  }) as unknown as {
+  const context = contextOf(model, reveal);
+  const option = barOption(
+    model,
+    classic
+      ? { ...context, skin: resolveChartSkin('light', undefined, true) }
+      : context,
+    { frame: barFrame(model) }
+  ) as unknown as {
     series: {
       id: string;
+      z?: number;
       renderItem: (p: { dataIndex: number }, api: unknown) => never;
     }[];
   };
@@ -125,7 +132,7 @@ function drawn(data: BarChartData, layers = 1) {
       any
     >;
   };
-  return { model, reveal, item, api };
+  return { model, reveal, item, api, series: option.series };
 }
 
 describe('the bar chart entrance clocks', () => {
@@ -238,14 +245,12 @@ describe('the bar chart entrance clocks', () => {
 describe('the bar chart entrance in its option', () => {
   it('sweeps the planned limit’s line along the front', () => {
     const { item, reveal } = drawn(single);
-    const [halo, line] = item(SERIES.reference).children;
+    const line = item(SERIES.reference);
     const t = reveal.timing.measured;
     // It starts at its first dot and draws to the right, on the front's
     // curve, over the front's travel, meeting each bar half way up its grow.
     const r = line.style.lineWidth / 2;
     expect(line.enterFrom).toEqual({ shape: { x2: r } });
-    expect(halo.enterFrom).toEqual(line.enterFrom);
-    expect(halo.enterAnimation).toEqual(line.enterAnimation);
     expect(line.enterAnimation.duration).toBe(t.frontMs - t.moveMs);
     expect(line.enterAnimation.delay).toBe(t.moveMs / 2);
     expect(line.enterAnimation.easing).toBe(t.frontEase);
@@ -255,19 +260,84 @@ describe('the bar chart entrance in its option', () => {
     ).toBeLessThan(t.frontMs);
   });
 
-  it('runs the planned limit in whole dots, each on a halo of the surface', () => {
-    const { item } = drawn(single);
-    const [halo, line] = item(SERIES.reference).children;
+  it('runs the planned limit in whole dots, with no halo, behind the bars', () => {
+    const { item, series } = drawn(single);
+    const line = item(SERIES.reference);
+    // One line: a ring of the surface round each dot read as hollow on a bar.
+    expect(line.type).toBe('line');
     const r = line.style.lineWidth / 2;
     const [dot, space] = line.style.lineDash;
     // The first dot sits its radius in, and the run ends on a whole dot.
     expect(line.shape.x1).toBe(r);
     expect((line.shape.x2 - line.shape.x1) % (dot + space)).toBe(0);
-    // The halo is the same run, wider, under the dots.
-    expect(halo.shape).toEqual(line.shape);
-    expect(halo.style.lineDash).toEqual(line.style.lineDash);
-    expect(halo.style.lineWidth).toBeGreaterThan(line.style.lineWidth);
-    expect(halo.style.stroke).not.toBe(line.style.stroke);
+    // Under the bars, whose z is the library's 2, so they draw the crossing.
+    expect(series.find((s) => s.id === SERIES.reference)!.z).toBeLessThan(2);
+  });
+
+  it.each(['vertical', 'horizontal'] as const)(
+    'draws the dots that cross a solid bar over it, in a color that stands out, %s',
+    (orientation) => {
+      const skin = resolveChartSkin('light');
+      const { item, model } = drawn({
+        layout: 'stacked',
+        orientation,
+        series: ['a', 'b', 'c', 'd'].map((id) => ({
+          id,
+          label: id,
+          points: [{ x: 0, y: 20 }],
+        })),
+        reference: { value: 50, label: 'Planned limit' },
+      });
+      const line = item(SERIES.reference);
+      const [dot, space] = line.style.lineDash;
+      const strokes = model.marks.map((_, i) => {
+        const bar = item(SERIES.bars, i);
+        const rect = bar.children[0];
+        const dots = bar.children.at(-1);
+        expect(dots.type).toBe('line');
+        // Cut to the bar, and grown with it.
+        expect(dots.clipPath.shape).toEqual(rect.shape);
+        expect(dots.clipPath.enterFrom).toEqual(rect.enterFrom);
+        const paint = rect.style.fill;
+        expect(dots.style.stroke).toBe(
+          contrastRatio(skin.layer, paint) > contrastRatio(skin.ink, paint)
+            ? skin.layer
+            : skin.ink
+        );
+        // On the limit, and on the beat of the dots between the bars.
+        const [along, cross, place] =
+          orientation === 'vertical'
+            ? (['x', 'y', bar.x] as const)
+            : (['y', 'x', bar.y] as const);
+        expect(dots.shape[`${cross}1`]).toBe(line[cross]);
+        const head = place + dots.shape[`${along}1`];
+        expect((head - line.shape[`${along}1`]) % (dot + space)).toBeCloseTo(0);
+        expect(dots.shape[`${along}1`]).toBeLessThanOrEqual(
+          rect.shape[along] + line.style.lineWidth
+        );
+        expect(dots.shape[`${along}2`]).toBeGreaterThanOrEqual(
+          rect.shape[along] + rect.shape[along === 'x' ? 'width' : 'height']
+        );
+        return dots.style.stroke;
+      });
+      // The ramp runs from dark to light, so both colors are used.
+      expect(new Set(strokes).size).toBe(2);
+    }
+  );
+
+  it('leaves a textured bar to the dots behind it', () => {
+    const { item } = drawn(single);
+    expect(item(SERIES.bars, 0).children.at(-1).type).toBe('line');
+    expect(item(SERIES.bars, 6).children.at(-1).type).toBe('rect');
+  });
+
+  it('draws a v11 theme’s limit as one line over the whole plot', () => {
+    const { item, series } = drawn(single, 1, true);
+    const line = item(SERIES.reference);
+    expect(line.shape).toEqual({ x1: 0, y1: 0, x2: 600, y2: 0 });
+    expect(line.enterFrom).toEqual({ shape: { x2: 0 } });
+    expect(series.find((s) => s.id === SERIES.reference)!.z).toBe(4);
+    expect(item(SERIES.bars, 0).children.at(-1).type).toBe('rect');
   });
 
   it('draws the gridlines itself, on the change clock, not by the axis', () => {

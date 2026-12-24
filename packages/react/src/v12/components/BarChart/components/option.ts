@@ -13,7 +13,9 @@
 //   bars       each mark as a group: its measured shape, the shape the
 //              projected fill paints, and its outline when the look has one
 //   rule       the rule between measured and projected
-//   reference  the labeled value across the plot, as round dots
+//   reference  the labeled value across the plot, as round dots: behind the
+//              bars, which draw the dots that cross them (a v11 theme draws
+//              one line over everything)
 //
 // Every item is keyed by its mark's key, so a data change is a diff: a mark
 // that stays travels, a new one enters on its slot of the front, a gone one
@@ -24,6 +26,7 @@ import {
   CHART_DESIGN,
   chartStatusEdge,
   chartFill,
+  contrastRatio,
   measuredRamp,
   neutralSteps,
   paletteOther,
@@ -934,6 +937,17 @@ export function barOption(
   // its own. The chart's kind alone is one status for every measured bar,
   // which the key and the plot's name say.
   const marked = marks.some((m) => asStatus(m.point.kind));
+  const reference = model.reference;
+  // The reference's dots, whole ones only: the first sits its radius in from
+  // the plot's start, and the next every period after it.
+  const dotRadius = forecast.width / 2;
+  const period = forecast.dash[0] + forecast.dash[1];
+  const dots = (stroke: string) => ({
+    stroke,
+    lineWidth: forecast.width,
+    lineDash: [forecast.dash[0], period - forecast.dash[0]],
+    lineCap: forecast.cap,
+  });
 
   /** A mark's box, px: its place across the slots and its span on the values. */
   const boxOf = (mark: BarMark, api: Loose) => {
@@ -1044,6 +1058,40 @@ export function barOption(
     );
     // A warning bar on a light card takes an edge: its yellow alone is faint.
     const rim = chartStatusEdge(markStatus(model, mark, kind), theme, skin);
+    // Where the reference crosses a solid bar, the bar draws the dots itself,
+    // in whichever of the surface and the ink stands out more on it.
+    const paint = mark.projected ? colors.fill : colors.measured;
+    const crossing = () => {
+      const over = [skin.layer, skin.ink].sort(
+        (a, c) => contrastRatio(c, paint!) - contrastRatio(a, paint!)
+      )[0];
+      // On the same beat as the dots between the bars.
+      const p = Math.round(at(api, reference!.value));
+      const start = horizontal ? b.y : b.x;
+      const head = dotRadius + Math.floor(start / period) * period - place;
+      const tail =
+        start + (horizontal ? b.height : b.width) + dotRadius - place;
+      return {
+        type: 'line',
+        shape: horizontal
+          ? { x1: p, y1: head, x2: p, y2: tail }
+          : { x1: head, y1: p, x2: tail, y2: p },
+        style: dots(over),
+        transition: ['shape'],
+        updateAnimation: reveal.travel(),
+        // It opens and travels with the bar it is cut to.
+        clipPath: {
+          type: 'rect',
+          shape: { ...box, r },
+          transition: ['shape'],
+          updateAnimation: reveal.travel(),
+          enterFrom: mark.projected ? undefined : from,
+          enterAnimation: reveal.enter(phase, mark.key),
+        },
+        enterFrom: mark.projected || lifts ? enterFrom.fade() : undefined,
+        enterAnimation: reveal.enter(phase, mark.key, 'dissolve'),
+      };
+    };
     return {
       type: 'group',
       ...(horizontal ? { y: place } : { x: place }),
@@ -1110,6 +1158,7 @@ export function barOption(
           ),
         },
         ...(marked ? [statusMark(mark, box, phase, api)] : []),
+        ...(reference && !skin.classic && paint ? [crossing()] : []),
       ],
     };
   };
@@ -1244,52 +1293,38 @@ export function barOption(
     };
   };
 
-  const reference = model.reference;
   const renderReference = (_params: Loose, api: Loose) => {
     if (!reference) {
       return null;
     }
     const p = Math.round(at(api, reference.value));
-    // Whole dots only: the first sits its radius in from the start, and the
-    // run ends on the last dot that fits, so neither end is clipped.
-    const r = forecast.width / 2;
-    const period = forecast.dash[0] + forecast.dash[1];
+    // The run starts and ends on a whole dot, so neither end is clipped. A
+    // v11 theme's runs the plot's whole length.
     const length = horizontal ? api.getHeight() : api.getWidth();
-    const end = r + Math.max(0, Math.floor((length - 2 * r) / period)) * period;
+    const from = skin.classic ? 0 : dotRadius;
+    const to = skin.classic
+      ? length
+      : dotRadius +
+        Math.max(0, Math.floor((length - 2 * dotRadius) / period)) * period;
     // Across the plot: along x for vertical bars, down y for horizontal ones.
-    const across = horizontal
-      ? {
-          x: p,
-          transition: ['x'],
-          shape: { x1: 0, y1: r, x2: 0, y2: end },
-        }
-      : {
-          y: p,
-          transition: ['y'],
-          shape: { x1: r, y1: 0, x2: end, y2: 0 },
-        };
-    const line = (stroke: string, lineWidth: number) => ({
-      type: 'line',
-      ...across,
-      updateAnimation: reveal.travel(),
-      style: {
-        stroke,
-        lineWidth,
-        lineDash: [forecast.dash[0], period - forecast.dash[0]],
-        lineCap: forecast.cap,
-      },
-      // It sweeps along the front, left to right, or top to bottom.
-      enterFrom: { shape: horizontal ? { y2: r } : { x2: r } },
-      enterAnimation: sweepClock(reveal),
-    });
-    // Each dot rides on a disc of the card's surface, a halo wider, so the
-    // run stays legible where it crosses bars.
     return {
-      type: 'group',
-      children: [
-        line(skin.layer, forecast.width + 2 * forecast.halo),
-        line(roleColor(skin, CHART_DESIGN.color.reference), forecast.width),
-      ],
+      type: 'line',
+      ...(horizontal
+        ? {
+            x: p,
+            transition: ['x'],
+            shape: { x1: 0, y1: from, x2: 0, y2: to },
+          }
+        : {
+            y: p,
+            transition: ['y'],
+            shape: { x1: from, y1: 0, x2: to, y2: 0 },
+          }),
+      updateAnimation: reveal.travel(),
+      style: dots(roleColor(skin, CHART_DESIGN.color.reference)),
+      // It sweeps along the front, left to right, or top to bottom.
+      enterFrom: { shape: horizontal ? { y2: from } : { x2: from } },
+      enterAnimation: sweepClock(reveal),
     };
   };
 
@@ -1397,7 +1432,8 @@ export function barOption(
         type: 'custom',
         coordinateSystem: 'cartesian2d',
         zlevel: CHART_ZLEVEL.data,
-        z: 4,
+        // Behind the bars, which draw the dots that cross them.
+        z: skin.classic ? 4 : 1,
         silent: true,
         clip: false,
         data: reference ? [[0, reference.value]] : [],

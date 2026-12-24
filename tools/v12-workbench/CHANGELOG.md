@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.46.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.45.0...%40carbon-labs%2Fv12-workbench%400.46.0) (2026-12-24)
+
+### Features
+
+* **v12:** update the table and card components and link hover colors ([#1602](https://github.com/carbon-design-system/carbon-labs/issues/1602)) ([b6a2141](https://github.com/carbon-design-system/carbon-labs/commit/b6a2141bfda08df4667c128af6afbeb313f43651))
+
+
 # [0.45.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fv12-workbench%400.44.0...%40carbon-labs%2Fv12-workbench%400.45.0) (2026-12-24)
 
 **Note:** Version bump only for package @carbon-labs/v12-workbench

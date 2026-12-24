@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.7.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.6.0...%40carbon-labs%2Fmotion-icons-core%400.7.0) (2026-12-24)
+
+### Features
+
+* **v12:** update the table and card components and link hover colors ([#1602](https://github.com/carbon-design-system/carbon-labs/issues/1602)) ([b6a2141](https://github.com/carbon-design-system/carbon-labs/commit/b6a2141bfda08df4667c128af6afbeb313f43651))
+
+
 # [0.6.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Fmotion-icons-core%400.5.0...%40carbon-labs%2Fmotion-icons-core%400.6.0) (2026-12-18)
 
 ### Features

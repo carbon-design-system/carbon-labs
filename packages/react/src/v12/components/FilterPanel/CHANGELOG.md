@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.34.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-filter-panel%400.33.0...%40carbon-labs%2Freact-filter-panel%400.34.0) (2026-12-24)
+
+### Features
+
+* **v12:** update the table and card components and link hover colors ([#1602](https://github.com/carbon-design-system/carbon-labs/issues/1602)) ([b6a2141](https://github.com/carbon-design-system/carbon-labs/commit/b6a2141bfda08df4667c128af6afbeb313f43651))
+
+
 # [0.33.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-filter-panel%400.32.0...%40carbon-labs%2Freact-filter-panel%400.33.0) (2026-12-24)
 
 **Note:** Version bump only for package @carbon-labs/react-filter-panel

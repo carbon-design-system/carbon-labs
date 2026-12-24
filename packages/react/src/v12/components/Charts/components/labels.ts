@@ -8,8 +8,9 @@
 // A plot's DOM labels on a data change never draw one's text over another's.
 // The labels move and fade on one clock and one curve, so where each is at any
 // point of the change follows from where it starts and where it lands: a label
-// that is leaving and would be under another goes at once, and a moving label
-// that would cross another lands at once. Every other label keeps its motion.
+// that is leaving and would be under another goes at once, a label new in this
+// change that takes its place is drawn at once, and a moving label that would
+// cross another lands at once. Every other label keeps its motion.
 // A change that arrives before the last one has landed starts from where the
 // labels are drawn: see `endLabelMoves`.
 
@@ -104,10 +105,14 @@ function clash(a: Placed, b: Placed): boolean {
  *
  * @param root The labels' container, their offset parent.
  * @param moves The labels in motion; a move that is stopped is zeroed here.
+ * @param arriving The fade-ins of labels new in this change. One whose label
+ *   takes the place of a copy that goes at once is stopped, so the place is
+ *   never blank.
  */
 export function stopLabelClashes(
   root: HTMLElement,
-  moves: readonly ChartLabelMove[]
+  moves: readonly ChartLabelMove[],
+  arriving?: ReadonlyMap<HTMLElement, Animation>
 ): void {
   if (
     !moves.some((m) => m.dx || m.dy) &&
@@ -138,8 +143,10 @@ export function stopLabelClashes(
   });
   const staying = labels.filter((l) => !l.leaving);
   for (const gone of labels) {
-    if (gone.leaving && staying.some((l) => clash(gone, l))) {
+    const over = gone.leaving ? staying.filter((l) => clash(gone, l)) : [];
+    if (over.length) {
       gone.el.remove();
+      over.forEach((l) => arriving?.get(l.el)?.cancel());
     }
   }
   // A label that lands at once is somewhere new for the others to cross.

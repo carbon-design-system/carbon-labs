@@ -13,7 +13,8 @@
 // that moved or changed fades in place on the reduced clock, and one that
 // left fades out on it. `none`: every label lands at once. A resize moves
 // nothing: only a data change travels.
-// No two labels are drawn over each other on the way: see `stopLabelClashes`.
+// No two labels are drawn over each other on the way, and a new one that takes
+// the place of one that goes at once is drawn at once: see `stopLabelClashes`.
 // A change that arrives mid-travel starts each label from where it is drawn.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
@@ -71,6 +72,8 @@ export function useLabelTravel(
       moving.current = [];
     }
     const next = new Map<string, Drawn>();
+    // The fade-ins of the labels new in this change.
+    const arriving = new Map<HTMLElement, Animation>();
     const clock = travel();
     const { fade } = resolveChartMotion('reduced');
     const easing = chartCurve(chartRevealTokens.move.easing).css;
@@ -97,10 +100,13 @@ export function useLabelTravel(
         return;
       }
       if (level === 'reduced') {
-        label.animate([{ opacity: 0 }, { opacity: 1 }], {
+        const shownIn = label.animate([{ opacity: 0 }, { opacity: 1 }], {
           duration: fade.durationMs,
           easing: fade.css,
         });
+        if (!was) {
+          arriving.set(label, shownIn);
+        }
         return;
       }
       const timing = {
@@ -110,7 +116,10 @@ export function useLabelTravel(
         fill: 'backwards' as const,
       };
       if (!was) {
-        label.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+        arriving.set(
+          label,
+          label.animate([{ opacity: 0 }, { opacity: 1 }], timing)
+        );
         return;
       }
       // `translate` leaves the label's own `transform` (its alignment) be.
@@ -162,6 +171,6 @@ export function useLabelTravel(
       }
     }
     drawn.current = next;
-    stopLabelClashes(root, moving.current);
+    stopLabelClashes(root, moving.current, arriving);
   });
 }

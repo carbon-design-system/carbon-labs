@@ -183,6 +183,31 @@ describe.each(['full', 'reduced'] as const)(
       ['a shorter axis', rescaled(0.75)],
     ];
 
+    it('draws a tick that takes another’s place at once', () => {
+      const view = render(tree(first));
+      const ticks = () => [
+        ...document.querySelectorAll<HTMLElement>(
+          '.cds-area-chart__label--y[data-label]'
+        ),
+      ];
+      const before = new Set(ticks().map((el) => el.dataset.label));
+      dom.animations.length = 0;
+      view.rerender(tree(rescaled(1.5)));
+      // Each new value sits where an old one was, and that one went at once.
+      const replaced = ticks().filter((el) => !before.has(el.dataset.label));
+      expect(replaced.length).toBeGreaterThan(0);
+      expect(
+        document.querySelectorAll('.cds-area-chart__label--y')
+      ).toHaveLength(ticks().length);
+      for (const el of replaced) {
+        expect(
+          (dom.animations as Stoppable[]).filter(
+            (a) => a.el === el && !a.stopped
+          )
+        ).toEqual([]);
+      }
+    });
+
     it.each(changes)('draws none over another: %s', (_, next) => {
       const view = render(tree(first));
       expect(overprints()).toEqual([]);

@@ -27,6 +27,7 @@ import {
 import { tabbablesIn } from '@carbon-labs/react-util';
 import { lockPageScroll } from '@carbon-labs/react-scroller';
 import { useLatest } from '@carbon-labs/react-selection-kit';
+import { AppShellNavOverlayContext } from './context';
 import './app-shell.scss';
 
 /* ============================================================================
@@ -227,7 +228,9 @@ export function NavOverlay({
         <div className="cds-app-shell__nav-sheet-body" onClick={closeOnLink}>
           <div ref={actionsRef} className="cds-app-shell__nav-actions" />
           {/* A main nav is inset at every width: the panel's framed-surface default (ghost) set back. */}
-          <KitDefaults frame="inset">{children}</KitDefaults>
+          <AppShellNavOverlayContext.Provider value>
+            <KitDefaults frame="inset">{children}</KitDefaults>
+          </AppShellNavOverlayContext.Provider>
         </div>
       </SidePanel>
     </>

@@ -27600,7 +27600,7 @@
           "props": {
             "actions": {
               "$ref": "#/$defs/node",
-              "description": "`pinnable`: controls past the mark (search, notifications), shown while the nav is open; the pin follows them."
+              "description": "`pinnable`: controls past the mark (search, notifications), shown while the nav is open; the pin follows them. In a shell's overlay nav too, without the pin."
             },
             "aria-describedby": {
               "type": "string",
@@ -27670,7 +27670,7 @@
             },
             "mark": {
               "$ref": "#/$defs/node",
-              "description": "`pinnable`: the product's mark, at the head's start in the icon column, in every state."
+              "description": "`pinnable`: the product's mark, at the head's start in the icon column, in every state. In a shell's overlay nav too."
             },
             "motion": {
               "type": "object",

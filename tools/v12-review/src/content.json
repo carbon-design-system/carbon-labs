@@ -3069,7 +3069,7 @@
       },
       {
         "title": "Rail",
-        "text": "- `collapsed`, `defaultCollapsed` or `collapsible` fold the nav to icons. Every\n  top-level row needs one.\n- In the rail, a group's header opens the nav on that group. With\n  `railGroups=\"flyout\"`, it opens a menu of the group's pages. It does the same\n  in a nav that can't unfold: `collapsed` with no `onCollapsedChange`, or a\n  parent that leaves it folded.\n- With `pinnable`, the rail floats open on a pointer rest or keyboard focus. It\n  folds when both leave, on Escape, or on a press outside it. On a touch screen\n  a group's header floats it; a nav with no groups stays a rail there.\n- The pin docks the floating panel, which pushes the page. Unpinned from the\n  keyboard, it floats, so focus stays on the pin.\n- AppShell's `foldTo=\"float\"` sets this up.\n- `--sidenav-gutter`, set by what holds the nav, widens the rail and panel on\n  each side.\n\nDifferences from Carbon's UI shell:\n\n- The product mark and global actions sit in the nav's head, not a header bar.\n- The profile, help and assistant sit at the nav's foot.\n- The rail opens after a short pointer rest, not on contact.\n- A pin docks the panel, in place of the header's menu button."
+        "text": "- `collapsed`, `defaultCollapsed` or `collapsible` fold the nav to icons. Every\n  top-level row needs one.\n- In the rail, a group's header opens the nav on that group. With\n  `railGroups=\"flyout\"`, it opens a menu of the group's pages. It does the same\n  in a nav that can't unfold: `collapsed` with no `onCollapsedChange`, or a\n  parent that leaves it folded.\n- With `pinnable`, the rail floats open on a pointer rest or keyboard focus. It\n  folds when both leave, on Escape, or on a press outside it. On a touch screen\n  a group's header floats it; a nav with no groups stays a rail there.\n- The pin docks the floating panel, which pushes the page. Unpinned from the\n  keyboard, it floats, so focus stays on the pin.\n- AppShell's `foldTo=\"float\"` sets this up.\n- `--sidenav-gutter`, set by what holds the nav, widens the rail and panel on\n  each side.\n\nDifferences from Carbon's UI shell:\n\n- The product mark and global actions sit in the nav's head, not a header bar.\n  In AppShell's overlay nav they stay in its head, without the pin.\n- The profile, help and assistant sit at the nav's foot.\n- The rail opens after a short pointer rest, not on contact.\n- A pin docks the panel, in place of the header's menu button."
       },
       {
         "title": "Motion",
@@ -3101,7 +3101,7 @@
       ],
       "unit": {
         "files": 9,
-        "cases": 52
+        "cases": 54
       },
       "scenes": 0,
       "a11y": 0,

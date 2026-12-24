@@ -67,5 +67,6 @@ export type { SizeClass } from './components/useSizeClass';
 export {
   AppShellFoldHeldContext,
   AppShellFoldToggleContext,
+  AppShellNavOverlayContext,
   AppShellWorkspaceContext,
 } from './components/context';

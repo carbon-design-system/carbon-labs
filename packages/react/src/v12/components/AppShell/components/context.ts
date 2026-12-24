@@ -126,5 +126,11 @@ export const AppShellFoldToggleContext = createContext<boolean>(false);
  */
 export const AppShellFoldHeldContext = createContext<boolean>(false);
 
+/**
+ * The shell's own wiring for its nav: true inside the overlay nav (NavOverlay), where there is no rail
+ * and a SideNav still shows its head's `mark` and `actions`.
+ */
+export const AppShellNavOverlayContext = createContext<boolean>(false);
+
 /** Inside an inset workspace (AppShell `frame="inset"`): what opens there takes the workspace's defaults (a contextual bar inverse). */
 export const AppShellWorkspaceContext = createContext<boolean>(false);

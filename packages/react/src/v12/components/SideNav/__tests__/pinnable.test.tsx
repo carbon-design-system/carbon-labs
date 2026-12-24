@@ -11,6 +11,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NavOverlay } from '@carbon-labs/react-app-shell';
 import '../../../vitest.setup';
 import { setReducedMotion } from '../../../vitest.dom';
 import {
@@ -331,5 +332,41 @@ describe('SideNav pinnable, tabbed into from before it', () => {
     expect(document.activeElement).toBe(
       screen.getByRole('link', { name: 'Projects' })
     );
+  });
+});
+
+// A shell's compact overlay nav is given `pinnable` and `collapsible` false.
+describe('SideNav in the overlay nav', () => {
+  const overlay = (props: { mark?: ReactNode; actions?: ReactNode }) => {
+    render(
+      <NavOverlay open onRequestClose={() => {}}>
+        <SideNav
+          aria-label="Main"
+          pinnable={false}
+          collapsible={false}
+          {...props}>
+          <SideNavLink href="#a" renderIcon={Icon}>
+            Overview
+          </SideNavLink>
+        </SideNav>
+      </NavOverlay>
+    );
+    return document.querySelector('nav')!;
+  };
+
+  it('shows its mark and actions in its head, without the pin', () => {
+    const nav = overlay({
+      mark: <a href="#home">Home</a>,
+      actions: <button type="button">Search</button>,
+    });
+    expect(nav.querySelector('.sidenav__head .sidenav__mark a')).not.toBeNull();
+    const actions = nav.querySelector('.sidenav__actions')!;
+    expect(actions.textContent).toBe('Search');
+    expect(actions.hasAttribute('inert')).toBe(false);
+    expect(nav.querySelector('.sidenav__pin')).toBeNull();
+  });
+
+  it('draws no head with neither', () => {
+    expect(overlay({}).querySelector('.sidenav__head')).toBeNull();
   });
 });

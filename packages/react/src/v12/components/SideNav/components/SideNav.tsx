@@ -103,6 +103,7 @@ import { onThemeChange } from '@carbon-labs/react-util';
 import { createLeads, type Leads } from '@carbon-labs/v12-motion';
 import {
   AppShellFoldHeldContext,
+  AppShellNavOverlayContext,
   AppShellFoldToggleContext,
 } from '@carbon-labs/react-app-shell';
 import { useWithTimeScale } from '@carbon-labs/react-props';
@@ -1463,9 +1464,9 @@ export interface SideNavProps
    * it folded) opens the flyout whatever this says.
    */
   railGroups?: 'expand' | 'flyout';
-  /** `pinnable`: the product's mark, at the head's start in the icon column, in every state. */
+  /** `pinnable`: the product's mark, at the head's start in the icon column, in every state. In a shell's overlay nav too. */
   mark?: ReactNode;
-  /** `pinnable`: controls past the mark (search, notifications), shown while the nav is open; the pin follows them. */
+  /** `pinnable`: controls past the mark (search, notifications), shown while the nav is open; the pin follows them. In a shell's overlay nav too, without the pin. */
   actions?: ReactNode;
   /**
    * Rows held at the panel's foot, below the scrolling list: `SideNavButton`s
@@ -2587,6 +2588,11 @@ export function SideNav({
   const listId = `sidenav-list-${useId().replace(/:/g, '')}`;
   // Inside an AppShell that draws the toggle in its header's row, the nav has none of its own.
   const shellFold = useContext(AppShellFoldToggleContext);
+  // The head: a pinnable rail's; in a shell's overlay nav, where there is no
+  // rail to pin, the mark and actions alone.
+  const inOverlay = useContext(AppShellNavOverlayContext);
+  const pins = pinnable && collapsible;
+  const head = pins || (inOverlay && (mark != null || actions != null));
   // A pinnable nav's pin is in its head: no toggle at its foot.
   const footed = collapsible && !shellFold && !pinnable;
   const footMarked = useFootStuck(
@@ -2694,33 +2700,35 @@ export function SideNav({
             onPointerLeave={onPointerLeave}
             onFocus={onFocus}
             onBlur={onBlur}>
-            {pinnable && collapsible && (
+            {head && (
               // The head: the mark in the icon column; open, the actions and the pin past it.
               <div className="sidenav__head">
                 <div className="sidenav__head-row">
                   {mark != null && <div className="sidenav__mark">{mark}</div>}
                   <div className="sidenav__actions" {...inertProps(!expanded)}>
                     {actions}
-                    <button
-                      type="button"
-                      className="sel__item sidenav__toggle sidenav__pin"
-                      aria-label={pinLabel}
-                      data-tooltip={pinLabel}
-                      aria-expanded={!collapsed}
-                      aria-controls={listId}
-                      data-motion-icon-frame=""
-                      onClick={togglePin}>
-                      <SelectionFaces>
-                        <span className="sidenav__icon">
-                          <SidePanelOpenToggle
-                            size={16}
-                            value={collapsed ? 'open' : 'close'}
-                            disableToggle
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </SelectionFaces>
-                    </button>
+                    {pins && (
+                      <button
+                        type="button"
+                        className="sel__item sidenav__toggle sidenav__pin"
+                        aria-label={pinLabel}
+                        data-tooltip={pinLabel}
+                        aria-expanded={!collapsed}
+                        aria-controls={listId}
+                        data-motion-icon-frame=""
+                        onClick={togglePin}>
+                        <SelectionFaces>
+                          <span className="sidenav__icon">
+                            <SidePanelOpenToggle
+                              size={16}
+                              value={collapsed ? 'open' : 'close'}
+                              disableToggle
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </SelectionFaces>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

@@ -1404,7 +1404,8 @@ $_reduced-out: var(
 /* The head: a row's height plus the inset above and below, held at the top
    on the panel's fill, out to the track's edges. It keeps the open width
    inside it (the moving edge reveals it, nothing in it moves); in the rail
-   only the mark shows. */
+   only the mark shows. An overlay nav's head has no floating fill: it takes
+   the panel's. */
 .sidenav__head {
   position: sticky;
   z-index: 3;
@@ -1412,7 +1413,10 @@ $_reduced-out: var(
   flex: none;
   padding: var(--sel-inset);
   margin: calc(-1 * var(--sel-inset)) calc(-1 * var(--sel-inset)) 0;
-  background-color: var(--sidenav-fill);
+  background-color: var(
+    --sidenav-fill,
+    var(--sidenav-ghost-page, var(--sel-track))
+  );
   inset-block-start: calc(-1 * var(--sel-inset));
   overflow-x: clip;
   transition: background-color var(--sidenav-fill-ms, 0ms) linear;

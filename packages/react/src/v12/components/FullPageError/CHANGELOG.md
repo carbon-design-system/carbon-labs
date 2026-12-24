@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.39.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.38.0...%40carbon-labs%2Freact-full-page-error%400.39.0) (2026-12-24)
+
+**Note:** Version bump only for package @carbon-labs/react-full-page-error
+
+
+
+
+
 # [0.38.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-full-page-error%400.37.0...%40carbon-labs%2Freact-full-page-error%400.38.0) (2026-12-24)
 
 **Note:** Version bump only for package @carbon-labs/react-full-page-error

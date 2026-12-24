@@ -27,9 +27,10 @@ Its controls take `size`, `sm` (default) or `xs`, when they have no size of
 their own. They get it from `KitDefaults`, so it reaches the components that
 take their size from the kit. `Toolbar` keeps its own `size`.
 
-The size also reaches every overlay declared inside `ToolbarRow`: the controls
-of a menu, popover or modal written there take it too, unless the overlay sets a
-density of its own. Declare an overlay outside the row to keep its own sizes.
+The size also reaches every overlay declared inside `ToolbarRow`, or inside a
+`PageHeader`'s `toolbar`: the controls of a menu, popover or modal written there
+take it too, unless the overlay sets a density of its own. Declare an overlay
+outside the row to keep its own sizes.
 
 It is layout only, with no role and no arrow keys. Use `Toolbar` for controls
 that share one tab stop.

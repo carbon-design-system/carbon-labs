@@ -55,12 +55,19 @@ under them either way.
 It is CSS, so it holds from the first paint. It applies when:
 
 - the header, or up to two boxes round it (such as a sticky wrapper), is a
-  sibling before the body. With two boxes, the header is the last thing in the
-  inner one;
+  sibling before the body;
 - the body is that sibling, or is one box inside a later sibling;
 - the box beside the body is a `div`, `header`, `section`, `article`, `aside`,
-  `nav`, `main` or `form`, or has a class (a custom element with neither is not
-  one).
+  `nav`, `main` or `form`, or has a class;
+- with two boxes, the header is the last element in the inner one.
+
+The last two rules leave some arrangements out. Each has a close one that pairs:
+
+- **Something follows the header in the inner of two boxes**, a hidden element
+  included. Move it out of the inner box, to follow that box in the outer one,
+  or drop the inner box so that both are in one.
+- **The box beside the body is another element with no class**, such as a custom
+  element, a `span` or a `figure`. Give it a class, any class, or use a `div`.
 
 Otherwise the header keeps its own 16px. Where the body has another gutter, set
 `--cds-page-header-inset` yourself: for a body deeper than that (such as inside

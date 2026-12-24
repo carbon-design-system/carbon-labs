@@ -13,15 +13,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type Page } from '@playwright/test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { compile } from 'sass';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PageHeader } from '../../PageHeader/components/PageHeader';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const css = compile(path.join(here, '../components/page-body.scss'), {
-  loadPaths: [path.resolve(here, '../../../../../../../node_modules')],
-  quietDeps: true,
-}).css;
+const sheet = (file: string) =>
+  compile(path.join(here, file), {
+    loadPaths: [path.resolve(here, '../../../../../../../node_modules')],
+    quietDeps: true,
+  }).css;
+
+const css = sheet('../components/page-body.scss');
 
 const HEADER = '<header class="cds-page-header" data-h></header>';
 const BODY = '<div class="cds-page-body">x</div>';
@@ -45,6 +51,11 @@ const CASES: [string, string, boolean][] = [
     false,
   ],
   ['two boxes, more after the inner one', box(box(HEADER) + MORE) + BODY, true],
+  [
+    'two boxes, a hidden element after the header in the inner one',
+    box(box(HEADER + '<div hidden></div>')) + BODY,
+    false,
+  ],
   ['a box, other things, body', box(HEADER) + MORE + BODY, true],
   ['header, body in a box', HEADER + box(BODY), true],
   ['one box, body in a box', box(HEADER) + box(BODY), true],
@@ -84,6 +95,40 @@ const read = (page: Page) =>
     )
   );
 
+/**
+ * Where a header lies in the page after it, and what it keeps for itself:
+ * `after` follows the header's one or two boxes.
+ */
+const geometry = () => {
+  const at = (e: Element) => e.getBoundingClientRect();
+  return [...document.querySelectorAll('[data-case]')].map((c) => {
+    const header = c.querySelector('.cds-page-header') as HTMLElement;
+    const more = c.querySelector('[data-more]') as HTMLElement;
+    const next = c.querySelector('[data-next]') as HTMLElement;
+    const box = at(header);
+    const title = header.querySelector('.cds-page-header__title') as Element;
+    return {
+      // The header's own spacing.
+      own: {
+        height: box.height,
+        inset: at(title).left - box.left,
+        rows: [
+          ...header.querySelectorAll(
+            '.cds-page-header__crumbs, .cds-page-header__title-cell, .cds-page-header__details'
+          ),
+        ].map((e) => `${at(e).top - box.top} ${at(e).height}`),
+      },
+      // Nothing of the header spills past it, and nothing runs into the next.
+      clear:
+        [...header.querySelectorAll('*')].every(
+          (e) => at(e).height === 0 || at(e).bottom <= box.bottom + 0.5
+        ) &&
+        box.bottom <= at(more).top + 0.5 &&
+        at(more).bottom <= at(next).top + 0.5,
+    };
+  });
+};
+
 describe.skipIf(!fs.existsSync(chromium.executablePath()))(
   'a page header and a body, in a browser',
   () => {
@@ -104,6 +149,49 @@ describe.skipIf(!fs.existsSync(chromium.executablePath()))(
       ).toEqual(
         Object.fromEntries(CASES.map(([name, , want]) => [name, want]))
       );
+    });
+
+    it('leaves a header it does not pair as it was, clear of what follows', async () => {
+      const header = renderToStaticMarkup(
+        createElement(PageHeader, { title: 'Title', subtitle: 'Subtitle' })
+      );
+      const more = '<div data-more style="block-size: 40px">tabs</div>';
+      const body = '<div class="cds-page-body" data-next>x</div>';
+      const other = '<div data-next>x</div>';
+      const pages = [
+        // More after the header in the inner of two boxes, before a body and
+        // before anything else.
+        box(box(header + more)) + body,
+        box(box(header + more)) + other,
+        // The two arrangements the docs give instead.
+        box(box(header) + more) + body,
+        box(header + more) + body,
+      ];
+      await page.setContent(
+        `<!doctype html><style>${sheet(
+          '../../PageHeader/components/page-header.scss'
+        )}${css}</style>` +
+          pages
+            .map((p) =>
+              box(p, 'div', 'data-case style="--cds-page-gutter:2rem"')
+            )
+            .join('')
+      );
+      const [dropped, unpaired, after, one] = await page.evaluate(geometry);
+
+      expect(dropped.own).toEqual(unpaired.own);
+      expect([dropped, unpaired, after, one].map((g) => g.clear)).toEqual([
+        true,
+        true,
+        true,
+        true,
+      ]);
+      // Paired, it has no breadcrumb row and takes the gutter.
+      for (const paired of [after, one]) {
+        expect(paired.own.height).toBeLessThan(unpaired.own.height);
+        expect(paired.own.inset).toBe(32);
+      }
+      expect(unpaired.own.inset).toBe(16);
     });
 
     it('follows the body as it comes and goes', async () => {

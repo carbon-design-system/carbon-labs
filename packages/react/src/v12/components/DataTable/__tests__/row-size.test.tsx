@@ -218,6 +218,61 @@ describe('a 24px selection bar', () => {
     expect(set(actions, 'overflow')).toBe('');
   });
 
+  it('paints a filled danger action inside the bar’s outline', () => {
+    const { container } = render(
+      <>
+        {(['xs', 'sm'] as const).map((size) => (
+          <div
+            key={size}
+            className={`cds--table-toolbar cds--table-toolbar--${size}`}>
+            <TableBatchActions
+              shouldShowBatchActions
+              totalSelected={1}
+              onCancel={() => {}}>
+              <TableBatchAction {...{ kind: 'danger' }}>
+                Delete
+              </TableBatchAction>
+              <TableBatchAction
+                {...{ kind: 'danger' }}
+                hasIconOnly
+                renderIcon={() => <svg />}
+                iconDescription="Remove"
+              />
+              <TableBatchAction>Stop</TableBatchAction>
+            </TableBatchActions>
+          </div>
+        ))}
+      </>
+    );
+    /** The margins the rules give the button's painted surface, `::before`. */
+    const margins = (button: Element) => {
+      const out: Record<string, string> = {};
+      for (const { selectorText, style } of rules) {
+        if (
+          selectorText.endsWith('::before') &&
+          button.matches(selectorText.replace(/::before/g, ''))
+        ) {
+          for (const side of ['margin', 'margin-block']) {
+            const value = style.getPropertyValue(side);
+            if (value) out[side] = value;
+          }
+        }
+      }
+      return out;
+    };
+    const [xs, sm] = Array.from(
+      container.querySelectorAll('.cds--table-toolbar')
+    ).map((toolbar) => Array.from(toolbar.querySelectorAll('button')));
+    // The bar's outline is 2px; an icon alone stays round.
+    expect(margins(xs![0]!)).toEqual({ 'margin-block': '0.125rem' });
+    expect(margins(xs![1]!)).toEqual({
+      margin: '0.125rem',
+      'margin-block': '0.125rem',
+    });
+    expect(margins(xs![2]!)).toEqual({});
+    expect(margins(sm![0]!)).toEqual({});
+  });
+
   it('gives that window no box in a taller toolbar', () => {
     const { scroll } = bar('sm');
     // What is left in the toolbar's row is a unit for each action.

@@ -887,6 +887,27 @@ $_out: var(--cds-motion-duration-fast-01)
   @include rollover-tone(var(--cds-button-danger-secondary, #da1e28));
 }
 
+/* In the 24px bar a filled danger button is as tall as the bar: its fill stays
+   inside the bar's 2px outline (the button keeps its 24px target), an icon
+   alone round, and its ring a rim inside the smaller fill. */
+.cds--table-toolbar--xs
+  .cds-data-table__batch-actions
+  .cds-icon-btn.cds-toolbar__ctl.cds-data-table__batch-action--danger:not(
+    .cds-icon-btn--disabled
+  ) {
+  &::before {
+    margin-block: #{$spacing-01};
+  }
+
+  &:not(.cds-toolbar__ctl--text)::before {
+    margin: #{$spacing-01};
+  }
+
+  &:focus-visible {
+    outline-offset: -5px;
+  }
+}
+
 /* A danger action's description (batch.tsx): read out, never seen. */
 .cds-data-table__assistive {
   @include visually-hidden;

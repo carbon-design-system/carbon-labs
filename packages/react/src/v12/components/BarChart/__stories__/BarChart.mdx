@@ -27,9 +27,11 @@ the data props draw the plot.
   value is below zero says it past its bars' left end. A given `domain` that
   starts above a negative value cuts its bar at that end, and the words keep the
   value.
-- **Narrow rows below zero:** the bars keep at least 35% of the plot. The
-  categories are cut short first; a value that still has no room is left to the
-  tooltip and the screen reader summary.
+- **Narrow rows below zero:** where the values don't all fit at their own ends,
+  those below zero are said past their rows' right ends instead, and the bars
+  keep at least 35% of the plot, the categories cut short as needed. All of a
+  chart's values below zero are on one side. Where they don't fit either way, no
+  row says its value, and the tooltip and the screen reader summary do.
 - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's
   names, a span of values, the legend's name), each English by default.
 - **Color:** bars are neutral by default, and color appears for a status only. A

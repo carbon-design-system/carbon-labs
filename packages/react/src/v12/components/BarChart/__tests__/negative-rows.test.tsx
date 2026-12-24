@@ -12,7 +12,13 @@
 // past the right end.
 
 import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { getInstanceByDom } from 'echarts/core';
 import type { ChartPoint } from '@carbon-labs/react-charts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -208,6 +214,9 @@ const long = (
   format: { value: format },
 });
 
+/** The side each drawn value is placed from. */
+const sides = () => said().map((el) => (el.style.right ? 'left' : 'right'));
+
 /** Renders at a plot's width. */
 function renderAt(width: number, data: BarChartData) {
   dom.restore();
@@ -227,6 +236,7 @@ describe.each([
       const [from, to] = axis(...barModel(data).domain);
       expect(to - from).toBeGreaterThanOrEqual(width * BARS - 1);
       expect(column()).toBeGreaterThanOrEqual(56);
+      expect([0, 4]).toContain(said().length);
       clear(data, width).forEach((text) =>
         expect(large.map(format)).toContain(text)
       );
@@ -237,10 +247,144 @@ describe.each([
     }
   );
 
-  it('says every value where there is room', () => {
+  it('says every value at its own end where there is room', () => {
     const data = long(large, format);
     renderAt(700, data);
     expect(clear(data, 700)).toEqual(large.map(format));
+    expect(sides()).toEqual(['right', 'left', 'right', 'left']);
+  });
+
+  it('says a negative value right of zero where the left has no room', () => {
+    const data = long(large, format);
+    renderAt(326, data);
+    expect(clear(data, 326)).toEqual(large.map(format));
+    expect(sides()).toEqual(['right', 'right', 'right', 'right']);
+    const [zero] = axis(0, 0);
+    for (const x of [1, 3]) {
+      expect(parseFloat(value(x).style.left)).toBeCloseTo(zero + GAP, 5);
+    }
+  });
+
+  it('gives up every value where one fits at neither end', () => {
+    const data = long(large, format);
+    renderAt(200, data);
+    expect(said()).toEqual([]);
+    const aloud = screen.getByRole('img').getAttribute('aria-label')!;
+    expect(aloud).toContain(format(large[0]));
+    expect(aloud).toContain(format(large[3]));
+  });
+});
+
+/** A two-series stack, long names and money: rows with one sign and with both. */
+const mixed: BarChartData = {
+  ...rows(
+    [500000, -2345678, 987654, -3456789],
+    [-200000, 900000, 100000, -100000]
+  ),
+  categories: names,
+  format: { value: money },
+};
+
+describe('the side of the values below zero', () => {
+  it.each([
+    ['one series', long(large, money)],
+    ['a mixed stack', mixed],
+    ['grouped rows', { ...mixed, layout: 'grouped' } as BarChartData],
+    ['ranges', { ...long(large, energy), projection: 'range' } as BarChartData],
+  ])('is one for the chart, at any width: %s', (_name, data) => {
+    for (let width = 180; width <= 760; width += 20) {
+      renderAt(width, data);
+      const drawn = said();
+      // All the rows' values, or none of them.
+      expect([0, 4]).toContain(drawn.length);
+      clear(data, width);
+      expect(
+        new Set(
+          drawn
+            .filter((el) => el.dataset.label!.endsWith(':below'))
+            .map((el) => (el.style.right ? 'left' : 'right'))
+        ).size
+      ).toBeLessThanOrEqual(1);
+      cleanup();
+    }
+  });
+
+  it('still fits them with a row whose series are all hidden', () => {
+    const data = long(large, money);
+    renderAt(326, {
+      ...data,
+      layout: 'stacked',
+      categories: [...names, 'APAC'],
+      // Its slot comes first, and no series left shown has it.
+      series: [
+        { id: 's1', label: 'S1', points: [{ x: 4, y: 5 }] },
+        ...data.series,
+      ],
+    });
+    fireEvent.click(screen.getByRole('button', { name: /S1/ }));
+    expect(said().map((el) => el.textContent)).toEqual(large.map(money));
+  });
+
+  it('starts a mixed row’s value past its positive piece', () => {
+    renderAt(360, mixed);
+    expect(value(1).textContent).toBe(money(-1445678));
+    expect(value(1).style.right).toBe('');
+    const [end] = axis(900000, 900000);
+    expect(parseFloat(value(1).style.left)).toBeCloseTo(end + GAP, 5);
+  });
+});
+
+describe('a resize that moves the values below zero', () => {
+  /** Renders at 700 px; the returned call resizes the plot. */
+  function resizable(level: 'full' | 'reduced' | 'none') {
+    const size = { width: 700, height: 300 };
+    dom.restore();
+    dom = installPlotDom(size);
+    const observers: (() => void)[] = [];
+    globalThis.ResizeObserver = class {
+      constructor(report: ResizeObserverCallback) {
+        observers.push(() => report([], this));
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as typeof ResizeObserver;
+    render(tree(long(large, money), level));
+    return (width: number) => {
+      size.width = width;
+      dom.animations.length = 0;
+      act(() => observers.forEach((report) => report()));
+    };
+  }
+
+  /** The animations a row's value took. */
+  const played = (x: number) =>
+    dom.animations.filter((a) => a.el === value(x)).map((a) => a.keyframes);
+  const fade = [[{ opacity: 0 }, { opacity: 1 }]];
+
+  it.each(['full', 'reduced'] as const)(
+    'fades them in on their new side, at %s motion',
+    (level) => {
+      const resize = resizable(level);
+      resize(326);
+      expect(value(1).style.right).toBe('');
+      expect(played(1)).toEqual(fade);
+      expect(played(3)).toEqual(fade);
+      // A value that keeps its side just lands.
+      expect(played(0)).toEqual([]);
+      resize(700);
+      expect(value(1).style.left).toBe('');
+      expect(played(1)).toEqual(fade);
+      resize(720);
+      expect(played(1)).toEqual([]);
+    }
+  );
+
+  it('lands them at once with no motion', () => {
+    const resize = resizable('none');
+    resize(326);
+    expect(value(1).style.right).toBe('');
+    expect(played(1)).toEqual([]);
   });
 });
 

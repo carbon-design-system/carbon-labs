@@ -25,6 +25,7 @@ import {
   resolveChartMotion,
   roleColor,
   type ChartFill,
+  type ChartKind,
   type ChartSkin,
   type ChartTheme,
   type SeriesLegendState,
@@ -216,8 +217,10 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
 
   // A horizontal plot's category column and the room for its values at the
   // bars' ends, from its labels at the caption's size. A row below zero says
-  // its value at the left end, the others at the right. With anything below
-  // zero the two ends share the width, and the bars keep their share of it.
+  // its value past its left end and the others past their right, while every
+  // value fits so. Failing that, all of them go past the right end, and
+  // failing that too, the plot draws none: the tooltip and the summary still
+  // say them. With anything below zero the bars keep their share of the width.
   const charPx = CHART_DESIGN.type.sm.caption * CAPTION_CHAR;
   const totals = useMemo(() => rowValues(model, format), [model, format]);
   const signed =
@@ -244,16 +247,53 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   /** The values said on one side, px. */
   const widths = (below: boolean) =>
     totals.filter((t) => t.value < 0 === below).map((t) => textPx(t.value));
-  const rooms = signed
-    ? fitRows(width, wanted, widths(true), widths(false))
-    : {
-        column: wanted,
-        below: 0,
-        above: horizontal ? Math.max(0, ...widths(false)) + LABEL_GAP : 0,
-      };
-  const { column } = rooms;
-  const frameLeft = Math.round(column + rooms.below);
-  const frameRight = Math.round(rooms.above);
+  /** Each row's place in those rooms, and whether every value fits its own. */
+  const layRows = (rooms: RowRooms, atRight: boolean) => {
+    const places = horizontal
+      ? placeRows(model, totals, width, rooms, atRight, kind)
+      : [];
+    const fit =
+      !signed ||
+      places.every((place, i) =>
+        place.right !== undefined
+          ? width - place.right - textPx(totals[i].value) >= rooms.column - 1
+          : place.left + textPx(totals[i].value) <= width + 1
+      );
+    return { rooms, places, fit };
+  };
+  let laid = layRows(
+    signed
+      ? fitRows(width, wanted, widths(true), widths(false))
+      : {
+          column: wanted,
+          below: 0,
+          above: horizontal ? Math.max(0, ...widths(false)) + LABEL_GAP : 0,
+        },
+    false
+  );
+  if (!laid.fit) {
+    const rooms = fitRight(
+      width,
+      wanted,
+      // A slot only a hidden series has holds no row: filtered out.
+      totals.filter(Boolean).map((t) => ({
+        from: valueShare(model, t.hi),
+        text: textPx(t.value),
+      }))
+    );
+    const moved = rooms && layRows(rooms, true);
+    laid = moved?.fit
+      ? moved
+      : {
+          rooms: { column: wanted, below: 0, above: LABEL_GAP },
+          places: [],
+          fit: false,
+        };
+  }
+  const rowPlaces = laid.places;
+  const { column } = laid.rooms;
+  const frameLeft = Math.round(column + laid.rooms.below);
+  const frameRight = Math.round(laid.rooms.above);
   const frame = useMemo(
     () => barFrame(model, frameLeft, frameRight),
     [model, frameLeft, frameRight]
@@ -514,38 +554,8 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
       : { start: i / slots.count, end: (i + 1) / slots.count };
   };
   /** A value's place across a horizontal plot, px. */
-  const valueX = (value: number) =>
-    frame.left +
-    valueShare(model, value) * Math.max(0, width - frame.left - frame.right);
+  const valueX = across(model, width, frame.left, frame.right);
   const inner = Math.max(0, height - PLOT_INSET.top - PLOT_INSET.bottom);
-  // A row's value starts past any status shape set beyond its bar.
-  const shapeEnds =
-    horizontal && width > 0 ? statusEnds(model, valueX, kind) : [];
-  const shapeStarts =
-    horizontal && width > 0 ? statusEnds(model, valueX, kind, -1) : [];
-  /** Where a row's value goes: past its bars' left end, or their right. */
-  const valuePlace = (row: RowValue, slot: number) =>
-    row.value < 0
-      ? {
-          right:
-            width -
-            Math.min(valueX(row.lo) - VALUE_GAP, shapeStarts[slot] ?? Infinity),
-        }
-      : {
-          left: Math.max(valueX(row.hi) + VALUE_GAP, shapeEnds[slot] ?? 0),
-        };
-  // With the two ends sharing the width, a value with no room between the
-  // categories and its bars, or past them, is left to the tooltip and the
-  // summary.
-  const rowPlaces = totals.map((row, slot) => {
-    const place = valuePlace(row, slot);
-    const fits =
-      !signed ||
-      (place.right !== undefined
-        ? width - place.right - textPx(row.value) >= column - 1
-        : place.left + textPx(row.value) <= width + 1);
-    return fits ? place : null;
-  });
 
   // The slot the pointer or the cursor is on, as the plot's hover layer
   // shows it. The tooltip points at the slot's far end.
@@ -557,11 +567,15 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     }
     const top = Math.max(...at.map((m) => m.hi));
     const { start, end } = slotSpan(slot);
-    // A row is pointed at the end its value is at.
+    // A row is pointed at the end its value is at; with none drawn, at the end
+    // of its value's sign.
     const row = totals[slot];
+    const atLeft = rowPlaces.length
+      ? rowPlaces[slot]?.right !== undefined
+      : (row?.value ?? 0) < 0;
     const anchor = horizontal
       ? {
-          x: valueX(row && row.value < 0 ? row.lo : top),
+          x: valueX(atLeft && row ? row.lo : top),
           y: ((start + end) / 2) * height,
         }
       : {
@@ -780,9 +794,12 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
                   {rowPlaces[i] ? (
                     <span
                       className="cds-bar-chart__label cds-bar-chart__label--value"
-                      // A change of side is a new label: it fades in at its
-                      // place, not across the bar.
+                      // A change of sign is a new label, and one that changes
+                      // side fades in at its place: neither crosses the bar.
                       data-label={`value:${x}${totals[i].value < 0 ? ':below' : ''}`}
+                      data-side={
+                        rowPlaces[i].right !== undefined ? 'left' : 'right'
+                      }
                       data-reveal=""
                       style={{ top: middle, ...rowPlaces[i] }}>
                       {valueText(totals[i].value, format)}
@@ -863,9 +880,10 @@ const WIDE_MORE = 0.6;
 const FULL_SPAN = { start: 0, end: 1 };
 
 /**
- * The room a horizontal plot with rows below zero gives each end. The
- * categories' column is cut short first; then the longest values give up
- * their room, until the bars keep their share.
+ * The room a horizontal plot with rows below zero gives each end, a row below
+ * zero saying its value at the left one. The categories' column is cut short
+ * first; then the longest values give up their room, until the bars keep
+ * their share.
  *
  * @param width The plot's width, px.
  * @param wanted The category column the names ask for, px.
@@ -878,7 +896,7 @@ function fitRows(
   wanted: number,
   left: number[],
   right: number[]
-): { column: number; below: number; above: number } {
+): RowRooms {
   const least = Math.min(wanted, COLUMN_MIN);
   const share = width * (1 - BARS_MIN);
   // Longest last.
@@ -898,6 +916,107 @@ function fitRows(
     below: room(below),
     above: end(),
   };
+}
+
+/** A horizontal plot's category column, and the room for values at each end. */
+interface RowRooms {
+  column: number;
+  below: number;
+  above: number;
+}
+
+/** A row's value's place: from the plot's left edge, or from its right. */
+type RowPlace =
+  | { left: number; right?: undefined }
+  | { right: number; left?: undefined };
+
+/**
+ * The rooms with every value past its row's right end, nothing kept for them
+ * at the left. The categories are cut no shorter than room for the longest
+ * value past the bars would ask; a value that starts inside the axis leaves
+ * the bars the rest. Null where the bars would not keep their share.
+ *
+ * @param width The plot's width, px.
+ * @param wanted The category column the names ask for, px.
+ * @param values Each value's width, px, and how far along the axis its row's
+ *   right end is, 0 to 1.
+ * @returns The rooms, or null.
+ */
+function fitRight(
+  width: number,
+  wanted: number,
+  values: { from: number; text: number }[]
+): RowRooms | null {
+  const least = Math.min(wanted, COLUMN_MIN);
+  const bars = width * BARS_MIN;
+  const longest = Math.max(0, ...values.map((v) => v.text));
+  const column = Math.max(
+    least,
+    Math.min(wanted, width - bars - longest - LABEL_GAP)
+  );
+  const axis = Math.min(
+    width - column - LABEL_GAP,
+    ...values.map((v) =>
+      v.from > 0 ? (width - column - VALUE_GAP - v.text) / v.from : Infinity
+    )
+  );
+  return axis >= bars
+    ? { column, below: 0, above: Math.ceil(width - column - axis) }
+    : null;
+}
+
+/**
+ * A value's place across a horizontal plot, px.
+ *
+ * @param model The model.
+ * @param width The plot's width, px.
+ * @param left The frame's left inset, px.
+ * @param right Its right inset, px.
+ * @returns The place of a value.
+ */
+function across(model: BarModel, width: number, left: number, right: number) {
+  return (value: number) =>
+    left + valueShare(model, value) * Math.max(0, width - left - right);
+}
+
+/**
+ * Where each row's value goes: past its bars' right end, or past the left one
+ * for a row below zero unless `atRight`. Either way it starts past any status
+ * shape set beyond its bar.
+ *
+ * @param model The model.
+ * @param rows The rows.
+ * @param width The plot's width, px.
+ * @param rooms The rooms.
+ * @param atRight Whether every value goes past the right end.
+ * @param kind The chart's kind.
+ * @returns The places, by slot.
+ */
+function placeRows(
+  model: BarModel,
+  rows: RowValue[],
+  width: number,
+  rooms: RowRooms,
+  atRight: boolean,
+  kind?: ChartKind
+): RowPlace[] {
+  const toPx = across(
+    model,
+    width,
+    Math.round(rooms.column + rooms.below),
+    Math.round(rooms.above)
+  );
+  const ends = width > 0 ? statusEnds(model, toPx, kind) : [];
+  const starts = width > 0 ? statusEnds(model, toPx, kind, -1) : [];
+  return rows.map((row, slot) =>
+    row.value < 0 && !atRight
+      ? {
+          right:
+            width -
+            Math.min(toPx(row.lo) - VALUE_GAP, starts[slot] ?? Infinity),
+        }
+      : { left: Math.max(toPx(row.hi) + VALUE_GAP, ends[slot] ?? 0) }
+  );
 }
 
 /** A horizontal row: what its label says, and how far its bars reach each way. */

@@ -184,14 +184,30 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
         spans: boxesOf(child, wrappers.current).map(spanOf),
       }));
       const spans = children.flatMap((entry) => entry.spans);
-      const slots = spans.reduce((sum, span) => sum + span, 0);
-      const columns = cardGridColumns(width, slots, {
+      // The places the cards take in a grid of `columns`: a card takes no
+      // more than all of them, as the CSS gives it the row.
+      const places = (columns: number) =>
+        spans.reduce((sum, span) => sum + Math.min(span, columns), 0);
+      const options = {
         minColumn: least,
         maxColumns,
         gap: parseFloat(css.columnGap) || 0,
-      });
+      };
+      // The places depend on the columns, so from the most there could be,
+      // take the first count that the rule keeps for its own places.
+      let columns = cardGridColumns(width, places(MAX_SPAN), options);
+      while (
+        columns > 1 &&
+        cardGridColumns(width, places(columns), {
+          ...options,
+          maxColumns: columns,
+        }) !== columns
+      ) {
+        columns--;
+      }
       const spansLast =
-        cardGridSpansLast(columns, slots) && spans[spans.length - 1] === 1;
+        cardGridSpansLast(columns, places(columns)) &&
+        spans[spans.length - 1] === 1;
       // The last child that is shown, marked for the CSS to give it the row
       // (a hidden one after it does not count, and a child can be replaced).
       const last = spansLast

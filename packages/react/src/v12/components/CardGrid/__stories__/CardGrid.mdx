@@ -56,11 +56,12 @@ A child with `data-span="2"` (1 to 6) takes that many columns. A grid with fewer
 columns than the child asks for gives it the whole row.
 
 With spans, the no-orphan rule counts places, not cards: a child that spans two
-takes two. It chooses the columns from that count, and the last card spans the
-row only at two columns, when one place is left over and that card takes one. It
-does not work out which row each card lands on, so a card can still be left on a
-row by itself, or a row with a gap: cards of 1, 2 and 1 in two columns are three
-rows, the first and last half empty. Order and size the spans to fill the rows.
+takes two, and one that spans more than the grid has takes what it has. It
+chooses the columns from that count, and the last card spans the row only at two
+columns, when one place is left over and that card takes one. It does not work
+out which row each card lands on, so a card can still be left on a row by
+itself, or a row with a gap: cards of 1, 2 and 1 in two columns are three rows,
+the first and last half empty. Order and size the spans to fill the rows.
 
 A `ChartCard` with a `theme` or in its loading state has elements with no box
 round it, and the grid reads through them. It counts through a

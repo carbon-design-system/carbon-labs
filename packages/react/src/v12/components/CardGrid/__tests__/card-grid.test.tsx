@@ -167,6 +167,24 @@ describe('CardGrid: the columns', () => {
     expect(columns()).toBe('3');
   });
 
+  it('counts a card that spans more than the grid for the grid’s columns', () => {
+    width = 700; // two fit
+    const wide = (rest: number) => (
+      <CardGrid data-testid="grid" style={GAP}>
+        <div data-span="3">Wide</div>
+        {cards(rest)}
+      </CardGrid>
+    );
+    // The row, then 1 + 1: no card is left over.
+    const { rerender } = render(wide(2));
+    expect(columns()).toBe('2');
+    expect(grid().hasAttribute('data-span-last')).toBe(false);
+    // The row, 1 + 1, then one, which takes the row.
+    rerender(wide(3));
+    expect(columns()).toBe('2');
+    expect(grid().hasAttribute('data-span-last')).toBe(true);
+  });
+
   it('is the CSS’s columns until there is a width to measure', () => {
     renderGrid(6);
     expect(grid().hasAttribute('data-columns')).toBe(false);

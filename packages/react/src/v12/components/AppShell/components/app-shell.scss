@@ -115,7 +115,15 @@ $_fold-toggle: $spacing-09;
 /* The home link, on the family's controls: the rollover (a glow on a
    surface inset 4px from the bar's edges, fully rounded, as the ghost
    IconButtons beside it) and a keyboard-only 2px ring in its own text
-   color, just inside that surface. */
+   color, just inside that surface. No growth on hover by default, as the
+   Button's: a press pushes the surface in 1px from rest. Growth is an
+   opt-in: set `--rollover-expand` on the link. At no specificity, so any
+   unlayered rule on the element that sets it (or an inline style) wins,
+   whatever its order. */
+:where(.cds-app-header__home) {
+  --rollover-expand: 0px;
+}
+
 .cds-app-header__home {
   @include rollover($bleed-x: -4px, $bleed-y: -4px);
   @include type-style('body-compact-01');

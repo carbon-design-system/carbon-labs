@@ -41,7 +41,7 @@ import { cx, IN_DEVELOPMENT } from '@carbon-labs/react-util';
  *             (ExpressiveCard) bleeds to the card's edge with the card's
  *             corners on its outer side
  *   clickable a card with `onClick` is a control: the tiles' quiet rollover
- *             behind the content (never over it), growing 1px on hover and
+ *             behind the content (never over it), no growth on hover,
  *             pressing 1px in; with `shadow`, the kit's cast shadow, lit
  *             from the pointer (instant offset, strength fading on
  *             moderate-01; the press draws it in). None by default (the

@@ -243,11 +243,15 @@
     "sections": [
       {
         "title": "Motion",
-        "text": "- **Hover:** a glow of the matched-lightness hover color under the pointer, in\n  on fast-02 and out on fast-01.\n- **Size:** the button grows 1px on hover and presses 1px in from its rest edge.\n- **Press and release:** the flat pressed color while held. On release, the\n  pressed color recedes from the release point as a soft circle. A press dragged\n  off the button is cancelled; dragged back on, still held, it presses again.\n- **Toned steps:** outlined and ghost buttons hover and press in tints of their\n  own color. The label takes one Carbon step further from the backdrop, and more\n  if it would fall under 4.5:1.\n- **Icon:** a motion icon plays on the button's hover or keyboard focus.\n- **Busy:** out, then in. The icon fades out, then the spinner draws on\n  (moderate-01). When busy ends, the spinner closes (fast-02), then the icon\n  fades back. With no icon, the label takes the icon's turn. An icon with its\n  own pending motion, such as Save or Send, keeps it, with no spinner.\n- **Focus:** keyboard only. A 2px ring in the button's own text color just\n  inside its edge, with a 2px rim of the fill round it on a filled button.\n- **ButtonGrid:** each cell has the Button's hover, press and release circle,\n  clipped to the cell, with no growth or press-in.\n- **ButtonSkeleton:** it pulses on the page's skeleton wave."
+        "text": "- **Hover:** a glow of the matched-lightness hover color under the pointer, in\n  on fast-02 and out on fast-01.\n- **Size:** the button doesn't grow on hover, and presses 1px in from its rest\n  edge, by pointer, key or touch.\n- **Press and release:** the flat pressed color while held. On release, the\n  pressed color recedes from the release point as a soft circle. A press dragged\n  off the button is cancelled; dragged back on, still held, it presses again.\n- **Toned steps:** outlined and ghost buttons hover and press in tints of their\n  own color. The label takes one Carbon step further from the backdrop, and more\n  if it would fall under 4.5:1.\n- **Icon:** a motion icon plays on the button's hover or keyboard focus.\n- **Busy:** out, then in. The icon fades out, then the spinner draws on\n  (moderate-01). When busy ends, the spinner closes (fast-02), then the icon\n  fades back. With no icon, the label takes the icon's turn. An icon with its\n  own pending motion, such as Save or Send, keeps it, with no spinner.\n- **Focus:** keyboard only. A 2px ring in the button's own text color just\n  inside its edge, with a 2px rim of the fill round it on a filled button.\n- **ButtonGrid:** each cell has the Button's hover, press and release circle,\n  clipped to the cell, with no growth or press-in.\n- **ButtonSkeleton:** it pulses on the page's skeleton wave."
+      },
+      {
+        "title": "Growth on hover",
+        "text": "A button doesn't grow on hover. To make one grow, set `--rollover-expand` on it.\nThe surface then grows that far past every edge, and a press returns it to rest\ninstead of pressing in.\n\n```css\n.grows-on-hover {\n  --rollover-expand: 1px;\n}\n```\n\n```jsx\n<Button className=\"grows-on-hover\">Add item</Button>\n```"
       },
       {
         "title": "Reduced motion",
-        "text": "The glow, the 1px growth and the press still show, at once. The release circle\nand a toned label's step land at once. A motion icon is a still drawing and does\nnot play. Busy swaps at once, and the spinner is its still dots."
+        "text": "The glow and the press still show, at once, and so does a growth you opted into.\nThe release circle and a toned label's step land at once. A motion icon is a\nstill drawing and does not play. Busy swaps at once, and the spinner is its\nstill dots."
       }
     ],
     "facts": {
@@ -261,8 +265,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 1,
-        "cases": 3
+        "files": 2,
+        "cases": 8
       },
       "scenes": 0,
       "a11y": 0,
@@ -279,7 +283,7 @@
       },
       {
         "title": "Motion",
-        "text": "- **Rollover:** a clickable card grows slightly on hover and presses in. One\n  that holds controls hovers with a ring instead.\n- **Controls inside:** hovering a control makes the card yield. A click on a\n  control, or outside the click zone, never clicks the card.\n- **Cast shadow:** with `shadow`, it follows the pointer and draws in on press.\n- **Overflow menu:** it opens and closes like the Menu.\n- **Motion icons:** each plays on its own button's hover."
+        "text": "- **Rollover:** a clickable card doesn't grow on hover, and a press pushes it in\n  1px. One that holds controls hovers with a ring instead.\n- **Controls inside:** hovering a control makes the card yield. A click on a\n  control, or outside the click zone, never clicks the card.\n- **Cast shadow:** with `shadow`, it follows the pointer and draws in on press.\n- **Overflow menu:** it opens and closes like the Menu.\n- **Motion icons:** each plays on its own button's hover."
       },
       {
         "title": "Reduced motion",
@@ -294,8 +298,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 3,
-        "cases": 33
+        "files": 4,
+        "cases": 35
       },
       "scenes": 0,
       "a11y": 0,
@@ -1182,7 +1186,7 @@
       },
       {
         "title": "Motion",
-        "text": "The motion is the Slider's. A fixed bar has none.\n\n- **Glide:** a key or a click glides the knob to the new value. A held key's\n  repeats move at once.\n- **Drag:** the knob follows the pointer and squashes at the ends.\n- **Hover and press:** hover grows the knob and thickens the fill; a press takes\n  the knob back in.\n- **Dots:** the dot under the pointer grows, and a press near it glides the knob\n  there."
+        "text": "The motion is the Slider's. A fixed bar has none.\n\n- **Glide:** a key or a click glides the knob to the new value. A held key's\n  repeats move at once.\n- **Drag:** the knob follows the pointer and squashes at the ends.\n- **Hover and press:** the knob doesn't grow on hover, and a press insets it\n  1px.\n- **Dots:** the dot under the pointer grows, and a press near it glides the knob\n  there."
       },
       {
         "title": "Reduced motion",
@@ -3683,7 +3687,7 @@
       },
       {
         "title": "Motion",
-        "text": "- **Hover:** a tint fades in behind the content. A tile holding a control shows\n  an inset ring instead.\n- **Press:** the pressed color shows at once, and the surface insets.\n- **Controls inside:** a control placed in the content owns its own hover and\n  press, and its click never acts on the tile. The tile's own checkbox, radio or\n  toggle keeps the tile's hover.\n- **Corner icon:** the clickable tile's arrow plays on hover and focus.\n- **Selection:** a ring in the selection color appears at once.\n- **Fold:** an expandable tile opens and shuts with the shared disclosure. Its\n  content drops in as it opens."
+        "text": "- **Hover:** a tint fades in behind the content. A tile holding a control shows\n  an inset ring instead.\n- **Press:** the pressed color shows at once, and the surface insets. An\n  expandable tile insets under the pointer, with no pressed color; from a key it\n  stays at rest.\n- **Controls inside:** a control placed in the content owns its own hover and\n  press, and its click never acts on the tile. The tile's own checkbox, radio or\n  toggle keeps the tile's hover.\n- **Corner icon:** the clickable tile's arrow plays on hover and focus.\n- **Selection:** a ring in the selection color appears at once.\n- **Fold:** an expandable tile opens and shuts with the shared disclosure. Its\n  content drops in as it opens."
       },
       {
         "title": "Reduced motion",
@@ -3697,8 +3701,8 @@
       ],
       "durations": [],
       "unit": {
-        "files": 1,
-        "cases": 5
+        "files": 2,
+        "cases": 9
       },
       "scenes": 0,
       "a11y": 0,

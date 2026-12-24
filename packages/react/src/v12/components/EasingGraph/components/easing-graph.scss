@@ -100,7 +100,7 @@ $standard: var(--cds-motion-easing-standard-productive);
   syntax: '<color>';
 }
 
-/* The handles: HTML over the plot, on the house rollover (its 1px hover growth and its release).
+/* The handles: HTML over the plot, on the house rollover (its hover, press and release).
    The rollover paints its rest color only once a hover color is defined, so all three are
    declared: the plot's fill, in every state, never brightened on press (`colors: 'tokens'` in
    EasingGraph.tsx keeps motion-core from deriving a brighter one).

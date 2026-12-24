@@ -1011,8 +1011,7 @@ $_field-size: calc(
   visibility: hidden;
 }
 
-/* The hover grows the knob 2px on each side, for visibility; a press under the
-   pointer takes back 1px (1px above rest); a press with no hover (a key, a touch) insets it 1px.
+/* No growth on hover unless `--_grow` is set; a press (pointer, key or touch) insets the knob 1px.
    The hover is the hit area's (`data-hover`, Slider.tsx), so it agrees with the press on which
    knob a pointer between two would take. */
 .cds-slider:not(
@@ -1595,11 +1594,6 @@ $_field-size: calc(
   --_fill-press: var(--_fill-rest);
   /* A status steps toward the fill's own ink, not the knob's (here the page color). */
   --_ink: #{theme.$background-inverse};
-  /* The hover grows the knob 1px a side (the track leaves it 3px); a pointer press returns it to
-     rest; a key or touch insets it 1px. */
-  --_grow: -1px;
-  --_pressed: 0px;
-
   /* With relative color the track is the strong step off the ground it sits on (styles/_ground.scss),
      1.22:1 off it on every ground, as the off toggle's track; the fixed `$layer-accent` is the
      fallback, which is level with no ground in particular. */

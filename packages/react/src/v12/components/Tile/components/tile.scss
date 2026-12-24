@@ -76,16 +76,11 @@ $_surface: var(--cds-surface, #{theme.$layer-01});
   }
 }
 
-/* ExpandableTile: the hover only, one quiet step (ExpandableTile.tsx: no
-   press on a surface that grows or shrinks as it's clicked). A press keeps
-   the surface as it is: grown under the pointer, at rest from a key. As
-   specific as the rollover's own `:active` rules, and after them. */
-.cds-kit-tile.cds-kit-tile--expandable:hover:active:not(
-    [data-rollover-slid]
-  )::before {
-  --_re: var(--rollover-expand, 1px);
-}
-
+/* ExpandableTile: motion-core runs no press on it (`press: false`), so it never
+   marks a press dragged off (`data-rollover-slid`). Off the pointer, then, it is
+   at rest: dragged off, or pressed from a key. A press held under the pointer
+   pushes in, as on every tile. As specific as the rollover's own `:active`
+   rules, and after them. */
 .cds-kit-tile.cds-kit-tile--expandable:active:not(:hover):not(
     [data-rollover-slid]
   ):not([data-rollover-off])::before {

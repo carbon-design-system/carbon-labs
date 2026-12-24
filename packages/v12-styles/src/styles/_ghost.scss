@@ -18,7 +18,7 @@
  * The ghost Button (`.cds-btn--ghost`) and anything that is in effect a
  * blue ghost button in another shape (NotificationsPanel's View all, the
  * whole footer cell) share it, so the two can't drift.
- * Shape and size motion (the 1px grow and press) stay the control's own. */
+ * Shape and size motion (the 1px press, any hover growth) stay the control's own. */
 @mixin rollover-ghost {
   @include rollover-tone(#{theme.$link-primary});
 

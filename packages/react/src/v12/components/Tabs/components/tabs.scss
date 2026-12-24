@@ -260,7 +260,11 @@
 /* Over the scroller's ends, a square box the items' height; there only
    while the list has more that way (fading in on fast-02, out on fast-01).
    The kit's rollover, full round as an icon on its own hovers, in line and contained tabs alike. `corners="square"`
-   given to the tabs squares it (line tabs' own square default doesn't). */
+   given to the tabs squares it (line tabs' own square default doesn't). No
+   growth on hover by default, as the icon buttons': a press pushes the surface
+   in 1px from rest. Growth is an opt-in: set `--rollover-expand` on the
+   button. At no specificity (the `:where()` rule below), so any unlayered rule
+   on the element that sets it (or an inline style) wins, whatever its order. */
 .tabs {
   --tabs-btn-t: var(--tabs-inset);
   --tabs-btn-b: var(--tabs-inset);
@@ -276,6 +280,10 @@
 
 .tabs__scroll--square {
   --tabs-btn-radius: 0px;
+}
+
+:where(.tabs__scroll) {
+  --rollover-expand: 0px;
 }
 
 .tabs__scroll {

@@ -61,8 +61,9 @@ import { useLevelGetter } from '@carbon-labs/react-util';
  *              'tile' (default)  the tile's whole surface, the toggle
  *                                included (its own text control: the
  *                                rollover in its letters, hover, press and
- *                                release; pressing it toggles and the tile
- *                                keeps its hover)
+ *                                release; pressing it toggles, and the tile
+ *                                keeps its hover, pushed in 1px while a
+ *                                pointer holds it)
  *              'above-the-fold'  the part above the fold and the toggle's
  *                                row; the opened part is the content's own
  *                                (`data-rollover-nested`): no press, no
@@ -70,8 +71,9 @@ import { useLevelGetter } from '@carbon-labs/react-util';
  *                                to read stays open (v11's mode for tiles
  *                                with interactive content)
  *            Either way: the tiles' quiet rollover behind the content, its
- *            hover only (one quiet step: no press or release over a
- *            surface that grows), controls inside answer
+ *            hover (one quiet step) and a pointer's 1px press (at rest
+ *            dragged off, or from a key), with no pressed color or release
+ *            circle over a surface that changes size; controls inside answer
  *            their own hover and presses (the tile at rest over them; its
  *            toggle is its own, `data-rollover-own`), and a drag that
  *            selects text isn't a click
@@ -193,8 +195,9 @@ export const ExpandableTile = forwardRef<HTMLDivElement, ExpandableTileProps>(
       setPrev(expanded);
       setOpen(expanded);
     }
-    // The hover only: a click opens or shuts it, and the surface holds its
-    // one quiet step through the fold's move, so expanding doesn't shift it.
+    // No pressed color or release circle (`press: false`): a click opens or
+    // shuts it, and the surface holds its one quiet step through the fold's
+    // move, so expanding doesn't shift it. The 1px press is the stylesheet's.
     useTileRollover(el, false, hoverSteps, timeScale, undefined, false);
     useToggleRollover(el, timeScale);
     const body = useFold(fold, toggleRef, open, timeScale);
@@ -287,8 +290,9 @@ export const ExpandableTile = forwardRef<HTMLDivElement, ExpandableTileProps>(
 
 /**
  * The toggle's text rollover (tile.scss): hover, press and release in its
- * letters, the colors matched to its text. Its own control inside the tile,
- * so pressing it leaves the tile's press alone (the rollover's nested rule).
+ * letters, the colors matched to its text. Its own control inside the tile
+ * (`data-rollover-own`), so the tile keeps its hover over it, and a pointer's
+ * press on it pushes the tile in 1px with it.
  */
 function useToggleRollover(
   ref: React.RefObject<HTMLElement | null>,

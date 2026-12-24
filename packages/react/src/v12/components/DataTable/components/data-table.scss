@@ -373,7 +373,15 @@ $_out: var(--cds-motion-duration-fast-01)
 }
 
 /* The chevron: 24px, the house rollover (a wash of the text color), full
-   round: an icon on its own (README.md, "Hovers"). */
+   round: an icon on its own (README.md, "Hovers"). No growth on hover by
+   default, as the icon buttons': a press pushes the wash in 1px from rest.
+   Growth is an opt-in: set `--rollover-expand` on the button. At no
+   specificity, so any unlayered rule on the element that sets it (or an inline
+   style) wins, whatever its order. */
+:where(.cds-table-expand__button) {
+  --rollover-expand: 0px;
+}
+
 .cds-table-expand__button {
   @include rollover;
   --rollover-hover: color-mix(

@@ -49,9 +49,9 @@ import type { AreaLabels, AreaRange } from './types';
  * the zoom level for the range's width.
  *
  *   ends      each end is the Slider's thumb: a vertical pill (a 1px stroke
- *             round the card's surface) that grows 1px a side on hover, is
- *             back at rest under a pointer's press and 1px in under a key or
- *             a touch, with the keyboard's ring (no ring after a pointer).
+ *             round the card's surface) that doesn't grow on hover and is
+ *             1px in a side under a press (pointer, key or touch), with the
+ *             keyboard's ring (no ring after a pointer).
  *             Its hit area is 24px across and the strip's height, bigger
  *             than the pill; a press anywhere in it takes the end, the
  *             nearer one where two areas meet, and keeps the offset the
@@ -71,7 +71,7 @@ import type { AreaLabels, AreaRange } from './types';
  *             arrows
  *   motion    a range change is the reader's own hand on the plot: the
  *             window and the plot land at once, at every level; the end's
- *             growth eases on a motion token, and not at all under reduced
+ *             press eases on a motion token, and not at all under reduced
  *             motion
  * ========================================================================== */
 

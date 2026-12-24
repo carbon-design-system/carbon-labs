@@ -22,12 +22,21 @@
  * border is folded into the padding: the shape is painted only by the
  * rollover's tokens, so the press can inset it. */
 
+/* The hover growth is an opt-in. At no specificity, so any rule that sets
+   `--rollover-expand` on a button (`.my-btn { --rollover-expand: 1px }`, or
+   inline) wins, whatever its order. Icon-only Button is the kit's IconButton,
+   and takes the same default. */
+:where(.cds-btn, .cds-icon-btn.cds-btn--icon-only) {
+  --rollover-expand: 0px;
+}
+
 .cds-btn {
-  /* It grows 1px on hover; a press reverses that growth (back to rest). A
-     press with no hover growth (a key, a touch) pushes in 1px. The rollover's exclusive mode
-     does the first; the rule below the second (not for a pointer press that
-     has slipped just off the button, `data-rollover-off`: the same press). */
-  --rollover-expand: 1px;
+  /* No growth on hover: the default is `--rollover-expand: 0px` (the :where()
+     rule above). A pointer press pushes in 1px from rest, as a key or a touch
+     press does. `--rollover-size-exclusive` stays 1: with an opted-in growth
+     the press returns the surface to rest instead of pushing in. A pointer
+     press that has slipped just off the button (`data-rollover-off`) is the
+     same press. */
   --rollover-size-exclusive: 1;
 
   &:active:not(:hover, [data-rollover-off]) {

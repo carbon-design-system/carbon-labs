@@ -401,7 +401,8 @@ const GOO_AA = 0.3;
 /**
  * Two pills are filtered (the goo) only this close, gap px: `GOO_NEAR` blurs plus `GOO_SLACK`
  * (about 26px at md). The goo joins them from about twice the blur apart; the slack covers the
- * hover's growth, the merge and the lean, which move their edges without a value change.
+ * press, an opted-in hover growth, the merge and the lean, which move their edges without a
+ * value change.
  */
 const GOO_NEAR = 6;
 const GOO_SLACK = 8;
@@ -1261,7 +1262,7 @@ export function Slider({
     trackRef.current!.dataset.active = h;
     // Any press steps the fill (`fillStyle`).
     trackRef.current!.dataset.pressed = '';
-    // A press on the knob: under the pointer it returns from the hover's growth to rest; a touch insets it.
+    // A press on the knob insets it (the stylesheet reads which kind of press it was).
     if (onKnob)
       trackRef.current!.dataset[h === 'lower' ? 'pressLower' : 'pressUpper'] =
         e.pointerType === 'touch' ? 'inset' : 'pointer';

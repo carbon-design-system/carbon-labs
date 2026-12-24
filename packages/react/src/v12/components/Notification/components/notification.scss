@@ -239,7 +239,7 @@ $fade: var(--cds-motion-duration-fast-02);
    ends. */
 .fb-n--corners-full {
   --fb-radius: 24px;
-  /* A pill at any size: 999px, so the hover's 1px grow doesn't flatten it. */
+  /* A pill at any size: 999px, so a press or an opted-in growth keeps the shape. */
   --fb-ctl-radius: #{corners.$full};
 }
 

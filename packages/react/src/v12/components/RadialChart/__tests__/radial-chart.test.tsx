@@ -537,6 +537,14 @@ describe('the hover', () => {
     expect(key).toContain(onTip);
   });
 
+  it('repaints a held tooltip’s key when the rings take other colors', () => {
+    const view = mount();
+    trigger('mouseover', { seriesId: 'rings', dataIndex: 1 });
+    view.again({ seriesColors: 'category' });
+    const key = tip().querySelector('.cds-chart-hover__key svg')!.innerHTML;
+    expect(key).toContain(paletteSeriesByMark('dark', RINGS.length).large[1]);
+  });
+
   it('follows the keyboard cursor over the pointer', () => {
     mount();
     trigger('mouseover', { seriesId: 'rings', dataIndex: 0 });

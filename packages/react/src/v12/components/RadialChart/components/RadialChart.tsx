@@ -656,7 +656,16 @@ function PlotView({
     }
     // When what the target reads changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, words, format, theme, box.width, box.height]);
+  }, [
+    data,
+    words,
+    format,
+    theme,
+    category,
+    plot.classic,
+    box.width,
+    box.height,
+  ]);
   const items = rings.map((r, i) => {
     // A ring near or past the limit says so by a mark too, not by its color
     // alone. A v11 theme keeps its key as it was.

@@ -720,6 +720,26 @@ $_out: var(--cds-motion-duration-fast-01)
    the toolbar row's line: the row's own height, 2rem in a small toolbar. */
 .cds--table-toolbar--sm {
   --cds-contextual-bar-line: 2rem;
+
+  /* One line is the toolbar's own 32px, so it never covers the column header
+     under it: 24px controls, a step down, inside 4px, clear of the outline. */
+  .cds-data-table__batch .cds-contextual-bar__bar {
+    --cds-contextual-bar-inset: #{$spacing-02};
+  }
+
+  .cds-data-table__batch-actions .cds-toolbar {
+    --cds-tb-h: 1.5rem;
+  }
+
+  .cds-data-table__batch-actions .cds-icon-btn.cds-toolbar__ctl {
+    --icon-btn-size: 1.5rem;
+  }
+
+  .cds-data-table__batch-actions .cds-icon-btn.cds-toolbar__ctl--text {
+    display: inline-flex;
+    block-size: 1.5rem;
+    inline-size: auto;
+  }
 }
 
 /* A 24px toolbar (an `xs` table's): the bar is the toolbar's 24px, one line

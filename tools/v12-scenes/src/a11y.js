@@ -27,6 +27,22 @@ const OFF_RULES = [];
  *   checks     [kind, options], in order (`CHECKS` below)
  */
 export const A11Y = [
+  // The small toolbar, whose row is shorter than the bar's padded line.
+  {
+    id: 'data-table/selection-bar-small',
+    component: 'DataTable',
+    story: 'selectable',
+    checks: [
+      [
+        'selectionBarKeepsToRow',
+        {
+          widths: [1440, 672],
+          args: 'size:sm',
+          has: '.cds--table-toolbar--sm',
+        },
+      ],
+    ],
+  },
   {
     id: 'keyboard-shortcut/default',
     component: 'KeyboardShortcut',
@@ -366,6 +382,65 @@ export const CHECKS = {
       await expect(matches.nth(k)).not.toBeFocused();
     }
     await expect(page.locator(`${o.selector} :focus`)).toHaveCount(0);
+  },
+  /**
+   * A table's one-line selection bar, two rows selected at each width, keeps to
+   * its toolbar row: nothing above the row or over the column header row, and
+   * each action 2px or more inside the bar, clear of its outline.
+   *
+   * @param {import('@playwright/test').Page} page The page, with its story open.
+   * @param {import('@playwright/test').Expect} expect Playwright's expect.
+   * @param {{ widths: number[], args: string, has: string }} o Viewport widths
+   *   the bar is one line at, the story's args to open it with, and what they
+   *   draw.
+   */
+  async selectionBarKeepsToRow(page, expect, o) {
+    await page.goto(`${page.url()}&args=${o.args}`);
+    await expect(page.locator(`#storybook-root ${o.has}`)).toBeVisible();
+    const rows = page.locator('#storybook-root tbody input[type=checkbox]');
+    const bar = page.locator('.cds-data-table__batch');
+    for (const width of o.widths) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const n of [0, 1]) {
+        await rows.nth(n).evaluate((el) => el.click());
+      }
+      await expect(bar).toBeVisible();
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const root = document.querySelector('#storybook-root');
+              const bar = root
+                .querySelector('.cds-data-table__batch')
+                .getBoundingClientRect();
+              const head = root
+                .querySelector('table thead')
+                .getBoundingClientRect();
+              const toolbar = root
+                .querySelector('.cds--table-toolbar')
+                .getBoundingClientRect();
+              const inside = [
+                ...root.querySelectorAll('.cds-data-table__batch button'),
+              ].map((button) => {
+                const b = button.getBoundingClientRect();
+                return Math.min(b.top - bar.top, bar.bottom - b.bottom);
+              });
+              return {
+                headerCovered: Math.max(0, Math.round(bar.bottom - head.top)),
+                aboveTheRow: Math.max(0, Math.round(toolbar.top - bar.top)),
+                clearOfTheOutline: Math.round(Math.min(...inside)) >= 2,
+              };
+            }),
+          { message: `the small selection bar at ${width}px` }
+        )
+        .toEqual({
+          headerCovered: 0,
+          aboveTheRow: 0,
+          clearOfTheOutline: true,
+        });
+      await bar.locator('button').last().click();
+      await expect(bar).toHaveCount(0);
+    }
   },
 };
 

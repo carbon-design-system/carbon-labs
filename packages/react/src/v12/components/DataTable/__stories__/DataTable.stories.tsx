@@ -208,11 +208,11 @@ export const Sortable = {
 
 /** Select rows: the batch actions, a ContextualBar, take the toolbar row's place; the count rolls. Select-all counts the rows in view. */
 export const Selectable = {
-  render: function SelectableStory() {
+  render: function SelectableStory(args: TableArgs) {
     const [last, setLast] = useState('none');
     return (
       <div style={{ display: 'grid', gap: 16 }}>
-        <DataTable rows={ROWS} headers={HEADERS}>
+        <DataTable {...args} rows={ROWS} headers={HEADERS}>
           {({
             rows,
             headers,

@@ -336,6 +336,53 @@ describe('what a negative row says', () => {
 /** The plot's accessible name. */
 const aloud = () => screen.getByRole('img').getAttribute('aria-label')!;
 
+describe('a mixed stack’s net total', () => {
+  /** The tooltip's text with the pointer on a slot. */
+  const tooltip = (slot: number) => {
+    const chart = getInstanceByDom(screen.getByRole('img'))!;
+    act(() => {
+      (
+        chart as unknown as {
+          trigger: (type: string, event: unknown) => void;
+        }
+      ).trigger('mouseover', { seriesId: SERIES.hover, dataIndex: slot });
+    });
+    return [...document.querySelectorAll('.cds-chart-hover__row')].map(
+      (row) => row.textContent
+    );
+  };
+  /** A mixed row, then a row of one sign. */
+  const data: BarChartData = {
+    layout: 'stacked',
+    series: series([10, 3], [-4, 8]),
+  };
+
+  it.each(['horizontal', 'vertical'] as const)(
+    'is in the tooltip and said aloud, %s',
+    (orientation) => {
+      mount({ ...data, orientation });
+      expect(tooltip(0)).toContain('Total6');
+      expect(tooltip(1).join()).not.toContain('Total');
+      expect(aloud()).toContain('Total: Jan 6.');
+      const [mixed, oneSign] = screen
+        .getAllByRole('option')
+        .map((o) => o.getAttribute('aria-label') ?? o.textContent);
+      expect(mixed).toContain('Total 6');
+      expect(oneSign).not.toContain('Total');
+    }
+  );
+
+  it('takes the caller’s word, and is not said of grouped bars', () => {
+    mount({ ...data, labels: { total: 'Net' } });
+    expect(tooltip(0)).toContain('Net6');
+    expect(aloud()).toContain('Net: Jan 6.');
+    cleanup();
+    mount({ ...data, layout: 'grouped' });
+    expect(tooltip(0).join()).not.toContain('Total');
+    expect(aloud()).not.toContain('Total');
+  });
+});
+
 describe('a value that rounds to nothing', () => {
   const dollars = {
     locale: 'en-US',

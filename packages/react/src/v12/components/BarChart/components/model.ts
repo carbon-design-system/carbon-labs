@@ -532,3 +532,22 @@ export function plotMarks(model: BarModel): PlotMark[] {
 export function marksAt(model: BarModel, slot: number): BarMark[] {
   return model.marks.filter((m) => m.slot === slot);
 }
+
+/**
+ * A slot's net total, where its bars stack values of both signs: the number
+ * its row says.
+ *
+ * @param model The model.
+ * @param slot The slot.
+ * @returns The sum of the values shown, or null for a slot with one sign,
+ *   grouped bars or ranges.
+ */
+export function netTotal(model: BarModel, slot: number): number | null {
+  if (model.layout === 'grouped' || model.projection === 'range') {
+    return null;
+  }
+  const values = marksAt(model, slot).map((m) => m.value);
+  return values.some((v) => v < 0) && values.some((v) => v > 0)
+    ? values.reduce((sum, v) => sum + v, 0)
+    : null;
+}

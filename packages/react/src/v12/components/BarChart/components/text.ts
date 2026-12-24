@@ -29,7 +29,7 @@ import {
   solidFillColor,
   type ChartHoverRow,
 } from '@carbon-labs/react-charts/plot';
-import { marksAt, type BarMark, type BarModel } from './model';
+import { marksAt, type BarMark, type BarModel, netTotal } from './model';
 import { fillKeyOf } from './option';
 import { BAR_STATUSES, markStatus, statusSvg, asStatus } from './status';
 import type { BarLabels } from './types';
@@ -40,6 +40,7 @@ export const BAR_LABELS: BarLabels = {
   projected: 'Projected',
   range: 'Likely range',
   target: 'Target',
+  total: 'Total',
   success: 'Good',
   warning: 'Warning',
   danger: 'Critical',
@@ -197,6 +198,10 @@ export function describePosition(
   if (status) {
     parts.push(words[status]!);
   }
+  const net = netTotal(model, slot);
+  if (net != null) {
+    parts.push(`${words.total} ${valueText(net, format)}`);
+  }
   return parts.filter(Boolean).join(', ');
 }
 
@@ -240,6 +245,13 @@ export function plotSummary(
           .join(', ')}.`
       );
     }
+  }
+  const nets = model.slots.flatMap((_, slot) => {
+    const net = netTotal(model, slot);
+    return net == null ? [] : [`${label(slot)} ${valueText(net, format)}`];
+  });
+  if (nets.length) {
+    sentences.push(`${words.total}: ${nets.join(', ')}.`);
   }
   if (model.reference) {
     sentences.push(
@@ -426,6 +438,14 @@ export function tooltipFor(
         });
       }
     }
+  }
+  const net = netTotal(model, slot);
+  if (net != null) {
+    rows.push({
+      swatch: swatchSvg('none', projectedInk),
+      label: words.total!,
+      value: valueText(net, format),
+    });
   }
   const target = model.target.find((t) => t.slot === slot);
   if (target) {

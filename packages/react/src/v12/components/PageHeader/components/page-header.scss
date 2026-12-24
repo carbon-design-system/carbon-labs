@@ -676,10 +676,14 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 
 .cds-page-header__nav {
   grid-area: nav;
-  /* The tabs start on the title's text. */
-  margin-inline: calc(-1 * #{$_x});
+  /* The tabs start on the title's text, their row across the header (by the body's gutter,
+     before a PageBody). */
+  margin-inline: calc(-1 * var(--_page-header-gutter, #{$_x}));
   min-inline-size: 0;
-  padding-inline: var(--cds-page-header-inset, #{$_x});
+  padding-inline: var(
+    --cds-page-header-inset,
+    var(--_page-header-gutter, #{$_x})
+  );
 }
 
 /* ── the fit's copy ──────────────────────────────────────────────────── */

@@ -141,8 +141,9 @@ describe('a page header before a body, with no breadcrumb', () => {
     text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
 
   // 8px in the breadcrumb row's place and the title's own 8px: 16px over the
-  // title. 8 + 8 + 36 + 4 + 20 and nothing under it: a 76px header.
-  it('puts the title 16px down, with nothing under the subtitle', () => {
+  // title. 8 + 8 + 36 + 4 + 20: a 76px ghost header. One that draws its line or
+  // band keeps 8px more under the subtitle (page-header.scss): 84px.
+  it('puts the title 16px down, with no pad of its own under the subtitle', () => {
     for (const declared of [
       '--_page-header-crumbs: 0.5rem;',
       '--_page-header-title-pad: 0.5rem 0.25rem;',
@@ -156,6 +157,16 @@ describe('a page header before a body, with no breadcrumb', () => {
     expect(flat(css)).toContain('--_page-header-rows-pad: 0.5rem;');
     expect(flat(header)).toContain(
       '.cds-page-header__details:has(> .cds-page-header__available, > .cds-page-header__tags) { padding-block-end: var(--_page-header-rows-pad, 1rem); }'
+    );
+  });
+
+  // Else a gutter under 16px leaves the tabs' row wider than the page.
+  it('bleeds the tabs by the gutter the header took', () => {
+    expect(flat(header)).toContain(
+      'margin-inline: calc(-1 * var(--_page-header-gutter, 1rem));'
+    );
+    expect(flat(header)).toContain(
+      'padding-inline: var(--cds-page-header-inset, var(--_page-header-gutter, 1rem));'
     );
   });
 

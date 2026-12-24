@@ -325,11 +325,40 @@ describe('the bar chart entrance in its option', () => {
     }
   );
 
-  it('leaves a textured bar to the dots behind it', () => {
-    const { item } = drawn(single);
-    expect(item(SERIES.bars, 0).children.at(-1).type).toBe('line');
-    expect(item(SERIES.bars, 6).children.at(-1).type).toBe('rect');
-  });
+  it.each(['vertical', 'horizontal'] as const)(
+    'clears a textured bar’s dots from round the limit’s with a ring, %s',
+    (orientation) => {
+      const skin = resolveChartSkin('light');
+      const { item, model, reveal } = drawn({ ...single, orientation });
+      const line = item(SERIES.reference);
+      const pending = item(SERIES.bars, 6);
+      expect(model.marks[6].projected).toBe(true);
+      const crossing = pending.children.at(-1);
+      expect(crossing.type).toBe('group');
+      const [ring, dots] = crossing.children;
+      // The line's own dots, each on a wider one of the surface.
+      expect(dots.style).toEqual(line.style);
+      expect(ring.style).toEqual({
+        ...line.style,
+        stroke: skin.layer,
+        lineWidth: ring.style.lineWidth,
+      });
+      expect(ring.style.lineWidth).toBeGreaterThan(line.style.lineWidth);
+      expect(ring.shape).toEqual(dots.shape);
+      // They come in as the line's sweep gets there, not ahead of it.
+      const clock = reveal.enter('projected', model.marks[6].key, 'dissolve');
+      expect(dots.enterAnimation.delay).toBe(
+        clock.delay + reveal.timing.projected.moveMs / 2
+      );
+      expect(ring.enterAnimation).toEqual(dots.enterAnimation);
+      // Both cut to the bar, so nothing round a solid bar or a gap changes.
+      const bar = pending.children[1].shape;
+      expect(ring.clipPath.shape).toEqual(bar);
+      expect(dots.clipPath.shape).toEqual(bar);
+      // A solid bar keeps its plain dots, no ring.
+      expect(item(SERIES.bars, 0).children.at(-1).type).toBe('line');
+    }
+  );
 
   it('draws a v11 theme’s limit as one line over the whole plot', () => {
     const { item, series } = drawn(single, 1, true);
@@ -338,6 +367,7 @@ describe('the bar chart entrance in its option', () => {
     expect(line.enterFrom).toEqual({ shape: { x2: 0 } });
     expect(series.find((s) => s.id === SERIES.reference)!.z).toBe(4);
     expect(item(SERIES.bars, 0).children.at(-1).type).toBe('rect');
+    expect(item(SERIES.bars, 6).children.at(-1).type).toBe('rect');
   });
 
   it('draws the gridlines itself, on the change clock, not by the axis', () => {

@@ -14,8 +14,9 @@
 //              projected fill paints, and its outline when the look has one
 //   rule       the rule between measured and projected
 //   reference  the labeled value across the plot, as round dots: behind the
-//              bars, which draw the dots that cross them (a v11 theme draws
-//              one line over everything)
+//              bars, which draw the dots that cross them, on a ring of the
+//              surface over a textured one (a v11 theme draws one line over
+//              everything)
 //
 // Every item is keyed by its mark's key, so a data change is a diff: a mark
 // that stays travels, a new one enters on its slot of the front, a gone one
@@ -1098,25 +1099,34 @@ export function barOption(
     );
     // A warning bar on a light card takes an edge: its yellow alone is faint.
     const rim = chartStatusEdge(markStatus(model, mark, kind), theme, skin);
-    // Where the reference crosses a solid bar, the bar draws the dots itself,
-    // in whichever of the surface and the ink stands out more on it.
+    // Where the reference crosses a bar, the bar draws the dots itself: on a
+    // solid one in whichever of the surface and the ink stands out more on it,
+    // and on a textured one in the line's own color, each on a ring of the
+    // surface that clears the texture's dots from round it.
     const paint = mark.projected ? colors.fill : colors.measured;
     const crossing = () => {
-      const over = [skin.layer, skin.ink].sort(
-        (a, c) => contrastRatio(c, paint!) - contrastRatio(a, paint!)
-      )[0];
       // On the same beat as the dots between the bars.
       const p = Math.round(at(api, reference!.value));
       const start = horizontal ? b.y : b.x;
       const head = dotRadius + Math.floor(start / period) * period - place;
       const tail =
         start + (horizontal ? b.height : b.width) + dotRadius - place;
-      return {
+      // A textured bar's dots show over the card before the bar fills, so they
+      // wait for the line's sweep, which meets each bar half way up its grow.
+      const clock = reveal.enter(phase, mark.key, 'dissolve');
+      const meet =
+        paint || !clock.duration
+          ? clock
+          : {
+              ...clock,
+              delay: clock.delay + reveal.timing[phase].moveMs / 2,
+            };
+      const run = (style: ReturnType<typeof dots>) => ({
         type: 'line',
         shape: horizontal
           ? { x1: p, y1: head, x2: p, y2: tail }
           : { x1: head, y1: p, x2: tail, y2: p },
-        style: dots(over),
+        style,
         transition: ['shape'],
         updateAnimation: reveal.travel(),
         // It opens and travels with the bar it is cut to.
@@ -1129,7 +1139,23 @@ export function barOption(
           enterAnimation: reveal.enter(phase, mark.key),
         },
         enterFrom: mark.projected || lifts ? enterFrom.fade() : undefined,
-        enterAnimation: reveal.enter(phase, mark.key, 'dissolve'),
+        enterAnimation: meet,
+      });
+      if (paint) {
+        const [over] = [skin.layer, skin.ink].sort(
+          (a, c) => contrastRatio(c, paint) - contrastRatio(a, paint)
+        );
+        return run(dots(over));
+      }
+      // A group, so the line is drawn anew, and grows with the bar, when the
+      // bar lands.
+      const ring = forecast.width + 2 * forecast.halo;
+      return {
+        type: 'group',
+        children: [
+          run({ ...dots(skin.layer), lineWidth: ring }),
+          run(dots(roleColor(skin, CHART_DESIGN.color.reference))),
+        ],
       };
     };
     return {
@@ -1198,7 +1224,7 @@ export function barOption(
           ),
         },
         ...(marked ? [statusMark(mark, box, phase, api)] : []),
-        ...(reference && !skin.classic && paint ? [crossing()] : []),
+        ...(reference && !skin.classic ? [crossing()] : []),
       ],
     };
   };

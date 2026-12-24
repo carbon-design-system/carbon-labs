@@ -32,9 +32,10 @@ are the cards.
   says whether the last card spans.
 - **Set before the first paint:** the grid measures itself in a layout effect
   and keeps its columns with a `ResizeObserver`, so a width that moves the count
-  changes it once, in the frame the width changes. Rendered on a server, or
-  where it cannot measure, it is the CSS's own columns: as many of at least
-  `minColumn` as fit, the cards filling the row.
+  changes it once, in the next frame. Rendered on a server, or where it cannot
+  measure, it is the CSS's own columns: as many of at least `minColumn` as fit,
+  the cards filling the row. A grid that is hidden when it mounts, as in a
+  closed panel, has those for the first frame it is shown.
 
 <Canvas of={CardGridStories.NoOrphan} />
 

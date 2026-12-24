@@ -53,10 +53,13 @@
       "name": "AppShell",
       "status": "draft",
       "docs": "v12-appshell--overview",
-      "firstSentence": "The frame an app sits in: a header, a nav, the page, and an optional side panel.",
-      "summary": "The frame an app sits in: a header, a nav, the page, and an optional side panel. `AppShell` takes the header, the nav (a SideNav) and a `panel`; the page is its children. The shell sizes itself from its own width, not the window's: | Size class | Width | Nav | Panel | | ---------- | -------------- | ----------------------------- | ---------------- | | Compact | under 672px | overlay, from the menu button | full-width sheet | | Medium | 672 to 1055px | rail of icons | covers the page | | Expanded | 1056 to 1311px | column | pushes the page | | Large | 1312px and up | column | pushes the page | - `scope=\"page\"` fixes the header and scrolls the page with the window; `scope=\"container\"` fills its container. - `frame=\"inset\"` puts the page on a rounded workspace, and `headerPlacement=\"nav\"` puts the header at the top of the nav column. - The header and nav are ghost by default, on chrome that is dark in every theme (`chromeTheme`). The page follows the theme; `mainTheme` gives it one of its own, and `inverse` is the opposite of the theme's. - `Header` is the 48px global header, `NavOverlay` the overlay nav alone, and `Region` one area of a screen, with its surface, corners and scroll.",
+      "firstSentence": "The frame an app sits in: a global header, a side nav, the page and an optional side panel.",
+      "summary": "The frame an app sits in: a global header, a side nav, the page and an optional side panel. It sizes itself from its own width, so the nav and the panel change shape with the space.",
       "sections": [
+        "Size classes",
         "Chrome",
+        "Parts",
+        "Opening a side panel",
         "Motion",
         "Reduced motion"
       ]
@@ -993,9 +996,10 @@
       "name": "PageHeader",
       "status": "draft",
       "docs": "v12-pageheader--overview",
-      "firstSentence": "The top of a page: a breadcrumb, a title, a subtitle, `children`, tags, page actions, an action bar and tabs (`navigation`).",
-      "summary": "The top of a page: a breadcrumb, a title, a subtitle, `children`, tags, page actions, an action bar and tabs (`navigation`). It sticks to the top of its scroll container, `pageHeaderOffset` below it. Past 16px of scroll it collapses to one 48px row of the breadcrumb, the title, the page actions and the action bar, then the tabs. Back at the top it expands. `collapseHeader` holds it collapsed, and `hasCollapseHeaderToggle` adds a button for it. Its layout follows its own width, not the window's. Below 672px the page actions go under the title, and the collapsed row has no breadcrumb. Each row is split 60/40 between the title or breadcrumb and the actions from 672px up, and 75/25 below. Page actions given as descriptions fold as a set into a \"Page actions\" menu button when they don't fit; a node of your own stays as it is. The action bar gives its trailing items to an overflow menu. The title truncates on one line, with its full text in a tooltip. Its controls sit one size down from the density around it. `frame=\"flush\"`, the default, is the quiet surface and its hairline; `ghost` paints the ground it sits on, with no hairline. `corners=\"rounded\"` rounds it in the page or in a card.",
+      "firstSentence": "The top of a page: a breadcrumb, a title and subtitle, page actions, an action bar and tabs.",
+      "summary": "The top of a page: a breadcrumb, a title and subtitle, page actions, an action bar and tabs. It sticks as the page scrolls, collapses to one compact row, and expands again at the top.",
       "sections": [
+        "Layout",
         "Motion",
         "Reduced motion"
       ]
@@ -1276,9 +1280,11 @@
       "name": "SideNav",
       "status": "draft",
       "docs": "v12-sidenav--overview",
-      "firstSentence": "The app's page navigation, on the selection family's look and motion.",
-      "summary": "The app's page navigation, on the selection family's look and motion. It is a `<nav>` of real links, not a tablist: each `SideNavLink` is an `<a href>`, or a router link through `as`, and the current page is `aria-current=\"page\"`. `SideNavGroup` is a collapsible group of links under a header. A group opens when you go to one of its pages and never shuts on its own. With `collapsed`, `defaultCollapsed` or `collapsible`, and an icon on every top-level row, the nav folds to a rail of icons. In an AppShell the shell draws the fold toggle; elsewhere it sits at the nav's foot. `filter` pins a field at the top that narrows the nav to the matching links; in a ghost nav the field is ghost too, and hovers as a row does. Every link and group header is a tab stop.",
+      "firstSentence": "The app's page navigation: links in collapsible groups, which can fold to a rail of icons.",
+      "summary": "The app's page navigation: links in collapsible groups, which can fold to a rail of icons. A selector glides to the current page.",
       "sections": [
+        "Structure",
+        "Rail",
         "Motion",
         "Reduced motion"
       ]

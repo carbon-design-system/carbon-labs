@@ -18,7 +18,9 @@
  *             (`$left-section-std-width`, `$left-section-alt-width`). Below
  *             md, expanded, the title and the page actions each take the
  *             whole row instead, the actions under the title. Collapsed, the
- *             page actions join the action bar in the right section
+ *             page actions join the action bar in the right section. With a
+ *             toolbar there, that section is what the breadcrumb and the
+ *             title's least width leave of the row (`beside`), not its share
  *   page      the page actions are a set (ButtonSetWithOverflow): all of
  *             them as buttons when the set fits its room, else all of them,
  *             the primary included, in one "Page actions" MenuButton. The
@@ -51,8 +53,22 @@ export interface PageHeaderFitInput {
   pageActions: readonly PageHeaderFitItem[];
   /** The "Page actions" MenuButton, px. */
   pageMenu: number;
-  /** Page actions given as a node: their width, px. They never fold. */
+  /** What never folds in the page actions' row, px: a node's width, or the toolbar's beside described actions (with its gap). */
   fixedActions: number;
+  /**
+   * Collapsed beside a toolbar: what the row holds besides the page actions and
+   * the bar (the breadcrumb, the title's least width and the row's column
+   * gaps), px. With it, the two have the rest of the row, not the right
+   * section's share.
+   */
+  beside?: number;
+  /** Below md with a toolbar, collapsed: the actions have a row of their own, under the title. */
+  ownRow?: boolean;
+  /**
+   * With a toolbar, the title's own width, px: expanded from md up, the
+   * actions have what the title leaves (never less than their share).
+   */
+  titleWidth?: number;
   /** The gap between page actions, px. */
   pageGap: number;
   /** The action bar's items, in order. */
@@ -131,26 +147,46 @@ function barFit(input: PageHeaderFitInput, room: number): number {
   return 0;
 }
 
+/** The room the page actions' row has when it is not shared with the bar, px. */
+function actionsRoom(input: PageHeaderFitInput): number {
+  if (input.stacked) {
+    return input.room;
+  }
+  if (input.titleWidth == null) {
+    return rightRoom(input);
+  }
+  // The title takes its own width, up to what leaves the actions their share.
+  const row = Math.max(0, input.room - input.gap);
+  const most = (1 - RIGHT_SHARE.wide) * row - input.gap;
+  return Math.max(0, row - Math.min(input.titleWidth, most));
+}
+
 export function fitPageHeaderActions(input: PageHeaderFitInput): PageHeaderFit {
   const set = pageSetWidth(input);
   const canFold = input.pageActions.length > 0;
   const right = rightRoom(input);
   let pageFolded: boolean;
   let barRoom: number;
-  if (input.form === 'collapsed') {
+  if (input.form === 'collapsed' && !input.ownRow) {
     // One right section for both: the set stays buttons only beside the whole bar.
     const hasPage = canFold || input.fixedActions > 0;
     const hasBar = input.bar.length > 0 || input.toggle > 0;
-    const between = hasPage && hasBar ? input.gap : 0;
+    // `beside` has the row's gaps, the one between the two included.
+    const counted = input.beside != null;
+    const between = !counted && hasPage && hasBar ? input.gap : 0;
+    const shared = counted ? Math.max(0, input.room - input.beside!) : right;
     pageFolded =
       canFold &&
-      set + between + barWidth(input, input.bar.length) > right + EPSILON;
-    barRoom = right - (pageFolded ? input.pageMenu : set) - between;
+      set + between + barWidth(input, input.bar.length) > shared + EPSILON;
+    barRoom =
+      shared -
+      (pageFolded ? input.pageMenu + input.fixedActions : set) -
+      between;
   } else {
-    // Expanded, each row on its own: the page actions in the title row's
-    // right section (the whole row below md), the bar in the breadcrumb row's.
-    pageFolded =
-      canFold && set > (input.stacked ? input.room : right) + EPSILON;
+    // Expanded, or on a row of their own: each row on its own. The page
+    // actions in the title row's right section (the whole row below md), the
+    // bar in the breadcrumb row's.
+    pageFolded = canFold && set > actionsRoom(input) + EPSILON;
     barRoom = right;
   }
   const n = barFit(input, barRoom);

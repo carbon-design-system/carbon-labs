@@ -11,6 +11,7 @@ import {
   Children,
   Fragment,
   createContext,
+  forwardRef,
   isValidElement,
   memo,
   useCallback,
@@ -21,14 +22,17 @@ import {
   useMemo,
   useRef,
   useState,
+  type ButtonHTMLAttributes,
   type ComponentPropsWithoutRef,
   type CSSProperties,
   type ElementType,
   type HTMLAttributes,
   type FocusEvent as ReactFocusEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import {
   DURATION_FLOOR_MS,
@@ -51,10 +55,7 @@ import {
   levelClock,
   snapEaseCss,
   cubicBezier,
-} from '@carbon-labs/v12-motion';
-import {
-  useMotionPreference,
-  usePrefersReducedMotion,
+  useMotionLevelOn,
 } from '@carbon-labs/v12-motion';
 import {
   ArrowUpRight,
@@ -84,6 +85,7 @@ import {
   type SelectionMotion,
   type SelectionStyleProps,
   type TooltipController,
+  useTipTheme,
 } from '@carbon-labs/react-selection-kit';
 import {
   useDefaultFrame,
@@ -99,7 +101,11 @@ import { useSideNavFilter, type SideNavFilterOptions } from './filter';
 import { parseCssColor } from '@carbon-labs/react-util';
 import { onThemeChange } from '@carbon-labs/react-util';
 import { createLeads, type Leads } from '@carbon-labs/v12-motion';
-import { AppShellFoldToggleContext } from '@carbon-labs/react-app-shell';
+import {
+  AppShellFoldHeldContext,
+  AppShellNavOverlayContext,
+  AppShellFoldToggleContext,
+} from '@carbon-labs/react-app-shell';
 import { useWithTimeScale } from '@carbon-labs/react-props';
 import { exitPullbackStyle } from '@carbon-labs/react-snap';
 import { ROW_KIT, useKitProps } from '@carbon-labs/react-kit-defaults';
@@ -107,7 +113,7 @@ import type { SurfaceShadowOption } from '@carbon-labs/v12-motion';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import './side-nav.scss';
 import { clamp01 } from '@carbon-labs/v12-motion';
-import { inertProps, inlineKey } from '@carbon-labs/react-util';
+import { inertProps, inlineKey, tabbablesIn } from '@carbon-labs/react-util';
 import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -147,7 +153,7 @@ import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
  *              selector re-measures as a group opens and shuts, and when the
  *              current page's group is shut the selector leaves (the header
  *              isn't the page) and a 2px bar at its start, as tall as the
- *              icon frame, marks the group (the hero line's colour); it
+ *              icon frame, marks the group (the hero line's color); it
  *              holds still through a fold; a group opens when
  *              you go to one of its pages (even after you shut it) and
  *              never shuts on its own. Opening and shutting is the kit's
@@ -196,7 +202,7 @@ import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
  *              grows out of its header's hover background, its rows inset
  *              inside it as a menu's are, casting the cast shadow lit from
  *              the pointer; top-level rows two insets apart, so it clears
- *              its neighbours; hover by matched lightness always; one group
+ *              its neighbors; hover by matched lightness always; one group
  *              is open at a time (`exclusive`), the one opening and the one
  *              it shuts one motion on one clock (the swap). A jump to a page
  *              in a shut group goes out as the swap starts and comes in once
@@ -228,8 +234,8 @@ export type SideNavSize = 'sm' | 'md' | 'lg';
 export type SideNavVariant = 'tonal' | 'inverse' | 'outlined' | 'hero';
 /**
  * What the nav stands on (`frame`): `inset`, a rounded panel with inset
- * rows; `flush`, a full-height column of square rows stacked edge to edge
- * (v11's); `ghost`, no panel, an open group a container grown out of its
+ * rows; `flush`, a full-height column of square rows stacked edge to edge,
+ * with no rule at its edge; `ghost`, no panel, an open group a container grown out of its
  * header's hover background.
  */
 export type SideNavFrame = 'inset' | 'flush' | 'ghost';
@@ -257,10 +263,11 @@ export const SIDE_NAV_MOTION: SideNavMotion = {
 };
 
 const ITEM = '.sel__item';
-/** A ghost nav's filter field, hovered as a row (side-nav-filter.scss). */
-const FILTER_FIELD = '.sidenav__filter .cds-text-input__field';
 const LINK = '.sidenav__link';
 const HEADER = '.sidenav__header';
+/** Whether a node draws anything: an app's `condition && …` passes false. */
+const draws = (node: ReactNode) =>
+  node != null && typeof node !== 'boolean' && node !== '';
 /** The pass's soft edges, px: the selector fades out over this much of a header's row, and back in. */
 const PASS_FEATHER = 4;
 
@@ -304,6 +311,73 @@ function trackLength(root: HTMLElement): number {
     ? parseFloat(getComputedStyle(foot).marginBlockStart) || 0
     : 0;
   return root.offsetHeight - Math.max(0, free);
+}
+
+/**
+ * Whether the foot's soft edge is told by script. The CSS asks the foot whether it is stuck
+ * (`@container scroll-state(stuck: block-end)`); an engine without scroll-state containers
+ * (WebKit, Firefox) cannot, so there the nav marks the foot's own place in the column with an
+ * empty sentinel after it and an observer says when that place is below where the foot is held:
+ * `data-stuck` on the foot, the same moment the query would be true. An observer, not a scroll
+ * listener: nothing is read as the column moves.
+ *
+ * @param {RefObject<HTMLElement>} trackRef - The track, which holds the foot.
+ * @param {boolean} hasFoot - The track has a foot.
+ * @param {string} heldBy - What sets the padding the foot is held inside (the frame and the size
+ *   are the inset): read again when it changes.
+ * @returns {boolean} The sentinel is to be rendered.
+ */
+function useFootStuck(
+  trackRef: RefObject<HTMLElement | null>,
+  hasFoot: boolean,
+  heldBy: string
+): boolean {
+  const [marked, setMarked] = useState(false);
+  useEffect(() => {
+    setMarked(
+      hasFoot &&
+        typeof IntersectionObserver !== 'undefined' &&
+        !(
+          typeof CSS !== 'undefined' &&
+          CSS.supports?.('container-type', 'scroll-state')
+        )
+    );
+  }, [hasFoot]);
+  useEffect(() => {
+    const track = trackRef.current;
+    const foot = track?.querySelector<HTMLElement>(':scope > .sidenav__foot');
+    const sentinel = track?.querySelector(':scope > .sidenav__foot-sentinel');
+    if (!marked || !foot || !sentinel) return;
+    // What a sticky box follows: the nearest ancestor that clips, else the viewport. Read once
+    // for each change of `heldBy`, not as the column moves.
+    let root: HTMLElement | null = null;
+    for (let el = foot.parentElement; el; el = el.parentElement) {
+      if (el === document.body || el === document.documentElement) break;
+      const { overflowY } = getComputedStyle(el);
+      if (overflowY && overflowY !== 'visible' && overflowY !== 'clip') {
+        root = el;
+        break;
+      }
+    }
+    // The foot is held at the scroller's end less its padding and its own end offset.
+    const held =
+      (root ? parseFloat(getComputedStyle(root).paddingBlockEnd) || 0 : 0) +
+      (parseFloat(getComputedStyle(foot).insetBlockEnd) || 0);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const last = entries[entries.length - 1];
+        foot.toggleAttribute('data-stuck', !last.isIntersecting);
+      },
+      { root, rootMargin: `0px 0px ${-held}px 0px` }
+    );
+    io.observe(sentinel);
+    return () => {
+      io.disconnect();
+      foot.removeAttribute('data-stuck');
+    };
+    // `heldBy` is not read inside: it is the reason to read the padding again.
+  }, [marked, trackRef, heldBy]);
+  return marked;
 }
 
 const indicatorsOf = (root: HTMLElement) =>
@@ -376,6 +450,10 @@ interface NavContextValue {
   toggleFlyout: (req: FlyoutRequest) => void;
   /** A press on a header began just as that header's flyout closed (a press outside it): the click shouldn't reopen it. */
   pressClosedFlyout: (group: string) => boolean;
+  /** `railGroups="expand"`, in a nav that can unfold: a rail group's header opens the nav instead of its flyout. */
+  railExpand: boolean;
+  /** Opens the nav from the rail: unfolds it, or floats a pinnable one open. `refused`: the parent left it folded. */
+  expandFromRail: (refused: () => void) => void;
 }
 
 /** The nav's state that changes as it moves: read by groups only (their links take it from GroupContext). */
@@ -685,6 +763,8 @@ interface RailOptions {
   timeScale: number;
   level: MotionLevel;
   onRailish: (railish: boolean) => void;
+  /** A move has landed (what the rail hides, as the filter field, is back in or out of the layout). */
+  onRest?: () => void;
 }
 
 interface RailController {
@@ -703,7 +783,7 @@ const GHOST_EDGE =
  * Ghost: the open containers, their shadows and the gap's margin move with
  * the bodies, so they take the motion's clock as it starts (the disclosure's
  * `onTimed`): every edge transition that started with it, and the shut
- * container's fade and colour wait for its shrink (the fade's own clock
+ * container's fade and color wait for its shrink (the fade's own clock
  * kept). Only transitions that started this frame: one still under way from
  * an earlier move keeps its clock.
  */
@@ -783,14 +863,22 @@ function createRail(
     else nav.setAttribute(`data-${name}`, value);
   };
 
-  /** The tokens a move reads, read once as it starts: the soft edge, the rail's width (the kit's `--sel-h`), the slide (its icon gap). */
-  let tokens = { edge: 16, rail: 40, slide: 8, dir: 1 };
+  /**
+   * The tokens a move reads, read once as it starts: the soft edge, the
+   * rail's width (the kit's `--sel-h`, plus the gutter on each side), the
+   * gutter (`--sidenav-gutter`, what holds the nav sets it: the track's fill
+   * past the rows on each side, in the rail and the open panel alike), the
+   * slide (its icon gap).
+   */
+  let tokens = { edge: 16, rail: 40, gutter: 0, slide: 8, dir: 1 };
   const readTokens = () => {
     const nc = getComputedStyle(nav);
     const tc = getComputedStyle(track);
+    const gutter = parseFloat(tc.getPropertyValue('--sidenav-gutter')) || 0;
     tokens = {
       edge: parseFloat(nc.getPropertyValue('--cds-motion-soft-edge')) || 16,
-      rail: parseFloat(tc.getPropertyValue('--sel-h')) || 40,
+      rail: (parseFloat(tc.getPropertyValue('--sel-h')) || 40) + 2 * gutter,
+      gutter,
       slide: parseFloat(tc.getPropertyValue('--sel-icon-gap')) || 8,
       dir: nc.direction === 'rtl' ? -1 : 1,
     };
@@ -806,7 +894,7 @@ function createRail(
     edges = [
       track,
       ...track.querySelectorAll<HTMLElement>(
-        ':scope > .sidenav__list, :scope > .sidenav__foot > .sidenav__toggle'
+        ':scope > .sidenav__list, :scope > .sidenav__foot > .sidenav__bottom, :scope > .sidenav__head'
       ),
     ];
     shown = { ...shown, edge: NaN };
@@ -959,8 +1047,8 @@ function createRail(
   const targets = () => {
     const o = opts();
     return {
-      panel: o.expanded ? o.width : tokens.rail,
-      layout: o.collapsed ? tokens.rail : o.width,
+      panel: o.expanded ? o.width + 2 * tokens.gutter : tokens.rail,
+      layout: o.collapsed ? tokens.rail : o.width + 2 * tokens.gutter,
     };
   };
   const wait = (delay: number, fn: () => void) => {
@@ -1024,6 +1112,7 @@ function createRail(
     const fromX = carried;
     carried = 0;
     if (travel < 0.5 && Math.abs(fromX) < 0.5) {
+      nav.style.setProperty('--sidenav-fill-ms', '0ms');
       live = { ...to };
       write();
       landed?.();
@@ -1053,6 +1142,12 @@ function createRail(
           : 0;
     nav.removeAttribute('data-rail-was');
     const total = Math.max(widthMs, contentMs);
+    // The floating fill (`pinnable`) changes with the panel's width on its
+    // clock; a pin, where only the layout moves, changes it at once.
+    nav.style.setProperty(
+      '--sidenav-fill-ms',
+      `${Math.abs(to.panel - from.panel) > 0.5 ? widthMs : 0}ms`
+    );
     edgeTarget = to.panel;
     const t0 = performance.now();
     // The first frame already has its edge and the labels' start.
@@ -1086,8 +1181,11 @@ function createRail(
       clearFolds();
       stopSlide();
       attr('resizing', null);
+      // The fill's clock is the move's alone: at rest a change of theme lands at once.
+      nav.style.setProperty('--sidenav-fill-ms', '0ms');
       endWidth();
       done();
+      opts().onRest?.();
     };
     finishResize = finish;
     const tick = (now: number) => {
@@ -1128,6 +1226,8 @@ function createRail(
     const to = targets();
     if (o.level !== 'full') {
       carried = 0;
+      // No travel: the fill changes at once too.
+      nav.style.setProperty('--sidenav-fill-ms', '0ms');
       // No travel: the labels fade out before the rail, in after the expanded panel.
       if (o.expanded) {
         live = { ...to };
@@ -1138,6 +1238,7 @@ function createRail(
         void nav.offsetWidth;
         attr('tree', 'shown');
         o.onRailish(false);
+        o.onRest?.();
         return;
       }
       o.onRailish(true);
@@ -1150,6 +1251,7 @@ function createRail(
         write();
         attr('rail', '');
         attr('folded', '');
+        opts().onRest?.();
       });
       return;
     }
@@ -1250,6 +1352,7 @@ function createRail(
         '--sidenav-expanded-w',
         '--sidenav-out-ms',
         '--sidenav-in-ms',
+        '--sidenav-fill-ms',
       ])
         nav.style.removeProperty(p);
       clocked = '';
@@ -1269,14 +1372,14 @@ export interface SideNavProps
   children?: ReactNode;
   /** Row size: `sm` (26px rows) / `md` (32px rows, default) / `lg` (40px rows) — the kit's row scale. Unset, a `KitDefaults` density's: compact sm, default md, spacious lg. */
   size?: SideNavSize;
-  // @carbon-proposal api: variant-prop — The colour treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so colour is never said by a role or a structure. TBD
+  // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
   /** `inverse` (default) / `tonal` / `outlined`: the kit's selector styles; `hero` the brand blue, for a nav that is the page's one emphasized control. */
   variant?: SideNavVariant;
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /**
    * `inset` (default; `ghost` in a framed Region): a rounded panel, its rows inset, with a hairline
    * just outside it. `flush`: the column itself, full height, its rows
-   * square and stacked edge to edge, a rule on its inline-end edge (v11's).
+   * square and stacked edge to edge, with no rule at its edge.
    * `ghost`: no panel; an open group is a container grown out of its
    * header's hover.
    */
@@ -1348,7 +1451,37 @@ export interface SideNavProps
    * Default: the kit's (`KitDefaults shadow`, none).
    */
   shadow?: SurfaceShadowOption;
+  /**
+   * The rail floats open over the page, on a darker fill, while the pointer
+   * rests on it or a key brings focus into it; it folds again when the pointer
+   * or focus leaves, on Escape or on a press outside it. A pin in its head docks it open (the pinned
+   * nav), pushing the page; pressed again, it folds back to the rail. Implies
+   * `collapsible`. Default false.
+   */
+  pinnable?: boolean;
+  /**
+   * In the rail, what a group's header does: `expand` (default) opens the
+   * nav (unfolds it, or floats a pinnable one open) with that group open;
+   * `flyout` opens a menu of the group's pages beside it. A nav that can't
+   * unfold (`collapsed` with no `onCollapsedChange`, or a parent that leaves
+   * it folded) opens the flyout whatever this says.
+   */
+  railGroups?: 'expand' | 'flyout';
+  /** `pinnable`: the product's mark, at the head's start in the icon column, in every state. In a shell's overlay nav too. */
+  mark?: ReactNode;
+  /** `pinnable`: controls past the mark (search, notifications), shown while the nav is open; the pin follows them. In a shell's overlay nav too, without the pin. */
+  actions?: ReactNode;
+  /**
+   * Rows held at the panel's foot, below the scrolling list: `SideNavButton`s
+   * and `SideNavLink`s (a profile, help, an assistant). Icons in the rail.
+   */
+  bottom?: ReactNode;
 }
+
+/** How long the pointer rests on a pinnable rail before it floats open: a short intent delay, read from a duration token. */
+const FLOAT_INTENT: DurationName = 'moderate-01';
+/** An open popup launched from the nav (a profile menu) holds a floating nav open. */
+const POPUP_OPEN = '[aria-haspopup][aria-expanded="true"]';
 
 export function SideNav({
   children: childrenProp,
@@ -1377,9 +1510,18 @@ export function SideNav({
   exclusive: exclusiveProp,
   shadow,
   filter,
+  pinnable = false,
+  railGroups = 'expand',
+  mark,
+  actions,
+  bottom,
   className,
   onPointerEnter: onPointerEnterProp,
   onPointerLeave: onPointerLeaveProp,
+  onFocus: onNavFocusProp,
+  onBlur: onNavBlurProp,
+  onKeyDown: onNavKeyDownProp,
+  onClick: onNavClickProp,
   ...rest
 }: SideNavProps) {
   // A Region's default (inset on the page, ghost in a framed region) when none is given.
@@ -1404,7 +1546,7 @@ export function SideNav({
   );
   const children = filtered.children;
   const still = stillProp || filtered.still;
-  const { level } = useMotionPreference();
+  const { level } = useMotionLevelOn(navRef);
   const levelRef = useLatest(level);
 
   const m = useMemo<SideNavMotion>(
@@ -1733,19 +1875,6 @@ export function SideNav({
     level: levelRef,
     steps: frame === 'ghost' ? ghostSteps : undefined,
   });
-  // A ghost nav's filter field hovers as its rows do: the same rollover, off the same page, with no press (a
-  // press focuses it). side-nav-filter.scss paints it.
-  useItemRollover(rootRef, {
-    selector: FILTER_FIELD,
-    itemSelector: FILTER_FIELD,
-    press: false,
-    preview: false,
-    timeScale: m.timeScale,
-    level: levelRef,
-    steps: ghostSteps,
-    enabled: frame === 'ghost' && filter !== undefined && filter !== false,
-  });
-
   /** The links in order, a shut group's current link standing in for its header (where the selector rests). */
   const links = useCallback((): HTMLElement[] => {
     const root = rootRef.current;
@@ -1856,6 +1985,8 @@ export function SideNav({
      column's scroller. ───────────────────────────────────────────────── */
 
   const tipElRef = useRef<HTMLDivElement>(null);
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(() => tipElRef.current);
   const tipRef = useRef<TooltipController | null>(null);
   useEffect(() => {
     if (!tipElRef.current) return;
@@ -1891,7 +2022,8 @@ export function SideNav({
     (collapsedProp !== undefined ||
       defaultCollapsed !== undefined ||
       onCollapsedChange !== undefined ||
-      expandOnHover);
+      expandOnHover ||
+      pinnable);
   // No rail without an icon on every top-level row: no toggle, never collapsed.
   const missingIcons = wantsRail ? topRowsWithoutIcon(children) : [];
   const collapsible = wantsRail && missingIcons.length === 0;
@@ -1903,7 +2035,6 @@ export function SideNav({
       );
     }
     // Warn when the set of rows without icons changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missingKey]);
   const [ownCollapsed, setOwnCollapsed] = useState(defaultCollapsed ?? false);
   const collapsed = collapsible && (collapsedProp ?? ownCollapsed);
@@ -1912,10 +2043,14 @@ export function SideNav({
     onCollapsedChange?.(next);
   };
 
-  // Expanded over the page while the pointer rests on the rail (`expandOnHover`).
+  // Expanded over the page while the pointer rests on the rail (`expandOnHover`;
+  // `pinnable` also while focus is in it).
+  const hovers = expandOnHover || pinnable;
   const [hoverOpen, setHoverOpen] = useState(false);
-  if (hoverOpen && (!collapsed || !expandOnHover)) setHoverOpen(false);
+  if (hoverOpen && (!collapsed || !hovers)) setHoverOpen(false);
   const expanded = !collapsed || hoverOpen;
+  /** `pinnable`, open over the page: the floating panel. */
+  const floating = pinnable && collapsible && collapsed && hoverOpen;
   const expandedRef = useLatest(expanded);
   const hoverTimer = useRef(0);
   /** Folded from the toggle with the pointer still on the nav: no hover expansion until it leaves. */
@@ -1931,8 +2066,11 @@ export function SideNav({
     timeScale: m.timeScale,
     level,
     onRailish: setRailish,
+    onRest: () => restRef.current(),
   });
   const railRef = useRef<RailController | null>(null);
+  /** Re-places the resting selector at its row (set below, once the jump is known). */
+  const restRef = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     const nav = navRef.current;
     const track = rootRef.current;
@@ -1947,6 +2085,21 @@ export function SideNav({
   }, [collapsible, railOpts]);
   // A change of state animates; a change of width or size at rest places at once.
   const railState = useRef({ collapsed, expanded });
+  // First paint has no motion: a fold that changes before the nav's first
+  // frames are out (a shell that measures its size class as it mounts, a
+  // parent's first state) is placed at once.
+  const railAwake = useRef(false);
+  useEffect(() => {
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => {
+        railAwake.current = true;
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      railAwake.current = false;
+    };
+  }, []);
   useLayoutEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
@@ -1954,7 +2107,8 @@ export function SideNav({
     railState.current = { collapsed, expanded };
     if (was.collapsed !== collapsed || was.expanded !== expanded) {
       tipRef.current?.hide(true);
-      rail.go();
+      if (railAwake.current) rail.go();
+      else rail.place();
     }
   }, [collapsed, expanded]);
   useLayoutEffect(() => {
@@ -1969,32 +2123,279 @@ export function SideNav({
     setCollapsed(next);
   };
 
+  /** The pointer is over the nav; focus is in it (`pinnable` holds open for either). */
+  const pointerIn = useRef(false);
+  const focusIn = useRef(false);
+  /** The last pointer on the nav was a touch. */
+  const touched = useRef(false);
+  /** Escape folded it with focus still inside: no floating again until focus leaves. */
+  const focusSuppressed = useRef(false);
+  /** A popup launched from the nav (its profile menu) is open: a floating nav holds open for it. */
+  const popupOpen = () => !!navRef.current?.querySelector(POPUP_OPEN);
+  /** `pinnable`: fold the floating panel when nothing holds it open (the pointer, focus, a popup). */
+  const settleFloat = () => {
+    if (!pinnable || pointerIn.current || focusIn.current || popupOpen())
+      return;
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(
+      () => setHoverOpen(false),
+      HOVER_COLLAPSE_MS
+    );
+  };
+
   const onNavPointerEnter = (e: ReactPointerEvent<HTMLElement>) => {
     onPointerEnterProp?.(e);
     window.clearTimeout(hoverTimer.current);
+    touched.current = e.pointerType === 'touch';
+    if (!touched.current) pointerIn.current = true;
     if (
-      !expandOnHover ||
+      !hovers ||
       !collapsed ||
       e.pointerType === 'touch' ||
       hoverSuppressed.current
     )
       return;
     if (hoverOpen) return;
-    hoverTimer.current = window.setTimeout(() => {
-      setFlyOpen(false);
-      setHoverOpen(true);
-    }, HOVER_EXPAND_MS);
+    hoverTimer.current = window.setTimeout(
+      () => {
+        setFlyOpen(false);
+        setHoverOpen(true);
+      },
+      pinnable ? motionTokens.duration[FLOAT_INTENT] : HOVER_EXPAND_MS
+    );
   };
   const onNavPointerLeave = (e: ReactPointerEvent<HTMLElement>) => {
     onPointerLeaveProp?.(e);
     window.clearTimeout(hoverTimer.current);
+    pointerIn.current = false;
     hoverSuppressed.current = false;
-    if (hoverOpen)
-      hoverTimer.current = window.setTimeout(
-        () => setHoverOpen(false),
-        HOVER_COLLAPSE_MS
-      );
+    if (!hoverOpen) return;
+    // A touch leaves as it lifts, wherever it was: a floating panel stays for
+    // what was tapped in it (a group to read), until a link is followed or a
+    // press lands outside.
+    if (pinnable) {
+      if (e.pointerType !== 'touch') settleFloat();
+      return;
+    }
+    hoverTimer.current = window.setTimeout(
+      () => setHoverOpen(false),
+      HOVER_COLLAPSE_MS
+    );
   };
+
+  /** A forward Tab is moving focus: true for the task its key press is in. */
+  const tabbing = useRef(false);
+  useEffect(() => {
+    const doc = navRef.current?.ownerDocument;
+    if (!pinnable || !doc) return;
+    let timer = 0;
+    const press = (e: KeyboardEvent) => {
+      tabbing.current = e.key === 'Tab' && !e.shiftKey;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => (tabbing.current = false));
+    };
+    doc.addEventListener('keydown', press, true);
+    return () => {
+      window.clearTimeout(timer);
+      doc.removeEventListener('keydown', press, true);
+    };
+  }, [pinnable]);
+  /** Tabbed into the rail at its first row: the head's first control takes focus as it floats. */
+  const toHead = useRef(false);
+  useLayoutEffect(() => {
+    if (!floating || !toHead.current) return;
+    toHead.current = false;
+    const head =
+      navRef.current?.querySelector<HTMLElement>('.sidenav__actions');
+    if (head) tabbablesIn(head)[0]?.focus({ preventScroll: true });
+  }, [floating]);
+
+  // `pinnable`: a key that brings focus into the rail floats it open at once
+  // (the keyboard has no intent to wait for); focus leaving folds it.
+  const onNavFocus = (e: ReactFocusEvent<HTMLElement>) => {
+    onNavFocusProp?.(e);
+    // Only a key's focus holds the panel: a row clicked keeps focus but not the panel.
+    const keyed = (e.target as Element).matches(':focus-visible');
+    focusIn.current = keyed;
+    if (!keyed) return;
+    window.clearTimeout(hoverTimer.current);
+    if (!pinnable || !collapsed || hoverOpen || focusSuppressed.current) return;
+    // Tabbing in from before the nav, the first row that takes focus is reached
+    // past the head's controls, which the rail holds out of reach: they come
+    // first. Not for focus a script puts there, or a window coming back.
+    const nav = navRef.current!;
+    const from = e.relatedTarget as Node | null;
+    toHead.current =
+      tabbing.current &&
+      (!from ||
+        !!(
+          nav.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_PRECEDING
+        )) &&
+      e.target === tabbablesIn(nav).find((el) => el.matches(ITEM));
+    setFlyOpen(false);
+    setHoverOpen(true);
+  };
+  const onNavBlur = (e: ReactFocusEvent<HTMLElement>) => {
+    onNavBlurProp?.(e);
+    if (navRef.current?.contains(e.relatedTarget as Node | null)) return;
+    const keyed = focusIn.current;
+    focusIn.current = false;
+    focusSuppressed.current = false;
+    // A tapped row's focus is lost to a tap on blank space in the panel too.
+    if (hoverOpen && (keyed || !touched.current)) settleFloat();
+  };
+  const onNavClick = (e: ReactMouseEvent<HTMLElement>) => {
+    onNavClickProp?.(e);
+    if (touched.current && (e.target as Element).closest('a[href]'))
+      settleFloat();
+  };
+  /**
+   * Folding to the rail: focus on a control the rail hides (the head's actions
+   * and pin, the filter) goes to the current page's row, else the first. In a
+   * group, whose links are out of reach in the rail, to the group's header.
+   */
+  const railFocus = () => {
+    const a = document.activeElement;
+    const nav = navRef.current;
+    if (
+      !nav ||
+      !(a instanceof HTMLElement) ||
+      !a.closest('.sidenav__actions, .sidenav__filter')
+    )
+      return;
+    const current = nav.querySelector<HTMLElement>(
+      `.sidenav__track ${ITEM}[aria-current="page"]`
+    );
+    const group = current?.closest(
+      '.sidenav__list:not(.sidenav__list--nested) > .sidenav__group, .sidenav__bottom > .sidenav__group'
+    );
+    (
+      group?.querySelector<HTMLElement>(':scope > .sidenav__header') ??
+      current ??
+      nav.querySelector<HTMLElement>(`.sidenav__list ${ITEM}`)
+    )?.focus({ preventScroll: true });
+  };
+  // Escape folds the floating panel; focus stays on what had it, or, from a
+  // control the rail hides, goes to the current page's row.
+  const onNavKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    onNavKeyDownProp?.(e);
+    const nav = navRef.current;
+    if (
+      e.key !== 'Escape' ||
+      e.defaultPrevented ||
+      !floating ||
+      !nav ||
+      // A popup's own Escape (a portalled menu bubbles here through React).
+      !nav.contains(e.target as Node) ||
+      popupOpen() ||
+      // The filter's: it clears the field, then calls its `onEscape`.
+      (e.target as Element).closest('.sidenav__filter')
+    )
+      return;
+    e.preventDefault();
+    window.clearTimeout(hoverTimer.current);
+    focusSuppressed.current = true;
+    hoverSuppressed.current = pointerIn.current;
+    railFocus();
+    setHoverOpen(false);
+  };
+  // A popup the floating nav held open for has closed: fold if nothing else holds it.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!floating || !nav) return;
+    let was = popupOpen();
+    const mo = new MutationObserver(() => {
+      const now = popupOpen();
+      if (was && !now) settleFloat();
+      was = now;
+    });
+    mo.observe(nav, {
+      attributes: true,
+      attributeFilter: ['aria-expanded'],
+      subtree: true,
+    });
+    return () => mo.disconnect();
+    // The observer reads the refs; it's rebuilt only as the panel floats.
+  }, [floating]);
+  // A press outside folds the floating panel: a touch has no pointer to leave
+  // with, and a tapped row holds no focus to lose. A popup launched from the
+  // nav closes first, being portalled outside it.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!floating || !nav) return;
+    const doc = nav.ownerDocument;
+    const press = (e: Event) => {
+      if (e.composedPath().includes(nav) || popupOpen()) return;
+      window.clearTimeout(hoverTimer.current);
+      pointerIn.current = false;
+      focusIn.current = false;
+      setHoverOpen(false);
+    };
+    doc.addEventListener('pointerdown', press, true);
+    return () => doc.removeEventListener('pointerdown', press, true);
+  }, [floating]);
+
+  // The pin (`pinnable`): floating, it docks the panel open (the pinned nav);
+  // pinned, it folds it. From a key, the panel floats on with focus on the
+  // pin (it never folds out from under focus); from the pointer, it folds to
+  // the rail until the pointer leaves.
+  const togglePin = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    window.clearTimeout(hoverTimer.current);
+    if (collapsed) {
+      setHoverOpen(false);
+      setCollapsed(false);
+      return;
+    }
+    const fromKey = e.detail === 0;
+    if (!fromKey) {
+      hoverSuppressed.current = true;
+      railFocus();
+    }
+    setHoverOpen(fromKey);
+    setCollapsed(true);
+  };
+
+  // A rail group's header (`railGroups="expand"`): open the nav, at once.
+  // A nav that can't unfold opens the group's flyout instead: `collapsed` with
+  // nobody to answer, a shell's fold the same, or a parent seen to leave it
+  // folded (two frames after it was asked).
+  const foldHeld = useContext(AppShellFoldHeldContext);
+  const [refused, setRefused] = useState(false);
+  if (refused && !collapsed) setRefused(false);
+  const held =
+    !pinnable &&
+    collapsedProp !== undefined &&
+    (onCollapsedChange === undefined || foldHeld || refused);
+  const asked = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(asked.current), []);
+  /** A flyout opened because the parent left the nav folded; it may unfold yet. */
+  const fellBack = useRef(false);
+  const setCollapsedRef = useLatest(setCollapsed);
+  const controlledRef = useLatest(collapsedProp);
+  const expandFromRail = useCallback(
+    (refuse: () => void) => {
+      window.clearTimeout(hoverTimer.current);
+      hoverSuppressed.current = false;
+      focusSuppressed.current = false;
+      if (pinnable) {
+        setFlyOpen(false);
+        setHoverOpen(true);
+        return;
+      }
+      setCollapsedRef.current(false);
+      cancelAnimationFrame(asked.current);
+      asked.current = requestAnimationFrame(() => {
+        asked.current = requestAnimationFrame(() => {
+          if (!controlledRef.current) return;
+          fellBack.current = true;
+          setRefused(true);
+          refuse();
+        });
+      });
+    },
+    [pinnable, setCollapsedRef, controlledRef]
+  );
+  const railExpand = railGroups === 'expand' && !held;
 
   /* ── the rail's group flyout: the Menu, beside the group's icon ──────── */
 
@@ -2042,6 +2443,16 @@ export function SideNav({
     if (fly) flyClosedAt.current = { group: fly.group, at: performance.now() };
     setFlyOpen(false);
   };
+  // A parent that answers after the flyout is up (once a save lands) unfolds
+  // the nav under it, and the menu would take its focus with it: the group's
+  // header gets it. Focus put elsewhere since is left where it is.
+  useLayoutEffect(() => {
+    if (collapsed || !fellBack.current) return;
+    fellBack.current = false;
+    if (!document.activeElement?.closest(`[data-cds-menu="${flyId}"]`)) return;
+    setFlyOpen(false);
+    flyRef.current.fly?.anchor.focus({ preventScroll: true });
+  }, [collapsed, flyId, flyRef]);
 
   /* ── the tooltip's text: in the rail every row shows its label ───────── */
 
@@ -2051,8 +2462,11 @@ export function SideNav({
         '.sel__face:not(.sel__face--on) .sel__text'
       )?.textContent ?? ''
     ).trim() || null;
+  // A pinnable rail floats its labels open instead (no tooltip ahead of the panel).
   const inRail = () =>
-    !!navRef.current?.hasAttribute('data-rail') && !expandedRef.current;
+    !pinnable &&
+    !!navRef.current?.hasAttribute('data-rail') &&
+    !expandedRef.current;
 
   const showTip = (
     row: HTMLElement | null,
@@ -2162,6 +2576,8 @@ export function SideNav({
       moves,
       toggleFlyout,
       pressClosedFlyout,
+      railExpand,
+      expandFromRail,
     }),
     [
       requestSync,
@@ -2176,6 +2592,8 @@ export function SideNav({
       moves,
       toggleFlyout,
       pressClosedFlyout,
+      railExpand,
+      expandFromRail,
     ]
   );
   const flyoutGroup = flyOpen ? (fly?.group ?? null) : null;
@@ -2192,7 +2610,18 @@ export function SideNav({
   const listId = `sidenav-list-${useId().replace(/:/g, '')}`;
   // Inside an AppShell that draws the toggle in its header's row, the nav has none of its own.
   const shellFold = useContext(AppShellFoldToggleContext);
-  const footed = collapsible && !shellFold;
+  // The head: a pinnable rail's; in a shell's overlay nav, where there is no
+  // rail to pin, the mark and actions alone.
+  const inOverlay = useContext(AppShellNavOverlayContext);
+  const pins = pinnable && collapsible;
+  const head = pins || (inOverlay && (draws(mark) || draws(actions)));
+  // A pinnable nav's pin is in its head: no toggle at its foot.
+  const footed = collapsible && !shellFold && !pinnable;
+  const footMarked = useFootStuck(
+    rootRef,
+    footed || bottom != null,
+    `${frame}|${size}`
+  );
   const jumpRef = useLatest(jump);
   // A footed track fills its column, so rows moving inside it (a ghost group's
   // gap) don't resize it: the engine isn't told. Re-place the resting selector.
@@ -2232,7 +2661,27 @@ export function SideNav({
     ro.observe(list);
     return () => ro.disconnect();
   }, [footed, selRef, jumpRef]);
+  // Rows that moved under a resting selector (the filter field coming or
+  // going, the rail landing): it's placed at its row again, at once.
+  restRef.current = () => {
+    const root = rootRef.current;
+    const sel = selRef.current;
+    const t = sel?.target();
+    if (!root || !sel || !t || !sel.shown() || leaning.current) return;
+    if (jumpRef.current.leaving() || jumpRef.current.arriving()) return;
+    if (root.matches('[data-landing], [data-jump], [data-passing]')) return;
+    sel.measure();
+    sel.moveTo(t, { instant: true });
+  };
+  const fieldShown = filtered.field != null;
+  const fieldWas = useRef(fieldShown);
+  useLayoutEffect(() => {
+    if (fieldWas.current === fieldShown) return;
+    fieldWas.current = fieldShown;
+    restRef.current();
+  }, [fieldShown]);
   const toggleLabel = collapsed ? 'Expand navigation' : 'Collapse navigation';
+  const pinLabel = collapsed ? 'Pin navigation' : 'Collapse navigation';
 
   return (
     <NavContext.Provider value={ctx}>
@@ -2250,9 +2699,15 @@ export function SideNav({
             .filter(Boolean)
             .join(' ')}
           data-collapsible={collapsible || undefined}
-          data-foot={footed || undefined}
+          data-foot={footed || bottom != null || undefined}
+          data-pinnable={(pinnable && collapsible) || undefined}
+          data-floating={floating || undefined}
           onPointerEnter={onNavPointerEnter}
-          onPointerLeave={onNavPointerLeave}>
+          onPointerLeave={onNavPointerLeave}
+          onFocus={onNavFocus}
+          onBlur={onNavBlur}
+          onClick={onNavClick}
+          onKeyDown={onNavKeyDown}>
           <div
             ref={rootRef}
             id={listId}
@@ -2267,37 +2722,78 @@ export function SideNav({
             onPointerLeave={onPointerLeave}
             onFocus={onFocus}
             onBlur={onBlur}>
+            {head && (
+              // The head: the mark in the icon column; open, the actions and the pin past it.
+              <div className="sidenav__head">
+                <div className="sidenav__head-row">
+                  {draws(mark) && <div className="sidenav__mark">{mark}</div>}
+                  <div className="sidenav__actions" {...inertProps(!expanded)}>
+                    {actions}
+                    {pins && (
+                      <button
+                        type="button"
+                        className="sel__item sidenav__toggle sidenav__pin"
+                        aria-label={pinLabel}
+                        data-tooltip={pinLabel}
+                        aria-expanded={!collapsed}
+                        aria-controls={listId}
+                        data-motion-icon-frame=""
+                        onClick={togglePin}>
+                        <SelectionFaces>
+                          <span className="sidenav__icon">
+                            <SidePanelOpenToggle
+                              size={16}
+                              value={collapsed ? 'open' : 'close'}
+                              disableToggle
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </SelectionFaces>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
             {filtered.field}
             <SelectionMarker />
             <ul className="sidenav__list">
               {children}
               {filtered.empty}
             </ul>
-            {footed && (
-              // The foot: the toggle at the nav's lower start, held at the bottom of a scrolling column.
+            {(footed || bottom != null) && (
+              // The foot: the bottom group, then the toggle at the nav's lower start, held at the bottom of a scrolling column.
               <div className="sidenav__foot">
                 <span className="sidenav__foot-edge" aria-hidden="true" />
-                <button
-                  type="button"
-                  className="sel__item sidenav__toggle"
-                  // Icon only (a well-understood icon): the name is for assistive tech.
-                  aria-label={toggleLabel}
-                  aria-expanded={!collapsed}
-                  aria-controls={listId}
-                  data-motion-icon-frame=""
-                  onClick={toggleCollapsed}>
-                  <SelectionFaces>
-                    <span className="sidenav__icon">
-                      <SidePanelOpenToggle
-                        size={16}
-                        value={collapsed ? 'open' : 'close'}
-                        disableToggle
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </SelectionFaces>
-                </button>
+                {bottom != null && (
+                  <ul className="sidenav__bottom">{bottom}</ul>
+                )}
+                {footed && (
+                  <button
+                    type="button"
+                    className="sel__item sidenav__toggle"
+                    // Icon only (a well-understood icon): the name is for assistive tech.
+                    aria-label={toggleLabel}
+                    aria-expanded={!collapsed}
+                    aria-controls={listId}
+                    data-motion-icon-frame=""
+                    onClick={toggleCollapsed}>
+                    <SelectionFaces>
+                      <span className="sidenav__icon">
+                        <SidePanelOpenToggle
+                          size={16}
+                          value={collapsed ? 'open' : 'close'}
+                          disableToggle
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </SelectionFaces>
+                  </button>
+                )}
               </div>
+            )}
+            {footMarked && (
+              <span className="sidenav__foot-sentinel" aria-hidden="true" />
             )}
             <div
               className="sel__tip sel__tip--fixed"
@@ -2462,6 +2958,68 @@ SideNavLinkRow.displayName = 'SideNavLink';
 export const SideNavLink = memo(SideNavLinkRow) as typeof SideNavLinkRow;
 SideNavLink.displayName = 'SideNavLink';
 
+/* ── SideNavButton ─────────────────────────────────────────────────────── */
+
+export interface SideNavButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'type'
+> {
+  /** The label: in the rail, the row's name for assistive tech and its tooltip. */
+  children?: ReactNode;
+  /** An icon before the label (a motion icon, or an avatar), 16px, in the icon column. */
+  renderIcon?: ElementType;
+}
+
+/**
+ * A row that acts rather than goes somewhere (a profile menu, help, an
+ * assistant), for the nav's `bottom` group. It takes the rows' look and
+ * hover but never the selector. With `aria-haspopup`, a chevron follows the
+ * label, and while its popup is open (`aria-expanded`) a floating nav holds
+ * open.
+ */
+export const SideNavButton = forwardRef<HTMLButtonElement, SideNavButtonProps>(
+  function SideNavButton(
+    { children, renderIcon: Icon, className, ...rest },
+    ref
+  ) {
+    const { requestSync } = useNav('SideNavButton');
+    const text = textOf(children);
+    useLayoutEffect(() => {
+      requestSync(true);
+      return () => requestSync(true);
+    }, [requestSync, text]);
+    const popup = rest['aria-haspopup'];
+    return (
+      <li className="sidenav__entry">
+        <button
+          {...rest}
+          ref={ref}
+          type="button"
+          className={['sel__item', 'sidenav__button', className]
+            .filter(Boolean)
+            .join(' ')}
+          data-motion-icon-frame="">
+          <SelectionFaces>
+            <IconSlot Icon={Icon} />
+            <span className="sel__text">{children}</span>
+            {popup != null && popup !== false && popup !== 'false' && (
+              <span className="sel__accessory sidenav__chevron">
+                <ChevronDownUpToggle
+                  size={16}
+                  toggled={rest['aria-expanded'] === true}
+                  disableToggle
+                  aria-hidden="true"
+                />
+              </span>
+            )}
+          </SelectionFaces>
+        </button>
+      </li>
+    );
+  }
+);
+SideNavButton.displayName = 'SideNavButton';
+
 /* ── SideNavGroup ──────────────────────────────────────────────────────── */
 
 export interface SideNavGroupProps extends Omit<
@@ -2527,6 +3085,8 @@ export function SideNavGroup({
     moves,
     toggleFlyout,
     pressClosedFlyout,
+    railExpand,
+    expandFromRail,
   } = useNav('SideNavGroup');
   const { railish, flyoutGroup, still } = useContext(NavStateContext);
   const groupId = useId();
@@ -2624,7 +3184,7 @@ export function SideNavGroup({
   // moment the group starts to shut.
   const headerRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
+  const reducedMotion = useMotionLevelOn(bodyRef).level !== 'full';
   const disclosure = useDisclosureBody(
     bodyRef,
     open,
@@ -2690,7 +3250,7 @@ export function SideNavGroup({
     if (open && !li.matches(':hover')) centerCastShadow(li);
   }, [ghost, ghostShadow, open, railish]);
 
-  // Ghost: the container is the header's hover colour, solved by matched lightness off the page
+  // Ghost: the container is the header's hover color, solved by matched lightness off the page
   // (ghostSteps); each render and each theme change round it (a render alone read the old theme).
   const solveWash = () => {
     const li = groupRef.current;
@@ -2843,12 +3403,18 @@ export function SideNavGroup({
   const pressedClosed = useRef(false);
   const onHeaderClick = (e: ReactMouseEvent<HTMLButtonElement>) => {
     if (!railish) return toggle();
+    // No pointer behind the click (Enter, Space, assistive tech): from the header.
+    const pointer = e.detail === 0 ? null : { x: e.clientX, y: e.clientY };
+    // `railGroups="expand"`: the nav opens, this group open in it.
+    if (railExpand) {
+      if (!open) toggle();
+      return expandFromRail(() => flyout(pointer));
+    }
     if (pressedClosed.current) {
       pressedClosed.current = false;
       return;
     }
-    // No pointer behind the click (Enter, Space, assistive tech): from the header.
-    flyout(e.detail === 0 ? null : { x: e.clientX, y: e.clientY });
+    flyout(pointer);
   };
 
   const revealed = open && settled;
@@ -2876,21 +3442,23 @@ export function SideNavGroup({
         type="button"
         ref={headerRef}
         className="sel__item sidenav__header"
-        aria-expanded={railish ? flyoutOpen : open}
+        aria-expanded={railish ? (railExpand ? false : flyoutOpen) : open}
         aria-controls={railish ? undefined : bodyId}
-        aria-haspopup={railish ? 'menu' : undefined}
+        aria-haspopup={railish && !railExpand ? 'menu' : undefined}
         data-holds-current={holdsHidden || undefined}
         data-parent-current={heavy || undefined}
         data-motion-icon-frame=""
         onPointerDown={() => {
           // This press closed its own flyout (the menu's press outside): the click mustn't reopen it.
-          pressedClosed.current = railish && pressClosedFlyout(groupId);
+          pressedClosed.current =
+            railish && !railExpand && pressClosedFlyout(groupId);
         }}
         onClick={onHeaderClick}
         onKeyDown={(e) => {
           // Toward the inline end, where the flyout opens: the left arrow, right to left.
           if (
             railish &&
+            !railExpand &&
             inlineKey(e.key, e.currentTarget) === 'ArrowRight' &&
             !flyoutOpen
           ) {

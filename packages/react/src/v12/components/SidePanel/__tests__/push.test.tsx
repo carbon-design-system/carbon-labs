@@ -185,6 +185,34 @@ function Pushed({
 const settle = () => act(async () => await Promise.resolve());
 
 describe('the push', () => {
+  describe('tells what holds the page that its room is changing', () => {
+    for (const reduced of [false, true]) {
+      it(`before the layout changes and once it is in (${reduced ? 'reduced' : 'full'})`, () => {
+        setReducedMotion(reduced);
+        const seen: string[] = [];
+        const at = () => {
+          const win = page();
+          return `${win.style.marginInlineEnd}|${win.style.paddingInlineEnd}`;
+        };
+        const listen = (e: Event) => {
+          expect(e.target).toBe(page());
+          seen.push(`before ${at()}`);
+          (e as CustomEvent<{ after?: () => void }>).detail.after = () =>
+            seen.push(`after ${at()}`);
+        };
+        document.addEventListener('cds-side-panel-room', listen);
+        render(<Pushed open />);
+        document.removeEventListener('cds-side-panel-room', listen);
+        const room = `${WIDTH.md + GAP}px`;
+        // Full: laid out once at its final width, held by padding while the edge moves.
+        expect(seen).toEqual([
+          'before |',
+          reduced ? `after ${room}|` : `after |${room}`,
+        ]);
+      });
+    }
+  });
+
   describe('the gap holds, first frame to last', () => {
     it('opening, the page moves its whole room from its own margin: no step at the start', () => {
       setReducedMotion(false);

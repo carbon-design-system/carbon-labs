@@ -14,7 +14,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { SideNav, SideNavLink } from '../components/SideNav';
 
 /* A ghost nav's filter field hovers as its rows do: the rows' rollover is
-   attached to it (side-nav-filter.scss paints it; the colours are checked in
+   attached to it (side-nav-filter.scss paints it; the colors are checked in
    the browser). An inset nav's field keeps the field's own hover. */
 
 const FIELD = '.sidenav__filter .cds-text-input__field';

@@ -41,7 +41,7 @@ import {
   snapProfileOn,
   snapSidePanel,
   stepDown,
-  useMotionPreference,
+  useMotionLevelOn,
   useSnapSurface,
   type MotionLevel,
   type SnapOrigin,
@@ -171,6 +171,8 @@ import './side-panel.scss';
  *            to its new place by a compositor translate. On the panel's
  *            width clock and curve, played whole from where it is, in, out
  *            and through a turn, as one layout transaction (`animateLayout`).
+ *            A page marked `data-side-panel-mat` draws its window's corners
+ *            with its `::before`, whose end moves with the clipped edge.
  *            The panel's leading edge rides the gap beyond the page's: both
  *            travel its width plus the gap on that one clock and curve, and
  *            the panel is cut at its resting box, so it shows once the page
@@ -310,6 +312,20 @@ export const SIDE_PANEL_MOTION = {
 } as const;
 
 const tokenCss = (name: keyof typeof motionTokens.easing) => easingCss(name);
+
+/**
+ * Tells what holds the page that its room is about to change (an event that
+ * bubbles from the page), and returns what it asked to have called once the
+ * new layout is in, before anything in it is measured. The app shell keeps
+ * the person's place in the page across it.
+ */
+function announceRoom(page: HTMLElement): (() => void) | undefined {
+  const detail: { after?: () => void } = {};
+  page.dispatchEvent(
+    new CustomEvent('cds-side-panel-room', { bubbles: true, detail })
+  );
+  return detail.after;
+}
 
 /**
  * The side panel's overlay (its dim) from where it is to shown (`on`) or
@@ -654,14 +670,17 @@ const SidePanelShell = forwardRef<
     pad: 'paddingInlineEnd' | 'paddingInlineStart';
   } | null>(null);
   const slides = useRef<Animation[]>([]);
-  const { level } = useMotionPreference();
+  // The level at the panel itself: a wrapper's `data-motion-level` lowers it.
+  const motion = useMotionLevelOn(surfaceRef);
   const uid = useId().replace(/:/g, '');
   const titleId = `${uid}-title`;
   const latest = useLatest({
     exit,
     frame,
     placement,
-    level,
+    get level() {
+      return motion.read();
+    },
     timeScale,
     slideIn,
     selectorPageContent,
@@ -692,7 +711,9 @@ const SidePanelShell = forwardRef<
         surfaceRef.current,
         sidePanelScalesIn(latest.current)
       ),
-    level,
+    get level() {
+      return motion.read();
+    },
     timeScale,
     // A floating panel is raised over the page: the floating surfaces' cast shadow, when asked for.
     shadow: frame === 'floating' ? elevation : null,
@@ -943,6 +964,7 @@ const SidePanelShell = forwardRef<
     const live =
       (parseFloat(getComputedStyle(page)[prop]) || 0) + clipOf(win, right);
     const first = level !== 'full' ? null : flipFirst(win);
+    const laid = announceRoom(page);
     stopPush();
     const base = parseFloat(getComputedStyle(page)[prop]) || 0;
     const own = widthClock(to === 'open' ? 'in' : 'out');
@@ -967,6 +989,7 @@ const SidePanelShell = forwardRef<
     // Reduced: straight to where it settles, at once.
     if (level !== 'full' || !first || Math.abs(step.to - step.from) < 0.5) {
       settle();
+      laid?.();
       return null;
     }
     // The final layout, once, in a box the wider of the two; the window's
@@ -978,6 +1001,7 @@ const SidePanelShell = forwardRef<
     if (held.pad > 0) {
       win.style[pad] = `${basePad + held.pad}px`;
     }
+    laid?.();
     const radius = getComputedStyle(win).borderTopLeftRadius;
     // The transaction's root is the page itself, not its parent: only what
     // the push resizes is in the move. On its parent (the app shell's body)
@@ -1004,11 +1028,30 @@ const SidePanelShell = forwardRef<
       duration: Number(timing?.duration ?? step.ms),
       easing: timing?.easing ?? step.easing,
     });
+    // A window taller than what shows of it has its clip's round corners out of
+    // sight: what shows are a mat's, the page's `::before` (`data-side-panel-mat`).
+    // It moves its end with the window's edge, or that edge is drawn square.
+    let mat: Animation | undefined;
+    if (page.hasAttribute('data-side-panel-mat')) {
+      const end = right ? 'marginRight' : 'marginLeft';
+      mat = page.animate(
+        [{ [end]: `${held.clipFrom}px` }, { [end]: `${held.clipTo}px` }],
+        {
+          duration: Number(timing?.duration ?? step.ms),
+          easing: timing?.easing ?? step.easing,
+          fill: 'forwards',
+          pseudoElement: '::before',
+        }
+      );
+      slides.current.push(mat);
+    }
     if (animation.startTime != null) {
       slides.current.forEach((a) => (a.startTime = animation.startTime));
     }
     pushAnim.current = animation;
-    void animation.finished.then(settle, () => undefined);
+    // The clip canceled from outside (the shell, at a class edge): the mat goes
+    // with it, which `getAnimations` on the page would not find.
+    void animation.finished.then(settle, () => mat?.cancel());
     // The panel's reveal on the page's move: past the page's own margin, both.
     return resize
       ? null

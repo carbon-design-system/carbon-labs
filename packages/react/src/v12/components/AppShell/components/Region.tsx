@@ -101,7 +101,7 @@ export interface RegionProps extends Omit<
 > {
   /** The element. Default `div`. */
   as?: ElementType;
-  // @carbon-explore region-surface — A `Region` names the colour an area stands on (`surface`: page, quiet or raised, with its `outline`), and that sets the default frame of what is inside. TBD
+  // @carbon-explore region-surface — A `Region` names the color an area stands on (`surface`: page, quiet or raised, with its `outline`), and that sets the default frame of what is inside. TBD
   /** Default `page`. */
   surface?: RegionSurface;
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD

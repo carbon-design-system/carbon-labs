@@ -6,14 +6,15 @@
 //
 
 @use '@carbon-labs/v12-styles/scss/corners';
+@use '@carbon/react/scss/spacing' as *;
 
 /* The recipes' regions. A recipe lays its regions
    out; each region's surface, corners and padding are the Region's. */
 
 /* The screen: the page header full width, then the body inset from the
-   screen's edges (32px; 16px at compact), its regions a gap apart by density. */
+   screen's edges (16px, as every page is), its regions a gap apart by density. */
 .cds-recipe {
-  --cds-recipe-inset: 2rem;
+  --cds-recipe-inset: #{$spacing-05};
   --cds-recipe-gap: 1.5rem;
 
   display: flex;
@@ -30,7 +31,6 @@
 }
 
 [data-size-class='compact'] .cds-recipe {
-  --cds-recipe-inset: 1rem;
   --cds-recipe-gap: 1rem;
 }
 

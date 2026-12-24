@@ -12,8 +12,8 @@
     "gzip": 5893
   },
   "AppShell": {
-    "raw": 21099,
-    "gzip": 7734
+    "raw": 31969,
+    "gzip": 11564
   },
   "AreaChart": {
     "raw": 35272,
@@ -248,8 +248,8 @@
     "gzip": 3227
   },
   "PageHeader": {
-    "raw": 25695,
-    "gzip": 9150
+    "raw": 37523,
+    "gzip": 13025
   },
   "Pagination": {
     "raw": 6722,
@@ -336,8 +336,8 @@
     "gzip": 3874
   },
   "SideNav": {
-    "raw": 37116,
-    "gzip": 14267
+    "raw": 42127,
+    "gzip": 15706
   },
   "SidePanel": {
     "raw": 18878,

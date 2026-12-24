@@ -136,6 +136,16 @@ describe('PageHeader fit: the page actions fold as a set', () => {
   });
 });
 
+describe('PageHeader fit: what never folds beside the set', () => {
+  it('counts its width once the set has folded, so the bar gives way to it', () => {
+    const wide = { room: 800, stacked: false } as const;
+    expect(fitPageHeaderActions(at(wide)).bar).toEqual([]);
+    const fit = fitPageHeaderActions(at({ ...wide, fixedActions: 80 }));
+    expect(fit.pageFolded).toBe(true);
+    expect(fit.bar).toEqual(['download', 'settings']);
+  });
+});
+
 describe('PageHeader fit: the bar gives up its items from the end', () => {
   it('keeps its leading items, in order', () => {
     // 0.4 × 692 = 276.8; beside a 180px MenuButton, 276.8 − 180 − 8 = 88.8:
@@ -157,5 +167,46 @@ describe('PageHeader fit: the bar gives up its items from the end', () => {
     expect(
       fitPageHeaderActions(at({ pageActions: [], room: 566 })).bar
     ).toEqual([]);
+  });
+});
+
+describe('PageHeader fit: with a toolbar', () => {
+  // 866px of row: the right section's share is 340; the two buttons and a
+  // 300px toolbar need 514.
+  const wide = at({
+    form: 'expanded',
+    stacked: false,
+    room: 866,
+    gap: 16,
+    bar: [],
+    fixedActions: 308,
+  });
+
+  it('gives the actions what the title leaves, from md up', () => {
+    expect(fitPageHeaderActions(wide).pageFolded).toBe(true);
+    expect(fitPageHeaderActions({ ...wide, titleWidth: 133 }).pageFolded).toBe(
+      false
+    );
+  });
+
+  it('never gives them less than their share, however long the title', () => {
+    // 850 less the title's most (850 × 0.6 − 16 = 494) is 356.
+    const long = { ...wide, titleWidth: 2000 };
+    expect(
+      fitPageHeaderActions({ ...long, fixedActions: 350 - 214 }).pageFolded
+    ).toBe(false);
+    expect(
+      fitPageHeaderActions({ ...long, fixedActions: 358 - 214 }).pageFolded
+    ).toBe(true);
+  });
+
+  it('collapsed below md, on a row of their own, they have the whole row', () => {
+    expect(fitPageHeaderActions(LAB).pageFolded).toBe(true);
+    const own = fitPageHeaderActions({ ...LAB, ownRow: true });
+    expect(own.pageFolded).toBe(false);
+    // The bar keeps the right section it shares the title's row from.
+    expect(own.bar).toEqual(
+      fitPageHeaderActions({ ...LAB, pageActions: [] }).bar
+    );
   });
 });

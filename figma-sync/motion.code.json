@@ -3015,6 +3015,16 @@
           "item": "menu-button",
           "reduced": "at-once",
           "tokens": []
+        },
+        {
+          "item": "float",
+          "reduced": "shorter-clock",
+          "tokens": []
+        },
+        {
+          "item": "pin",
+          "reduced": "at-once",
+          "tokens": []
         }
       ],
       "states": [

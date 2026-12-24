@@ -37,13 +37,6 @@ export type AppShellScope = 'page' | 'container';
  */
 export const APP_HEADER_HEIGHT = 'var(--cds-app-header-height)';
 
-/**
- * Each size class's nav and panel, and what an inset shell's main and a
- * header placed in the nav become there: at compact the workspace goes flush
- * and square (attached to the edges, the ladder's rule) and the header back
- * to a bar (the menu button needs it); from medium up, inset and in the nav
- * column (on a rail, the logo alone).
- */
 /** One size class's layout: the nav's and the panel's modes, an inset shell's main, and where a header placed in the nav goes. */
 export interface AppShellLayout {
   nav: AppShellNavMode;
@@ -52,6 +45,13 @@ export interface AppShellLayout {
   header: AppShellHeaderPlacement;
 }
 
+/**
+ * Each size class's nav and panel, and what an inset shell's main and a
+ * header placed in the nav become there: at compact the workspace goes flush
+ * and square (attached to the edges, the ladder's rule) and the header back
+ * to a bar (the menu button needs it); from medium up, inset and in the nav
+ * column (on a rail, the fold toggle alone shows in its row).
+ */
 export const APP_SHELL_LAYOUT: Record<SizeClass, AppShellLayout> = {
   compact: { nav: 'overlay', panel: 'sheet', main: 'flush', header: 'bar' },
   medium: { nav: 'rail', panel: 'over', main: 'inset', header: 'nav' },
@@ -71,7 +71,7 @@ export interface AppShellOpenNavOptions {
 export interface AppShellState {
   /** The shell's size class, from its own width. */
   sizeClass: SizeClass;
-  /** The nav's mode for that class. */
+  /** The nav's mode now: the class's, or a rail while it is folded to one, a panel while a rail is unfolded, the overlay while folded away. */
   navMode: AppShellNavMode;
   /** The panel's mode for that class. */
   panelMode: AppShellPanelMode;
@@ -119,6 +119,18 @@ export const AppShellActionsSlotContext = createContext<HTMLElement | null>(
  * header or foot, `foldToggle`), so the SideNav leaves its own end-of-nav toggle out.
  */
 export const AppShellFoldToggleContext = createContext<boolean>(false);
+
+/**
+ * The shell's own wiring for its nav: true while the shell's fold is the caller's with nobody to
+ * change it (`navCollapsed` without `onNavCollapsedChange`), so a folded SideNav can't unfold.
+ */
+export const AppShellFoldHeldContext = createContext<boolean>(false);
+
+/**
+ * The shell's own wiring for its nav: true inside the overlay nav (NavOverlay), where there is no rail
+ * and a SideNav still shows its head's `mark` and `actions`.
+ */
+export const AppShellNavOverlayContext = createContext<boolean>(false);
 
 /** Inside an inset workspace (AppShell `frame="inset"`): what opens there takes the workspace's defaults (a contextual bar inverse). */
 export const AppShellWorkspaceContext = createContext<boolean>(false);

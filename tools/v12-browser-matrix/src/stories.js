@@ -23,7 +23,7 @@
 export const A11Y_STORIES = [
   { id: 'v12-appshell--default' },
   { id: 'v12-appshell--workspace' },
-  { id: 'v12-appshell--reference-layout' },
+  { id: 'v12-appshell--pinnable-rail' },
   { id: 'v12-appshell--overlay-nav' },
   { id: 'v12-textarea--default' },
   { id: 'v12-textarea--states' },

@@ -24,10 +24,7 @@ import {
   type Ref,
 } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  attachRollover,
-  usePrefersReducedMotion,
-} from '@carbon-labs/v12-motion';
+import { attachRollover, useMotionLevelOn } from '@carbon-labs/v12-motion';
 import { MenuToggle } from '@carbon-labs/react-motion-icons';
 import { IconButton } from '@carbon-labs/react-tooltip';
 import {
@@ -61,9 +58,12 @@ import { isRtl, useLevelGetter } from '@carbon-labs/react-util';
  *             round it) can be given
  *   in the nav column (AppShell `headerPlacement="nav"`, medium and wider)
  *             the name is the column's top row and the actions are pinned to
- *             its foot (AppShellFootSlotContext), ghost; on a rail, the logo
- *             alone (the name kept for assistive tech) and the actions
- *             stacked as the rail's icons
+ *             its foot (AppShellFootSlotContext), ghost, stacked on the
+ *             rows' icon line. A part of the row with no room for the whole
+ *             of it leaves the row, never cut by the column's edge: on a rail
+ *             the logo alone shows (under the fold toggle when that is in the
+ *             row), the name kept for assistive technology and the search out
+ *             of reach. With no logo the name stays, ending in an ellipsis
  *
  *   menu      a ghost lg IconButton, `corners="full"`, shown while the shell's nav is an
  *             overlay; it opens the nav and, while it's open, is its Close
@@ -82,8 +82,8 @@ import { isRtl, useLevelGetter } from '@carbon-labs/react-util';
  *   overflow  while the nav is an overlay (`actionsOverflow`), the actions
  *             that don't fit beside the name move into the top of the
  *             overlay (NavOverlay's actions row), the first ones first, so
- *             the last (a profile, a switcher) keeps its place longest. Fit
- *             is measured: the room past the name against each action's
+ *             the last (a profile, a switcher) keeps its place longest; the
+ *             search never moves. Fit is measured: the room past the name against each action's
  *             width, as the header resizes. While the overlay is shut they
  *             aren't drawn; open, they're its first stops
  * ========================================================================== */
@@ -124,7 +124,14 @@ export interface HeaderProps extends Omit<
   linkProps?: Record<string, unknown>;
   /** The global actions: IconButtons, `frame="ghost"`, `size="lg"`, `corners="full"`. */
   actions?: ReactNode;
-  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a colour. TBD
+  /**
+   * The search action, kept in the header's own row: the first action in a
+   * bar (Carbon's UI shell), where it never moves into the nav overlay, and
+   * past the name in the nav column, where the other actions go to the
+   * column's foot.
+   */
+  search?: ReactNode;
+  // @carbon-proposal api: frame-prop — What a component stands on is one `frame` prop (ghost, inset, flush, floating or line), so structure is never said by a kind or a color. TBD
   /** `flush` (a bar on the quiet surface, a hairline under it) or `ghost` (no surface, no hairline). Default `ghost` in an AppShell (`HEADER_FRAME_AT`), `flush` outside one. */
   frame?: HeaderFrame;
   /** `light`, `dark`, `page` (the theme round it) or `inverse`. Default the frame's (`HEADER_THEME`): flush `dark`, as Carbon's UI shell; ghost `page`. */
@@ -181,6 +188,7 @@ export function Header({
   linkAs,
   linkProps,
   actions,
+  search,
   frame: frameProp,
   theme: themeProp,
   menuButton,
@@ -206,7 +214,7 @@ export function Header({
   const theme = themeProp ?? HEADER_THEME[frame];
   const rootRef = useRef<HTMLElement | null>(null);
   const homeRef = useRef<HTMLElement | null>(null);
-  const reduced = usePrefersReducedMotion();
+  const reduced = useMotionLevelOn(rootRef).level !== 'full';
   const rolloverLevel = useLevelGetter();
 
   // Hover, Press, Release on the home link.
@@ -216,7 +224,7 @@ export function Header({
     return attachRollover(home, {
       selector: '.cds-app-header__home',
       timeScale,
-      level: rolloverLevel,
+      level: () => rolloverLevel(home),
     });
   }, [timeScale, rolloverLevel]);
 
@@ -230,11 +238,15 @@ export function Header({
   );
 
   const showMenu = menuButton ?? shell?.navMode === 'overlay';
-  // In the shell's nav column: the actions at its foot, the logo alone on a rail.
+  // In the shell's nav column: the actions at its foot. What a rail does to
+  // the row is the column's (app-shell.scss).
   const inNav = placed === 'nav';
-  const logoOnly = inNav && shell?.navMode === 'rail' && logo != null;
 
   // The actions, and how many of them (from the start) are in the overlay.
+  // The search is not one of them: it stays in the header's row, before them
+  // in a bar, past the name in the nav column (below).
+  const searches = search != null && !inNav ? actionList(search) : [];
+  const searchCount = searches.length;
   const items = actionList(actions);
   const n = items.length;
   const overflowOn =
@@ -271,8 +283,14 @@ export function Header({
       // its right right to left.
       const b = bar.getBoundingClientRect();
       const h = home.getBoundingClientRect();
-      const room =
+      let room =
         bar.clientWidth - (isRtl(bar) ? b.right - h.left : h.right - b.left);
+      // And what the search takes: it stays.
+      bar
+        .querySelectorAll(
+          ':scope > .cds-app-header__actions > [data-header-search]'
+        )
+        .forEach((el) => (room -= outerWidth(el)));
       let fit = 0;
       let used = 0;
       for (let i = n - 1; i >= 0; i--) {
@@ -290,7 +308,7 @@ export function Header({
     ro.observe(bar, { box: 'border-box' });
     ro.observe(home, { box: 'border-box' });
     return () => ro.disconnect();
-  }, [overflowOn, n, showMenu, overflow]);
+  }, [overflowOn, n, searchCount, showMenu, overflow]);
 
   // The shell's nav, else the caller's.
   const open = shell ? shell.navOpen : (menuOpen ?? false);
@@ -335,20 +353,24 @@ export function Header({
         {...linkProps}
         className="cds-app-header__home"
         data-motion-icon-frame="">
-        {logo != null && <span className="cds-app-header__logo">{logo}</span>}
-        {/* On a rail, the logo alone: the name kept for assistive tech. */}
-        <span
-          className={
-            logoOnly
-              ? 'cds-app-header__words cds-app-header__words--hidden'
-              : 'cds-app-header__words'
-          }>
+        {/* No place held with no logo: in the nav column the first item of the
+            row never wraps out of it (app-shell.scss), so that is the name. */}
+        {logo != null && logo !== false && (
+          <span className="cds-app-header__logo">{logo}</span>
+        )}
+        <span className="cds-app-header__words">
           <span className="cds-app-header__name">{name}</span>
           {product != null && (
             <span className="cds-app-header__product">{product}</span>
           )}
         </span>
       </Home>
+      {/* In the nav column: the search in the header's row, past the name. */}
+      {inNav && search != null && (
+        <span className="cds-app-header__action cds-app-header__search">
+          {search}
+        </span>
+      )}
       {/* In the nav column: the actions pinned to its foot. */}
       {inNav &&
         n > 0 &&
@@ -366,8 +388,16 @@ export function Header({
           </div>,
           footSlot
         )}
-      {!inNav && n > overflow && (
+      {!inNav && (searchCount > 0 || n > overflow) && (
         <div className="cds-app-header__actions">
+          {searches.map((node, i) => (
+            <span
+              key={`search-${i}`}
+              className="cds-app-header__action"
+              data-header-search="">
+              {node}
+            </span>
+          ))}
           {items.slice(overflow).map((node, k) => (
             <span
               key={overflow + k}
@@ -397,7 +427,6 @@ export function Header({
     `cds-app-header--${frame}`,
     showMenu && 'cds-app-header--menu',
     inNav && 'cds-app-header--in-nav',
-    logoOnly && 'cds-app-header--logo-only',
     className,
   ]
     .filter(Boolean)

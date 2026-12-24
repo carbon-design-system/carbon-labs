@@ -28,12 +28,14 @@
  *
  * The workspace layout (AppShell `frame="inset"`, `headerPlacement="nav"`):
  *   workspace main's own rounded surface (16), the quiet fill with no
- *             hairline, 8px from the nav's column and 16 from the other
- *             edges; flush and square at compact
+ *             hairline, at the nav column's edge (its padding is the gap)
+ *             and 16 from the other edges; flush and square at compact
  *   nav col   the header as its top row (ghost), the nav, and the header's
  *             actions pinned to its foot, all on the page's background
- *   panel     a second inset surface beside the workspace: its gutter (16)
- *             and its corners (16)
+ *   panel     inset: a second inset surface beside the workspace, its
+ *             gutter (16) and its corners (16); flush: attached to the
+ *             shell's edge. At the start, after the nav's column; xl and 2xl
+ *             of the workspace's row, capped so the page keeps 20rem
  *
  * The chrome (the header bar, the nav column and the frame round an inset
  * workspace), in the page's theme (`chromeTheme="page"`), in the v12 themes: the
@@ -60,6 +62,10 @@ $_header-h: var(--cds-app-header-height);
    it). Written once; the main column's padding and the bar's centering below read it. */
 $_gutter: $spacing-05;
 
+/* The narrowest page a pushing side panel leaves beside it: Carbon's sm
+   breakpoint, the narrowest screen the grid lays out for (20rem). */
+$_page-min: 20rem;
+
 /* The fold toggle: a ghost lg IconButton. */
 $_fold-toggle: $spacing-09;
 
@@ -84,6 +90,12 @@ $_fold-toggle: $spacing-09;
   box-shadow: inset 0 -1px 0 $_rule;
   color: theme.$text-primary;
   min-inline-size: 0;
+
+  /* In the v12 themes the line step off the fill it paints (the quiet surface); the ghost header has no
+     hairline to step. */
+  &:not(.cds-app-header--ghost) {
+    @include ground.line-shadow(inset 0 -1px 0, $_rule, $_surface);
+  }
 }
 
 /* Ghost: no surface and no hairline, on what's behind it (the nav column,
@@ -93,23 +105,9 @@ $_fold-toggle: $spacing-09;
   box-shadow: none;
 }
 
-/* The name and the product; on a rail, kept for assistive tech only (the
-   logo alone shows). */
+/* The name and the product. */
 .cds-app-header__words {
   display: contents;
-}
-
-.cds-app-header__words--hidden {
-  position: absolute;
-  display: block;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  margin: -1px;
-  block-size: 1px;
-  clip: rect(0, 0, 0, 0);
-  inline-size: 1px;
-  white-space: nowrap;
 }
 
 /* The home link, on the family's controls: the rollover (a glow on a
@@ -215,15 +213,15 @@ $_fold-toggle: $spacing-09;
 
 /* The nav's column: on the page's background, the SideNav's panel 8px from
    its edges (the hairline sits 1px outside the panel). A SideNav that folds
-   sets its own width; one that doesn't takes the column's 16rem. */
+   sets its own width; one that doesn't takes the column's 16rem
+   (`data-nav-folds`, AppShell.tsx: read from the nav, not `:has()`, which
+   would restyle the page on every change inside the nav). */
 .cds-scroller.cds-app-shell__nav {
   flex: none;
   background: theme.$background;
 }
 
-.cds-app-shell__nav[data-nav-mode='panel']:not(
-    :has(.sidenav[data-collapsible])
-  ) {
+.cds-app-shell__nav[data-nav-mode='panel']:not([data-nav-folds]) {
   inline-size: 16rem;
 }
 
@@ -262,6 +260,24 @@ $_fold-toggle: $spacing-09;
   }
 }
 
+/* A nav with a bottom group (the floating rail's, at compact) fills the
+   sheet's height, so the group stands at its foot as it does in the rail. */
+.cds-side-panel.cds-app-shell__nav-sheet
+  .cds-side-panel__viewport:has(.sidenav__bottom) {
+  container-type: size;
+}
+
+.cds-app-shell__nav-sheet-body > .sidenav[data-foot] {
+  display: flex;
+  flex-direction: column;
+  block-size: auto;
+  min-block-size: calc(100cqb - 2 * (#{$spacing-03} + 1px));
+
+  > .sel.sidenav__track {
+    flex: 1 0 auto;
+  }
+}
+
 /* The dim behind it takes presses only while it's open. */
 .cds-app-shell__nav-dim:not([data-open]) {
   pointer-events: none;
@@ -289,6 +305,66 @@ $_fold-toggle: $spacing-09;
   display: flex;
 }
 
+/* The search in the nav column's header row: just past the name. Off a rail
+   it is back once the column has widened (a step after the rail's width), so
+   the column's edge doesn't cut it on the way. */
+.cds-app-header--in-nav > .cds-app-header__search {
+  flex: none;
+  transition: visibility 0s linear
+    calc(
+      var(--cds-motion-duration-moderate-03) *
+        var(--cds-motion-reduce-allow-spatial, 1)
+    );
+
+  .cds-icon-btn {
+    --icon-btn-inset: 4px;
+  }
+}
+
+/* In the nav column the column's edge moves over the home link. It never cuts
+   the name or the product: one with no room wraps to a second line, which is
+   clipped (it stays the link's name). Each line is the header's height. One
+   longer than 8rem stays while that much room is left, ending in an ellipsis. */
+.cds-app-header--in-nav .cds-app-header__home {
+  overflow: clip;
+  /* As wide as its words, up to the row: the search past it takes none of
+     their room. Never too narrow for its logo. */
+  flex-wrap: wrap;
+  align-content: flex-start;
+  /* With no end padding, the words would reach the column's edge: short of the
+     row's end by the home link's own margin and the 8px an inset frame's mat
+     lies over the column. */
+  max-inline-size: calc(100% - #{$spacing-04});
+  min-inline-size: $_fold-toggle;
+  padding-inline-end: 0;
+
+  /* The end padding, as an item of the row: the first to go, so the words
+     have its room. */
+  &::after {
+    order: 1;
+    block-size: $_header-h;
+    content: '';
+    inline-size: $spacing-05;
+  }
+
+  /* A line's first item never wraps: the logo, so on a rail it alone shows.
+     With no logo the name is first: it stays, ending in an ellipsis. */
+  .cds-app-header__logo {
+    align-items: center;
+    block-size: $_header-h;
+  }
+
+  .cds-app-header__name,
+  .cds-app-header__product {
+    overflow: hidden;
+    flex: 1 1 8rem;
+    line-height: $_header-h;
+    max-inline-size: max-content;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+}
+
 /* ── the workspace layout: the workspace, the nav column with the header in it */
 
 /* The nav column with the header in it (`headerPlacement="nav"`): the
@@ -302,6 +378,26 @@ $_fold-toggle: $spacing-09;
   min-block-size: 0;
 
   > .cds-scroller.cds-app-shell__nav {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+}
+
+/* Floating (`foldTo="float"`): the column is the nav's place in the layout
+   (the rail, or the pinned nav), the nav filling its height as its own
+   scroller; its panel floats past the column over main, so the column draws
+   above everything main stacks: a sticky page header, and the inset frame's
+   mat and soft edges (7960–7970, below). */
+.cds-app-shell__nav-col--float {
+  position: relative;
+  z-index: 7990;
+
+  /* The rail as wide as the shell's other rails: the nav's padding there
+     is its gutter here, on the panel's fill, so the floating panel still
+     meets the page's edge. */
+  > .sidenav {
+    --sidenav-gutter: calc(#{$spacing-03} + 1px);
+
     flex: 1 1 auto;
     min-block-size: 0;
   }
@@ -326,14 +422,41 @@ $_fold-toggle: $spacing-09;
   inline-size: 100%;
 }
 
+/* The column's head and foot are one layout whatever the nav is (a rail or
+   a panel), so nothing in them moves as it folds: they take the column's
+   width without setting it (the nav sets it, and moves it), and its moving
+   edge clips them. Their 48px buttons stand on the rows' icon line, the
+   nav's padding plus half its rail (`--cds-nav-rail`: the rail of the
+   SideNav's size, `data-nav-size` from AppShell.tsx), so the toggle never
+   moves under the pointer. */
+.cds-app-shell__nav-col {
+  --cds-nav-rail: 40px;
+  --cds-nav-line-start: calc(
+    #{$spacing-03} + 1px + var(--cds-nav-rail) / 2 - #{$_fold-toggle} / 2
+  );
+}
+
+.cds-app-shell__nav-col[data-nav-size='sm'] {
+  --cds-nav-rail: 32px;
+}
+
+.cds-app-shell__nav-col[data-nav-size='lg'] {
+  --cds-nav-rail: 48px;
+}
+
+.cds-app-shell__nav-col
+  > :is(.cds-app-shell__nav-head, .cds-app-shell__nav-foot) {
+  contain: inline-size;
+  overflow-x: clip;
+}
+
 /* The fold toggle in the header's row (the shell draws it; the SideNav leaves
-   its own out): at the row's start, beside the name, a ghost lg IconButton
-   with the header's 4px-inset round hover. On a rail the row is the logo's,
-   and the toggle stands over it, in place (it doesn't move as the nav folds). */
+   its own out): at the row's start on the icon line, then the header, a
+   ghost lg IconButton with the header's 4px-inset round hover. */
 .cds-app-shell__nav-head[data-fold-toggle] {
   display: flex;
   align-items: center;
-  padding-inline-start: $spacing-02;
+  padding-inline-start: var(--cds-nav-line-start);
 
   .cds-icon-btn {
     --icon-btn-inset: 4px;
@@ -344,8 +467,7 @@ $_fold-toggle: $spacing-09;
   }
 
   > .cds-app-header--in-nav {
-    flex: 1 1 auto;
-    inline-size: auto;
+    flex: 1 1 0;
     min-inline-size: 0;
   }
 
@@ -354,24 +476,15 @@ $_fold-toggle: $spacing-09;
   }
 }
 
-.cds-app-shell__nav-col[data-nav-mode='rail']
-  .cds-app-shell__nav-head[data-fold-toggle] {
-  flex-direction: column;
-  align-items: flex-start;
-
-  > .cds-app-header--in-nav {
-    flex: none;
-    inline-size: 100%;
-  }
-}
-
-/* The header's actions at the column's foot: ghost lg IconButtons in a row, stacked on a
-   rail, in line with the nav's rows (the column's 8px + 1); 8px clear above, so the nav's
-   scroll soft edge ends above the foot. */
+/* The header's actions at the column's foot: ghost lg IconButtons stacked on the
+   icon line, a group of them too (one action that is several buttons); 8px clear
+   above, so the nav's scroll soft edge ends above the foot. */
 .cds-app-shell__nav-foot {
   display: flex;
   flex: none;
-  padding: $spacing-03 calc(#{$spacing-03} + 1px) calc(#{$spacing-03} + 1px);
+  flex-direction: column;
+  align-items: flex-start;
+  padding: $spacing-03 0 calc(#{$spacing-03} + 1px) var(--cds-nav-line-start);
 
   &:empty {
     display: none;
@@ -382,15 +495,88 @@ $_fold-toggle: $spacing-09;
   }
 }
 
-.cds-app-header__actions--foot {
+.cds-app-header__actions--foot,
+.cds-app-header__actions--foot > .cds-app-header__action {
+  flex-direction: column;
+  align-items: flex-start;
   margin-inline-start: 0;
 }
 
-/* `foldToggle="foot"`: the toggle's icon on the nav rows' icon line, as in the header's row;
-   last in a rail's stack, so it stays put as the nav folds. */
+/* On a rail the header is its logo alone: the home link a circle on the rows'
+   icon line, the logo at its center, with room for nothing past it. The
+   search has none either, and is out of reach. */
+.cds-app-shell__nav-col[data-nav-railed] {
+  .cds-app-header--in-nav .cds-app-header__home {
+    /* A circle on the icon line at rest; wider only while the column is. */
+    max-inline-size: calc(100% - var(--cds-nav-line-start));
+    /* The circle reaches nearer the edge than the home link does off a rail,
+       and this holds as the column folds: the words still stop short of an
+       inset frame's mat. */
+    padding-inline-end: max(0px, #{$spacing-03} - var(--cds-nav-line-start));
+    /* The 20px logo at the center of the circle. */
+    padding-inline-start: calc(#{$_fold-toggle} / 2 - 10px);
+  }
+
+  > .cds-app-shell__nav-head:not([data-fold-toggle]) .cds-app-header__home {
+    margin-inline-start: var(--cds-nav-line-start);
+    max-inline-size: calc(100% - 2 * var(--cds-nav-line-start));
+  }
+
+  .cds-app-header--in-nav > .cds-app-header__search {
+    position: absolute;
+    transition: none;
+    visibility: hidden;
+  }
+}
+
+/* With the fold toggle in the header's row, a rail has no room beside it: the
+   header moves under the toggle, the nav's rows moving with it. */
+.cds-app-shell__nav-head[data-fold-toggle] {
+  align-items: flex-start;
+}
+
+.cds-app-shell__nav-col[data-nav-railed]
+  > .cds-app-shell__nav-head[data-fold-toggle]
+  > .cds-app-header--in-nav {
+  margin-block-start: $_header-h;
+  margin-inline-start: -$_fold-toggle;
+}
+
+/* The move is the fold's, on its clock (the rail's width a step faster as it
+   folds; unfolding, a step after the width, so the logo stays inside the
+   column), and none of the first paint's. No travel under reduced motion: it
+   moves when the width does, after the labels have faded. */
+.cds-app-shell[data-nav-settled] {
+  .cds-app-shell__nav-head[data-fold-toggle] > .cds-app-header--in-nav {
+    transition: margin
+      calc(
+        var(--cds-motion-duration-moderate-03) *
+          var(--cds-motion-reduce-allow-spatial, 1)
+      )
+      var(--cds-motion-easing-standard-productive);
+  }
+
+  .cds-app-shell__nav-col[data-nav-railed]
+    > .cds-app-shell__nav-head[data-fold-toggle]
+    > .cds-app-header--in-nav {
+    transition: margin
+      calc(
+        var(--cds-motion-duration-moderate-01) *
+          var(--cds-motion-reduce-allow-spatial, 1)
+      )
+      var(--cds-motion-easing-standard-productive)
+      calc(
+        var(--cds-motion-duration-fast-02) *
+          var(--cds-motion-reduced-clock, 0.5) *
+          (1 - var(--cds-motion-reduce-allow-spatial, 1))
+      );
+  }
+}
+
+/* `foldToggle="foot"`: the toggle on the icon line, last in the stack, so it stays put as
+   the nav folds. */
 .cds-app-shell__nav-foot[data-fold-toggle] {
-  align-items: center;
-  padding-inline-start: $spacing-02;
+  flex-direction: column-reverse;
 
   .cds-app-shell__fold {
     flex: none;
@@ -415,7 +601,7 @@ $_fold-toggle: $spacing-09;
   position: fixed;
 }
 
-/* Back to top (WorkspaceTop): centred on the inset workspace, inside its
+/* Back to top (WorkspaceTop): centered on the inset workspace, inside its
    frame clear of the bar, gutter and soft edge (JumpTo's host is the window's). */
 .cds-jump-to__host:has(.cds-app-shell__top) {
   z-index: 7975;
@@ -446,21 +632,21 @@ $_fold-toggle: $spacing-09;
 }
 
 /* `foldTo="hide"`, folded: the strip the nav leaves (AppShell's NAV_STRIP_PX):
-   the toggle with an equal inset either side, up to the workspace (main has no
+   the toggle on the rows' icon line with an equal inset either side, up to the workspace (main has no
    gap of its own beside it); what the caller gives at its top, under the
    toggle when that is at the top (`foldToggle="header"`), and the toggle at
    its foot otherwise. */
 .cds-app-shell__nav-strip {
   --cds-nav-fold: 1;
 
-  inline-size: calc(#{$_fold-toggle} + 2 * #{$spacing-02});
+  inline-size: calc(#{$_fold-toggle} + 2 * var(--cds-nav-line-start));
 
   > .cds-app-shell__nav-strip-head {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     align-items: flex-start;
-    padding: $spacing-02;
+    padding: $spacing-02 var(--cds-nav-line-start);
 
     .cds-icon-btn {
       --icon-btn-inset: 4px;
@@ -471,34 +657,26 @@ $_fold-toggle: $spacing-09;
     padding-block-start: 0;
   }
 
-  > .cds-app-shell__nav-head[data-fold-toggle] {
-    padding-inline-end: $spacing-02;
+  /* The nav, kept mounted while it's hidden (AppShell.tsx: inert too), so an unfold only moves the column. */
+  > .cds-app-shell__nav {
+    display: none;
   }
 
+  > .cds-app-shell__nav-head[data-fold-toggle],
   > .cds-app-shell__nav-foot {
-    padding-inline-end: $spacing-02;
+    padding-inline-end: var(--cds-nav-line-start);
   }
 }
 
 .cds-app-shell[data-main-frame='inset']
-  > .cds-app-shell__body:has(> .cds-app-shell__nav-strip)
+  > .cds-app-shell__body[data-nav-strip]
   > .cds-app-shell__main-col[data-beside-nav] {
   padding-inline-start: 0;
 }
 
-.cds-app-shell__nav-col[data-nav-mode='rail']
-  .cds-app-shell__nav-foot[data-fold-toggle] {
-  flex-direction: column-reverse;
-  align-items: flex-start;
-}
-
-.cds-app-shell__nav-col[data-nav-mode='rail'] .cds-app-header__actions--foot {
-  flex-direction: column;
-}
-
 /* The workspace (`frame="inset"`): main's own rounded surface, standing in
-   from the page, 16px from its edges and 8px from the nav's column (the
-   column's own padding). The quiet fill, no hairline; the outermost surface
+   from the page, 16px from its edges and at the nav's column (the column's
+   own padding is the gap). The quiet fill, no hairline; the outermost surface
    on the page, so 16 (its children round from 16 less their inset). It
    clips what's in it to its corners, and it is the containing block for a
    SidePanel scoped to it. A flush main in a theme of its own takes that
@@ -508,10 +686,12 @@ $_fold-toggle: $spacing-09;
   min-inline-size: 0;
 
   &[data-frame='inset'],
-  &[data-theme-zone] {
+  &[data-cds-theme] {
     position: relative;
     background: theme.$background;
     color: theme.$text-primary;
+
+    @include ground.ground(theme.$background, $paint: false);
   }
 
   &[data-frame='inset'] {
@@ -522,18 +702,24 @@ $_fold-toggle: $spacing-09;
 
     border-radius: corners.$over;
     background: var(--cds-workspace-fill);
+
+    /* The ground what's in it steps off is the fill it paints (styles/_ground.scss), not the step
+       its content names as `--cds-surface` below and paints nowhere. */
+    @include ground.ground(var(--cds-workspace-fill), $paint: false);
   }
 
-  /* In a theme of its own (v12's App Shell, the inverse): its theme's base, the page colour
-     (#fafafa, #0b0b0b), so what's in it steps off that. */
-  &[data-frame='inset'][data-theme-zone] {
+  /* In a theme of its own (v12's App Shell, the inverse): its theme's base, the page color
+     (#fafafa, #0b0b0b; v12 light and dark: #f9fafd, #0a0b0d), so what's in it steps off that. */
+  &[data-frame='inset'][data-cds-theme] {
     --cds-workspace-fill: #{theme.$background};
     --cds-page-header-ground: #{theme.$background};
   }
 }
 
 /* What's in an inset workspace stands one step off it (`--cds-surface-up`: darker on light, lighter on
-   dark), hairlines the raised rule, controls stepping off that (else the workspace's own fill). */
+   dark), hairlines the raised rule, controls stepping off that (else the workspace's own fill). In the
+   v12 themes the content names the fill the workspace paints instead, since it paints nothing of its
+   own, and the surfaces on it (a card, a tile) paint the step off it and name it (below). */
 .cds-app-shell__workspace[data-frame='inset'] > * {
   /* Fields a step off the content, as Carbon pairs a layer with the next field (#fff on #f4f4f4,
      #262626 on #161616). First: what follows re-sets what it resets (the table's). */
@@ -549,6 +735,14 @@ $_fold-toggle: $spacing-09;
   --cds-surface-rule: var(--cds-surface-raised-rule);
   --cds-surface-divider: var(--cds-surface-raised-rule);
   --cds-panel: var(--cds-surface-up);
+
+  /* The v12 themes: the surface it names is the fill the workspace paints, and a divider on it the
+     line step off that fill (styles/_ground.scss). */
+  @include ground.v12 {
+    --cds-surface: var(--cds-workspace-fill);
+    --cds-panel: var(--cds-workspace-fill);
+  }
+  @include ground.paint(--cds-surface-divider, ground.step(line), null);
   --cds-rule: var(--cds-surface-raised-rule);
   /* A table: its rows the step nearest the workspace, half the content's;
      its header and stripes one quiet step on from them. */
@@ -572,14 +766,33 @@ $_fold-toggle: $spacing-09;
   );
 }
 
+/* A surface in the workspace (a card, a tile, a region) paints the step off it and names it: what is on
+   it steps off what it paints (its track here; its fields, `fields-on-surface`). */
+.cds-app-shell__workspace[data-frame='inset']
+  :is(
+    .cds-kit-tile,
+    .cds-kit-card,
+    .cds-options-tile,
+    .cds-region--quiet,
+    .cds-region--raised
+  ) {
+  @include ground.v12 {
+    @include surface.track-on-surface(var(--cds-surface-up));
+    --cds-surface: var(--cds-surface-up);
+  }
+}
+
 .cds-app-shell[data-main-frame='inset']
   > .cds-app-shell__body
   > .cds-app-shell__main-col {
   box-sizing: border-box;
   padding: $_gutter;
 
+  /* Beside the nav, the nav's own padding is the gap: its rows stand as far
+     from the workspace as from the page's edge, folded or not, and nothing
+     jumps as it folds. */
   &[data-beside-nav] {
-    padding-inline-start: $spacing-03;
+    padding-inline-start: 0;
   }
 }
 
@@ -603,12 +816,46 @@ $_fold-toggle: $spacing-09;
   inset-block-start: calc(#{$_gutter} / 2);
 }
 
-/* The panel on an inset shell: a second inset surface beside the
-   workspace, its gutter and its corners. SidePanel's push takes its width
-   and its distance from the edge, so the workspace keeps 16 from it. */
+/* The panel on an inset shell, inset (its own frame or the shell's
+   default): a second inset surface beside the workspace, its gutter and its
+   corners. SidePanel's push takes its width and that gap, so the workspace
+   keeps 16 from it. A flush panel stays attached to the shell's edge, square,
+   its hairline on the page's side, and the workspace keeps its own gutter. */
 .cds-side-panel.cds-app-shell__panel--inset {
   --cds-side-panel-gap: #{$spacing-05};
   --cds-side-panel-radius: #{corners.$over};
+}
+
+/* A start panel beside the nav's column stands after it, where the
+   workspace's row starts (AppShell.tsx measures the column's end,
+   `--cds-app-shell-nav-end`), never over the nav. */
+.cds-side-panel.cds-side-panel--start.cds-app-shell__panel--after-nav {
+  inset-inline-start: calc(
+    var(--cds-app-shell-nav-end, 0px) + var(--cds-side-panel-gap)
+  );
+}
+
+/* On an inset shell the nav's own padding is the gap on that side, as it is
+   the workspace's, and the page keeps the workspace's gutter from the panel
+   whatever its frame (SidePanel's `--cds-side-panel-push-gap`). */
+.cds-side-panel.cds-side-panel--start.cds-app-shell__panel--after-nav.cds-app-shell__panel--workspace {
+  --cds-side-panel-push-gap: #{$spacing-05};
+
+  inset-inline-start: var(--cds-app-shell-nav-end, 0px);
+}
+
+/* Its share sizes (xl, 2xl) are of the workspace's row: the shell less the
+   nav's column. */
+.cds-side-panel.cds-app-shell__panel {
+  --cds-side-panel-room: calc(100% - var(--cds-app-shell-nav-end, 0px));
+}
+
+/* Pushing, the page keeps a usable width beside it: `$_page-min`, with the
+   panel's gap and the workspace's gutter. */
+.cds-side-panel.cds-app-shell__panel--push {
+  max-inline-size: calc(
+    var(--cds-side-panel-room) - #{$_page-min} - 2 * #{$spacing-05}
+  );
 }
 
 /* The compact panel: a sheet the shell's full width. */
@@ -689,6 +936,15 @@ $_fold-toggle: $spacing-09;
     min-block-size: calc(100vh - #{$_header-h} - 2 * #{$spacing-05});
   }
 
+  /* At compact it is flush, under the bar, and fills the window too: a short page's surface
+     doesn't end partway down over the chrome's background. */
+  &[data-size-class='compact'][data-main-frame='flush']
+    > .cds-app-shell__body
+    > .cds-app-shell__main-col
+    > .cds-app-shell__workspace {
+    min-block-size: calc(100vh - #{$_header-h});
+  }
+
   /* The bar is the page's fixed chrome: on the page's background whatever
      its frame, so what scrolls goes under it. */
   > .cds-app-shell__header {
@@ -723,7 +979,7 @@ $_fold-toggle: $spacing-09;
   }
 
   /* What scrolls fades into the workspace's soft edges at its top and bottom,
-     in its own colour; they stay at the frame's ends as the page scrolls. */
+     in its own color; they stay at the frame's ends as the page scrolls. */
   &[data-main-frame='inset']
     > .cds-app-shell__body
     > .cds-app-shell__main-col
@@ -766,10 +1022,57 @@ $_fold-toggle: $spacing-09;
     inset-block-start: calc(#{$_header-h} + #{$spacing-05});
   }
 
-  /* The frame's mat (below its corners): the page's background, or the chrome's fill (the chrome in
-     the page's theme, last section). */
+  /* A contextual bar docked under the top: that side has no edge, so the bar is never cut (the bar
+     fades what passes under it itself, ContextualBar). One leading main (its first child, what's
+     shown under the header) docks there whenever it's open, so the edge goes with it, with no
+     frame of the scroll to wait on; one further down, while it is stuck to the page's scroll
+     (`data-stuck`, marked by the bar). */
+  &[data-main-frame='inset']
+    > .cds-app-shell__body
+    > .cds-app-shell__main-col
+    > .cds-app-shell__workspace:is(
+      :has(> .cds-app-shell__main > .cds-contextual-bar--inline:first-child),
+      :has(.cds-contextual-bar[data-stuck='page'])
+    )::before {
+    visibility: hidden;
+  }
+
+  /* A contextual bar in the workspace stands above its soft edges (7960) and under the frame's mat
+     (7970): on the frame a scroll docks it, before \`data-stuck\` is marked, the edge is still
+     drawn, and it would lie over the bar's top. */
+  &[data-main-frame='inset']
+    > .cds-app-shell__body
+    > .cds-app-shell__main-col
+    > .cds-app-shell__workspace
+    .cds-contextual-bar {
+    z-index: 7965;
+  }
+
+  /* A contextual bar's line (`--cds-contextual-bar-top`, the line it docks 8px clear of): where
+     the page's scroll shows main, under the header bar (none in the nav column) and, inset, the
+     workspace's top gutter, so it docks inside the workspace, never under the frame's mat. */
+  > .cds-app-shell__body > .cds-app-shell__main-col {
+    --cds-contextual-bar-top: #{$_header-h};
+  }
+
+  &[data-header-placement='nav']
+    > .cds-app-shell__body
+    > .cds-app-shell__main-col {
+    --cds-contextual-bar-top: 0px;
+  }
+
   &[data-main-frame='inset'] > .cds-app-shell__body > .cds-app-shell__main-col {
+    --cds-contextual-bar-top: calc(#{$_header-h} + #{$spacing-05});
+
+    /* The frame's mat (above): the page's background, or the chrome's fill (the chrome in the page's
+       theme, last section). */
     --cds-app-shell-mat: #{theme.$background};
+  }
+
+  &[data-main-frame='inset'][data-header-placement='nav']
+    > .cds-app-shell__body
+    > .cds-app-shell__main-col {
+    --cds-contextual-bar-top: #{$spacing-05};
   }
 
   &[data-main-frame='inset']
@@ -783,6 +1086,19 @@ $_fold-toggle: $spacing-09;
       inset(
         calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
           calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+      )
+    );
+  }
+
+  /* Right to left the nav is at the other side, so the narrow reach is too. */
+  &[data-main-frame='inset']
+    > .cds-app-shell__body
+    > .cds-app-shell__main-col[data-beside-nav]:dir(rtl)::before {
+    clip-path: var(
+      --cds-app-shell-mat-clip,
+      inset(
+        calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-03})
+          calc(-1 * #{$spacing-05}) calc(-1 * #{$spacing-05})
       )
     );
   }
@@ -814,6 +1130,11 @@ $_fold-toggle: $spacing-09;
   .cds-app-shell__workspace,
   .cds-app-shell__main-scroller {
     block-size: 100%;
+  }
+
+  /* Main scrolls in its own Scroller, under nothing: a contextual bar's line is its top. */
+  > .cds-app-shell__body > .cds-app-shell__main-col {
+    --cds-contextual-bar-top: 0px;
   }
 }
 
@@ -951,6 +1272,38 @@ $_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset
   }
 }
 
+/* A floating rail's track paints over the column's too, and its corners are round: the line is its
+   last pixel column as a background, which the corners clip short instead of curving it in. Open
+   (`data-floating`), the panel has its own edge. In an inset layout the floating rail has no line,
+   the fill alone is its edge. */
+#{$_chrome-flush}
+  > .cds-app-shell__body
+  > .cds-app-shell__nav-col--float
+  > .sidenav:not([data-floating])
+  > .sel.sidenav__track {
+  @include ground.paint(
+    background-image,
+    linear-gradient(
+      to right,
+      transparent calc(100% - 1px),
+      var(--cds-app-shell-line) 0
+    ),
+    null
+  );
+
+  &:dir(rtl) {
+    @include ground.paint(
+      background-image,
+      linear-gradient(
+        to left,
+        transparent calc(100% - 1px),
+        var(--cds-app-shell-line) 0
+      ),
+      null
+    );
+  }
+}
+
 /* The dock is the chrome's toggle, not a column: it paints nothing, and stands on the chrome. */
 #{$_chrome} > .cds-app-shell__body > .cds-app-shell__fold-dock {
   @include _on-chrome;
@@ -1054,6 +1407,11 @@ $_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset
 .cds-region--quiet {
   background: $_surface;
   box-shadow: inset 0 0 0 1px $_rule;
+
+  /* In the v12 themes the line step off the fill it paints; `outline={false}` keeps its none. */
+  &:not(.cds-region--no-outline) {
+    @include ground.line-shadow(inset 0 0 0 1px, $_rule, $_surface);
+  }
 }
 
 /* Over the page: the popover's fill and edge. */
@@ -1104,13 +1462,19 @@ $_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset
     border: 1px solid CanvasText;
   }
 
+  /* The header's hairline is a box-shadow, which forced colors drop: a bar's foot is a border (the
+     header is border-box, so its 48px holds). */
+  .cds-app-header:not(.cds-app-header--ghost) {
+    border-block-end: 1px solid CanvasText;
+  }
+
   /* The rail's canvas edge, where it is drawn (a flush layout, the chrome in the page's theme, v12: the
      line it draws as a box-shadow otherwise) is a border on a pseudo-element on the end of the column,
      so the column keeps its width. Mirrored right to left by the logical edge. The width is set where
      the line is drawn (the v12 gate, on the element: a pseudo-element can't carry it), so v11 and a
      chrome in a theme of its own have none, and an inset layout, which draws no line, has no border
      either (its workspace keeps its own, above). In a container the column is positioned to hold it;
-     on the page it is already sticky. */
+     on the page it is already sticky, and a floating one is relative. */
   #{$_chrome-flush}
     > .cds-app-shell__body
     > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
@@ -1135,5 +1499,12 @@ $_chrome-flush: '.cds-app-shell:not([data-cds-theme]):not([data-main-frame=inset
     > .cds-app-shell__body
     > :is(.cds-app-shell__nav-col, .cds-scroller.cds-app-shell__nav) {
     position: relative;
+  }
+
+  /* A floating rail's panel, open past the column, has its own edge. */
+  #{$_chrome-flush}
+    > .cds-app-shell__body
+    > .cds-app-shell__nav-col--float:has(> .sidenav[data-floating])::after {
+    content: none;
   }
 }

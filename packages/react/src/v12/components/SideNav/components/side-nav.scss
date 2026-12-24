@@ -38,8 +38,19 @@
   --sidenav-rule: var(--cds-surface-rule);
 }
 
+/* An off toggle on the panel: the quiet surface's step (styles/_surface.scss). A ghost nav paints no
+   panel, and a pinnable one floating open paints the code well, a step below the page: theirs is the
+   step of what is behind the nav. No page state colors on it either (`states-on-surface`). */
 .sel.sidenav__track {
   --sel-track: var(--sidenav-panel);
+  --cds-toggle-off: var(--cds-toggle-off-01);
+
+  @include surface.states-on-surface;
+}
+
+.sidenav--ghost > .sel.sidenav__track,
+.sidenav[data-pinnable][data-floating] > .sel.sidenav__track {
+  --cds-toggle-off: inherit;
 }
 
 /* ── floating: a rounded panel, a hairline just outside it (so the track's
@@ -50,7 +61,8 @@
 }
 
 /* ── container: the column itself — full height, square rows stacked edge to
-   edge with no inset or gap, a rule on its inline-end edge (v11's) ─────── */
+   edge with no inset or gap, and no rule at its edge (what's beside it draws
+   any line) ─────────────────────────────────────────────────────────────── */
 
 .sidenav--container {
   block-size: 100%;
@@ -62,8 +74,6 @@
   --sel-track-radius: 0px;
 
   border-radius: 0;
-  box-shadow: inset -1px 0 0 var(--sidenav-rule);
-
   min-block-size: 100%;
 }
 
@@ -89,10 +99,10 @@
 
 /* ── a shut group over the current page: the bar ──────────────────────
    The header isn't the page, so it isn't selected; a 2px bar at the row's
-   start, as tall as the icon frame and centred on it, says the page is
+   start, as tall as the icon frame and centered on it, says the page is
    inside. With an icon column it stands 2px before the icon, which never
    moves, so the bar holds still as the nav folds and unfolds. Without one
-   it is centred in the row's leading padding. Its colour is the hero
+   it is centered in the row's leading padding. Its color is the hero
    line's (by default `$interactive`'s blue) in every variant.
 
    At rest it is clipped to its middle 70% (`inset(15% 0)`), clear. In:
@@ -108,17 +118,13 @@
 .sidenav__marker {
   position: absolute;
   z-index: 2;
-  // @carbon-proposal token: hero-color — The hero tokens: brand colour for a line, a fill, a hover, an ink on a page and on a fill. replaces: `$border-interactive` / `$interactive`, `$button-primary`, `-hover`, `-active`, `$link-primary`, `$link-inverse`. TBD
+  // @carbon-proposal token: hero-color — The hero tokens: brand color for a line, a fill, a hover, an ink on a page and on a fill. replaces: `$border-interactive` / `$interactive`, `$button-primary`, `-hover`, `-active`, `$link-primary`, `$link-inverse`. TBD
   background: var(--cds-hero, #{theme.$interactive});
   block-size: var(--sel-icon);
   clip-path: inset(15% 0);
   inline-size: var(--sidenav-mark-w);
-  inset-block-start: round(nearest, calc(50% - var(--sel-icon) / 2), 1px);
-  inset-inline-start: round(
-    down,
-    calc((var(--sel-pad) - var(--sidenav-mark-w)) / 2),
-    1px
-  );
+  inset-block-start: calc(50% - var(--sel-icon) / 2);
+  inset-inline-start: calc((var(--sel-pad) - var(--sidenav-mark-w)) / 2);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -126,6 +132,17 @@
       var(--cds-exit-pullback, var(--cds-motion-easing-exit-productive)),
     opacity calc(var(--cds-motion-duration-fast-01) * 0.3) linear
       calc(var(--cds-motion-duration-fast-01) * 0.7);
+
+  /* On whole pixels. The plain places above are for an engine without round(): a var() is never
+     invalid at parse time, so it needs the feature query, not an earlier declaration. */
+  @supports (inline-size: round(down, 10px, 1px)) {
+    inset-block-start: round(nearest, calc(50% - var(--sel-icon) / 2), 1px);
+    inset-inline-start: round(
+      down,
+      calc((var(--sel-pad) - var(--sidenav-mark-w)) / 2),
+      1px
+    );
+  }
 
   &[data-on] {
     clip-path: inset(0);
@@ -169,7 +186,8 @@
 /* The rows sit in lists (a nav's list semantics), not as the track's own
    children: the gap between rows is the lists', and the kit's direct-child
    row sizing and hit areas are restated for every row here. */
-.sidenav__list {
+.sidenav__list,
+.sidenav__bottom {
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -475,7 +493,7 @@ $_links-arrive: translate var(--cds-motion-duration-fast-02)
 
 /* The containers' edges start on these clocks; SideNav.tsx gives every edge
    that starts with a group's move the move's own clock, its travel's step
-   (`retimeGhost`), and the shut fade and colour wait for it. */
+   (`retimeGhost`), and the shut fade and color wait for it. */
 $_ghost-in: var(--cds-motion-duration-moderate-01)
   var(--cds-motion-easing-entrance-productive);
 $_ghost-out: var(--cds-motion-duration-fast-02)
@@ -496,7 +514,7 @@ $_ghost-aim: var(--cds-motion-duration-moderate-01)
   /* The layers are the li's (where the pointer is), at z-index −2 in the
      track's stacking context: under the container (−1), the selector (0)
      and the rows (1). */
-  // @carbon-explore cast-shadow — An opt-in shadow drawn in layers whose colour is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD
+  // @carbon-explore cast-shadow — An opt-in shadow drawn in layers whose color is solved for contrast on its backdrop, at three elevations (resting, raised, floating). TBD
   @include cast-shadow.cast-shadow(
     $layers: (
       contact,
@@ -850,7 +868,9 @@ $_ghost-swap: var(--cds-motion-duration-moderate-01)
 }
 
 .sidenav--icons .sidenav__track > .sidenav__list > li > .sel__item > .sel__face,
-.sidenav__foot > .sidenav__toggle > .sel__face {
+.sidenav__bottom > li > .sel__item > .sel__face,
+.sidenav__foot > .sidenav__toggle > .sel__face,
+.sidenav__head .sidenav__toggle > .sel__face {
   padding-inline-start: var(--sidenav-icon-x);
 }
 
@@ -945,10 +965,32 @@ $_ghost-swap: var(--cds-motion-duration-moderate-01)
   pointer-events: none;
 }
 
-@container scroll-state(stuck: block-end) {
-  .sidenav__foot-edge {
+/* Where CSS can ask whether the foot is stuck (it is a scroll-state container), it asks. */
+@supports (container-type: scroll-state) {
+  @container scroll-state(stuck: block-end) {
+    .sidenav__foot-edge {
+      display: block;
+    }
+  }
+}
+
+/* Elsewhere (WebKit, Firefox) the nav says so: `data-stuck` on the foot, set from
+   SideNav.tsx while the foot sits above its place in the column, as the query would. */
+@supports not (container-type: scroll-state) {
+  .sidenav__foot[data-stuck] > .sidenav__foot-edge {
     display: block;
   }
+}
+
+/* The mark of the foot's own place in the column, for that script: the last thing in the
+   track, no height, its margins canceling the foot's negative end margin and the track's
+   gap, so the column is the length it is without it. Only there when the script is. */
+.sidenav__foot-sentinel {
+  flex: none;
+  block-size: 0;
+  margin-block: calc(var(--sel-inset) - var(--sel-gap))
+    calc(-1 * var(--sel-inset));
+  pointer-events: none;
 }
 
 /* The toggle: icon only (its name is its aria-label), a row-height square. */
@@ -966,7 +1008,7 @@ $_ghost-swap: var(--cds-motion-duration-moderate-01)
    content's inline end, `--cds-motion-soft-edge` wide (16px), narrowing to 0
    over the travel's last px (`--sidenav-edge-w`). Text never scales or
    reflows. The edge's width is written on each of its readers (the list,
-   the toggle), not inherited: written on the nav, it restyled every row
+   the bottom group, a pinnable head), not inherited: written on the nav, it restyled every row
    each frame. */
 @property --sidenav-edge-w {
   inherits: false;
@@ -975,7 +1017,8 @@ $_ghost-swap: var(--cds-motion-duration-moderate-01)
 }
 
 .sidenav[data-resizing] .sidenav__track > .sidenav__list,
-.sidenav[data-resizing] .sidenav__track > .sidenav__foot > .sidenav__toggle {
+.sidenav[data-resizing] .sidenav__track > .sidenav__foot > .sidenav__bottom,
+.sidenav[data-resizing] .sidenav__track > .sidenav__head {
   mask-image: linear-gradient(
     to left,
     transparent,
@@ -988,7 +1031,8 @@ $_ghost-swap: var(--cds-motion-duration-moderate-01)
 .sidenav[data-resizing]:dir(rtl)
   .sidenav__track
   > .sidenav__foot
-  > .sidenav__toggle {
+  > .sidenav__bottom,
+.sidenav[data-resizing]:dir(rtl) .sidenav__track > .sidenav__head {
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -1162,6 +1206,7 @@ $_ghost-swap: var(--cds-motion-duration-moderate-01)
    (visually hidden); the tag, the arrow and the chevron go. */
 .sidenav[data-rail] {
   .sidenav__track > .sidenav__list > li > .sel__item,
+  .sidenav__bottom > li > .sel__item,
   .sidenav__foot > .sidenav__toggle {
     .sel__text {
       position: absolute;
@@ -1233,6 +1278,7 @@ $_reduced-out: var(
 
 .sidenav[data-collapsible] {
   .sidenav__track > .sidenav__list > li > .sel__item,
+  .sidenav__bottom > li > .sel__item,
   .sidenav__foot > .sidenav__toggle {
     :is(
       .sel__text,
@@ -1263,6 +1309,7 @@ $_reduced-out: var(
 
 .sidenav[data-tree='hidden'] {
   .sidenav__track > .sidenav__list > li > .sel__item,
+  .sidenav__bottom > li > .sel__item,
   .sidenav__foot > .sidenav__toggle {
     :is(
       .sel__text,
@@ -1284,6 +1331,150 @@ $_reduced-out: var(
     opacity: 0;
     transition-duration: $_reduced-out;
   }
+}
+
+/* ── pinnable: the floating rail and the pinned nav ────────────────────
+   The nav fills its column. The track is the panel and its own scroller:
+   the head (the mark, then the actions and the pin) held at its top, the
+   bottom group at its foot, the list scrolling between them, the selector
+   with it. Its fill is `--sidenav-fill`: what it stands on at rest (the
+   ghost's page, or the inset panel), and floating (`data-floating`, open
+   over the page) one step below the page with the quiet hairline at its
+   edge. The fill changes on the width's clock as the panel floats open or
+   folds, at once for a pin (`--sidenav-fill-ms`, SideNav.tsx). */
+.sidenav {
+  /* One step below the page: the quiet set's only such step is the code well's. */
+  --sidenav-float: var(--cds-surface-code);
+}
+
+.sidenav[data-pinnable] {
+  block-size: 100%;
+}
+
+/* A gutter (`--sidenav-gutter`, set by what holds the nav: AppShell's
+   floating rail) widens the rail and the open panel past the rows on each
+   side, on the panel's fill: the rows keep their width and the rail's icons
+   stay centered in it (SideNav.tsx adds it to both widths, read as px). */
+@property --sidenav-gutter {
+  inherits: true;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+.sel.sidenav__track {
+  padding-inline: calc(var(--sel-inset) + var(--sidenav-gutter));
+}
+
+.sidenav[data-pinnable] > .sel.sidenav__track,
+.sidenav[data-pinnable][data-resizing] > .sel.sidenav__track {
+  --sidenav-fill: var(--sidenav-ghost-page, var(--sel-track));
+
+  background-color: var(--sidenav-fill);
+  block-size: 100%;
+  min-block-size: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transition:
+    background-color var(--sidenav-fill-ms, 0ms) linear,
+    box-shadow var(--sidenav-fill-ms, 0ms) linear;
+}
+
+.sidenav[data-pinnable][data-floating] > .sel.sidenav__track {
+  --sidenav-fill: var(--sidenav-float);
+
+  box-shadow: calc(var(--sidenav-dir) * 1px) 0 0 var(--sidenav-rule);
+}
+
+/* Forced colors give the floating panel the page's fill and drop its shadow:
+   its edge is a border. */
+@media (forced-colors: active) {
+  .sidenav[data-pinnable][data-floating] > .sel.sidenav__track {
+    border-inline-end: 1px solid CanvasText;
+  }
+}
+
+.sidenav[data-pinnable] .sidenav__foot {
+  --_surface: var(--sidenav-fill);
+
+  transition: background-color var(--sidenav-fill-ms, 0ms) linear;
+}
+
+/* The head: a row's height plus the inset above and below, held at the top
+   on the panel's fill, out to the track's edges. It keeps the open width
+   inside it (the moving edge reveals it, nothing in it moves); in the rail
+   only the mark shows. An overlay nav's head has no floating fill: it takes
+   the panel's. */
+.sidenav__head {
+  position: sticky;
+  z-index: 3;
+  box-sizing: border-box;
+  flex: none;
+  padding: var(--sel-inset);
+  margin: calc(-1 * var(--sel-inset)) calc(-1 * var(--sel-inset)) 0;
+  background-color: var(
+    --sidenav-fill,
+    var(--sidenav-ghost-page, var(--sel-track))
+  );
+  inset-block-start: calc(-1 * var(--sel-inset));
+  overflow-x: clip;
+  transition: background-color var(--sidenav-fill-ms, 0ms) linear;
+}
+
+/* What's in it holds the open width: the head's edge moves with the panel's. */
+.sidenav__head-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sel-gap);
+  min-inline-size: calc(
+    var(--sidenav-expanded-w, 240px) - 2 * var(--sel-inset)
+  );
+}
+
+/* The mark: the icon column's width, centered over the rows' icons. */
+.sidenav__mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  block-size: calc(var(--sel-h) - 2 * var(--sel-inset));
+  inline-size: calc(var(--sel-h) - 2 * var(--sel-inset));
+}
+
+.sidenav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sel-gap);
+  margin-inline-start: auto;
+}
+
+.sidenav[data-rail] .sidenav__actions {
+  visibility: hidden;
+}
+
+/* A toggle (the foot's, the pin) is icon only and stands inside the rail:
+   it holds its own width while the width moves, and the soft edge never
+   reaches it. */
+.sidenav[data-resizing] .sidenav__toggle > .sel__face:not(.sel__face--on) {
+  min-inline-size: 0;
+}
+
+/* The bottom group above the toggle, both at the foot. */
+.sidenav__foot:has(> .sidenav__bottom) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sel-gap);
+  padding-block-start: var(--sel-inset);
+}
+
+.sidenav__foot > .sidenav__toggle {
+  align-self: flex-start;
+}
+
+/* The bottom group's rows hold the open width while the width moves, as the list's do. */
+.sidenav[data-resizing] .sidenav__bottom {
+  min-inline-size: calc(var(--sidenav-expanded-w) - 2 * var(--sel-inset));
 }
 
 /* ── the rail's group flyout (the Menu, portalled) ──────────────────────

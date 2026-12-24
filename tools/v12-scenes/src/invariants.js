@@ -742,6 +742,116 @@ export function still(run, o) {
   return out;
 }
 
+/** The frames from each named action to the next action (or the end). */
+function spansOf(run, names) {
+  const all = run.marks ?? [];
+  return all.flatMap((m, k) =>
+    names.includes(m.name)
+      ? [
+          {
+            name: m.name,
+            lo: m.frame,
+            hi: all[k + 1]?.frame ?? run.samples.length,
+          },
+        ]
+      : []
+  );
+}
+
+/**
+ * The scroll position only moves one way through the named actions: down
+ * (`sign` 1), up (-1) or not at all (0). Nothing may carry it back, so a
+ * change that moves the scroll, or a loop of two states, fails.
+ *
+ * @param {object} run The run.
+ * @param {{ during: string[], sign: 1 | -1 | 0, tol?: number }} o The
+ *   actions, the way, and the change that counts (px).
+ * @returns {object[]} Violations.
+ */
+export function scrollOneWay(run, o) {
+  const { during, sign, tol = 0.5 } = o;
+  const s = run.samples;
+  const out = [];
+  for (const { name, lo, hi } of spansOf(run, during)) {
+    for (let i = lo + 1; i < hi; i++) {
+      const d = s[i].scroll.y - s[i - 1].scroll.y;
+      if (sign ? d * sign < -tol : Math.abs(d) > tol) {
+        out.push({
+          invariant: 'scrollOneWay',
+          frame: i,
+          detail: `the scroll moved ${round(d)}px during ${name}`,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * A box comes or goes exactly `times` times during each of the named actions:
+ * a state read off a class, with no flicker back and forth.
+ *
+ * @param {object} run The run.
+ * @param {{ el: string, during: string[], times?: number }} o The box, the
+ *   actions, and how often.
+ * @returns {object[]} Violations.
+ */
+export function flips(run, o) {
+  const { el, during, times = 1 } = o;
+  const s = run.samples;
+  const out = [];
+  for (const { name, lo, hi } of spansOf(run, during)) {
+    let n = 0;
+    for (let i = Math.max(1, lo); i < hi; i++) {
+      if (!s[i - 1].el[el] !== !s[i].el[el]) {
+        n++;
+      }
+    }
+    if (n !== times) {
+      out.push({
+        invariant: 'flips',
+        frame: lo,
+        detail: `${el} came or went ${n} times during ${name}, not ${times}`,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * A box holds its place in the view: on every frame its edges are within `tol`
+ * of where they were on the first. Unlike `still`, a slow drift adds up.
+ *
+ * @param {object} run The run.
+ * @param {{ el: string, edges?: string[], tol?: number }} o The box, the
+ *   edges (default top and left) and the distance allowed (px).
+ * @returns {object[]} Violations.
+ */
+export function holdsPlace(run, o) {
+  const { el, edges = ['top', 'left'], tol = 1 } = o;
+  const first = run.samples[0]?.el[el];
+  const out = [];
+  run.samples.forEach((s, i) => {
+    const box = s.el[el];
+    if (!first) {
+      return;
+    }
+    const off = box
+      ? edges.filter((e) => Math.abs(box[e] - first[e]) > tol)
+      : ['gone'];
+    if (off.length) {
+      out.push({
+        invariant: 'holdsPlace',
+        frame: i,
+        detail: box
+          ? `${el} moved ${off.map((e) => `${e} ${round(box[e] - first[e])}px`).join(', ')} from its place`
+          : `${el} left the page`,
+      });
+    }
+  });
+  return out;
+}
+
 /** Every invariant, by name, for the scenarios. */
 export const INVARIANTS = {
   gapHolds,
@@ -754,6 +864,9 @@ export const INVARIANTS = {
   noLongFrames,
   reducedPath,
   still,
+  scrollOneWay,
+  flips,
+  holdsPlace,
 };
 
 /**

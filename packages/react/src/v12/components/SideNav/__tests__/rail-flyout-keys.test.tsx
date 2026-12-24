@@ -23,7 +23,11 @@ setReducedMotion(true);
 function rail(dir: 'ltr' | 'rtl') {
   render(
     <div dir={dir}>
-      <SideNav aria-label="Main" collapsible defaultCollapsed>
+      <SideNav
+        aria-label="Main"
+        collapsible
+        defaultCollapsed
+        railGroups="flyout">
         <SideNavGroup title="Overlays" renderIcon={Icon}>
           <SideNavLink href="#/modal">Modal</SideNavLink>
           <SideNavLink href="#/tooltip">Tooltip</SideNavLink>

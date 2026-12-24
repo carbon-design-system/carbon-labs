@@ -298,7 +298,8 @@ export const filterFieldCorners = (
 
 /**
  * SideNav's filter: its field, its state, and the nav's children narrowed.
- * Without `options` the children pass through untouched. `corners` is the
+ * Without `options` the children pass through whole, keyed as they are with
+ * it (so turning it on or off keeps every row). `corners` is the
  * rows' (the nav's `corners`, square on a flush nav).
  */
 export function useSideNavFilter(
@@ -511,10 +512,12 @@ export function useSideNavFilter(
     }
   };
 
+  // Off, the same tree as on (every row under the key it has there): a field
+  // that comes and goes never remounts a row, so focus on one stays.
   if (!on)
     return {
       field: null,
-      children: childrenIn,
+      children: filterRows(childrenIn, '', rows).nodes,
       empty: null,
       filtering: false,
       still: false,

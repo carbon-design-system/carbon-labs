@@ -1025,7 +1025,7 @@ export const TryIt = {
 };
 
 /**
- * The reference layout: no header bar. The nav carries the product's mark and
+ * A pinnable rail with no header bar. The nav carries the product's mark and
  * the global controls in its head, and rests as a rail of icons at every
  * width from medium up (`layout`). Resting the pointer on it, or Tab, floats
  * it open over the page on a darker fill (`foldTo="float"`); the pin in its
@@ -1033,9 +1033,9 @@ export const TryIt = {
  * assistant, help and the profile (its theme and settings) stay at its foot.
  * At compact a bar holds the menu, the mark and search.
  */
-export const ReferenceLayout = {
-  name: 'Reference layout',
-  render: function ReferenceLayoutStory() {
+export const PinnableRail = {
+  name: 'Pinnable rail',
+  render: function PinnableRailStory() {
     const [size, setSize] = useState<SizeClass>('expanded');
     const [theme, setTheme] = useState<ThemeName>('dark');
     const [page, setPage] = useState<PageId>('overview');

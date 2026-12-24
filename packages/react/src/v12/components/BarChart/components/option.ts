@@ -850,27 +850,6 @@ export function barOption(
       ? Math.max(0, api.getWidth() - frame.left - frame.right)
       : Math.max(0, api.getHeight() - frame.top - frame.bottom);
 
-  const pitch = fillPitch(fill);
-  /** Whether a mark is drawn in dots: projected, a bar, long enough for them. */
-  const dotted = (mark: BarMark, api: Loose) =>
-    mark.projected &&
-    mark.shape === 'bar' &&
-    !solid &&
-    !shortProjected(model, mark, valueLength(api), fill);
-  /** Whether a dotted segment sits on this mark (`above`) or this mark on one. */
-  const dottedNeighbor = (mark: BarMark, above: boolean, api: Loose) =>
-    marks.some(
-      (m) =>
-        m !== mark &&
-        m.slot === mark.slot &&
-        (above
-          ? m.stacked && m.lo === mark.hi
-          : mark.stacked && m.hi === mark.lo) &&
-        dotted(m, api)
-    );
-  /** A value's place on the value axis, snapped to the texture's lattice (anchored at the canvas origin). */
-  const onLattice = (px: number) => Math.round(px / pitch) * pitch;
-
   // Shapes tell bars apart, so they are drawn where a point has a status of
   // its own. The chart's kind alone is one status for every measured bar,
   // which the key and the plot's name say.
@@ -881,21 +860,16 @@ export function barOption(
     const axis = axisOf(api);
     const place = markPlace(model, axis.length, fill, mark);
     const across = { start: axis.start + place.left, size: place.width };
-    // Dotted segments that meet share an edge on the dots' lattice and no gap:
-    // the rows run on at one pitch across the stack and only their color
-    // changes. Off the lattice, each end lost a row to the whole-cell rule.
-    const dots = dotted(mark, api);
-    const joinLo = dots && dottedNeighbor(mark, false, api);
-    const joinHi = dots && dottedNeighbor(mark, true, api);
-    const lo = joinLo ? onLattice(at(api, mark.lo)) : at(api, mark.lo);
-    const hi = joinHi ? onLattice(at(api, mark.hi)) : at(api, mark.hi);
     // A segment on another keeps the stack's gap before it, unless it is
     // too short to spare it.
-    const gap =
-      !mark.stacked || joinLo ? 0 : Math.abs(hi - lo) < GAP_MIN ? 0 : STACK_GAP;
+    const gap = !mark.stacked
+      ? 0
+      : Math.abs(at(api, mark.hi) - at(api, mark.lo)) < GAP_MIN
+        ? 0
+        : STACK_GAP;
     if (horizontal) {
-      const from = lo + gap;
-      const to = hi;
+      const from = at(api, mark.lo) + gap;
+      const to = at(api, mark.hi);
       return {
         x: from,
         y: across.start,
@@ -904,8 +878,8 @@ export function barOption(
         r: mark.shape === 'range' ? RANGE_RADIUS : 0,
       };
     }
-    const top = hi;
-    const bottom = lo - gap;
+    const top = at(api, mark.hi);
+    const bottom = at(api, mark.lo) - gap;
     if (mark.shape === 'pill') {
       const middle = (top + bottom) / 2;
       return {

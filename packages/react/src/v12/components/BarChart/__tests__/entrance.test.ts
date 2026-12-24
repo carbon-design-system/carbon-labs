@@ -19,7 +19,7 @@ import {
   resolveChartMotion,
   resolveChartSkin,
 } from '@carbon-labs/react-charts';
-import { fillPitch, type PlotContext } from '@carbon-labs/react-charts/plot';
+import type { PlotContext } from '@carbon-labs/react-charts/plot';
 import {
   createReveal,
   planReveal,
@@ -289,7 +289,7 @@ describe('the bar chart entrance in its option', () => {
     }
   });
 
-  it('joins dotted segments of a stack on one lattice edge, with no gap', () => {
+  it('keeps the stack’s gap between segments, projected ones too', () => {
     const stacked: BarChartData = {
       layout: 'stacked',
       series: [
@@ -298,7 +298,6 @@ describe('the bar chart entrance in its option', () => {
       ],
     };
     const { item, model } = drawn(stacked);
-    const pitch = fillPitch(fillOf(model, 'light'));
     const span = (slot: number, series: string) => {
       const i = model.marks.findIndex(
         (m) => m.slot === slot && m.seriesId === series
@@ -306,14 +305,12 @@ describe('the bar chart entrance in its option', () => {
       const { y, height } = item(SERIES.bars, i).children[1].shape;
       return { top: y as number, bottom: (y as number) + (height as number) };
     };
-    // Projected: the upper segment's bottom is the lower's top, on the
-    // dots' lattice, so the rows run on at one pitch across the stack.
-    const [lower, upper] = [span(1, 'a'), span(1, 'b')];
-    expect(upper.bottom).toBe(lower.top);
-    expect(Math.abs(lower.top / pitch - Math.round(lower.top / pitch))).toBe(0);
-    // Measured segments keep the stack's gap between them.
-    const [base, onTop] = [span(0, 'a'), span(0, 'b')];
-    expect(onTop.bottom).toBeLessThan(base.top);
+    // Measured in slot 0, projected in slot 1: the split between the series
+    // shows in both.
+    for (const slot of [0, 1]) {
+      const [lower, upper] = [span(slot, 'a'), span(slot, 'b')];
+      expect(lower.top - upper.bottom).toBeCloseTo(2, 6);
+    }
   });
 
   it('draws each bar from its baseline over the cap, measured or projected', () => {

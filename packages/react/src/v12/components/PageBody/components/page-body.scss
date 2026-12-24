@@ -76,8 +76,9 @@ $_body: ".cds-page-body:not([data-inset='flush'])";
   --_page-header-gutter: var(--cds-page-gutter, 1rem);
   /* With no breadcrumb and no action bar (page-header.scss): no breadcrumb row, 8px in its
      place, so with the title's own 8px the title is 16px down, as every page's is. 4px to the
-     subtitle and nothing under it, so the header is 76px; the body's gap follows. Children or
-     tags keep 8px under them. */
+     subtitle and no pad of its own under it: a ghost header is 76px, one that draws its line or
+     band 84px (page-header.scss keeps 8px there). The body's gap follows. Children or tags keep
+     8px under them. */
   --_page-header-crumbs: #{$spacing-03};
   --_page-header-title-pad: #{$spacing-03} #{$spacing-02};
   --_page-header-details-pad: 0px;

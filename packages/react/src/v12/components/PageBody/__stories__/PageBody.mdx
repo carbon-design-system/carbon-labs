@@ -45,9 +45,10 @@ on the header or round it, still wins. A header before a `flush` body keeps its
 own 16px.
 
 Such a header with no breadcrumb and no action bar also keeps no breadcrumb row:
-its title is 16px in and 16px from the top, and nothing is under its subtitle,
-so with a subtitle it is 76px tall and the body's gap follows. Children or tags
-keep 8px under them.
+its title is 16px in and 16px from the top. With a subtitle, a header that draws
+its line or band keeps 8px under it and is 84px tall; a ghost header keeps
+nothing there and is 76px. The body's gap follows. Children or tags keep 8px
+under them either way.
 
 It is CSS, so it holds from the first paint. It applies when:
 

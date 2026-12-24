@@ -332,7 +332,7 @@ export const Surfaces = {
   ),
 };
 
-/** `ToolbarRow`: a view switch at the start, actions at the end; narrow, it takes two lines. */
+/** `ToolbarRow`: filters at the start, actions at the end; narrow, it takes two lines. */
 export const Row = {
   render: () => (
     <div style={{ display: 'grid', gap: 24 }}>

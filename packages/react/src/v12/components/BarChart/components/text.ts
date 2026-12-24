@@ -138,10 +138,15 @@ function markValue(
   format: ChartFormat,
   words: BarLabels
 ): string {
+  const { low, high, y } = mark.point;
   if (mark.shape === 'range') {
-    return words.span(valueText(mark.lo, format), valueText(mark.hi, format));
+    // The point's own bounds: the mark's span stops at the domain's end.
+    return words.span(
+      valueText(low ?? y, format),
+      valueText(high ?? y, format)
+    );
   }
-  return valueText(mark.point.y, format);
+  return valueText(y, format);
 }
 
 /**

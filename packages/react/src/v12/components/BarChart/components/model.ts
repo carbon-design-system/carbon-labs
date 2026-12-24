@@ -437,6 +437,14 @@ export function barModel(
   // With everything at or under zero, the axis ends there.
   const high = finite(d1) ? d1 : top === 0 && low < 0 ? 0 : niceCeil(top);
   const domain: [number, number] = [low, high];
+  // A given domain can start above a negative value: its mark stops at that
+  // end, inside the plot. What is said of it stays the value.
+  for (const m of marks) {
+    if (m.lo < 0) {
+      m.lo = Math.max(m.lo, low);
+      m.hi = Math.max(m.hi, low);
+    }
+  }
   const ticks = data.ticks
     ? data.ticks.filter(finite)
     : [low, (low + high) / 2, high];

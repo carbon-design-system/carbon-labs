@@ -842,8 +842,8 @@ interface RowValue {
 /**
  * Each slot's row. A stack says its total, the net one where its signs are
  * mixed; grouped rows say their largest positive total, else their largest
- * negative one. A range says its far end. A value written as zero is zero,
- * not below it.
+ * negative one. A range says its far end, from the point's own bounds, which
+ * a given domain may cut off. A value written as zero is zero, not below it.
  *
  * @param model The model.
  * @param format The format.
@@ -852,7 +852,12 @@ interface RowValue {
 function rowValues(model: BarModel, format: ChartFormat): RowValue[] {
   const out: RowValue[] = [];
   const totals: Map<number, number>[] = [];
+  const bounds: [number, number][] = [];
   for (const m of model.marks) {
+    const { low = m.point.y, high = m.point.y } =
+      m.shape === 'range' ? m.point : {};
+    const [least, most] = bounds[m.slot] ?? [low, high];
+    bounds[m.slot] = [Math.min(least, low), Math.max(most, high)];
     const row = (out[m.slot] ??= { value: 0, lo: m.lo, hi: m.hi });
     row.lo = Math.min(row.lo, m.lo);
     row.hi = Math.max(row.hi, m.hi);
@@ -863,7 +868,8 @@ function rowValues(model: BarModel, format: ChartFormat): RowValue[] {
   const zero = valueText(0, format);
   out.forEach((row, slot) => {
     if (model.projection === 'range') {
-      row.value = row.hi > 0 || row.lo >= 0 ? row.hi : row.lo;
+      const [least, most] = bounds[slot];
+      row.value = most > 0 || least >= 0 ? most : least;
     } else {
       const sums = [...totals[slot].values()];
       const most = Math.max(...sums);

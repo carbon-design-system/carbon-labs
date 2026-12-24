@@ -17,6 +17,7 @@ import { getInstanceByDom } from 'echarts/core';
 import type { ChartPoint } from '@carbon-labs/react-charts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BarChartStory as BarChart } from '../components/BarChart';
+import { barModel } from '../components/model';
 import { SERIES } from '../components/option';
 import type { BarChartData } from '../components/types';
 import { installPlotDom, type PlotDom } from './plot-dom';
@@ -135,5 +136,68 @@ describe('a row below zero', () => {
     const [call] = dom.animations.filter((a) => a.el === value(0));
     expect(call.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
     expect(value(0).textContent).toBe('-20');
+  });
+});
+
+/** A value's text as wide as the plot takes it to be, px. */
+const widthOf = (text: string) =>
+  (text.length + 0.6 * (text.match(/[MWmw%@]/g)?.length ?? 0)) * 12 * 0.62;
+
+/** The value axis' two ends, px from the plot's left. */
+function axis(low: number, high: number): [number, number] {
+  const chart = getInstanceByDom(screen.getByRole('img'))!;
+  const at = (v: number) => chart.convertToPixel({ gridIndex: 0 }, [v, 0])[0];
+  return [at(low), at(high)];
+}
+
+/** The values drawn. */
+const said = () => [
+  ...document.querySelectorAll<HTMLElement>('[data-label^="value:"]'),
+];
+
+/**
+ * Every value drawn is inside the plot, clear of the names and of every bar
+ * in its row.
+ *
+ * @param data The data drawn.
+ * @param width The plot's width.
+ * @returns The values drawn.
+ */
+function clear(data: BarChartData, width: number): string[] {
+  const marks = barModel(data).marks;
+  const bars = ends();
+  return said().map((el) => {
+    const x = Number(el.dataset.label!.split(':')[1]);
+    const text = el.textContent!;
+    const from = el.style.right
+      ? width - parseFloat(el.style.right) - widthOf(text)
+      : parseFloat(el.style.left);
+    const to = from + widthOf(text);
+    expect(from).toBeGreaterThanOrEqual(column() - 1);
+    expect(to).toBeLessThanOrEqual(width + 1);
+    marks.forEach((m, i) => {
+      if (m.slot === x && bars[i].to > bars[i].from) {
+        expect(to <= bars[i].from || from >= bars[i].to).toBe(true);
+      }
+    });
+    return text;
+  });
+}
+
+describe('a given domain that cuts negative values off', () => {
+  it.each([
+    [0, 100, [40, -25, 10, -60]],
+    [-50, 100, [40, -80, 10, -60]],
+  ])('keeps each value inside the card, from %i to %i', (low, high, values) => {
+    const data: BarChartData = {
+      ...rows(values),
+      categories: ['Jan', 'Feb', 'Mar', 'Apr'],
+      domain: [low, high],
+    };
+    render(tree(data, 'none'));
+    expect(clear(data, WIDTH)).toEqual(values.map(String));
+    // No bar leaves the axis.
+    const [start] = axis(low, high);
+    ends().forEach(({ from }) => expect(from).toBeGreaterThanOrEqual(start - 0.5));
   });
 });

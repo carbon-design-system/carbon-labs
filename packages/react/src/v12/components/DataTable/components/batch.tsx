@@ -478,11 +478,12 @@ TableBatchActions.displayName = 'TableBatchActions';
 
 /**
  * v11's props: its own, and any button attribute or handler for the element.
- * A danger `kind` keeps its red. `size`, the other `kind`s and Button's tooltip
+ * A danger `kind` keeps its red. `size`, the other `kind`s, Button's tooltip
  * props (`autoAlign`, `closeOnActivation`, `defaultOpen`, `enterDelayMs`,
  * `leaveDelayMs`, `tooltipAlignment`, `tooltipDropShadow`,
- * `tooltipHighContrast`, `tooltipPosition`) are accepted and have no effect:
- * the bar's toolbar sets each button's size and tooltip.
+ * `tooltipHighContrast`, `tooltipPosition`), and `badgeCount`, `isExpressive`
+ * and `wrapperClasses` are accepted and have no effect: the bar's toolbar sets
+ * each button's size and tooltip, and draws it without a badge or a wrapper.
  */
 export interface TableBatchActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The action's text: its label beside the icon (v11's), and its name. */

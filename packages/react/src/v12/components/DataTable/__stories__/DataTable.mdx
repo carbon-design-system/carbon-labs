@@ -24,8 +24,9 @@ selected and expanded, and a wide table scrolls in place.
   a narrower one use the default row size. In any other size, a bar too narrow
   for one line wraps, and the table moves down under it.
 - **Batch action props:** a `TableBatchAction` with a danger `kind` is red.
-  `size`, the other `kind`s and Button's tooltip props are accepted and have no
-  effect: the bar's toolbar sets each button's size and tooltip.
+  `size`, the other `kind`s, Button's tooltip props, `badgeCount`,
+  `isExpressive` and `wrapperClasses` are accepted and have no effect: the bar's
+  toolbar sets each button's size and tooltip, and draws no badge or wrapper.
 - **Small toolbar:** in an `sm` table a one-line batch actions bar is the
   toolbar's 32px, with 24px actions.
 - **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is

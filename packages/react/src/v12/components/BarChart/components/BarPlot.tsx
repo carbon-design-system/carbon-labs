@@ -215,7 +215,8 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   const horizontal = model.orientation === 'horizontal';
 
   // A horizontal plot's category column and the room for its values at the
-  // bars' ends, from its labels at the caption's size.
+  // bars' ends, from its labels at the caption's size. A row below zero says
+  // its value at the left end, the others at the right.
   const charPx = CHART_DESIGN.type.sm.caption * CAPTION_CHAR;
   const totals = useMemo(() => rowValues(model), [model]);
   const column = horizontal
@@ -230,13 +231,17 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
           2 * LABEL_GAP
       )
     : 0;
-  const valueRoom = horizontal
-    ? Math.max(
-        0,
-        ...totals.map((t) => valueText(t.value, format).length * charPx)
-      ) + LABEL_GAP
-    : 0;
-  const frameLeft = Math.round(column);
+  /** The longest value on one side, px. */
+  const longest = (below: boolean) =>
+    Math.max(
+      0,
+      ...totals
+        .filter((t) => t.value < 0 === below)
+        .map((t) => valueText(t.value, format).length * charPx)
+    );
+  const valueRoom = horizontal ? longest(false) + LABEL_GAP : 0;
+  const belowRoom = horizontal && longest(true) ? longest(true) + LABEL_GAP : 0;
+  const frameLeft = Math.round(column + belowRoom);
   const frameRight = Math.round(valueRoom);
   const frame = useMemo(
     () => barFrame(model, frameLeft, frameRight),
@@ -505,6 +510,19 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   // A row's value starts past any status shape set beyond its bar.
   const shapeEnds =
     horizontal && width > 0 ? statusEnds(model, valueX, kind) : [];
+  const shapeStarts =
+    horizontal && width > 0 ? statusEnds(model, valueX, kind, -1) : [];
+  /** Where a row's value goes: past its bars' left end, or their right. */
+  const valuePlace = (row: RowValue, slot: number) =>
+    row.value < 0
+      ? {
+          right:
+            width -
+            Math.min(valueX(row.lo) - VALUE_GAP, shapeStarts[slot] ?? Infinity),
+        }
+      : {
+          left: Math.max(valueX(row.hi) + VALUE_GAP, shapeEnds[slot] ?? 0),
+        };
 
   // The slot the pointer or the cursor is on, as the plot's hover layer
   // shows it. The tooltip points at the slot's far end.
@@ -516,8 +534,13 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     }
     const top = Math.max(...at.map((m) => m.hi));
     const { start, end } = slotSpan(slot);
+    // A row is pointed at the end its value is at.
+    const row = totals[slot];
     const anchor = horizontal
-      ? { x: valueX(top), y: ((start + end) / 2) * height }
+      ? {
+          x: valueX(row && row.value < 0 ? row.lo : top),
+          y: ((start + end) / 2) * height,
+        }
       : {
           x: ((start + end) / 2) * width,
           y: PLOT_INSET.top + (1 - valueShare(model, top)) * inner,
@@ -734,15 +757,11 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
                   {totals[i] != null ? (
                     <span
                       className="cds-bar-chart__label cds-bar-chart__label--value"
-                      data-label={`value:${x}`}
+                      // A change of side is a new label: it fades in at its
+                      // place, not across the bar.
+                      data-label={`value:${x}${totals[i].value < 0 ? ':below' : ''}`}
                       data-reveal=""
-                      style={{
-                        top: middle,
-                        left: Math.max(
-                          valueX(totals[i].hi) + VALUE_GAP,
-                          shapeEnds[i] ?? 0
-                        ),
-                      }}>
+                      style={{ top: middle, ...valuePlace(totals[i], i) }}>
                       {valueText(totals[i].value, format)}
                     </span>
                   ) : null}

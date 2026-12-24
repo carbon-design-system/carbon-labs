@@ -713,14 +713,17 @@ function statusAt(
  * @param model The model.
  * @param toPx A value's place on the value axis, px.
  * @param kind The chart's kind.
+ * @param toward Which way the values go past them: 1 right, -1 left.
  * @returns The px each row's value starts at or past, by slot.
  */
 export function statusEnds(
   model: BarModel,
   toPx: (value: number) => number,
-  kind?: ChartKind
+  kind?: ChartKind,
+  toward: 1 | -1 = 1
 ): number[] {
   const out: number[] = [];
+  const further = toward > 0 ? Math.max : Math.min;
   if (!model.marks.some((m) => asStatus(m.point.kind))) {
     return out;
   }
@@ -739,7 +742,8 @@ export function statusEnds(
         toPx,
         kind
       );
-      out[m.slot] = Math.max(out[m.slot] ?? 0, x + 1.25 * half + 3);
+      const reach = x + toward * (1.25 * half + 3);
+      out[m.slot] = further(out[m.slot] ?? reach, reach);
     }
   }
   return out;

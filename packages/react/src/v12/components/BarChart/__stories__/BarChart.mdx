@@ -23,7 +23,8 @@ the data props draw the plot.
 - **Negative values:** a bar below zero grows down from the baseline (leftwards
   in rows), and the value axis reaches below zero; with nothing over zero, it
   ends there. In a stack, positive and negative values stack apart, each sign
-  out from the baseline, and a row with both says their net total.
+  out from the baseline, and a row with both says their net total. A row whose
+  value is below zero says it past its bars' left end.
 - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's
   names, a span of values, the legend's name), each English by default.
 - **Color:** bars are neutral by default, and color appears for a status only. A
@@ -70,7 +71,8 @@ category for one series with `categories`.
   of its place, so no two measured segments share a gray. `target` marks a value
   per bar.
 - **Horizontal:** `orientation="horizontal"` turns the bars on their side: the
-  categories in a column on the left and each row's total at its bar's end. A
+  categories in a column on the left and each row's total at its bar's end (the
+  left one for a total below zero). A
   projected value at the same x as a measured one continues that bar, so a row
   is the period so far, then the rest of it as projected. There is no rule.
 

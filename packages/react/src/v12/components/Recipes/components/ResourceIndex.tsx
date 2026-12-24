@@ -435,16 +435,24 @@ function RecipePanel({
  * The batch bar in the toolbar row's place: the team's ContextualBar as the
  * kit's `placement="toolbar"` (over the row's first line, taking no room,
  * the tools hidden while it's there, growing from its base on the side of the
- * checkbox pressed), unless it has a placement of its own. The bar's dock
+ * checkbox pressed) and flush with them, unless it has a placement or an
+ * inset of its own. The bar's dock
  * (its position, its sticky top, its margins) is the component's, not the
  * recipe's.
  */
 function RecipeBatch({ element }: { element: ReactNode }) {
-  if (!isValidElement<{ placement?: string; className?: string }>(element))
+  if (
+    !isValidElement<{
+      placement?: string;
+      inset?: string;
+      className?: string;
+    }>(element)
+  )
     return element;
-  const { placement, className } = element.props;
+  const { placement = 'toolbar', inset, className } = element.props;
   return cloneElement(element, {
-    placement: placement ?? 'toolbar',
+    placement,
+    inset: inset ?? (placement === 'toolbar' ? 'flush' : undefined),
     className: ['cds-recipe__batch', className].filter(Boolean).join(' '),
   });
 }

@@ -39,10 +39,10 @@ import { useLevelGetter } from '@carbon-labs/react-util';
  * The kit's look and motion:
  *
  *   hover     the rollover's text standard (`@mixin rollover-link`): a glow
- *             painted into the letters under the pointer, the text dimming
- *             toward the background (fast-02 in, fast-01 out), by matched
- *             lightness in the link blue's own hue
- *   press     dimmer still, flat; nothing moves or scales
+ *             painted into the letters under the pointer, in
+ *             `link-primary-hover` (fast-02 in, fast-01 out), as keyboard
+ *             focus; on v11's themes the text dims toward the background
+ *   press     one step further, flat; nothing moves or scales
  *   release   the default circle, through the letters
  *   underline standalone: fades in on hover; inline: always (a real text
  *             decoration, painted through the letters with them)
@@ -52,7 +52,7 @@ import { useLevelGetter } from '@carbon-labs/react-util';
  *   focus     the family's keyboard ring: 2px in the link's own color,
  *             2px outside the text
  *   icon      a motion icon plays on the link's hover or focus
- *             (`data-motion-icon-frame`); it dims with the text, flatly
+ *             (`data-motion-icon-frame`); it takes the text's color, flatly
  *   reduced   the press still shows; the release and the hover's return
  *             take 1ms
  * ========================================================================== */

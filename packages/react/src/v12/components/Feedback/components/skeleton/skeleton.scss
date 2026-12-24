@@ -264,8 +264,8 @@
   padding-inline-start: 2rem;
 }
 
-/* The shared text-only link (Hover, Press, Release's link variant): link-primary at rest, hover and press dimming
-   toward the background, the family's 2px focus ring, no underline. */
+/* The shared text-only link (Hover, Press, Release's link variant): link-primary at rest; on the v12 themes
+   link-primary-hover on hover and a step further on press; the family's 2px focus ring, no underline. */
 .fb-ai-text__more {
   @include rollover-link;
 

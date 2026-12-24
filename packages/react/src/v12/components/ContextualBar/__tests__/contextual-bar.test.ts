@@ -7,63 +7,82 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  SNAP_SLIVER_PX,
-  snapEaseBezier,
+  SNAP,
+  motionTokens,
+  snapFadeFor,
   snapFades,
-  snapSliverWindow,
+  snapSliverTimes,
+  withAxial,
 } from '@carbon-labs/v12-motion';
 import { barProfile } from '../components/ContextualBar';
 
-// The bar's curve (standard-productive), solved as the snap does, to read its height back.
-const heightAt = (h0: number, t: number) => {
-  const [x1, y1, x2, y2] = snapEaseBezier('standard-productive');
-  const at = (a: number, b: number, s: number) =>
-    3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    if (at(x1, x2, mid) < t) {
-      lo = mid;
-    } else {
-      hi = mid;
-    }
-  }
-  return h0 * (1 - at(y1, y2, (lo + hi) / 2));
-};
+describe('the contextual bar enters and exits on its own snap', () => {
+  const p = barProfile(null, undefined, 0.5);
 
-describe('the contextual bar: the sliver guard fades only its last 4px', () => {
-  it('is on the guard in every placement, with no presence fade of its own', () => {
-    const p = barProfile(null, undefined, 0);
-    expect(p.sliver).toBe(true);
+  it('starts at 20% of its width and no height, and collapses its far edge to no height', () => {
+    expect(p.fromX).toBe(0.2);
+    expect(p.fromY).toBe(0);
+    expect(p.toOut).toBe(0);
+    expect(p.exitMode).toBe('collapse');
+    expect(p.collapseAxis).toBe('y');
+  });
+
+  it('takes no sliver guard and no fade of its own: the fade standard picks it', () => {
+    expect(p.sliver).toBeUndefined();
     expect(p.fadeIn).toBeUndefined();
     expect(p.fadeOut).toBeUndefined();
-    expect(p.exitFade).toBeUndefined();
+    // On the clocks a bar of the usual size plays (300ms in, 220ms out): 80ms in, 40ms out.
+    const usual = { ...p, in: 'moderate-03', out: 'moderate-02' } as const;
+    expect(motionTokens.duration['moderate-03']).toBe(300);
+    expect(motionTokens.duration['moderate-02']).toBe(220);
+    expect(snapFades(usual)).toEqual({ in: 'fast-01', out: 'fast-00' });
+    expect(snapFadeFor(300)).toBe('fast-01');
+    expect(snapFadeFor(220)).toBe('fast-00');
+    expect(motionTokens.duration['fast-01']).toBe(80);
+    expect(motionTokens.duration['fast-00']).toBe(40);
   });
 
-  it('reports no timed fade: the guard, by size (no box here to measure)', () => {
-    expect(snapFades(barProfile(null, undefined, 0))).toEqual({
-      in: null,
-      out: null,
-      sliver: null,
-    });
-  });
-
-  it('folding a 48px bar: opaque until its height is 4px, then its opacity is height / 4px', () => {
-    const ms = 110;
-    const w = snapSliverWindow(
-      [{ size: 48, from: 1, to: 0, ease: 'standard-productive', ms }],
-      ms,
-      'out'
-    )!;
-    expect(heightAt(48, w.start / ms)).toBeCloseTo(SNAP_SLIVER_PX, 1);
-    expect(w.end).toBeCloseTo(ms, 3);
-    for (const k of w.keys) {
-      const h = heightAt(48, k.at / ms);
-      expect(
-        k.opacity,
-        `at ${k.at.toFixed(1)}ms, ${h.toFixed(2)}px`
-      ).toBeCloseTo(Math.min(1, h / SNAP_SLIVER_PX), 2);
+  it('has no sliver window, at any size: it fades instead', () => {
+    for (const size of [
+      { w: 766, h: 48 },
+      { w: 400, h: 16 },
+    ]) {
+      expect(snapSliverTimes(p, size, { x: size.w / 2, y: size.h })).toEqual({
+        in: null,
+        out: null,
+      });
     }
+  });
+
+  it('takes the fade standard on the reduced path: 40ms on its clocks', () => {
+    expect(snapFades(p, null, undefined, { level: 'reduced' })).toEqual({
+      in: 'fast-00',
+      out: 'fast-00',
+    });
+    expect(motionTokens.duration['fast-00']).toBe(40);
+  });
+
+  it('takes the snap’s reduced path', () => {
+    expect(p.blinkOff).toBe(SNAP.surface.blinkOff);
+  });
+
+  it('is timed on Axial: grown from its bottom edge, the width done at 50% of the height’s clock, both on one curve', () => {
+    expect(p.timing).toBe('axial');
+    // A 766 × 48 bar, as the Default story lays it out, pressed near its start, below it.
+    const played = withAxial(
+      p,
+      {
+        w: 766,
+        h: 48,
+        origin: { x: 40, y: 48 },
+        fromX: p.fromX,
+        fromY: p.fromY,
+      },
+      { mode: 'collapse', axis: 'y' }
+    );
+    expect(Number(played.inX) / Number(played.inY)).toBeCloseTo(0.5, 3);
+    // Both axes take the one curve (the motion library's Axial rule).
+    expect(played.easeY).toBe('standard-productive');
+    expect(played.easeX).toBe(played.easeY);
   });
 });

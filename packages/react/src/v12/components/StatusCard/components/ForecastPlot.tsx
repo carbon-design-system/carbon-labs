@@ -33,6 +33,7 @@ import {
   playCue,
   useFeedbackMotion,
   type CueSeverity,
+  useMotionLevelOn,
 } from '@carbon-labs/v12-motion';
 import { play, travelMs, useStatusMotion } from './motion';
 import { Pip } from './Pip';
@@ -240,7 +241,12 @@ export function ForecastPlot({
   const projectionRef = useRef<HTMLDivElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const motionAt = useStatusMotion();
-  const { level: pageLevel, timeScale } = useFeedbackMotion();
+  const { level: family, timeScale } = useFeedbackMotion();
+  // The level at the plot itself: a wrapper's `data-motion-level` lowers it.
+  const { level: pageLevel } = useMotionLevelOn(
+    () => projectionRef.current,
+    family
+  );
   /** The reading the line last ended at; null until the plot has mounted. */
   const shownNow = useRef<number | null>(null);
 

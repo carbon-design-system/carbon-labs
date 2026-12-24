@@ -54,6 +54,8 @@ $ease: var(--cds-motion-easing-standard-productive);
 $move: var(--cds-motion-duration-moderate-01);
 $fade: var(--cds-motion-duration-fast-02);
 
+@include link-theme-scopes;
+
 /* ── hosts ───────────────────────────────────────────────────────────── */
 
 .fb-solo {
@@ -144,6 +146,34 @@ $fade: var(--cds-motion-duration-fast-02);
     --fb-fg: #{theme.$text-inverse};
     --fb-fg-2: color-mix(in srgb, #{theme.$text-inverse} 72%, transparent);
     --fb-status: var(--fb-status-inverse);
+    /* What a link on it takes on v11's themes (below): the page's, as is. */
+    --_link: var(--cds-link-primary, #0f62fe);
+    --_link-hover: var(--cds-link-primary-hover, #0043ce);
+    --_link-visited: var(--cds-link-visited, #8a3ffc);
+  }
+
+  /* The v12 themes: what's on an inverse surface takes the inverse link
+     colors, so a link reads on it at rest, hover and press
+     (`link-theme-scopes`, styles/_rollover.scss). */
+  &.fb--inverse > * {
+    --_inverse: color-mix(
+      in srgb,
+      transparent var(--_link-v12),
+      #{theme.$link-inverse}
+    );
+    --_inverse-hover: color-mix(
+      in srgb,
+      transparent var(--_link-v12),
+      #{theme.$link-inverse-hover}
+    );
+    --_inverse-visited: color-mix(
+      in srgb,
+      transparent var(--_link-v12),
+      #{theme.$link-inverse-visited}
+    );
+    --cds-link-primary: var(--_inverse, var(--_link));
+    --cds-link-primary-hover: var(--_inverse-hover, var(--_link-hover));
+    --cds-link-visited: var(--_inverse-visited, var(--_link-visited));
   }
 }
 

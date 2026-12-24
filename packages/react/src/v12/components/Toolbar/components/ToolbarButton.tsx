@@ -27,7 +27,7 @@ import {
   MenuItemSelectable,
 } from '@carbon-labs/react-menu';
 import { useStillTrigger } from '@carbon-labs/react-tooltip';
-import { useLatest } from '@carbon-labs/react-selection-kit';
+import { useLatest, useTipTheme } from '@carbon-labs/react-selection-kit';
 import { chain, mergeRefs, useTooltipTrigger } from '@carbon-labs/v12-motion';
 import { ToggleGroupContext, iconPx, useToolbar } from './context';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
@@ -69,9 +69,17 @@ interface ToolbarControlProps extends Omit<
   /** Keep the tooltip closed (the "more" button while its menu is open). */
   noTooltip?: boolean;
   buttonRef?: Ref<HTMLButtonElement>;
+  /** The visible text of a labeled control, where it is more than `label`'s string. */
+  labelContent?: ReactNode;
+  /** Visually hidden content inside the control, before its icon and label. */
+  assistiveContent?: ReactNode;
+  /** The element or component it is drawn as. Default `button`. */
+  as?: ElementType;
+  /** An enabled control with one is a link. */
+  href?: string;
 }
 
-/** A toolbar control: a ghost icon button (or a labelled one), its tooltip in the toolbar's group, one stop of its roving focus. */
+/** A toolbar control: a ghost icon button (or a labeled one), its tooltip in the toolbar's group, one stop of its roving focus. */
 export function ToolbarControl({
   label,
   renderIcon: Icon,
@@ -81,6 +89,11 @@ export function ToolbarControl({
   pressed = false,
   noTooltip = false,
   buttonRef,
+  labelContent,
+  assistiveContent,
+  as,
+  href,
+  type = 'button',
   disabled = false,
   className,
   onPointerEnter,
@@ -95,13 +108,19 @@ export function ToolbarControl({
   const size = tb?.size ?? 'md';
   const hasIcon = !!Icon || icon != null;
   const iconOnly = hasIcon && !showLabel;
-  const { props: trigger, tooltip } = useTooltipTrigger({
-    label: iconOnly ? label : undefined,
+  const {
+    props: trigger,
+    tooltip,
+    id: tipId,
+  } = useTooltipTrigger({
+    label: iconOnly ? (labelContent ?? label) : undefined,
     enterDelayMs: 100,
     leaveDelayMs: TOOLTIP_LEAVE_LABEL_MS,
     closeOnActivation: true,
     disabled: disabled || !iconOnly || noTooltip,
   });
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(tipId);
   // A button that comes under a resting pointer shows no tooltip until it moves.
   const gated = useStillTrigger(trigger);
 
@@ -114,14 +133,25 @@ export function ToolbarControl({
   );
 
   type H = (e: never) => void;
+  // Disabled, it is a disabled button whatever it was to be, as v11's disabled
+  // link is: nothing to follow or press, and off the tab stop.
+  const own = disabled ? undefined : as;
+  const Tag: ElementType = own ?? (href && !disabled ? 'a' : 'button');
+  // A link takes neither a button's `type` nor `disabled`; a button, no `href`.
+  const native = own
+    ? { type, disabled, href }
+    : Tag === 'a'
+      ? { href }
+      : { type, disabled };
   return (
     <>
-      <button
-        type="button"
+      <Tag
+        {...native}
         {...rest}
         ref={setRef}
-        // The toolbar sets the one stop to 0 (React leaves it alone while this stays -1).
-        tabIndex={-1}
+        // The toolbar sets the one stop to 0 (React leaves it alone while this
+        // stays -1). Outside a toolbar the control is tabbable as any other.
+        tabIndex={tb ? -1 : rest.tabIndex}
         data-toolbar-stop=""
         {...(hasIcon ? { 'data-motion-icon-frame': '' } : null)}
         className={[
@@ -136,8 +166,7 @@ export function ToolbarControl({
         ]
           .filter(Boolean)
           .join(' ')}
-        disabled={disabled}
-        aria-pressed={toggle ? pressed : undefined}
+        aria-pressed={toggle ? pressed : rest['aria-pressed']}
         aria-labelledby={rest['aria-labelledby'] ?? trigger['aria-labelledby']}
         data-tooltip-trigger={trigger['data-tooltip-trigger']}
         onPointerEnter={chain(gated.onPointerEnter as H, onPointerEnter as H)}
@@ -146,9 +175,12 @@ export function ToolbarControl({
         onBlur={chain(trigger.onBlur as H, onBlur as H)}
         onClick={chain(trigger.onClick as H, onClick as H)}
         onKeyDown={chain(trigger.onKeyDown as H, onKeyDown as H)}>
+        {assistiveContent}
         {Icon ? <Icon size={iconPx(size)} aria-hidden="true" /> : icon}
-        {!iconOnly && <span className="cds-toolbar__label">{label}</span>}
-      </button>
+        {!iconOnly && (
+          <span className="cds-toolbar__label">{labelContent ?? label}</span>
+        )}
+      </Tag>
       {tooltip}
     </>
   );
@@ -160,7 +192,7 @@ export interface ToolbarButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'children' | 'onClick'
 > {
-  /** The tooltip and the accessible name; the visible text of a labelled button. */
+  /** The tooltip and the accessible name; the visible text of a labeled button. */
   label: string;
   /** A motion icon (16px, 20 at lg). Without one, the button shows its label. */
   renderIcon?: ElementType;
@@ -168,12 +200,38 @@ export interface ToolbarButtonProps extends Omit<
   children?: ReactNode;
   /** Show the label beside the icon. */
   showLabel?: boolean;
+  /**
+   * A labeled button's text, or an icon button's name, as a node.
+   * Use it where that is more than `label`'s string.
+   */
+  labelContent?: ReactNode;
+  /** Visually hidden content inside the button, before its icon and label. */
+  assistiveContent?: ReactNode;
+  /**
+   * The element or component it is drawn as. Default `button`.
+   * A disabled one is always a disabled `button`. Moved into an overflow menu,
+   * it only runs `onClick`.
+   */
+  as?: ElementType;
+  /**
+   * An enabled button with one is a link.
+   * Moved into an overflow menu, it only runs `onClick`: nothing is followed.
+   */
+  href?: string;
+  /** A link's. */
+  target?: string;
+  /** A link's. */
+  rel?: string;
+  /** Not applied inside a toolbar, which has one tab stop, moved by the arrow keys. */
+  tabIndex?: number;
+  /** The button's element. */
+  buttonRef?: Ref<HTMLButtonElement>;
   disabled?: boolean;
   /** Runs on a click, or on its menu item once it has moved into the overflow menu. */
   onClick?: (event: ToolbarActionEvent) => void;
 }
 
-/** An action: an icon button whose label is its tooltip, or a labelled button. */
+/** An action: an icon button whose label is its tooltip, or a labeled button. */
 export function ToolbarButton({
   label,
   renderIcon,
@@ -181,10 +239,15 @@ export function ToolbarButton({
   showLabel,
   disabled,
   onClick,
+  buttonRef,
   ...rest
 }: ToolbarButtonProps) {
   const register = useToolbar()?.register;
   const ref = useRef<HTMLButtonElement>(null);
+  const setRef = useMemo(
+    () => mergeRefs<HTMLButtonElement>(ref, buttonRef),
+    [buttonRef]
+  );
   const latest = useLatest({ label, renderIcon, disabled, onClick });
   useLayoutEffect(
     () =>
@@ -213,7 +276,7 @@ export function ToolbarButton({
       icon={children}
       showLabel={showLabel ?? (!renderIcon && children == null)}
       disabled={disabled}
-      buttonRef={ref}
+      buttonRef={setRef}
       onClick={onClick}
     />
   );
@@ -226,7 +289,7 @@ export interface ToolbarToggleProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'children' | 'onChange' | 'value'
 > {
-  /** The tooltip and the accessible name; the visible text of a labelled toggle. */
+  /** The tooltip and the accessible name; the visible text of a labeled toggle. */
   label: string;
   renderIcon?: ElementType;
   /** The icon as an element, instead of `renderIcon`. */

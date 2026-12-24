@@ -71,6 +71,7 @@ export default {
         'reveal',
         'reflow',
         'sort-icon',
+        'batch-actions',
       ],
       reduced: {
         'expanding-row': 'at-once',
@@ -78,6 +79,7 @@ export default {
         fills: 'at-once',
         reflow: 'shorter-clock',
         'sort-icon': 'at-once',
+        'batch-actions': 'shorter-clock',
       },
       states: ['rest', 'hover', 'selected', 'expanded', 'focus'],
     },
@@ -204,13 +206,13 @@ export const Sortable = {
   ),
 };
 
-/** Select rows: the batch actions bar takes the toolbar's place. Select-all counts the rows in view. */
+/** Select rows: the batch actions, a ContextualBar, take the toolbar row's place; the count rolls. Select-all counts the rows in view. */
 export const Selectable = {
-  render: function SelectableStory() {
+  render: function SelectableStory(args: TableArgs) {
     const [last, setLast] = useState('none');
     return (
       <div style={{ display: 'grid', gap: 16 }}>
-        <DataTable rows={ROWS} headers={HEADERS}>
+        <DataTable {...args} rows={ROWS} headers={HEADERS}>
           {({
             rows,
             headers,
@@ -248,11 +250,9 @@ export const Selectable = {
                       Delete
                     </TableBatchAction>
                   </TableBatchActions>
-                  <TableToolbarContent
-                    aria-hidden={batch.shouldShowBatchActions || undefined}>
+                  <TableToolbarContent>
                     <TableToolbarSearch
                       persistent
-                      tabIndex={batch.shouldShowBatchActions ? -1 : 0}
                       placeholder="Filter resources"
                       onChange={(e) => onInputChange(e)}
                     />
@@ -426,7 +426,7 @@ export const Sizes = {
   ),
 };
 
-/** `corners="rounded"`: 8px on the outer box, for a table inside a card or a rounded region. */
+/** `corners="rounded"`: 8px on the outer box, a hairline all round it, for a table inside a card or a rounded region. */
 export const Rounded = {
   render: () => (
     <DataTable rows={ROWS} headers={HEADERS} corners="rounded" useZebraStyles>
@@ -459,36 +459,50 @@ const COLUMNS: DataTableColumn[] = [
 const asRows = (list: Resource[]): DataTableRevealRow[] =>
   list.map((r) => ({ ...r }));
 
-/** DataTableReveal: the header and columns are there at once; the rows fade in as the skeleton dissolves. Load again, or filter by region: rows leave, the rest move, new ones fade in. */
+/** DataTableReveal: the header and columns are there at once; the rows fade in as the skeleton dissolves. Load again, or filter by region: rows leave, the rest move, new ones fade in. Select rows: the batch actions take the toolbar row's place. */
 export const Reveal = {
   render: function RevealStory() {
     const [loading, setLoading] = useState(true);
     const [region, setRegion] = useState<string | null>(null);
+    const [selected, setSelected] = useState<string[]>([]);
     const shown = MANY.slice(0, 12).filter(
       (r) => region === null || r.region === region
     );
     return (
       <div style={{ display: 'grid', gap: 16 }}>
-        <div style={row}>
-          <Checkbox
-            id="data-table-story-loading"
-            labelText="Loading"
-            checked={loading}
-            onChange={(_e, { checked }) => setLoading(checked)}
-          />
-          <Button size="sm" variant="outlined" onClick={() => setRegion(null)}>
-            All regions
-          </Button>
-          {REGIONS.map((r) => (
+        <TableToolbar aria-label="Resource tools">
+          <TableBatchActions
+            shouldShowBatchActions
+            totalSelected={selected.length}
+            totalCount={shown.length}
+            onCancel={() => setSelected([])}>
+            <TableBatchAction renderIcon={Play}>Start</TableBatchAction>
+            <TableBatchAction renderIcon={Stop}>Stop</TableBatchAction>
+          </TableBatchActions>
+          <div style={{ ...row, paddingInline: 16 }}>
+            <Checkbox
+              id="data-table-story-loading"
+              labelText="Loading"
+              checked={loading}
+              onChange={(_e, { checked }) => setLoading(checked)}
+            />
             <Button
               size="sm"
               variant="outlined"
-              key={r}
-              onClick={() => setRegion(r)}>
-              {r}
+              onClick={() => setRegion(null)}>
+              All regions
             </Button>
-          ))}
-        </div>
+            {REGIONS.map((r) => (
+              <Button
+                size="sm"
+                variant="outlined"
+                key={r}
+                onClick={() => setRegion(r)}>
+                {r}
+              </Button>
+            ))}
+          </div>
+        </TableToolbar>
         <DataTableReveal
           aria-label="Resources"
           loading={loading}
@@ -496,6 +510,8 @@ export const Reveal = {
           rows={loading ? null : asRows(shown)}
           rowCount={6}
           isSelectable
+          selectedIds={selected}
+          onSelectionChange={setSelected}
           isSortable
         />
       </div>
@@ -545,4 +561,90 @@ export const Paged = {
       </div>
     );
   },
+};
+
+const ACTIONS = [
+  { name: 'Start', icon: Play },
+  { name: 'Stop', icon: Stop },
+  { name: 'Delete', icon: TrashCan },
+];
+
+/** A selectable table whose last `links` batch actions are links. */
+function LinkedActions({ links }: { links: number }) {
+  return (
+    <DataTable rows={ROWS} headers={HEADERS}>
+      {({
+        rows,
+        headers,
+        getHeaderProps,
+        getRowProps,
+        getSelectionProps,
+        getToolbarProps,
+        getBatchActionProps,
+        getTableProps,
+        getTableContainerProps,
+        onInputChange,
+      }: RenderProps) => (
+        <TableContainer title="Resources" {...getTableContainerProps()}>
+          <TableToolbar {...getToolbarProps()} aria-label="Resource actions">
+            <TableBatchActions {...getBatchActionProps()}>
+              {ACTIONS.map(({ name, icon }, i) => (
+                <TableBatchAction
+                  key={name}
+                  renderIcon={icon}
+                  href={i < ACTIONS.length - links ? undefined : '#'}>
+                  {name}
+                </TableBatchAction>
+              ))}
+            </TableBatchActions>
+            <TableToolbarContent>
+              <TableToolbarSearch
+                persistent
+                placeholder="Filter resources"
+                onChange={(e) => onInputChange(e)}
+              />
+            </TableToolbarContent>
+          </TableToolbar>
+          <Table {...getTableProps()} aria-label="Resources">
+            <TableHead>
+              <TableRow>
+                <TableSelectAll {...getSelectionProps()} />
+                {headers.map((header) => {
+                  const { key, ...props } = getHeaderProps({ header });
+                  return (
+                    <TableHeader key={key} {...props}>
+                      {header.header}
+                    </TableHeader>
+                  );
+                })}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((r) => {
+                const { key, ...props } = getRowProps({ row: r });
+                return (
+                  <TableRow key={key} {...props}>
+                    <TableSelectRow {...getSelectionProps({ row: r })} />
+                    {r.cells.map((cell) => (
+                      <TableCell key={cell.id}>{cell.value}</TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </DataTable>
+  );
+}
+
+/** Batch actions with `href` are links, in the bar as the buttons are. */
+export const LinkActions = {
+  render: () => <LinkedActions links={ACTIONS.length} />,
+};
+
+/** Buttons and a link together. */
+export const MixedActions = {
+  render: () => <LinkedActions links={1} />,
 };

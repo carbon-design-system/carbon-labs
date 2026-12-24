@@ -5,17 +5,31 @@ import * as DataTableStories from './DataTable.stories.tsx';
 
 # DataTable
 
-Rows of resources in columns, with Carbon's DataTable API: its render props, its
-parts and its props. `DataTable` adds `corners`: `square`, the default, or
-`rounded`, 8px on the outer box. `Table` sits in the kit's Scroller, so a table
-wider than its container scrolls in place. Before it scrolls, cells kept on one
-line may wrap so the table fits. `TableSelectRow` and `TableSelectAll` use the
-kit's Checkbox. Select-all is checked when every selectable row in view is
-selected, and mixed when some are. A sortable `TableHeader` draws one motion
-icon for its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.
-The toolbar, its search and the batch actions bar are Carbon's.
-`DataTableSkeleton` is the table while it loads. `DataTableReveal` is a table
-whose body loads.
+Rows of resources in columns, with Carbon's DataTable API. Rows can be sorted,
+selected and expanded, and a wide table scrolls in place.
+
+## Parts
+
+- **Scrolling:** `Table` sits in the kit's Scroller. Cells kept on one line may
+  wrap before the table scrolls.
+- **Selection:** `TableSelectRow` and `TableSelectAll` use the kit's Checkbox.
+  Select-all is checked when every selectable row in view is selected, and mixed
+  when some are.
+- **Sorting and expanding:** a sortable `TableHeader` draws one motion icon for
+  its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.
+- **Batch actions:** `TableBatchActions` is the kit's ContextualBar, laid over
+  the toolbar row while rows are selected. Its `TableBatchAction`s are ghost
+  toolbar buttons before Cancel. In an `xs` table, two short actions such as
+  Start and Stop fit beside the count when the table is at least 350px wide; in
+  a narrower one use the default row size. In any other size, a bar too narrow
+  for one line wraps, and the table moves down under it.
+- **Batch action props:** a `TableBatchAction` with a danger `kind` is red.
+  `size`, the other `kind`s and Button's tooltip props are accepted and have no
+  effect: the bar's toolbar sets each button's size and tooltip.
+- **Small toolbar:** in an `sm` table a one-line batch actions bar is the
+  toolbar's 32px, with 24px actions.
+- **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is
+  a table whose body loads.
 
 <Canvas of={DataTableStories.Default} />
 
@@ -27,45 +41,30 @@ whose body loads.
 
 ## Motion
 
-- **Fills:** a row's hover, a selected row and a sort button change fill on the
-  rollover's clocks: in on fast-02, back on fast-01, standard-productive. A
-  selected row takes a 10% wash of the text color. Hover steps off the row's
-  fill, over a selection or a stripe too. The toolbar search has no fill at
-  rest; it takes a 5% wash on hover, on focus and once typed in, on the same
-  clocks.
-- **Sort icon:** a sortable header's icon is `SortDirection`, one icon for none,
-  ascending and descending. A click plays its change: it shrinks to a line, then
-  regrows. The unsorted icon shows only while the button is hovered or focused;
-  a sorted column's always shows.
-- **Expanding row:** the details push the rows below open, as one layout change.
-  The height opens through a soft edge of up to 16px, on moderate-01 (160ms) for
-  a 24 to 120px row, entrance-productive. The content moves 8px down into place
-  over fast-02, starting once the height is half open. Shutting is one step
-  faster, fast-02 (120ms), exit-productive, and the content holds still. A
-  toggle mid-move turns round from where it is. The content is clipped, never
-  scaled.
-- **Chevron:** `ChevronDownUpToggle`, down shut and up open, on the rollover: a
-  wash of the text color, 8% on hover and 16% on press.
-- **Expand all:** rows that open or shut together are one motion, on one clock
-  from the total travel, capped at moderate-02 (220ms) opening and 160ms
-  shutting.
-- **Reveal:** `DataTableReveal`'s header, column widths and selection column are
-  the real table from the first frame and never move. While loading, a skeleton
-  body lies over the rows' space. When the rows land, they fade in place, 30ms
-  apart, as the skeleton dissolves over them. Until then the sort buttons are
-  disabled and select-all is off.
-- **Reflow:** in `DataTableReveal`, rows with ids reflow when they change: a
-  filter, a search or a sort. Leaving rows fade where they are, on fast-01. Then
-  the rows that stay and the body's height move as one layout change, on the
-  farthest travel's clock. Then arriving rows fade in, staggered. Selection
-  follows each row's id. A new `pageKey` is not a reflow: another page's rows
-  are simply there.
+- **Fills:** hover, selection, sort buttons and the search fade their fill in
+  and out.
+- **Sort icon:** a click shrinks it to a line, then regrows it in the new
+  direction. The unsorted icon shows only on hover or focus.
+- **Expanding row:** the details push the rows below open through a soft edge,
+  and the content drops into place. Shutting is faster and the content holds
+  still.
+- **Expand all:** rows that open or shut together move as one.
+- **Reveal:** in `DataTableReveal` the header stays put while the rows fade in
+  one after another over the dissolving skeleton. Until they land, the sort
+  buttons are disabled and select-all is off.
+- **Batch actions:** the bar grows from its base on the side of the press, and
+  its count rolls. On Cancel it folds back and the row's tools fade in. A bar
+  wrapped onto more lines pushes the table down as it grows, and lets it back up
+  as it folds; reduced, at once.
+- **Reflow:** in `DataTableReveal`, a filter, search or sort fades out leaving
+  rows, moves the staying rows, then fades in arriving rows. Selection follows
+  each row's id.
+- **Pages:** a new `pageKey` swaps the rows without a reflow.
 
 ## Reduced motion
 
-Fills change at once. The sort icon changes at once. Rows open and shut at once,
-with no soft edge; the content fades in on a shorter clock. A reflow keeps only
-its fades, on a shorter clock.
+Fills, the sort icon and rows change at once. Expanded content, a reflow and the
+batch actions keep only short fades.
 
 ## Props
 

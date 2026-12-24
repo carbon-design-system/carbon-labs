@@ -104,7 +104,7 @@ function ExpandButton({
       selector: '.cds-table-expand__button',
       colors: 'tokens',
       timeScale,
-      level: rolloverLevel,
+      level: () => rolloverLevel(node),
     });
   }, [rolloverLevel, timeScale]);
   return (
@@ -299,7 +299,7 @@ export function TableExpandedRow({
   const open = isExpanded ?? followed ?? false;
 
   // Shut and landed, the row is hidden (display: none: a 0px row in a
-  // collapsed table still took half its neighbours' lines). A hidden body
+  // collapsed table still took half its neighbors' lines). A hidden body
   // has no style to move from, so opening, the commit that shows the row
   // gives it its shut style first (`primeShut`, before the disclosure starts
   // its move): the open moves from there, in that commit.

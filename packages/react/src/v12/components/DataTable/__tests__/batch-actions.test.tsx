@@ -1,0 +1,157 @@
+/**
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+// @vitest-environment jsdom
+/** @jsxRuntime automatic */
+
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import '../../../vitest.setup';
+import { setReducedMotion } from '../../../vitest.dom';
+import {
+  DataTable,
+  Table,
+  TableBatchAction,
+  TableBatchActions,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSelectAll,
+  TableSelectRow,
+  TableToolbar,
+  TableToolbarContent,
+  TableToolbarSearch,
+} from '../index';
+import type { DataTableRenderProps } from '../index';
+
+setReducedMotion(true);
+
+// jsdom has no canvas: the bar reads its colors through one, and goes without.
+HTMLCanvasElement.prototype.getContext = (() =>
+  null) as unknown as HTMLCanvasElement['getContext'];
+
+const ROWS = [
+  { id: 'a', name: 'Alpha' },
+  { id: 'b', name: 'Beta' },
+  { id: 'c', name: 'Gamma' },
+];
+const HEADERS = [{ key: 'name', header: 'Name' }];
+
+/** v11's selectable table: the batch actions in the toolbar, its search beside them. */
+function Selectable() {
+  return (
+    <DataTable rows={ROWS} headers={HEADERS}>
+      {({
+        rows,
+        headers,
+        getHeaderProps,
+        getRowProps,
+        getSelectionProps,
+        getToolbarProps,
+        getBatchActionProps,
+        getTableProps,
+        getTableContainerProps,
+      }: DataTableRenderProps<(typeof ROWS)[number], unknown[]>) => (
+        <TableContainer title="Things" {...getTableContainerProps()}>
+          <TableToolbar {...getToolbarProps()} aria-label="Thing tools">
+            <TableBatchActions {...getBatchActionProps()}>
+              <TableBatchAction onClick={() => {}}>Delete</TableBatchAction>
+            </TableBatchActions>
+            <TableToolbarContent>
+              <TableToolbarSearch persistent onChange={() => {}} />
+            </TableToolbarContent>
+          </TableToolbar>
+          <Table {...getTableProps()} aria-label="Things">
+            <TableHead>
+              <TableRow>
+                <TableSelectAll {...getSelectionProps()} />
+                {headers.map((header) => {
+                  const { key, ...props } = getHeaderProps({ header });
+                  return (
+                    <TableHeader key={key} {...props}>
+                      {header.header}
+                    </TableHeader>
+                  );
+                })}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((r) => {
+                const { key, ...props } = getRowProps({ row: r });
+                return (
+                  <TableRow key={key} {...props}>
+                    <TableSelectRow {...getSelectionProps({ row: r })} />
+                    {r.cells.map((cell) => (
+                      <TableCell key={cell.id}>{cell.value}</TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </DataTable>
+  );
+}
+
+const toolbar = () =>
+  document.querySelector('.cds--table-toolbar') as HTMLElement;
+/** The bar's dock, a child of the toolbar row: ContextualBar's `toolbar` placement. */
+const dock = () =>
+  toolbar().querySelector(':scope > .cds-contextual-bar--toolbar');
+const rowBox = (name: string) =>
+  screen
+    .getByText(name)
+    .closest('tr')
+    ?.querySelector('input[type="checkbox"]') as HTMLInputElement;
+
+describe('DataTable: the batch actions', () => {
+  it('are a ContextualBar in the toolbar row while rows are selected', async () => {
+    render(<Selectable />);
+    expect(dock()).toBeNull();
+    expect(document.querySelector('.cds--batch-actions')).toBeNull();
+
+    await act(async () => fireEvent.click(rowBox('Alpha')));
+    const bar = dock();
+    expect(bar).not.toBeNull();
+    expect(bar).toHaveClass('cds-contextual-bar--toolbar');
+    // The row is marked, so its search hides under the bar.
+    expect(toolbar()).toHaveAttribute('data-cds-contextual-bar-toolbar');
+    expect(
+      screen.getByRole('region', { name: 'Batch actions' })
+    ).toBeInTheDocument();
+    // No v11 bar beside it.
+    expect(document.querySelector('.cds--batch-actions')).toBeNull();
+  });
+
+  it('roll their count with the selection', async () => {
+    render(<Selectable />);
+    await act(async () => fireEvent.click(rowBox('Alpha')));
+    const count = () =>
+      dock()?.querySelector('.cds-contextual-bar__count')?.textContent;
+    expect(count()).toContain('item selected');
+    await act(async () => fireEvent.click(rowBox('Beta')));
+    expect(count()).toContain('items selected');
+  });
+
+  it('go when Cancel clears the selection', async () => {
+    render(<Selectable />);
+    await act(async () => fireEvent.click(rowBox('Alpha')));
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    );
+    // Reduced motion: the bar's exit lands within a frame or two.
+    await act(() => new Promise((r) => setTimeout(r, 300)));
+    expect(dock()).toBeNull();
+    expect(rowBox('Alpha').checked).toBe(false);
+    expect(toolbar()).not.toHaveAttribute('data-cds-contextual-bar-toolbar');
+  });
+});

@@ -37,9 +37,10 @@ import {
   useLatest,
   useSelectionEngine,
   useSelectionGesture,
+  useTipTheme,
   type SelectionSize,
 } from '@carbon-labs/react-selection-kit';
-import { useMotionPreference } from '@carbon-labs/v12-motion';
+import { useMotionLevelOn } from '@carbon-labs/v12-motion';
 import {
   TooltipGroupContext,
   useTooltipTrigger,
@@ -253,7 +254,7 @@ function SingleToggleGroup({
   const look = useDefaultFrame(frame ?? tb?.groupFrame, GROUP_FRAMES, 'inset');
   const m = tb?.motion ?? SELECTION_KIT_MOTION;
   // Outside a Toolbar, the MotionProvider's or the OS's setting.
-  const { level: pageLevel } = useMotionPreference();
+  const { level: pageLevel } = useMotionLevelOn(() => rootRef.current);
   const level = tb?.level ?? pageLevel;
   // The track's opt-in hairline is an inset group's only (a ghost group has no track; not `.sel--ghost`, so not via `frame`).
   const style = resolveSelectionStyle(
@@ -435,13 +436,19 @@ function TrackToggle({
   onActivate: () => void;
 }) {
   const iconOnly = !item.showLabel;
-  const { props: trigger, tooltip } = useTooltipTrigger({
+  const {
+    props: trigger,
+    tooltip,
+    id: tipId,
+  } = useTooltipTrigger({
     label: iconOnly ? item.label : undefined,
     enterDelayMs: 100,
     leaveDelayMs: TOOLTIP_LEAVE_LABEL_MS,
     closeOnActivation: true,
     disabled: disabled || !iconOnly,
   });
+  // The tooltip in the opposite theme, the toggletip's fill.
+  useTipTheme(tipId);
   // A button that comes under a resting pointer shows no tooltip until it moves.
   const gated = useStillTrigger(trigger);
   // One stable ref: the tooltip's (its first callback serves for good) and the group's list.

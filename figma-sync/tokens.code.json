@@ -2,7 +2,7 @@
   "schema": "v12-figma/tokens@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.3.3",
+    "carbonMotion": "0.3.6",
     "carbonThemes": "11.83.0"
   },
   "modes": {
@@ -4918,15 +4918,15 @@
       "name": "depth/arrive",
       "collection": "v12 / Motion",
       "type": "number",
-      "status": "exploring",
+      "status": "proposed",
       "values": {
         "full": {
-          "number": 16,
+          "number": 2,
           "unit": "px"
         }
       },
       "scopes": [],
-      "description": "A surface arrives from this far short of its place (distance.md, 16px).",
+      "description": "A page change's arriving page starts this far short of its place (distance.nudge, 2px).",
       "origin": "@carbon-labs/motion-core"
     },
     {

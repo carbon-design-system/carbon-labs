@@ -23,6 +23,14 @@ import '@carbon-labs/v12-styles/scss/_grounds.scss';
  *             own size scale (controls sm 32 · md 40 · lg 48; rows, the side
  *             nav's and the tree's, sm 26 · md 32 · lg 40; the table
  *             sm · md · lg; Tag sm 18 · md 20 · lg 32). The maps are below
+ *   controlSize  xs (24px) · sm (32px): one size for a row's controls (a
+ *             toolbar row's), before the density. Only the controls on the
+ *             control scale take it (`CONTROL_SIZES`); an inner provider that
+ *             sets a density replaces it
+ *   tableSize  xs (24px rows) · sm · md · lg · xl: the row size of the tables
+ *             inside (DataTable, DataTableReveal, DataTableSkeleton), before
+ *             the density. Pagination keeps the density's size; an inner
+ *             provider that sets a density replaces it
  *   corners   full · rounded · square, the kit's corners vocabulary
  *             (`rounded` is each component's own radius). The containers
  *             (DataTable, Accordion, ContainedList, StructuredList) take
@@ -70,6 +78,10 @@ import '@carbon-labs/v12-styles/scss/_grounds.scss';
 
 export type KitDensity = 'compact' | 'default' | 'spacious';
 export type KitCorners = 'full' | 'rounded' | 'square';
+/** A row's control size: 24 or 32px. */
+export type KitControlSize = 'xs' | 'sm';
+/** A table's row size, v11's DataTable sizes: 24, 32, 40, 48 or 64px. */
+export type KitTableSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /**
  * A container's corners (DataTable, Accordion, ContainedList,
  * StructuredList; PageHeader's `corners` is the same shape): `square` on the
@@ -104,6 +116,18 @@ export const KIT_SHADOW: KitShadow = false;
 
 export interface KitDefaultsValue {
   density?: KitDensity;
+  /**
+   * One size for the controls on the control scale (`CONTROL_SIZES`), for a
+   * row of them: `xs` 24px or `sm` 32px, before the density. An inner
+   * provider's `density` replaces it.
+   */
+  controlSize?: KitControlSize;
+  /**
+   * The row size of the tables inside (DataTable, DataTableReveal,
+   * DataTableSkeleton), before the density; a table's own `size` wins. An
+   * inner provider's `density` replaces it.
+   */
+  tableSize?: KitTableSize;
   // @carbon-explore corners-prop — Corner mode is one `corners` prop (full, rounded or square) that a provider can set for a subtree, where `rounded` is the component's own radius. TBD
   corners?: KitCorners;
   // @carbon-proposal api: variant-prop — The color treatment is one `variant` prop (inverse, tonal, outlined, hero, neutral or filled), so color is never said by a role or a structure. TBD
@@ -140,6 +164,8 @@ const KitDefaultsContext = createContext<KitDefaultsValue>({});
 /** Defaults for the subtree. An inner provider overrides only what it sets. */
 export function KitDefaults({
   density,
+  controlSize,
+  tableSize,
   corners,
   variant,
   brand,
@@ -152,6 +178,9 @@ export function KitDefaults({
   const value = useMemo<KitDefaultsValue>(
     () => ({
       density: density ?? outer.density,
+      // A density of its own starts the size scale again.
+      controlSize: controlSize ?? (density ? undefined : outer.controlSize),
+      tableSize: tableSize ?? (density ? undefined : outer.tableSize),
       corners: corners ?? outer.corners,
       variant: variant ?? outer.variant,
       brand: brand ?? outer.brand,
@@ -163,7 +192,18 @@ export function KitDefaults({
         outer.containerCorners,
       shadow: shadow ?? outer.shadow,
     }),
-    [density, corners, variant, brand, frame, containerCorners, shadow, outer]
+    [
+      density,
+      controlSize,
+      tableSize,
+      corners,
+      variant,
+      brand,
+      frame,
+      containerCorners,
+      shadow,
+      outer,
+    ]
   );
   return (
     <KitDefaultsContext.Provider value={value}>
@@ -302,7 +342,17 @@ export function resolveSize<S extends string>(
   return size ?? (density ? map[density] : undefined) ?? fallback;
 }
 
-/** `resolveSize` under the enclosing providers. */
+/** The row's size (`controlSize`), for a component on the control scale. */
+function rowSize<S extends string>(
+  map: DensityMap<S>,
+  kit: KitDefaultsValue
+): S | undefined {
+  return (map as DensityMap<string>) === CONTROL_SIZES
+    ? (kit.controlSize as S | undefined)
+    : undefined;
+}
+
+/** `resolveSize` under the enclosing providers (a row's `controlSize` first). */
 export function useDefaultSize<S extends string>(
   size: S | undefined,
   map: DensityMap<S>
@@ -317,7 +367,8 @@ export function useDefaultSize<S extends string>(
   map: DensityMap<S>,
   fallback?: S
 ): S | undefined {
-  return resolveSize(size, map, useKitDefaults().density, fallback);
+  const kit = useKitDefaults();
+  return resolveSize(size ?? rowSize(map, kit), map, kit.density, fallback);
 }
 
 /** Which of the provider's defaults a component takes. */
@@ -365,7 +416,11 @@ export function resolveKitProps<
       : undefined);
   return {
     size: spec.size
-      ? resolveSize(given.size, spec.size, kit.density)
+      ? resolveSize(
+          given.size ?? rowSize(spec.size, kit),
+          spec.size,
+          kit.density
+        )
       : given.size,
     corners:
       given.corners ??

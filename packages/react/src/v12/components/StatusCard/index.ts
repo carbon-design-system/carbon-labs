@@ -25,4 +25,5 @@ export type {
   StatusCardMeter,
   StatusCardReadings,
   StatusCardStatus,
+  StatusCardThresholdSide,
 } from './components/types';

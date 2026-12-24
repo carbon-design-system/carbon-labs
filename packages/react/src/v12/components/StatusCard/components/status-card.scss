@@ -10,6 +10,7 @@
 @use '@carbon-labs/v12-styles/scss/focus';
 @use '@carbon-labs/v12-styles/scss/rollover' as *;
 @use '@carbon-labs/v12-styles/scss/text-pairs';
+@use '@carbon-labs/v12-styles/scss/chart-look';
 
 /* StatusCard (StatusCard.tsx) on the chart family's card. The card's own
    sizes, type and text colors are ChartCard's `--cds-chart-*` properties;
@@ -131,6 +132,7 @@
 }
 
 .cds-status-card__strip-slots {
+  position: relative;
   display: flex;
   flex: 1;
   align-items: stretch;
@@ -154,6 +156,43 @@
 
 .cds-status-card__strip-bar {
   background: var(--cds-status-card-ink);
+}
+
+/* A reading, or the meter's value, past its threshold: the warning color,
+   with the kit's warning edge where the color is under 3:1 (a light card).
+   On a danger card it takes the card's danger color, like its pip. */
+.cds-status-card__strip-bar[data-past],
+.cds-status-card__meter-bar[data-past] {
+  background: var(--cds-status-card-warning);
+  box-shadow: inset 0 0 0 1px var(--cds-status-warning-edge, transparent);
+
+  @media (forced-colors: active) {
+    background: Highlight;
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
+
+.cds-status-card--danger {
+  .cds-status-card__strip-bar[data-past],
+  .cds-status-card__meter-bar[data-past] {
+    background: var(--cds-status-card-danger);
+    box-shadow: none;
+
+    @media (forced-colors: active) {
+      background: Highlight;
+    }
+  }
+}
+
+/* The readings' boundary, across the bars. A v11 theme draws none, as
+   before. */
+.cds-status-card__strip-threshold {
+  position: absolute;
+  display: var(--cds-chart-classic, block);
+  border-block-start: 1px dashed var(--cds-text-secondary);
+  inset-inline: 0;
+  pointer-events: none;
 }
 
 /* A reading due and not received: an outline at the held value. */
@@ -197,24 +236,61 @@
   block-size: 3.875rem;
 }
 
+// A label keeps a small gap from the card's edge, whatever its width. `--_pad`
+// is what the card has past each end of the track: its side padding, or nothing
+// where the plot runs to the edges. `cqi` is the track's width.
 .cds-status-card__meter-track {
+  --_gap: #{$spacing-03};
+  --_pad: var(--cds-chart-pad-x);
+
   position: relative;
   block-size: 100%;
+  container-type: inline-size;
 }
 
+.cds-status-card.cds-chart-card--bleed .cds-status-card__meter-track {
+  --_pad: 0px;
+}
+
+// `--_room` is how far past the track a label may go: to the gap inside the
+// card's edge. A label too long to keep the gap on both sides shares what is
+// left between them; one longer than the card takes the card's whole width.
+// `--_past` is how far past it the target's may run before it gives up its
+// place before the mark: to the card's edge.
 .cds-status-card__meter-label {
+  --_over: calc(100% - 100cqi);
+  --_room: clamp(var(--_pad) - var(--_gap), var(--_over) / 2, var(--_pad));
+  --_past: var(--_pad);
+
   position: absolute;
   inset-block-start: 0;
 }
 
+// Before its mark, sliding toward it by what it lacks of the gap (`--_short`).
+// After it only where, before it, it would run past `--_past` (`--_out`): any
+// of that, times 9999, is the whole step past the mark, and more than that step
+// where the mark is closer to the edge than the gap. `--_at` is the mark's
+// place on the track (0 to 1).
 .cds-status-card__meter-label--target {
+  --_out: calc(100% + 0.375rem - var(--_at) * 100cqi - var(--_past));
+  --_short: calc(100% + 0.375rem - var(--_at) * 100cqi - var(--_room));
+
   margin-inline-end: 0.375rem;
+  translate: min(
+    max(clamp(0px, var(--_out) * 9999, 100% + 0.75rem), var(--_short)),
+    (1 - var(--_at)) * 100cqi + var(--_room) + 0.375rem
+  );
 }
 
-/* Under the track, centered on its line, so the two labels never meet. */
+/* Under the track, centered on its line, so the two labels never meet; near
+   an end, as far toward it as the card allows. */
 .cds-status-card__meter-label--threshold {
   inset-block: auto 0;
-  translate: -50% 0;
+  translate: clamp(
+    var(--_at) * -100cqi - var(--_room),
+    -50%,
+    (1 - var(--_at)) * 100cqi + var(--_room) - 100%
+  );
 }
 
 .cds-status-card__meter-line,

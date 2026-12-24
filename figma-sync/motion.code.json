@@ -2,7 +2,7 @@
   "schema": "v12-figma/motion@1",
   "side": "code",
   "source": {
-    "carbonMotion": "0.3.3",
+    "carbonMotion": "0.3.6",
     "contract": "docs/v12/motion-contract.md"
   },
   "levels": [
@@ -111,8 +111,8 @@
       "name": "depth-arrive",
       "css": "--cds-motion-depth-arrive",
       "type": "dimension",
-      "status": "exploring",
-      "value": "16px"
+      "status": "proposed",
+      "value": "2px"
     },
     {
       "name": "depth-recede-blur",
@@ -532,15 +532,15 @@
       "name": "pattern-page-change",
       "css": null,
       "type": "carbon-motion.page-change",
-      "status": "exploring",
+      "status": "proposed",
       "value": {
         "out": "fast-02",
         "in": "moderate-01",
         "inStartsAt": "fast-02",
         "outEase": "exit-expressive",
         "inEase": "entrance-expressive",
-        "backSinkPx": 16,
-        "recedePx": 8
+        "backSinkPx": 2,
+        "recedePx": 2
       }
     },
     {
@@ -1498,6 +1498,36 @@
       "name": "MotionLevel",
       "kind": "type",
       "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "useMotionLevel",
+      "kind": "hook",
+      "from": "@carbon-labs/motion-react",
+      "entry": null
+    },
+    {
+      "name": "useMotionLevelAt",
+      "kind": "hook",
+      "from": "./level-on",
+      "entry": null
+    },
+    {
+      "name": "useMotionLevelOn",
+      "kind": "hook",
+      "from": "./level-on",
+      "entry": null
+    },
+    {
+      "name": "MotionLevelOn",
+      "kind": "type",
+      "from": "./level-on",
+      "entry": null
+    },
+    {
+      "name": "MotionLevelTarget",
+      "kind": "type",
+      "from": "./level-on",
       "entry": null
     },
     {
@@ -3993,28 +4023,26 @@
       "declared": true,
       "items": [
         {
-          "item": "one-ease",
+          "item": "axial",
           "reduced": "at-once",
-          "tokens": []
+          "tokens": [
+            "pattern-axial-default",
+            "pattern-axial-floating"
+          ]
         },
         {
           "item": "snap-in",
-          "reduced": "at-once",
+          "reduced": "shorter-clock",
           "tokens": []
         },
         {
-          "item": "fold-out",
-          "reduced": "at-once",
+          "item": "snap-out",
+          "reduced": "shorter-clock",
           "tokens": []
         },
         {
           "item": "content",
           "reduced": "at-once",
-          "tokens": []
-        },
-        {
-          "item": "sliver-guard",
-          "reduced": null,
           "tokens": []
         },
         {
@@ -4174,6 +4202,11 @@
         {
           "item": "sort-icon",
           "reduced": "at-once",
+          "tokens": []
+        },
+        {
+          "item": "batch-actions",
+          "reduced": "shorter-clock",
           "tokens": []
         }
       ],

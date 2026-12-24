@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { describe, expect, it } from 'vitest';
-import { scrolledPast } from '../components/softEdge';
+import { describe, expect, it, vi } from 'vitest';
+import { lengthPx, scrolledPast } from '../components/softEdge';
 
 const box = (o: Partial<Parameters<typeof scrolledPast>[0]>) => ({
   scrollTop: 0,
@@ -42,6 +42,20 @@ describe('scrolledPast (the scroll soft edge)', () => {
     });
   });
 
+  it('runs the block sides on by an edge inset, the inline sides not', () => {
+    const both = { x: true, y: true };
+    const wide = box({ scrollWidth: 500, scrollLeft: 100 });
+    expect(scrolledPast(box({ scrollTop: 10 }), y, 16, false, 16).top).toBe(10);
+    expect(scrolledPast(box({ scrollTop: 24 }), y, 16, false, 16).top).toBe(24);
+    expect(
+      scrolledPast(box({ scrollTop: 100 }), y, 16, false, 16)
+    ).toMatchObject({ top: 32, bottom: 32 });
+    expect(scrolledPast(wide, both, 16, false, 16)).toMatchObject({
+      left: 16,
+      right: 16,
+    });
+  });
+
   it('nothing when nothing overflows, or only by rounding', () => {
     expect(scrolledPast(box({ scrollHeight: 200 }), y, 16)).toEqual({
       top: 0,
@@ -73,5 +87,29 @@ describe('scrolledPast (the scroll soft edge)', () => {
       right: 16,
       left: 0,
     });
+  });
+
+  it('reads a length token written in rem or em as px', () => {
+    vi.stubGlobal('getComputedStyle', (e: { fs: string }) => ({
+      fontSize: e.fs,
+    }));
+    try {
+      const el = {
+        fs: '20px',
+        ownerDocument: { documentElement: { fs: '16px' } },
+      } as unknown as Element;
+      expect(lengthPx('1rem', el)).toBe(16);
+      expect(lengthPx(' 0.5em', el)).toBe(10);
+      expect(lengthPx('1.5REM', el)).toBe(24);
+      expect(lengthPx('24px', el)).toBe(24);
+      expect(lengthPx('24', el)).toBe(24);
+      expect(lengthPx('', el)).toBe(0);
+      // Units it can't resolve are unset, never misread as px.
+      for (const v of ['12pt', '50%', '2vw', 'calc(1rem + 2px)', 'var(--x)']) {
+        expect(lengthPx(v, el)).toBe(0);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

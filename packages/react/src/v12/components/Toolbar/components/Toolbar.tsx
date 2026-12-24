@@ -30,8 +30,8 @@ import {
   holdLayout,
   snapDurationMs,
   snapEaseCss,
-  useMotionPreference,
   watchTonal,
+  useMotionLevelOn,
 } from '@carbon-labs/v12-motion';
 import {
   OverflowMenuHorizontal,
@@ -141,7 +141,7 @@ export function Toolbar({
   ...rest
 }: ToolbarProps) {
   // The motion preference, or a MotionProvider's level above it.
-  const { level: pageLevel } = useMotionPreference();
+  const { level: pageLevel } = useMotionLevelOn(() => rootRef.current);
   const rolloverLevel = useLevelGetter();
   const m: SelectionMotion = useMemo(
     () => ({ ...SELECTION_KIT_MOTION, ...motion }),
@@ -325,6 +325,22 @@ export function Toolbar({
     syncTabStop();
   });
 
+  // And when a control is added, removed, swapped for another element or
+  // disabled by something that renders without the toolbar (its own state).
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) {
+      return;
+    }
+    const observer = new MutationObserver(syncTabStop);
+    observer.observe(root, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['disabled', 'aria-disabled'],
+    });
+    return () => observer.disconnect();
+  }, [syncTabStop]);
+
   const handleFocus = (e: ReactFocusEvent<HTMLDivElement>) => {
     const stop = (e.target as Element).closest<HTMLElement>(STOP);
     if (stop && stops().includes(stop)) {
@@ -363,7 +379,7 @@ export function Toolbar({
     const detach = attachRollover(root, {
       selector: '.cds-toolbar__ctl:not(:disabled)',
       timeScale: m.timeScale,
-      level: rolloverLevel,
+      level: () => rolloverLevel(root),
     });
     return () => {
       detach();

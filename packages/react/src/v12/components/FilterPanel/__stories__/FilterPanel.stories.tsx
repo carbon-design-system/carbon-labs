@@ -18,6 +18,7 @@ import type {
   DataTableColumn,
   DataTableRevealRow,
 } from '@carbon-labs/react-data-table';
+import { Scroller } from '@carbon-labs/react-scroller';
 import {
   FilterPanel,
   FilterSummary,
@@ -203,11 +204,12 @@ const screen: CSSProperties = {
 };
 
 const page: CSSProperties = {
-  display: 'flex',
   flex: 1,
-  flexDirection: 'column',
   minInlineSize: 0,
-  overflow: 'auto',
+};
+const pageColumn: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
 };
 
 const body: CSSProperties = {
@@ -235,7 +237,9 @@ function Page({
   const inUse = countFilters(SECTIONS, filters);
   return (
     <div style={screen}>
-      <div style={page} id={`${id}-page`}>
+      <Scroller
+        style={page}
+        viewportProps={{ id: `${id}-page`, style: pageColumn }}>
         <PageHeader
           frame="ghost"
           title="Deployments"
@@ -284,7 +288,7 @@ function Page({
             />
           )}
         </div>
-      </div>
+      </Scroller>
       <FilterPanel
         scope="container"
         frame="inset"

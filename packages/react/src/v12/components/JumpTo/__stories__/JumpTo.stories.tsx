@@ -8,6 +8,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@carbon-labs/react-button';
 import { Checkbox } from '@carbon-labs/react-checkbox';
+import { Scroller } from '@carbon-labs/react-scroller';
 import { JumpTo, JumpToPresets, JumpToSizes } from '../index';
 import type { JumpToProps } from '../index';
 import mdx from './JumpTo.mdx';
@@ -46,7 +47,6 @@ export default {
 const view = {
   blockSize: 400,
   maxInlineSize: 560,
-  overflow: 'auto',
   border: '1px solid var(--cds-border-subtle)',
   background: 'var(--cds-layer-01)',
 };
@@ -109,18 +109,20 @@ export const Default = {
             Add three
           </Button>
         </div>
-        <div
-          ref={box}
+        <Scroller
+          viewportRef={box}
           style={view}
-          tabIndex={-1}
-          role="log"
-          aria-label="Activity feed">
+          viewportProps={{
+            tabIndex: -1,
+            role: 'log',
+            'aria-label': 'Activity feed',
+          }}>
           {range(count).map((n) => (
             <p key={n} style={line}>
               {message(n)}
             </p>
           ))}
-        </div>
+        </Scroller>
         <JumpTo {...args} preset="latest" container={box} items={count} />
       </div>
     );
@@ -137,12 +139,14 @@ export const Unread = {
     const total = 80;
     return (
       <div>
-        <div
-          ref={box}
+        <Scroller
+          viewportRef={box}
           style={view}
-          tabIndex={-1}
-          role="log"
-          aria-label="Messages">
+          viewportProps={{
+            tabIndex: -1,
+            role: 'log',
+            'aria-label': 'Messages',
+          }}>
           {range(total).map((n) => (
             <p
               key={n}
@@ -155,7 +159,7 @@ export const Unread = {
               {message(n)}
             </p>
           ))}
-        </div>
+        </Scroller>
         <JumpTo
           container={box}
           preset="unread"
@@ -173,12 +177,14 @@ export const BackToTop = {
     const box = useRef<HTMLDivElement>(null);
     return (
       <div>
-        <div
-          ref={box}
+        <Scroller
+          viewportRef={box}
           style={view}
-          tabIndex={-1}
-          role="region"
-          aria-label="Article">
+          viewportProps={{
+            tabIndex: -1,
+            role: 'region',
+            'aria-label': 'Article',
+          }}>
           {range(30).map((n) => (
             <p key={n} style={{ ...line, paddingBlock: 16 }}>
               Section {n}. A paragraph of placeholder text that fills the page,
@@ -186,7 +192,7 @@ export const BackToTop = {
               the same length as the last.
             </p>
           ))}
-        </div>
+        </Scroller>
         <JumpTo container={box} preset="top" />
       </div>
     );
@@ -210,12 +216,14 @@ export const Selection = {
             Select item 88
           </Button>
         </div>
-        <div
-          ref={box}
+        <Scroller
+          viewportRef={box}
           style={view}
-          role="listbox"
-          aria-label="Items"
-          tabIndex={0}>
+          viewportProps={{
+            role: 'listbox',
+            'aria-label': 'Items',
+            tabIndex: 0,
+          }}>
           {range(100).map((n) => (
             <div
               key={n}
@@ -238,7 +246,7 @@ export const Selection = {
               Item {n}
             </div>
           ))}
-        </div>
+        </Scroller>
         <JumpTo container={box} preset="selection" target={selectedRow} />
       </div>
     );
@@ -300,19 +308,21 @@ export const ReducedAndSlow = {
             onChange={(_e, { checked }) => setSlow(checked)}
           />
         </div>
-        <div
-          ref={box}
+        <Scroller
+          viewportRef={box}
           style={view}
-          tabIndex={-1}
-          role="region"
-          aria-label="Article">
+          viewportProps={{
+            tabIndex: -1,
+            role: 'region',
+            'aria-label': 'Article',
+          }}>
           {range(30).map((n) => (
             <p key={n} style={{ ...line, paddingBlock: 16 }}>
               Section {n}. Scroll down until the pill arrives, then jump back to
               the top.
             </p>
           ))}
-        </div>
+        </Scroller>
         <JumpTo
           container={box}
           preset="top"

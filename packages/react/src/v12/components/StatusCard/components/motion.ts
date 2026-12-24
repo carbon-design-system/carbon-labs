@@ -19,6 +19,8 @@ import {
   motionTokens,
   stepDown,
   useFeedbackMotion,
+  useMotionLevelAt,
+  useMotionLevel,
   type MotionLevel,
 } from '@carbon-labs/v12-motion';
 
@@ -61,8 +63,16 @@ export function motionLevelAt(
  */
 export function useStatusMotion(): (el: Element | null) => StatusMotion {
   const { level: page, timeScale } = useFeedbackMotion();
+  const base = useMotionLevel();
+  const levelAt = useMotionLevelAt();
   return useStableCallback((el: Element | null) => {
-    const level = motionLevelAt(el, page !== 'full');
+    // A wrapper's `data-motion-level` lowers it too. Only where the element's
+    // level differs from the page's: `page` already answers for the family.
+    const at = el ? levelAt(el) : base;
+    const level = motionLevelAt(
+      el,
+      page !== 'full' || (at !== base && at !== 'full')
+    );
     return { level, chart: resolveChartMotion(level), timeScale };
   });
 }

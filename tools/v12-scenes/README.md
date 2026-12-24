@@ -42,8 +42,18 @@ the Storybook's theme or in each of its `themes`:
   glyph keys.
 - `ariaSnapshot`: an element's accessibility tree matches a snapshot.
 - `attribute`, `visible`: an element has an attribute's value; it is visible.
+- `selectionBarKeepsToRow`: a table's one-line selection bar, at each of
+  `widths`, runs neither above its toolbar row nor over the column header row,
+  and its actions sit clear of its outline. `args` opens the story with them,
+  and `has` is what they draw.
 - `tabFocuses`, `tabSkips`: the first Tab focuses an element; it focuses neither
   an element nor anything in it.
+- `selectionBarFits`: with two rows of a table selected at each of `widths`, and
+  again with the bar open while the page is resized through them, the selection
+  bar covers no part of the column header row and leaves no gap over it, runs no
+  higher than the toolbar row, none of its actions runs past its edge, a divider
+  is hidden where the actions beside it are on different lines and only there,
+  and cleared, the table is back where it was.
 
 An element is a `role` with its accessible `name`, or a `selector`.
 

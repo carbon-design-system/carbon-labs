@@ -22,8 +22,8 @@ import {
   type Scroller as ScrollerEngine,
   type ScrollerOptions,
   type ScrollerTrackInfo,
+  useMotionLevelOn,
 } from '@carbon-labs/v12-motion';
-import { useMotionPreference } from '@carbon-labs/v12-motion';
 import { useLatest } from '@carbon-labs/react-selection-kit';
 import { isPageScrollLocked, subscribePageScrollLock } from './pageScrollLock';
 import { attachScrollSoftEdge } from './softEdge';
@@ -158,7 +158,7 @@ function useScrollerEngine(
   /** Re-attach when this changes (the rails mounted). */
   attachKey: string
 ) {
-  const { level: pageLevel } = useMotionPreference();
+  const { level: pageLevel } = useMotionLevelOn(parts.root);
   const level =
     props.reduced === undefined
       ? pageLevel

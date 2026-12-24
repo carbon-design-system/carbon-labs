@@ -21,7 +21,11 @@ import {
   type RefObject,
   type TableHTMLAttributes,
 } from 'react';
-import { BACKDROP, LOADING_MOTION, useStagger } from '@carbon-labs/v12-motion';
+import {
+  BACKDROP,
+  LOADING_MOTION,
+  useMotionLevelOn,
+} from '@carbon-labs/v12-motion';
 import { useFeedbackMotion } from '@carbon-labs/v12-motion';
 
 import {
@@ -36,6 +40,7 @@ import {
   TABLE_SIZES,
   useContainerCorners,
   useDefaultSize,
+  useKitDefaults,
   type ContainerCorners,
 } from '@carbon-labs/react-kit-defaults';
 import { TableSelectAll, TableSelectRow } from './parts';
@@ -43,7 +48,7 @@ import { TableHeader } from './header';
 import { useFilterPresence } from '@carbon-labs/react-contained-list';
 import type { NodeRef } from '@carbon-labs/react-util';
 import '@carbon-labs/react-feedback/scss/skeleton/skeleton.scss';
-// The table's quiet colours (header on the panel, rows on the hairline), so
+// The table's quiet colors (header on the panel, rows on the hairline), so
 // the skeleton matches the kit's DataTable it stands in for.
 import './data-table.scss';
 
@@ -95,7 +100,8 @@ export function DataTableSkeleton({
   ...rest
 }: DataTableSkeletonProps) {
   // KitDefaults: the provider's size when none is given.
-  const size = useDefaultSize(sizeProp, TABLE_SIZES, 'lg');
+  const { tableSize } = useKitDefaults();
+  const size = useDefaultSize(sizeProp ?? tableSize, TABLE_SIZES, 'lg');
   const ref = useRef<HTMLDivElement>(null);
   useSkeletonBlocks(ref);
   const columns = Array.from({ length: columnCount }, (_, i) => i);
@@ -307,9 +313,6 @@ export interface DataTableRevealProps {
 function CellBackdrop() {
   return <span className="fb-table-reveal__backdrop" {...BACKDROP} />;
 }
-
-/** v11's row heights by size, px: the arrivals' stagger steps by the pitch. */
-const ROW_PX = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 } as const;
 
 const toRows = (
   rows: DataTableRevealProps['rows']
@@ -538,7 +541,7 @@ function startOf(a: Animation | undefined): Promise<void> {
  * list reflow): the rows leaving fade where they are (fast-01); then one
  * layout transaction moves the rows staying to their new places and the
  * body to its new height, on the farthest travel's clock; then the rows
- * arriving fade in, staggered. The selection is by id, so it stays through
+ * arriving fade in together, on one clock. The selection is by id, so it stays through
  * it. Reduced motion: the fades alone, on the reduced clock. A change of
  * `pageKey` (another page of rows) is not a reflow: the rows are simply there.
  */
@@ -563,8 +566,11 @@ export function DataTableReveal({
   'aria-label': ariaLabel,
 }: DataTableRevealProps) {
   // KitDefaults: the provider's size when none is given.
-  const size = useDefaultSize(sizeProp, TABLE_SIZES, 'sm');
-  const { timeScale, level } = useFeedbackMotion();
+  const { tableSize } = useKitDefaults();
+  const size = useDefaultSize(sizeProp ?? tableSize, TABLE_SIZES, 'sm');
+  const { timeScale, level: family } = useFeedbackMotion();
+  // The level at the table itself: a wrapper's `data-motion-level` lowers it.
+  const { level } = useMotionLevelOn(() => rootRef.current, family);
   const { phase, overlayRef, contentRef } = useSkeletonReveal(loading, {
     arrive: 'fade',
     stagger,
@@ -609,7 +615,7 @@ export function DataTableReveal({
   const sortable = (c: DataTableColumn) => c.isSortable ?? isSortable;
   // Nothing to sort until the rows have landed: the sort buttons are
   // disabled (Carbon's disabled control: native `disabled`, so not
-  // focusable, in the disabled colours) until the reveal ends.
+  // focusable, in the disabled colors) until the reveal ends.
   const sortReady = phase === 'loaded';
   // TableHeader (as v11's) hands its other props to the sort button; its type
   // doesn't name `disabled`.
@@ -693,6 +699,9 @@ export function DataTableReveal({
     'cds--data-table',
     `cds--data-table--${size}`,
     zebra && 'cds--data-table--zebra',
+    // Carbon's 24px sort header is under its `--sort` class; only at xs, so
+    // the taller sizes keep their header.
+    size === 'xs' && columns.some(sortable) && 'cds--data-table--sort',
     'fb-table-reveal__table',
   ]
     .filter(Boolean)
@@ -783,11 +792,6 @@ export function DataTableReveal({
       </tr>
     );
   });
-  const arrivals = useStagger({
-    count: Math.max(1, elements.length),
-    size: ROW_PX[size],
-    window: LOADING_MOTION.staggerCapMs,
-  });
   // Only rows with ids reflow, and only once the reveal has landed: before
   // that, or by index, a change lands at once.
   const reflow = keyed && phase === 'loaded';
@@ -796,7 +800,6 @@ export function DataTableReveal({
   const present = useFilterPresence(rootRef, rootRef, elements, {
     timeScale,
     level,
-    staggerDelay: arrivals.delay,
     listRef: contentRef,
     enabled: reflow && !pageChanged,
   });

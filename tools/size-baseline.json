@@ -92,16 +92,16 @@
     "gzip": 3385
   },
   "ContextualBar": {
-    "raw": 18363,
-    "gzip": 6523
+    "raw": 25008,
+    "gzip": 8598
   },
   "CopyButton": {
     "raw": 2954,
     "gzip": 1391
   },
   "DataTable": {
-    "raw": 19421,
-    "gzip": 7002
+    "raw": 23354,
+    "gzip": 8464
   },
   "DatePicker": {
     "raw": 13123,
@@ -192,8 +192,8 @@
     "gzip": 2116
   },
   "KitDefaults": {
-    "raw": 3122,
-    "gzip": 1327
+    "raw": 3911,
+    "gzip": 1617
   },
   "LineChart": {
     "raw": 338,
@@ -308,8 +308,8 @@
     "gzip": 3734
   },
   "Scroller": {
-    "raw": 9967,
-    "gzip": 4228
+    "raw": 10301,
+    "gzip": 4401
   },
   "Search": {
     "raw": 8977,
@@ -352,8 +352,8 @@
     "gzip": 439
   },
   "StatusCard": {
-    "raw": 21979,
-    "gzip": 7773
+    "raw": 22843,
+    "gzip": 8070
   },
   "StatusIndicator": {
     "raw": 2631,
@@ -416,8 +416,8 @@
     "gzip": 1207
   },
   "Toolbar": {
-    "raw": 16062,
-    "gzip": 6251
+    "raw": 17630,
+    "gzip": 6842
   },
   "Tooltip": {
     "raw": 12558,
@@ -432,7 +432,7 @@
     "gzip": 1082
   },
   "Util": {
-    "raw": 13220,
-    "gzip": 5284
+    "raw": 13746,
+    "gzip": 5462
   }
 }

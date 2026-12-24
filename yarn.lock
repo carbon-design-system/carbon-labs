@@ -2931,36 +2931,36 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/motion-charts@npm:^0.3.3":
-  version: 0.3.3
-  resolution: "@carbon-labs/motion-charts@npm:0.3.3"
+"@carbon-labs/motion-charts@npm:^0.3.6":
+  version: 0.3.6
+  resolution: "@carbon-labs/motion-charts@npm:0.3.6"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.3"
+    "@carbon-labs/motion-core": "npm:^0.3.6"
   peerDependencies:
     echarts: ~6.1.0
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
     zrender: ~6.1.0
-  checksum: 10c0/7a95b32ed5b4a3fde41d82605dc6429b6863dfc01cd960214eeb1b1c97095caeb07a969c3df1c59cc0ea39ca859d5a681d854a15c2c67318c1e97c359be363f1
+  checksum: 10c0/1c1a463f99a4933ba08cb688f56ed4ac6c9815bc5dc48afc6f37b3b9650f2e2cbaa6aefde0764ef393a093cc4515fe24feb28b701e309ec860177d76b4735439
   languageName: node
   linkType: hard
 
-"@carbon-labs/motion-core@npm:^0.3.3":
-  version: 0.3.3
-  resolution: "@carbon-labs/motion-core@npm:0.3.3"
-  checksum: 10c0/42c318dbc0b72b5bb68134501cda256278b834ae1ca9bb4db9f3d586e3efd5f6c2b76b4cd290dc55e96557593e5b83e0490a7afdb516892383d89bc9b7fb2b60
+"@carbon-labs/motion-core@npm:^0.3.6":
+  version: 0.3.6
+  resolution: "@carbon-labs/motion-core@npm:0.3.6"
+  checksum: 10c0/cb52cd3e22222ed18bcf45ab622f7dbe3490138e696bef181837d2f30f9b4d60cc7a426b1fa3123012430347d913cc548f45b1ec969644e8c202e6c7bc333278
   languageName: node
   linkType: hard
 
-"@carbon-labs/motion-gpu@npm:^0.3.3":
-  version: 0.3.3
-  resolution: "@carbon-labs/motion-gpu@npm:0.3.3"
+"@carbon-labs/motion-gpu@npm:^0.3.6":
+  version: 0.3.6
+  resolution: "@carbon-labs/motion-gpu@npm:0.3.6"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.3"
+    "@carbon-labs/motion-core": "npm:^0.3.6"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
-  checksum: 10c0/9577d9bec77e126d0d6a79eea7f33f5e1932b6d9fe3fd500a39477722d0b7217f635077111af5b435eee1b0fdc82eafc721e66c796d380f526234fee2c4217c0
+  checksum: 10c0/01c9a0a4e18dcf33ca75abd10bf58136bf493bae9d79a5184d3ea66a5264ff858dc41e05c04fdc140a8f8da459e762fb9d456862d32bb18654c2883e4b17aadc
   languageName: node
   linkType: hard
 
@@ -2968,7 +2968,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/motion-icons-core@workspace:packages/v12-motion-icons-core"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.3"
+    "@carbon-labs/motion-core": "npm:^0.3.6"
     "@carbon/icons": "npm:^11.89.0 || ^12.0.0"
     jsdom: "npm:^26.0.0"
     motion: "npm:^12.0.0 || ^13.0.0"
@@ -2978,15 +2978,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/motion-react@npm:^0.3.3":
-  version: 0.3.3
-  resolution: "@carbon-labs/motion-react@npm:0.3.3"
+"@carbon-labs/motion-react@npm:^0.3.6":
+  version: 0.3.6
+  resolution: "@carbon-labs/motion-react@npm:0.3.6"
   dependencies:
-    "@carbon-labs/motion-core": "npm:^0.3.3"
+    "@carbon-labs/motion-core": "npm:^0.3.6"
   peerDependencies:
     react: ^18.2.0 || ^19.0.0
     react-dom: ^18.2.0 || ^19.0.0
-  checksum: 10c0/e4c857c12b80637b486f358f1f062cc03ebe725ba263fe15a6e5baa70c40a95e74cab6290b752024014d7eb66ef1d59c31ed4665fd12e1683db38bb2e4dd61c8
+  checksum: 10c0/5a57e6e10b2cfde5febf78f53c3a695a16ec147a06f577ccdfd2c99eaacb36dc06d80aac9b3fac40a29e933c9b1b97a6349b894fc0a8ef6a851a6670479f4eb9
   languageName: node
   linkType: hard
 
@@ -3564,7 +3564,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/react-contextual-bar@workspace:packages/react/src/v12/components/ContextualBar":
+"@carbon-labs/react-contextual-bar@workspace:*, @carbon-labs/react-contextual-bar@workspace:packages/react/src/v12/components/ContextualBar":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-contextual-bar@workspace:packages/react/src/v12/components/ContextualBar"
   dependencies:
@@ -3615,12 +3615,14 @@ __metadata:
   dependencies:
     "@carbon-labs/react-checkbox": "workspace:*"
     "@carbon-labs/react-contained-list": "workspace:*"
+    "@carbon-labs/react-contextual-bar": "workspace:*"
     "@carbon-labs/react-disclosure": "workspace:*"
     "@carbon-labs/react-feedback": "workspace:*"
     "@carbon-labs/react-kit-defaults": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
     "@carbon-labs/react-scroller": "workspace:*"
     "@carbon-labs/react-selection-kit": "workspace:*"
+    "@carbon-labs/react-toolbar": "workspace:*"
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
@@ -5483,10 +5485,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon-labs/react-toolbar@workspace:packages/react/src/v12/components/Toolbar":
+"@carbon-labs/react-toolbar@workspace:*, @carbon-labs/react-toolbar@workspace:packages/react/src/v12/components/Toolbar":
   version: 0.0.0-use.local
   resolution: "@carbon-labs/react-toolbar@workspace:packages/react/src/v12/components/Toolbar"
   dependencies:
+    "@carbon-labs/react-button": "workspace:*"
+    "@carbon-labs/react-kit-defaults": "workspace:*"
     "@carbon-labs/react-menu": "workspace:*"
     "@carbon-labs/react-motion-icons": "workspace:*"
     "@carbon-labs/react-selection-kit": "workspace:*"
@@ -5494,6 +5498,7 @@ __metadata:
     "@carbon-labs/react-util": "workspace:*"
     "@carbon-labs/utilities": "npm:0.28.0"
     "@carbon-labs/v12-motion": "workspace:*"
+    "@carbon-labs/v12-styles": "workspace:*"
     "@carbon/react": "npm:^1.118.0"
     "@ibm/telemetry-js": "npm:^1.10.2"
     "@testing-library/jest-dom": "npm:^6.0.0"
@@ -5766,10 +5771,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon-labs/v12-motion@workspace:packages/v12-motion"
   dependencies:
-    "@carbon-labs/motion-charts": "npm:^0.3.3"
-    "@carbon-labs/motion-core": "npm:^0.3.3"
-    "@carbon-labs/motion-gpu": "npm:^0.3.3"
-    "@carbon-labs/motion-react": "npm:^0.3.3"
+    "@carbon-labs/motion-charts": "npm:^0.3.6"
+    "@carbon-labs/motion-core": "npm:^0.3.6"
+    "@carbon-labs/motion-gpu": "npm:^0.3.6"
+    "@carbon-labs/motion-react": "npm:^0.3.6"
     "@types/node": "npm:^20.17.10"
     echarts: "npm:~6.1.0"
     esbuild: "npm:^0.25.12"

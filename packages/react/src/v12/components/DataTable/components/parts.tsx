@@ -31,6 +31,7 @@ import {
   TABLE_SIZES,
   useContainerCorners,
   useDefaultSize,
+  useKitDefaults,
   type ContainerCorners,
 } from '@carbon-labs/react-kit-defaults';
 // Here, not in index.ts: the kit's .ts files are side-effect free, so a bundler
@@ -393,7 +394,8 @@ function KitDataTable<R, C extends unknown[]>({
 }: DataTableProps<R, C> & DataTableCornersProps) {
   const draw = props.children ?? props.render;
   // KitDefaults: the provider's size when none is given (else v11's lg).
-  const size = useDefaultSize(props.size, TABLE_SIZES);
+  const { tableSize } = useKitDefaults();
+  const size = useDefaultSize(props.size ?? tableSize, TABLE_SIZES);
   const corners = useContainerCorners(cornersProp);
   return (
     <TableCornersContext.Provider value={corners}>

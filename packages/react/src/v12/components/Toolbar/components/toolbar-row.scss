@@ -1,0 +1,51 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use '@carbon/react/scss/spacing' as *;
+
+// ToolbarRow: its two groups at the row's ends, on a second line where they
+// don't both fit. A group on a line of its own starts at the start edge, and a
+// search field alone on its line fills it.
+.cds-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03 $spacing-05;
+  min-inline-size: 0;
+}
+
+.cds-toolbar-row__start,
+.cds-toolbar-row__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+// A shared line's free space goes after the start, not before the end: an end
+// that has wrapped has nothing pushing it, so it starts at the start edge.
+.cds-toolbar-row__start {
+  margin-inline-end: auto;
+}
+
+// An end with no start has none to push it: it keeps to the end.
+.cds-toolbar-row__end:first-child {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+// A search field that is all its group holds takes the line when the group is
+// alone on it, on a row of two lines (`data-wrapped`, ToolbarRow.tsx). A row on
+// one line stays as it is. Growing breaks no line differently.
+.cds-toolbar-row[data-wrapped]
+  > :is(.cds-toolbar-row__start, .cds-toolbar-row__end):has(
+    > .cds-search:only-child:not(.cds-search--expandable)
+  ) {
+  flex-grow: 1;
+}

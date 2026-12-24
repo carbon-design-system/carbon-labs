@@ -12,15 +12,14 @@
  * (square or rounded; TableContainer and Table follow it), Table in the
  * kit's Scroller, TableSelectRow / TableSelectAll on the kit's Checkbox
  * (parts.tsx), TableHeader's sort icon the motion icon SortDirection
- * (header.tsx), and the expandable rows (expand.tsx). Its loading state,
+ * (header.tsx), the expandable rows (expand.tsx), and the batch actions as
+ * the kit's ContextualBar in the toolbar row's place (batch.tsx). Its loading state,
  * DataTableSkeleton (and DataTableReveal for a table whose body loads), is
  * here too (DataTableSkeleton.tsx), on the skeleton's blocks.
  * ========================================================================== */
 
 export {
   TableActionList,
-  TableBatchAction,
-  TableBatchActions,
   TableBody,
   TableCell,
   TableDecoratorRow,
@@ -45,6 +44,13 @@ export {
   type TableSelectRowProps,
 } from './components/parts';
 export { TableHeader, type TableHeaderProps } from './components/header';
+export {
+  TableBatchAction,
+  TableBatchActions,
+  type TableBatchActionProps,
+  type TableBatchActionsMessageId,
+  type TableBatchActionsProps,
+} from './components/batch';
 export {
   TableExpandHeader,
   TableExpandRow,

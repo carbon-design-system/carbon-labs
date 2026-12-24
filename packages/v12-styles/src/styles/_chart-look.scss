@@ -1,0 +1,27 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use 'ground';
+
+// The charts' look, by theme. Neutral data with color kept for status is the
+// v12 themes' look; white, g10, g90 and g100 keep theirs. This is the one
+// theme check: stylesheets and the plot's skin read these two properties, so
+// the nearest theme scope decides.
+//
+//   --cds-chart-classic  `none` in a v11 theme: hides what only v12 draws
+//                        (`display: var(--cds-chart-classic, inline-flex)`)
+//   --cds-chart-v12-ink  `currentColor` in a v12 theme: a color v12 leaves to
+//                        the text (`color: var(--cds-chart-v12-ink, …)`)
+:where(:root, [data-carbon-theme], #{ground.$v11-scopes}) {
+  --cds-chart-classic: none;
+  --cds-chart-v12-ink: initial;
+}
+
+:where(#{ground.$v12-scopes}) {
+  --cds-chart-classic: initial;
+  --cds-chart-v12-ink: currentColor;
+}

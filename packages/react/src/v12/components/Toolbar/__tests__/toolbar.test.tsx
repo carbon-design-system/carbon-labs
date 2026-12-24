@@ -7,8 +7,9 @@
 
 /** @jsxRuntime automatic */
 
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { setReducedMotion } from '../../../vitest.dom';
 import {
@@ -197,5 +198,41 @@ describe('Toolbar: its controls', () => {
     expect(divider).toHaveAttribute('aria-orientation', 'vertical');
     await user.keyboard('{ArrowLeft}');
     expect(control('Cut')).toHaveFocus();
+  });
+});
+
+/** A control that removes itself from state of its own. */
+function Dropping() {
+  const [dropped, setDropped] = useState(false);
+  return (
+    <>
+      {dropped ? null : <ToolbarButton label="Cut" />}
+      <button type="button" onClick={() => setDropped(true)}>
+        Drop
+      </button>
+    </>
+  );
+}
+
+describe('a ToolbarButton', () => {
+  it('is tabbable outside a toolbar', async () => {
+    const user = userEvent.setup();
+    render(<ToolbarButton label="Alone" />);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Alone' })).toHaveFocus();
+  });
+
+  it('leaves the toolbar a tab stop when the one that has it goes', async () => {
+    render(
+      <Toolbar aria-label="Editing">
+        <Dropping />
+        <ToolbarButton label="Copy" />
+      </Toolbar>
+    );
+    expect(screen.getByRole('button', { name: 'Cut' }).tabIndex).toBe(0);
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Drop' }))
+    );
+    expect(screen.getByRole('button', { name: 'Copy' }).tabIndex).toBe(0);
   });
 });

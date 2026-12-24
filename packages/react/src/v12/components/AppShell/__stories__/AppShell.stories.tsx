@@ -43,6 +43,7 @@ import {
 } from '@carbon-labs/react-description-list';
 import { EmptyState } from '@carbon-labs/react-empty-state';
 import { ContentSwitcher, Switch } from '@carbon-labs/react-content-switcher';
+import { Scroller } from '@carbon-labs/react-scroller';
 import {
   AppShell,
   Header,
@@ -601,7 +602,10 @@ const note: CSSProperties = {
 /** A frame of a set width, as tall as the story: the shell fills it and reads its class from its width. */
 function Frame({ width, children }: { width?: number; children: ReactNode }) {
   return (
-    <div style={{ flex: '1 1 0', minBlockSize: 0, overflowX: 'auto' }}>
+    <Scroller
+      axis="x"
+      style={{ flex: '1 1 0', minBlockSize: 0 }}
+      viewportProps={{ style: { blockSize: '100%' } }}>
       <div
         style={{
           position: 'relative',
@@ -618,7 +622,7 @@ function Frame({ width, children }: { width?: number; children: ReactNode }) {
         }}>
         {children}
       </div>
-    </div>
+    </Scroller>
   );
 }
 

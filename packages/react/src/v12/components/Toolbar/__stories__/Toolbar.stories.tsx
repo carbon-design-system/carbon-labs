@@ -6,6 +6,8 @@
  */
 
 import React, { useState } from 'react';
+import { Button } from '@carbon-labs/react-button';
+import { Search } from '@carbon-labs/react-search';
 import { Slider } from '@carbon-labs/react-slider';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import {
@@ -34,6 +36,7 @@ import {
   ToolbarButton,
   ToolbarDivider,
   ToolbarGroup,
+  ToolbarRow,
   ToolbarToggle,
   ToolbarToggleGroup,
 } from '../index';
@@ -324,6 +327,83 @@ export const Surfaces = {
           <ToolbarButton label="Copy" renderIcon={Copy} />
           <ToolbarButton label="Delete" renderIcon={TrashCan} disabled />
         </Toolbar>
+      ))}
+    </div>
+  ),
+};
+
+/** `ToolbarRow`: filters at the start, actions at the end; narrow, it takes two lines. */
+export const Row = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      {(['sm', 'xs'] as const).map((size) => (
+        <ToolbarRow
+          key={size}
+          size={size}
+          start={
+            <>
+              <Button variant="outlined">Filter</Button>
+              <Button frame="none">Clear filters</Button>
+            </>
+          }
+          end={
+            <>
+              <Button variant="outlined">Export</Button>
+              <Button>Create</Button>
+            </>
+          }
+        />
+      ))}
+    </div>
+  ),
+};
+
+/** A `ToolbarRow` too narrow for both groups. The second takes its own line, at the start; a search alone on its line fills it. Groups that share a line keep their places. */
+export const RowWrapped = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 32 }}>
+      {[720, 320].map((width) => (
+        <div
+          key={width}
+          style={{ display: 'grid', gap: 16, maxInlineSize: width }}>
+          <ToolbarRow
+            start={
+              <Search
+                labelText={`Search services (${width})`}
+                placeholder="Search services"
+              />
+            }
+            end={
+              <>
+                <Button variant="outlined">Export</Button>
+                <Button>Create</Button>
+              </>
+            }
+          />
+          <ToolbarRow
+            start={<span>Services that need attention this week</span>}
+            end={
+              <Search
+                labelText={`Filter services (${width})`}
+                placeholder="Filter services"
+              />
+            }
+          />
+          <ToolbarRow
+            start={
+              <>
+                <Button variant="outlined">Filter</Button>
+                <Button frame="none">Clear filters</Button>
+              </>
+            }
+            end={
+              <>
+                <Button variant="outlined">Export</Button>
+                <Button>Create</Button>
+              </>
+            }
+          />
+        </div>
       ))}
     </div>
   ),

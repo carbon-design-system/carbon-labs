@@ -5755,8 +5755,19 @@
             "open"
           ],
           "props": {
+            "actions": {
+              "$ref": "#/$defs/node",
+              "description": "The bar's actions, after what it says, at its end. Held, as `children` are, while it folds away."
+            },
             "children": {
               "$ref": "#/$defs/node"
+            },
+            "inset": {
+              "enum": [
+                "default",
+                "flush"
+              ],
+              "description": "`default`: in from its container's sides by the rows' own inset (`spacing-05`, or"
             },
             "kind": {
               "enum": [
@@ -5788,6 +5799,15 @@
                 "toolbar"
               ],
               "description": "`inline` (default): in the flow; its room opens and closes smoothly, the content below gliding."
+            },
+            "rootProps": {
+              "type": "object",
+              "unchecked": "Omit<HTMLAttributes<HTMLDivElement>, \"className\" | \"children\">",
+              "description": "Attributes and handlers for the bar's root element, which is there only while the bar is."
+            },
+            "rootRef": {
+              "unchecked": "Ref<HTMLDivElement> | undefined",
+              "description": "The bar's root element; null while the bar is gone."
             },
             "shadow": {
               "anyOf": [
@@ -6268,11 +6288,152 @@
         },
         {
           "name": "TableBatchAction",
-          "sameAs": "TableActionList"
+          "required": [],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "as": {
+              "unchecked": "ElementType | undefined",
+              "description": "v11's: the element or component the action is drawn as."
+            },
+            "children": {
+              "$ref": "#/$defs/node",
+              "description": "The action's text: its label beside the icon (v11's), and its name."
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "hasIconOnly": {
+              "type": "boolean",
+              "description": "v11's: the icon alone, its text the tooltip."
+            },
+            "href": {
+              "type": "string",
+              "description": "v11's: makes an enabled action a link."
+            },
+            "iconDescription": {
+              "type": "string",
+              "description": "v11's: the name of an icon-only action."
+            },
+            "id": {
+              "type": "string"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "rel": {
+              "type": "string"
+            },
+            "renderIcon": {
+              "unchecked": "ElementType | undefined",
+              "description": "v11's: a motion icon."
+            },
+            "tabIndex": {
+              "type": "number",
+              "description": "Not applied inside the bar, which has one tab stop."
+            },
+            "target": {
+              "type": "string"
+            }
+          }
         },
         {
           "name": "TableBatchActions",
-          "sameAs": "TableActionList"
+          "required": [
+            "onCancel",
+            "totalSelected"
+          ],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "The bar's name. Default \"Batch actions\"."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "children": {
+              "$ref": "#/$defs/node"
+            },
+            "id": {
+              "type": "string"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onCancel": {
+              "$ref": "#/$defs/event",
+              "description": "v11's: Cancel, which clears the selection."
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSelectAll": {
+              "$ref": "#/$defs/event",
+              "description": "v11's: shows Select all."
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "shouldShowBatchActions": {
+              "type": "boolean",
+              "description": "v11's: shown while true (and rows are selected)."
+            },
+            "timeScale": {
+              "type": "number",
+              "description": "A lab's slow motion for the bar, its count and its swap. Default 1."
+            },
+            "totalCount": {
+              "type": "number",
+              "description": "v11's: the rows in the table, for Select all."
+            },
+            "totalSelected": {
+              "type": "number",
+              "description": "v11's: the rows selected, the count the bar rolls."
+            },
+            "translateWithId": {
+              "$ref": "#/$defs/event",
+              "description": "v11's strings. The count's string may start with the number; the rest rolls beside it."
+            }
+          }
         },
         {
           "name": "TableBody",
@@ -11938,6 +12099,13 @@
               ],
               "description": "The containers' corners for the subtree (a Region sets it from its radius)."
             },
+            "controlSize": {
+              "enum": [
+                "sm",
+                "xs"
+              ],
+              "description": "One size for the controls on the control scale (`CONTROL_SIZES`), for a"
+            },
             "corners": {
               "enum": [
                 "full",
@@ -11978,6 +12146,16 @@
                 }
               ],
               "description": "The cast shadow on the kit's surfaces: `true` (the `floating`"
+            },
+            "tableSize": {
+              "enum": [
+                "lg",
+                "md",
+                "sm",
+                "xl",
+                "xs"
+              ],
+              "description": "The row size of the tables inside (DataTable, DataTableReveal,"
             },
             "variant": {
               "enum": [
@@ -33162,6 +33340,18 @@
               "type": "string",
               "description": "Identifies the element (or elements) that labels the current element."
             },
+            "as": {
+              "unchecked": "ElementType | undefined",
+              "description": "The element or component it is drawn as. Default `button`."
+            },
+            "assistiveContent": {
+              "$ref": "#/$defs/node",
+              "description": "Visually hidden content inside the button, before its icon and label."
+            },
+            "buttonRef": {
+              "unchecked": "Ref<HTMLButtonElement> | undefined",
+              "description": "The button's element."
+            },
             "children": {
               "$ref": "#/$defs/node",
               "description": "The icon as an element, instead of `renderIcon`."
@@ -33169,12 +33359,20 @@
             "disabled": {
               "type": "boolean"
             },
+            "href": {
+              "type": "string",
+              "description": "An enabled button with one is a link."
+            },
             "id": {
               "type": "string"
             },
             "label": {
               "type": "string",
-              "description": "The tooltip and the accessible name; the visible text of a labelled button."
+              "description": "The tooltip and the accessible name; the visible text of a labeled button."
+            },
+            "labelContent": {
+              "$ref": "#/$defs/node",
+              "description": "A labeled button's text, or an icon button's name, as a node."
             },
             "onBlur": {
               "$ref": "#/$defs/event"
@@ -33195,6 +33393,10 @@
             "onSubmit": {
               "$ref": "#/$defs/event"
             },
+            "rel": {
+              "type": "string",
+              "description": "A link's."
+            },
             "renderIcon": {
               "unchecked": "ElementType | undefined",
               "description": "A motion icon (16px, 20 at lg). Without one, the button shows its label."
@@ -33202,6 +33404,14 @@
             "showLabel": {
               "type": "boolean",
               "description": "Show the label beside the icon."
+            },
+            "tabIndex": {
+              "type": "number",
+              "description": "Not applied inside a toolbar, which has one tab stop, moved by the arrow keys."
+            },
+            "target": {
+              "type": "string",
+              "description": "A link's."
             }
           }
         },
@@ -33253,6 +33463,60 @@
           }
         },
         {
+          "name": "ToolbarRow",
+          "required": [],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "end": {
+              "$ref": "#/$defs/node",
+              "description": "At the end: the actions."
+            },
+            "id": {
+              "type": "string"
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            },
+            "size": {
+              "enum": [
+                "sm",
+                "xs"
+              ],
+              "description": "The controls' size where they have none of their own: `xs` (24px) or `sm` (32px, default)."
+            },
+            "start": {
+              "$ref": "#/$defs/node",
+              "description": "At the start: search, filters, a view switch."
+            }
+          }
+        },
+        {
           "name": "ToolbarToggle",
           "required": [
             "label"
@@ -33285,7 +33549,7 @@
             },
             "label": {
               "type": "string",
-              "description": "The tooltip and the accessible name; the visible text of a labelled toggle."
+              "description": "The tooltip and the accessible name; the visible text of a labeled toggle."
             },
             "onBlur": {
               "$ref": "#/$defs/event"

@@ -93,6 +93,8 @@
  * control is disabled, `aria-disabled` or read-only: the state is the
  * control's, and the surface, which has no role, carries no ARIA of its own. */
 
+@use 'ground';
+
 /* STATE COLORS. motion-core takes a control's hover, press and selected
  * colors from the color system when it sets them (`--rollover-state-hover`,
  * `-press`, `-selected`), as they are; any not set it derives, as above.
@@ -571,8 +573,9 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
  * `--rollover-hover` / `--rollover-press` — the grays, the design lead's picks.
  * `matched` lets motion-core's matched lightness for text win over them
  * (`colors: 'lightness'` in attachRollover): the text dims toward its
- * background by fractions fitted to those picks, in its own hue — the
- * link-blue text (`@mixin rollover-link`).
+ * background by fractions fitted to those picks, in its own hue — the gray
+ * text toggles. `link` is `matched` behind the v12 link colors
+ * (`@mixin rollover-link`).
  *
  * Disabled (`:disabled`, `aria-disabled`): no hover, no press, no
  * transition, as `@mixin rollover`.
@@ -591,19 +594,20 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   --cds-motion-rollover-press: 0;
   --cds-motion-rollover-r: 0px;
   --cds-motion-rollover-rehover: 1;
-  @if $colors == matched {
+  @if $colors == matched or $colors == link {
+    $hover: 'var(--cds-motion-rollover-hover-color, var(--rollover-hover))';
+    $press: 'var(--cds-motion-rollover-press-color, var(--rollover-press, var(--cds-motion-rollover-color, var(--rollover-hover))))';
+    @if $colors == link {
+      $hover: 'var(--_lh, #{$hover})';
+      $press: 'var(--_lp, #{$press})';
+    }
+
     /* Per control, as `@mixin rollover`: a link on a tile must not inherit
        the tile's matched colors. */
     --cds-motion-rollover-hover-color: initial;
     --cds-motion-rollover-press-color: initial;
-    --_rhc: var(--cds-motion-rollover-hover-color, var(--rollover-hover));
-    --_rc: var(
-      --cds-motion-rollover-press-color,
-      var(
-        --rollover-press,
-        var(--cds-motion-rollover-color, var(--rollover-hover))
-      )
-    );
+    --_rhc: #{$hover};
+    --_rc: #{$press};
   } @else {
     --_rhc: var(--rollover-hover);
     --_rc: var(
@@ -759,23 +763,43 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   }
 }
 
+/* Which link colors apply, by the nearest theme scope: `--_link-v12` is `0%`
+ * under a v12 one and unset under a v11 one, inherited from it, so a mix that
+ * reads it is valid on the v12 themes only, with or without the page's grounds
+ * sheet (styles/_grounds.scss). The rules are page-wide, at no specificity. */
+@mixin link-theme-scopes {
+  @at-root {
+    :where(#{ground.$v11-scopes}) {
+      --_link-v12: initial;
+    }
+
+    :where(#{ground.$v12-scopes}) {
+      --_link-v12: 0%;
+    }
+  }
+}
+
 /* The rollover on LINK-BLUE TEXT, the blue text-only style ('Hide/Show
  * settings') — a bare text button in Carbon's link color: no padding,
  * border or background, so nothing to glow behind, inset or shrink.
- * `@mixin rollover-text` with matched colors:
+ * `@mixin rollover-text`, in Carbon's link colors on the v12 themes:
  *
- *   hover     the glow in the letters; they dim toward the background, as
- *             the grays do (fast-02 in, fast-01 out)
- *   press     dimmer still, flat; nothing moves or scales (text keeps its
- *             weight and place)
+ *   hover     the glow in the letters, in `link-primary-hover`: a step away
+ *             from the background, darker on v12 light, lighter on v12 dark
+ *             (fast-02 in, fast-01 out)
+ *   press     one step further, flat (hover + (hover − rest), from
+ *             motion-core); nothing moves or scales (text keeps its weight
+ *             and place)
  *   release   the default circle, through the letters: the hover color
  *             returns from the release point while the press recedes
  *   focus     the family's keyboard ring, 2px `focus`, outside the text
  *   disabled  `text-disabled`, no hover
  *
- * The rest is `link-primary` in every theme; `link-primary-hover` is the
- * hover only under `colors: 'tokens'` (Carbon's, which steps away from
- * the background — darker on light themes, lighter on dark). Needs an
+ * The rest is `link-primary` in every theme. v11's themes keep the matched
+ * colors on hover and press: the letters dim toward the background. On the
+ * v12 themes a control's own `--rollover-press` (or
+ * `--cds-motion-rollover-press-color`, where motion-core has written none
+ * inline) is its press color. Needs an
  * `attachRollover` over it for the glow, press and release; the app's
  * `.cds-text-button` has one from the shell. */
 @mixin rollover-link($underline: none, $rest: image) {
@@ -792,11 +816,44 @@ $rollover-nested-engaged: '#{$rollover-nested}:is(:hover, :active)';
   font: inherit;
   -webkit-tap-highlight-color: transparent;
 
-  @include rollover-text(
-    $underline: $underline,
-    $colors: matched,
-    $rest: $rest
-  );
+  @include rollover-text($underline: $underline, $colors: link, $rest: $rest);
+
+  @include link-theme-scopes;
+
+  /* The v12 themes: the link's own colors. Each mix is 0% of `--_link-v12`,
+     so it is the color as is; on v11's themes both mixes are invalid and the
+     matched colors apply. */
+  & {
+    --_lh: color-mix(
+      in srgb,
+      transparent var(--_link-v12),
+      var(--rollover-hover)
+    );
+    --_lp: color-mix(
+      in srgb,
+      transparent var(--_link-v12),
+      var(
+        --rollover-press,
+        var(--cds-motion-rollover-color, var(--rollover-hover))
+      )
+    );
+  }
+
+  /* motion-core writes its matched (dimmed) press color inline, which v12's
+     links don't take. Without one there, the property is an author's. */
+  &:where(:not([style*='--cds-motion-rollover-press-color'])) {
+    --_lp: color-mix(
+      in srgb,
+      transparent var(--_link-v12),
+      var(
+        --cds-motion-rollover-press-color,
+        var(
+          --rollover-press,
+          var(--cds-motion-rollover-color, var(--rollover-hover))
+        )
+      )
+    );
+  }
 
   /* Keyboard focus: a 2px ring in the link's own color, as on every
      control; no v11 blue. */

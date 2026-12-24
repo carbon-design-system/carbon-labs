@@ -18,6 +18,7 @@ import {
   Report,
   Settings,
 } from '@carbon-labs/react-motion-icons';
+import { Scroller } from '@carbon-labs/react-scroller';
 import { SideNav, SideNavGroup, SideNavLink } from '../index';
 import type {
   SideNavCrossGroup,
@@ -316,7 +317,10 @@ export const Frames = {
       ghost: 'active',
     });
     return (
-      <div style={{ ...screen, gap: 24, overflowX: 'auto' }}>
+      <Scroller
+        axis="x"
+        style={screen}
+        viewportProps={{ style: { display: 'flex', gap: 24 } }}>
         {FRAMES.map((frame) => (
           <div key={frame} style={fixedColumn}>
             <p style={{ ...text, padding: '0 8px 8px', fontWeight: 600 }}>
@@ -332,7 +336,7 @@ export const Frames = {
             </SideNav>
           </div>
         ))}
-      </div>
+      </Scroller>
     );
   },
 };
@@ -452,7 +456,10 @@ export const Sizes = {
       lg: 'team',
     });
     return (
-      <div style={{ ...screen, gap: 24, overflowX: 'auto' }}>
+      <Scroller
+        axis="x"
+        style={screen}
+        viewportProps={{ style: { display: 'flex', gap: 24 } }}>
         {SIZES.map((size) => (
           <div key={size} style={fixedColumn}>
             <p style={{ ...text, padding: '0 8px 8px', fontWeight: 600 }}>
@@ -465,7 +472,7 @@ export const Sizes = {
             </SideNav>
           </div>
         ))}
-      </div>
+      </Scroller>
     );
   },
 };

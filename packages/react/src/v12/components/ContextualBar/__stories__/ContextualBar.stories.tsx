@@ -6,6 +6,7 @@
  */
 
 import React, { useState, type ReactNode } from 'react';
+import { spacing05 } from '@carbon/layout';
 import { Button } from '@carbon-labs/react-button';
 import { Checkbox } from '@carbon-labs/react-checkbox';
 import {
@@ -23,6 +24,7 @@ import {
   ToolbarButton,
   ToolbarDivider,
 } from '@carbon-labs/react-toolbar';
+import { Scroller } from '@carbon-labs/react-scroller';
 import { Search } from '@carbon-labs/react-search';
 import { Select, SelectItem } from '@carbon-labs/react-select';
 import { TextInput } from '@carbon-labs/react-text-input';
@@ -62,11 +64,10 @@ export default {
     },
     v12: {
       motion: [
-        'one-ease',
+        'axial',
         'snap-in',
-        'fold-out',
+        'snap-out',
         'content',
-        'sliver-guard',
         'content-fade',
         'room',
         'dock-mask',
@@ -75,9 +76,9 @@ export default {
         'stillness',
       ],
       reduced: {
-        'one-ease': 'at-once',
-        'snap-in': 'at-once',
-        'fold-out': 'at-once',
+        axial: 'at-once',
+        'snap-in': 'shorter-clock',
+        'snap-out': 'shorter-clock',
         content: 'at-once',
         'content-fade': 'at-once',
         room: 'at-once',
@@ -95,7 +96,9 @@ export default {
     originBand: { control: { type: 'range', min: 0, max: 0.5, step: 0.05 } },
     shadow: { control: 'boolean' },
     timeScale: { control: { type: 'range', min: 0.1, max: 4, step: 0.1 } },
+    inset: { control: 'inline-radio', options: ['default', 'flush'] },
     open: { control: false },
+    actions: { control: false },
     children: { control: false },
   },
 };
@@ -114,15 +117,18 @@ const controls = {
   alignItems: 'center',
 };
 const text = { margin: 0, maxInlineSize: '40rem' };
-/** A scrolling list with no global header above it: the dock sticks at its top. */
+/** A list in the kit's Scroller, with no global header above it: the dock sticks at its top. */
 const scroller = {
   ['--cds-contextual-bar-top' as string]: '0px',
-  position: 'relative' as const,
-  overflowY: 'auto' as const,
   blockSize: 360,
   border: '1px solid var(--cds-border-subtle-01, #c6c6c6)',
 };
-const list = { margin: 0, padding: '0 16px 16px', listStyle: 'none' };
+/** The rows' content sits in by `spacing-05`, the bar's own inset, so the bar's text lines up with theirs. */
+const list = {
+  margin: 0,
+  padding: `0 ${spacing05} ${spacing05}`,
+  listStyle: 'none',
+};
 const listRow = {
   display: 'flex',
   alignItems: 'center',
@@ -289,7 +295,7 @@ export const Default = {
     const inToolbar = args.placement === 'toolbar';
     return (
       <div style={stage}>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ToolbarFields>{inToolbar ? bar : null}</ToolbarFields>
           {inToolbar ? null : bar}
           <Rows
@@ -297,7 +303,7 @@ export const Default = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },
@@ -313,7 +319,7 @@ export const Inline = {
           Scroll down, then select a row: the bar grows from the edge nearer the
           press.
         </p>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ContextualBar label="Selection" open={selected.size > 0}>
             <SelectionActions count={selected.size} onClear={clear} />
           </ContextualBar>
@@ -322,7 +328,7 @@ export const Inline = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },
@@ -334,7 +340,7 @@ export const Overlay = {
     const { selected, toggle, clear } = useSelection();
     return (
       <div style={stage}>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ContextualBar
             label="Selection"
             placement="overlay"
@@ -346,7 +352,7 @@ export const Overlay = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },
@@ -358,7 +364,7 @@ export const Toolbar = {
     const { selected, toggle, clear } = useSelection();
     return (
       <div style={stage}>
-        <div style={scroller}>
+        <Scroller style={scroller} aria-label="File list">
           <ToolbarFields>
             <ContextualBar
               label="Selection"
@@ -372,7 +378,7 @@ export const Toolbar = {
             selected={selected}
             onToggle={toggle}
           />
-        </div>
+        </Scroller>
       </div>
     );
   },
@@ -435,6 +441,47 @@ export const Variants = {
   },
 };
 
+/** `actions` at the bar's end, and `inset="flush"` across a box that has its own padding. */
+export const ActionsAndFlush = {
+  render: function ActionsAndFlushStory() {
+    const [open, setOpen] = useState(true);
+    return (
+      <div
+        style={{
+          ...page,
+          display: 'flex',
+          flexDirection: 'column',
+          padding: 16,
+          border: '1px solid var(--cds-border-subtle-01, #e0e0e0)',
+          borderRadius: 8,
+        }}>
+        <div style={controls}>
+          <Button size="sm" variant="outlined" onClick={() => setOpen(!open)}>
+            {open ? 'Hide the bar' : 'Show the bar'}
+          </Button>
+        </div>
+        <ContextualBar
+          label="Draft changes"
+          open={open}
+          inset="flush"
+          actions={
+            <>
+              <Button size="sm" frame="none" onClick={() => setOpen(false)}>
+                Discard
+              </Button>
+              <Button size="sm" frame="none" onClick={() => setOpen(false)}>
+                Save
+              </Button>
+            </>
+          }>
+          <span>You have unsaved changes.</span>
+        </ContextualBar>
+        <p style={text}>The page goes on below the bar.</p>
+      </div>
+    );
+  },
+};
+
 const SAVED = { name: 'Northwind', region: 'East' };
 
 /** Change a field to show the bar; save or discard to fold it away. */
@@ -444,7 +491,8 @@ export const UnsavedChanges = {
     const [last, setLast] = useState(SAVED);
     const dirty = values.name !== last.name || values.region !== last.region;
     return (
-      <div style={page}>
+      // A flex column, so the bar's room takes in the gap it adds (see InAColumnWithGap).
+      <div style={{ ...page, display: 'flex', flexDirection: 'column' }}>
         <ContextualBar label="Unsaved changes" open={dirty}>
           <span>You have unsaved changes.</span>
           <span style={end}>
@@ -472,6 +520,43 @@ export const UnsavedChanges = {
             <SelectItem value="West" text="West" />
             <SelectItem value="Central" text="Central" />
           </Select>
+        </div>
+      </div>
+    );
+  },
+};
+
+/**
+ * Inline in a flex column that spaces its items with `gap`: the bar's room opens and closes on
+ * its clock including the gap it adds, so the content below never moves by the gap in one frame.
+ * (A grid's tracks cannot be smaller than nothing: a bar in a grid adds the gap at once.)
+ */
+export const InAColumnWithGap = {
+  render: function InAColumnWithGapStory() {
+    const [open, setOpen] = useState(false);
+    return (
+      <div
+        data-testid="gap-column"
+        style={{
+          ...stage,
+          ['--cds-contextual-bar-top' as string]: '0px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 24,
+        }}>
+        <h2 style={{ margin: 0 }}>Settings</h2>
+        <ContextualBar label="Unsaved settings" open={open}>
+          <span>1 unsaved change</span>
+          <span style={end}>
+            <Button size="sm" frame="none" onClick={() => setOpen(false)}>
+              Discard
+            </Button>
+          </span>
+        </ContextualBar>
+        <div data-testid="gap-below" style={controls}>
+          <Button size="sm" variant="outlined" onClick={() => setOpen(!open)}>
+            {open ? 'Hide the bar' : 'Show the bar'}
+          </Button>
         </div>
       </div>
     );

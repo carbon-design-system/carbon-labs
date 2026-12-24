@@ -4751,12 +4751,15 @@
         "gap": {
           "figma": "VARIANT",
           "values": [
+            "01",
             "02",
             "03",
             "04",
             "05",
             "06",
-            "07"
+            "07",
+            "08",
+            "09"
           ]
         },
         "children": {
@@ -5570,7 +5573,8 @@
       "title": "V12/PageBody",
       "stories": [
         "v12-pagebody--default",
-        "v12-pagebody--flush"
+        "v12-pagebody--flush",
+        "v12-pagebody--gutter"
       ],
       "docs": "v12-pagebody--overview",
       "props": {

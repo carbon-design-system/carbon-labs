@@ -345,7 +345,7 @@
       },
       {
         "title": "Spans",
-        "text": "A child with `data-span=\"2\"` (1 to 6) takes that many columns. A grid with fewer\ncolumns than the child asks for gives it the whole row.\n\nWith spans, the no-orphan rule counts places, not cards: a child that spans two\ntakes two. It chooses the columns from that count, and the last card spans the\nrow only at two columns, when one place is left over and that card takes one. It\ndoes not work out which row each card lands on, so a card can still be left on a\nrow by itself, or a row with a gap: cards of 1, 2 and 1 in two columns are three\nrows, the first and last half empty. Order and size the spans to fill the rows.\n\nA `ChartCard` with a `theme` or in its loading state has elements with no box\nround it, and the grid reads through them. It counts through a\n`display: contents` element of your own too, but does not apply a `data-span`\nheld inside one."
+        "text": "A child with `data-span=\"2\"` (1 to 6) takes that many columns. A grid with fewer\ncolumns than the child asks for gives it the whole row.\n\nWith spans, the no-orphan rule counts places, not cards: a child that spans two\ntakes two, and one that spans more than the grid has takes what it has. It\nchooses the columns from that count, and the last card spans the row only at two\ncolumns, when one place is left over and that card takes one. It does not work\nout which row each card lands on, so a card can still be left on a row by\nitself, or a row with a gap: cards of 1, 2 and 1 in two columns are three rows,\nthe first and last half empty. Order and size the spans to fill the rows.\n\nA `ChartCard` with a `theme` or in its loading state has elements with no box\nround it, and the grid reads through them. It counts through a\n`display: contents` element of your own too, but does not apply a `data-span`\nheld inside one."
       },
       {
         "title": "Gap",
@@ -370,7 +370,7 @@
       "durations": [],
       "unit": {
         "files": 3,
-        "cases": 45
+        "cases": 47
       },
       "scenes": 0,
       "a11y": 0,
@@ -2294,7 +2294,7 @@
       },
       {
         "title": "With a PageHeader",
-        "text": "With no inset set, a header before the body takes the body's gutter: 16px, or\n`--cds-page-gutter` set on a box round them both. `--cds-page-header-inset`, set\non the header or round it, still wins. A header before a `flush` body keeps its\nown 16px.\n\nSuch a header with no breadcrumb and no action bar also keeps no breadcrumb row:\nits title is 16px in and 16px from the top. With a subtitle, a header that draws\nits line or band keeps 8px under it and is 84px tall; a ghost header keeps\nnothing there and is 76px. The body's gap follows. Children or tags keep 8px\nunder them either way.\n\nIt is CSS, so it holds from the first paint. It applies when:\n\n- the header, or up to two boxes round it (such as a sticky wrapper), is a\n  sibling before the body;\n- the body is that sibling, or is one box inside a later sibling.\n\nOtherwise the header keeps its own 16px. Where the body has another gutter, set\n`--cds-page-header-inset` yourself: for a body deeper than that (such as inside\na scroll container the header is outside of), and for `--cds-page-gutter` set on\nthe body itself.\n\nThe title can move when the body mounts (to the body's gutter, and up where the\nheader has no breadcrumb), so render the body from the start, with what loads\ninside it, rather than in its place once loaded."
+        "text": "With no inset set, a header before the body takes the body's gutter: 16px, or\n`--cds-page-gutter` set on a box round them both. `--cds-page-header-inset`, set\non the header or round it, still wins. A header before a `flush` body keeps its\nown 16px.\n\nSuch a header with no breadcrumb and no action bar also keeps no breadcrumb row:\nits title is 16px in and 16px from the top. With a subtitle, a header that draws\nits line or band keeps 8px under it and is 84px tall; a ghost header keeps\nnothing there and is 76px. The body's gap follows. Children or tags keep 8px\nunder them either way.\n\nIt is CSS, so it holds from the first paint. It applies when:\n\n- the header, or up to two boxes round it (such as a sticky wrapper), is a\n  sibling before the body;\n- the body is that sibling, or is one box inside a later sibling;\n- the box beside the body is a `div`, `header`, `section`, `article`, `aside`,\n  `nav`, `main` or `form`, or has a class (a custom element with neither is not\n  one).\n\nOtherwise the header keeps its own 16px. Where the body has another gutter, set\n`--cds-page-header-inset` yourself: for a body deeper than that (such as inside\na scroll container the header is outside of), and for `--cds-page-gutter` set on\nthe body itself.\n\nThe title can move when the body mounts (to the body's gutter, and up where the\nheader has no breadcrumb), so render the body from the start, with what loads\ninside it, rather than in its place once loaded."
       },
       {
         "title": "Motion",
@@ -2306,8 +2306,8 @@
       "blocks": [],
       "durations": [],
       "unit": {
-        "files": 2,
-        "cases": 19
+        "files": 3,
+        "cases": 21
       },
       "scenes": 0,
       "a11y": 0,

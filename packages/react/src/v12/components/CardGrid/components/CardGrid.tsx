@@ -53,10 +53,7 @@ export type CardGridGap =
 export interface CardGridProps extends HTMLAttributes<HTMLDivElement> {
   /** The cards. */
   children?: ReactNode;
-  /**
-   * The least width of a column: px as a number, or a length in `rem` or
-   * `px` as a string. Default `20rem`.
-   */
+  /** The least width of a column: a number of px, or a string in `rem` or `px`. Default `20rem`. */
   minColumn?: number | string;
   /** The most columns. Default 4. */
   maxColumns?: number;

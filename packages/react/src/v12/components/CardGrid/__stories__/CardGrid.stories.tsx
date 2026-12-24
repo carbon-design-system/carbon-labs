@@ -27,7 +27,7 @@ export default {
     maxColumns: { control: { type: 'number', min: 1, max: 6 } },
     gap: {
       control: 'inline-radio',
-      options: ['02', '03', '04', '05', '06', '07'],
+      options: ['01', '02', '03', '04', '05', '06', '07', '08', '09'],
     },
     children: { control: false },
   },

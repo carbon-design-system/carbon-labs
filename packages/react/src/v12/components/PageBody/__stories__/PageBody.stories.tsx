@@ -46,7 +46,10 @@ const SECTIONS = ['Summary', 'Traffic', 'Recent deployments'];
 export const Default = {
   render: (args: PageBodyProps) => (
     <div>
-      <PageHeader title="Deployments" />
+      <PageHeader
+        title="Deployments"
+        subtitle="Every service, in the order it last changed."
+      />
       <PageBody {...args}>
         {SECTIONS.map((name) => (
           <section key={name} style={section}>
@@ -70,6 +73,15 @@ export const Flush = {
           </section>
         ))}
       </PageBody>
+    </div>
+  ),
+};
+
+/** `--cds-page-gutter` set round them both: the header takes it as the body does. */
+export const Gutter = {
+  render: (args: PageBodyProps) => (
+    <div style={{ '--cds-page-gutter': '2rem' } as CSSProperties}>
+      {Default.render(args)}
     </div>
   ),
 };

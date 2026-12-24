@@ -67,6 +67,7 @@ import {
   markPlace,
   clearLabel,
   statusBoxes,
+  statusEnds,
   barBoxes,
   measuredColor,
   modelHued,
@@ -499,6 +500,9 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
     frame.left +
     valueShare(model, value) * Math.max(0, width - frame.left - frame.right);
   const inner = Math.max(0, height - PLOT_INSET.top - PLOT_INSET.bottom);
+  // A row's value starts past any status shape set beyond its bar.
+  const shapeEnds =
+    horizontal && width > 0 ? statusEnds(model, valueX, kind) : [];
 
   // The slot the pointer or the cursor is on, as the plot's hover layer
   // shows it. The tooltip points at the slot's far end.
@@ -732,7 +736,10 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
                       data-reveal=""
                       style={{
                         top: middle,
-                        left: valueX(totals[i]) + VALUE_GAP,
+                        left: Math.max(
+                          valueX(totals[i]) + VALUE_GAP,
+                          shapeEnds[i] ?? 0
+                        ),
                       }}>
                       {valueText(totals[i], format)}
                     </span>

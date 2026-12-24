@@ -198,6 +198,101 @@ describe('a status mark in a stack', () => {
   );
 });
 
+describe('a status mark on a bar too short to hold it', () => {
+  /** The status shapes drawn, and their bars' rects: slot 0's alone here. */
+  const shortOnes = () =>
+    bars()
+      .filter((bar) => !bar.children[3].children[1].invisible)
+      .map((bar) => ({
+        rect: bar.children[0].shape,
+        points: bar.children[3].children[1].shape.points as number[][],
+      }));
+  const short = (id: string, value: number, kinds = true): ChartSeries => ({
+    id,
+    label: id,
+    points: [value, 60, 50].map((y, x) => ({
+      x,
+      y,
+      ...(kinds && x === 0 ? { kind: 'danger' as const } : null),
+    })),
+  });
+  /** A shape's span along the value axis. */
+  const span = (points: number[][], axis: number) => {
+    const at = points.map((p) => p[axis]);
+    return [Math.min(...at), Math.max(...at)];
+  };
+
+  it.each([
+    ['vertical', 1],
+    ['vertical', -1],
+    ['horizontal', 1],
+  ] as const)('sits past its end, %s %d', (orientation, sign) => {
+    mount(rows({ orientation, series: [short('a', sign)] }));
+    const [{ rect, points }] = shortOnes();
+    const [lo, hi] = span(points, orientation === 'vertical' ? 1 : 0);
+    if (orientation === 'horizontal') {
+      expect(lo).toBeGreaterThan(rect.x + rect.width);
+    } else if (sign > 0) {
+      expect(hi).toBeLessThan(rect.y);
+    } else {
+      expect(lo).toBeGreaterThan(rect.y + rect.height);
+    }
+  });
+
+  it('stays clear of the planned limit’s line', () => {
+    // The line is 9px up, where the shape would sit over a 3px bar.
+    mount(
+      rows({
+        orientation: 'vertical',
+        series: [short('a', 1)],
+        reference: { value: 3, label: 'Planned limit' },
+      })
+    );
+    const [{ points }] = shortOnes();
+    const [, hi] = span(points, 1);
+    // The line's px, less half a dot.
+    expect(hi).toBeLessThan(300 - 3 * 3 - 1.5);
+  });
+
+  it('stacks the shapes of two short segments past the column', () => {
+    mount(
+      rows({ orientation: 'vertical', series: [short('a', 1), short('b', 1)] })
+    );
+    const [first, second] = shortOnes();
+    const [low] = span(first.points, 1);
+    const [, high] = span(second.points, 1);
+    expect(high).toBeLessThan(low);
+    // Past the column's end, not the segment's own.
+    expect(span(first.points, 1)[1]).toBeLessThan(second.rect.y);
+  });
+
+  it('leaves a pill’s shape on the pill', () => {
+    mount(
+      rows({
+        orientation: 'vertical',
+        projection: 'range',
+        series: [short('a', 1)],
+      })
+    );
+    const [{ rect, points }] = shortOnes();
+    const [lo, hi] = span(points, 1);
+    expect((lo + hi) / 2).toBeCloseTo(rect.y + rect.height / 2);
+  });
+
+  it('starts a row’s value past the shape', () => {
+    const value = (kinds: boolean) => {
+      mount(rows({ series: [short('a', 1, kinds)] }));
+      const label = document.querySelector<HTMLElement>(
+        '[data-label="value:0"]'
+      )!;
+      const left = parseFloat(label.style.left);
+      cleanup();
+      return left;
+    };
+    expect(value(true)).toBeGreaterThan(value(false));
+  });
+});
+
 describe('the key and the name', () => {
   it('lists the statuses of the series shown', () => {
     const both = [series('a', { 0: 'danger' }), series('b', { 0: 'warning' })];

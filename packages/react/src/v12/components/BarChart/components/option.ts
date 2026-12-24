@@ -578,40 +578,116 @@ export function markPlace(
 /**
  * A bar's status shape in its box: its center and half size. In a stack it
  * sits just inside its own segment, so the next one neither covers nor claims
- * it; elsewhere it is centered on the bar's far end.
+ * it; elsewhere it is centered on the bar's far end. A bar too short to hold
+ * it has it just past the far end of its column, clear of the reference's
+ * line and of the other short bars' shapes.
  *
  * @param model The model.
  * @param mark The mark.
  * @param box The mark's box.
+ * @param toPx A value's place on the value axis, px.
+ * @param kind The chart's kind.
  * @returns The center and half size, px.
  */
 function statusAt(
   model: BarModel,
-  mark: Pick<BarMark, 'fromHigh'>,
-  box: { x: number; y: number; width: number; height: number }
+  mark: BarMark,
+  box: { x: number; y: number; width: number; height: number },
+  toPx: (value: number) => number,
+  kind?: ChartKind
 ): { x: number; y: number; half: number } {
   const horizontal = model.orientation === 'horizontal';
   const half = Math.max(
     STATUS_MARK.min,
     Math.min(STATUS_MARK.max, (horizontal ? box.height : box.width) / 2)
   );
+  const room = half + STATUS_MARK.halo;
+  const end = mark.fromHigh ? 1 : 0;
   const inset =
     model.layout === 'stacked'
-      ? Math.min(
-          half + STATUS_MARK.halo,
-          (horizontal ? box.width : box.height) / 2
-        )
+      ? Math.min(room, (horizontal ? box.width : box.height) / 2)
       : 0;
-  const end = mark.fromHigh ? 1 : 0;
-  return {
-    half,
-    x: horizontal
-      ? box.x + box.width * (1 - end) + (end ? inset : -inset)
-      : box.x + box.width / 2,
-    y: horizontal
-      ? box.y + box.height / 2
-      : box.y + box.height * end + (end ? -inset : inset),
-  };
+  let x = horizontal
+    ? box.x + box.width * (1 - end) + (end ? inset : -inset)
+    : box.x + box.width / 2;
+  let y = horizontal
+    ? box.y + box.height / 2
+    : box.y + box.height * end + (end ? -inset : inset);
+  const short = (m: BarMark) =>
+    m.shape === 'bar' && Math.abs(toPx(m.hi) - toPx(m.lo)) < 2 * room;
+  if (short(mark)) {
+    const column = model.marks.filter(
+      (m) =>
+        m.slot === mark.slot &&
+        m.fromHigh === mark.fromHigh &&
+        (model.layout !== 'grouped' || m.seriesId === mark.seriesId)
+    );
+    // Away from the baseline, in px.
+    const away = (horizontal ? 1 : -1) * (end ? -1 : 1);
+    const line = model.reference ? toPx(model.reference.value) : NaN;
+    // A diamond reaches a quarter past its half size.
+    const clear = 1.25 * half + STATUS_MARK.halo + 2;
+    let at =
+      away * Math.max(...column.map((m) => away * toPx(end ? m.lo : m.hi))) +
+      away * room;
+    for (const m of column) {
+      if (!markStatus(model, m, kind) || !short(m)) {
+        continue;
+      }
+      if (Math.abs(at - line) < clear) {
+        at = line + away * clear;
+      }
+      if (m === mark) {
+        break;
+      }
+      at += away * 2 * room;
+    }
+    if (horizontal) {
+      x = at;
+    } else {
+      y = at;
+    }
+  }
+  return { x, y, half };
+}
+
+/**
+ * How far along the value axis each row's status shapes reach, for a
+ * horizontal plot's values to start past them.
+ *
+ * @param model The model.
+ * @param toPx A value's place on the value axis, px.
+ * @param kind The chart's kind.
+ * @returns The px each row's value starts at or past, by slot.
+ */
+export function statusEnds(
+  model: BarModel,
+  toPx: (value: number) => number,
+  kind?: ChartKind
+): number[] {
+  const out: number[] = [];
+  if (!model.marks.some((m) => asStatus(m.point.kind))) {
+    return out;
+  }
+  for (const m of model.marks) {
+    if (markStatus(model, m, kind)) {
+      const from = toPx(m.lo);
+      const { x, half } = statusAt(
+        model,
+        m,
+        {
+          x: from,
+          y: 0,
+          width: toPx(m.hi) - from,
+          height: 2 * STATUS_MARK.max,
+        },
+        toPx,
+        kind
+      );
+      out[m.slot] = Math.max(out[m.slot] ?? 0, x + 1.25 * half + 3);
+    }
+  }
+  return out;
 }
 
 /** A box in a plot, px from its start and top. */
@@ -691,7 +767,9 @@ export function statusBoxes(
       const { x, y, half } = statusAt(
         model,
         m,
-        markBox(model, width, fill, inner, m)
+        markBox(model, width, fill, inner, m),
+        (v) => PLOT_INSET.top + (1 - valueShare(model, v)) * inner,
+        kind
       );
       // A diamond reaches a quarter past its half size.
       const reach = 1.25 * (half + STATUS_MARK.halo) + 2;
@@ -1031,7 +1109,7 @@ export function barOption(
             lifts ? 'move' : 'dissolve'
           ),
         },
-        ...(marked ? [statusMark(mark, box, phase)] : []),
+        ...(marked ? [statusMark(mark, box, phase, api)] : []),
       ],
     };
   };
@@ -1043,10 +1121,11 @@ export function barOption(
   const statusMark = (
     mark: BarMark,
     box: { x: number; y: number; width: number; height: number },
-    phase: 'measured' | 'projected'
+    phase: 'measured' | 'projected',
+    api: Loose
   ) => {
     const status = markStatus(model, mark, kind);
-    const { x, y, half } = statusAt(model, mark, box);
+    const { x, y, half } = statusAt(model, mark, box, (v) => at(api, v), kind);
     const shape = (grow: number, style: object) => ({
       ...statusShape(status ?? 'success', x, y, half + grow),
       invisible: !status,

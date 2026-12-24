@@ -112,7 +112,7 @@ import type { SurfaceShadowOption } from '@carbon-labs/v12-motion';
 import '@carbon-labs/react-selection-kit/scss/selection-kit.scss';
 import './side-nav.scss';
 import { clamp01 } from '@carbon-labs/v12-motion';
-import { inertProps, inlineKey } from '@carbon-labs/react-util';
+import { inertProps, inlineKey, tabbablesIn } from '@carbon-labs/react-util';
 import { IN_DEVELOPMENT } from '@carbon-labs/react-util';
 
 /* ============================================================================
@@ -2179,6 +2179,16 @@ export function SideNav({
     );
   };
 
+  /** Tabbed into the rail at its first row: the head's first control takes focus as it floats. */
+  const toHead = useRef(false);
+  useLayoutEffect(() => {
+    if (!floating || !toHead.current) return;
+    toHead.current = false;
+    const head =
+      navRef.current?.querySelector<HTMLElement>('.sidenav__actions');
+    if (head) tabbablesIn(head)[0]?.focus({ preventScroll: true });
+  }, [floating]);
+
   // `pinnable`: a key that brings focus into the rail floats it open at once
   // (the keyboard has no intent to wait for); focus leaving folds it.
   const onNavFocus = (e: ReactFocusEvent<HTMLElement>) => {
@@ -2189,6 +2199,16 @@ export function SideNav({
     if (!keyed) return;
     window.clearTimeout(hoverTimer.current);
     if (!pinnable || !collapsed || hoverOpen || focusSuppressed.current) return;
+    // Coming from before the nav, the first row is reached past the head's
+    // controls, which the rail holds out of reach: they come first.
+    const nav = navRef.current!;
+    const from = e.relatedTarget as Node | null;
+    toHead.current =
+      e.target === nav.querySelector(`.sidenav__list ${ITEM}`) &&
+      (!from ||
+        !!(
+          nav.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_PRECEDING
+        ));
     setFlyOpen(false);
     setHoverOpen(true);
   };

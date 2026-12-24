@@ -281,3 +281,55 @@ describe('SideNav pinnable, folding with focus on the pin', () => {
     }
   );
 });
+
+// In the rail the head's actions and pin are out of reach until it floats, and
+// it floats as focus lands: without a mark ahead of them, on the first row.
+describe('SideNav pinnable, tabbed into from before it', () => {
+  const tabIn = (mark?: ReactNode) => {
+    render(
+      <>
+        <button type="button">Before</button>
+        <SideNav
+          aria-label="Main"
+          pinnable
+          defaultCollapsed
+          mark={mark}
+          actions={<button type="button">Search</button>}>
+          <SideNavLink href="#a" renderIcon={Icon}>
+            Overview
+          </SideNavLink>
+          <SideNavLink href="#b" renderIcon={Icon}>
+            Projects
+          </SideNavLink>
+        </SideNav>
+      </>
+    );
+    act(() => screen.getByRole('button', { name: 'Before' }).focus());
+  };
+  const focus = (role: 'link' | 'button', name: string) =>
+    act(() => screen.getByRole(role, { name }).focus());
+
+  it("goes on to the head's first control from the first row", () => {
+    tabIn();
+    focus('link', 'Overview');
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Search' })
+    );
+  });
+
+  it('stays on a mark that takes focus', () => {
+    tabIn(<a href="#home">Home</a>);
+    focus('link', 'Home');
+    expect(document.activeElement).toBe(
+      screen.getByRole('link', { name: 'Home' })
+    );
+  });
+
+  it('leaves focus put on a row further in', () => {
+    tabIn();
+    focus('link', 'Projects');
+    expect(document.activeElement).toBe(
+      screen.getByRole('link', { name: 'Projects' })
+    );
+  });
+});

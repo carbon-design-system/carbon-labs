@@ -33,7 +33,7 @@ function oracle(k: number, count: number, most: number): number {
   if (cap < 2) {
     return 1;
   }
-  const ok = [];
+  const ok: number[] = [];
   for (let c = 2; c <= cap; c++) {
     if (count % c !== 1) {
       ok.push(c);

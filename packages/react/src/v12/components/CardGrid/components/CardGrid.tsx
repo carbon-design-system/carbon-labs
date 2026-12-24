@@ -227,10 +227,23 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
       if (!el) {
         return;
       }
+      let frame = 0;
       const resize =
         typeof ResizeObserver === 'undefined'
           ? null
-          : new ResizeObserver(() => measure());
+          : new ResizeObserver(() => {
+              const was = layout.current;
+              measure();
+              // A new count changes the grid's own height inside the observer's
+              // frame, which the browser reports as a window `error` (a loop).
+              // Not watched for the rest of that frame; watching again reports
+              // the size as it then is.
+              if (layout.current !== was) {
+                resize?.unobserve(el);
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(() => resize?.observe(el));
+              }
+            });
       resize?.observe(el);
       // The cards that come and go (the grid's own children, and those of a
       // child with no box: what happens inside a card is not its business),
@@ -258,6 +271,7 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
         attributeFilter: ['data-span', 'hidden'],
       });
       return () => {
+        cancelAnimationFrame(frame);
         resize?.disconnect();
         mutate?.disconnect();
       };

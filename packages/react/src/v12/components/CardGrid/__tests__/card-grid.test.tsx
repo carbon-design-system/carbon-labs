@@ -243,6 +243,25 @@ describe('CardGrid: as its width changes', () => {
     expect(columns()).toBe('3');
   });
 
+  it('stops watching itself for the frame a new count is set in', () => {
+    vi.useFakeTimers();
+    width = 1100;
+    renderGrid(6);
+    resize(1100);
+    vi.advanceTimersToNextFrame();
+    const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+    const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
+    // Still three columns: it stays watched.
+    resize(1090);
+    expect(unobserve).not.toHaveBeenCalled();
+    resize(700);
+    expect(unobserve).toHaveBeenCalledWith(grid());
+    expect(observe).not.toHaveBeenCalled();
+    vi.advanceTimersToNextFrame();
+    expect(observe).toHaveBeenCalledWith(grid());
+    vi.useRealTimers();
+  });
+
   it('measures again when the cards change', () => {
     width = 1100;
     const { rerender } = renderGrid(6);

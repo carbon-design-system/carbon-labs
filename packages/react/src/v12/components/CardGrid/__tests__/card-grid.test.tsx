@@ -17,10 +17,29 @@ import { CardGrid } from '../index';
 // observer reports when the test says.
 let width = 0;
 let observers: Array<() => void> = [];
+let frames = new Map<number, FrameRequestCallback>();
+let lastFrame = 0;
+
+/** Runs what waits for the next frame. */
+function nextFrame() {
+  act(() => {
+    const due = [...frames.values()];
+    frames.clear();
+    for (const run of due) {
+      run(0);
+    }
+  });
+}
 
 beforeEach(() => {
   width = 0;
   observers = [];
+  frames = new Map();
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => {
+    frames.set(++lastFrame, run);
+    return lastFrame;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
     configurable: true,
     get: () => width,
@@ -42,9 +61,10 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
-/** The grid is `px` wide from now on; the observer says so. */
+/** The grid is `px` wide from now on; the observer says so, and a frame passes. */
 function resize(px: number) {
   width = px;
   act(() => {
@@ -52,6 +72,7 @@ function resize(px: number) {
       notify();
     }
   });
+  nextFrame();
 }
 
 const cards = (count: number) =>
@@ -243,23 +264,18 @@ describe('CardGrid: as its width changes', () => {
     expect(columns()).toBe('3');
   });
 
-  it('stops watching itself for the frame a new count is set in', () => {
-    vi.useFakeTimers();
+  it('sets a new count in the next frame, not in the observer’s callback', () => {
     width = 1100;
     renderGrid(6);
-    resize(1100);
-    vi.advanceTimersToNextFrame();
-    const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
-    const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
-    // Still three columns: it stays watched.
-    resize(1090);
-    expect(unobserve).not.toHaveBeenCalled();
-    resize(700);
-    expect(unobserve).toHaveBeenCalledWith(grid());
-    expect(observe).not.toHaveBeenCalled();
-    vi.advanceTimersToNextFrame();
-    expect(observe).toHaveBeenCalledWith(grid());
-    vi.useRealTimers();
+    width = 700;
+    act(() => {
+      for (const notify of observers) {
+        notify();
+      }
+    });
+    expect(columns()).toBe('3');
+    nextFrame();
+    expect(columns()).toBe('2');
   });
 
   it('measures again when the cards change', () => {

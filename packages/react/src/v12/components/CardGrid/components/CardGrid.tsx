@@ -148,8 +148,7 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
   ) {
     const grid = useRef<HTMLDivElement | null>(null);
     // What the grid is set to now. Written to the element itself, not held in
-    // state: a width that moves the count is set in the observer's own frame,
-    // before it paints, and nothing renders again.
+    // state: a width that moves the count renders nothing again.
     const layout = useRef<Layout | null>(null);
     // The elements in the grid with no box of their own: what changes inside
     // one changes what the grid lays out.
@@ -227,22 +226,16 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
       if (!el) {
         return;
       }
+      // A width is answered in the next frame: a new count changes the grid's
+      // height, and doing that inside the observer's callback makes the browser
+      // report a window `error` (a loop) for whatever watches a box round it.
       let frame = 0;
       const resize =
         typeof ResizeObserver === 'undefined'
           ? null
           : new ResizeObserver(() => {
-              const was = layout.current;
-              measure();
-              // A new count changes the grid's own height inside the observer's
-              // frame, which the browser reports as a window `error` (a loop).
-              // Not watched for the rest of that frame; watching again reports
-              // the size as it then is.
-              if (layout.current !== was) {
-                resize?.unobserve(el);
-                cancelAnimationFrame(frame);
-                frame = requestAnimationFrame(() => resize?.observe(el));
-              }
+              cancelAnimationFrame(frame);
+              frame = requestAnimationFrame(measure);
             });
       resize?.observe(el);
       // The cards that come and go (the grid's own children, and those of a

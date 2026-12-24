@@ -13,10 +13,12 @@
 import {
   CHART_DESIGN,
   chartFill,
+  chartStatusEdge,
   resolveChartSkin,
   roleColor,
   swatchSvg,
   type ChartTheme,
+  type SwatchOptions,
 } from '@carbon-labs/react-charts';
 import {
   solidFillColor,
@@ -79,15 +81,22 @@ export function regionInks(
  * @param ink The cone's color.
  * @param layer The card's color under the plot.
  * @param theme The theme the key sits in.
+ * @param edge The key's edge there, where its color alone is faint.
  * @returns An inline SVG.
  */
-export function coneKey(ink: string, layer: string, theme: ChartTheme): string {
+export function coneKey(
+  ink: string,
+  layer: string,
+  theme: ChartTheme,
+  edge?: SwatchOptions['edge']
+): string {
   const fill = chartFill('C5', theme === 'dark');
   const outline = fillOutline(fill, ink);
   return swatchSvg('solidBand', ink, {
     mark: outline ? +outline.lineWidth.toFixed(3) : 0.01,
     pitch: outline?.lineDash?.[1],
     fill: solidFillColor(fill, ink, layer),
+    edge,
   });
 }
 
@@ -123,6 +132,9 @@ export function coneTip(
   }
   const theme = tooltipTheme(card);
   const ink = regionInks(region.kind, theme, classic);
+  const edge = chartStatusEdge(shownKind(region.kind, classic), theme, {
+    classic,
+  });
   const measured = t <= region.now.t;
   const words = model.words();
   const heading = `${region.label} · ${writeTime(model, t)}`;
@@ -136,6 +148,7 @@ export function coneTip(
         {
           swatch: swatchSvg('solid', ink.line, {
             width: +CONE_MARKS.lineWidth.toFixed(2),
+            edge,
           }),
           label: words.measured,
           value: writeValue(model, reading.v),
@@ -149,7 +162,7 @@ export function coneTip(
     note,
     rows: [
       {
-        swatch: coneKey(ink.cone, ink.layer, theme),
+        swatch: coneKey(ink.cone, ink.layer, theme, edge),
         label: words.projected,
         value: writeRange(model, range.low, range.high),
       },

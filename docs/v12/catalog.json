@@ -6417,7 +6417,7 @@
             },
             "hasIconOnly": {
               "type": "boolean",
-              "description": "v11's: the icon alone, its text the tooltip."
+              "description": "v11's: the icon alone (`renderIcon`'s, or an element child), its name the tooltip."
             },
             "href": {
               "type": "string",

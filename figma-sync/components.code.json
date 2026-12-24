@@ -300,7 +300,7 @@
       "title": "V12/AppShell",
       "stories": [
         "v12-appshell--try-it",
-        "v12-appshell--reference-layout",
+        "v12-appshell--pinnable-rail",
         "v12-appshell--default",
         "v12-appshell--workspace",
         "v12-appshell--inverse-workspace",

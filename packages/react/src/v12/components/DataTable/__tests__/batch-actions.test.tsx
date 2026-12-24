@@ -265,3 +265,10 @@ describe('DataTable: focus when the batch actions go', () => {
     expect(document.activeElement).toBe(document.body);
   });
 });
+
+describe('DataTable: its batch action statics', () => {
+  it('are this package’s batch actions', () => {
+    expect(DataTable.TableBatchActions).toBe(TableBatchActions);
+    expect(DataTable.TableBatchAction).toBe(TableBatchAction);
+  });
+});

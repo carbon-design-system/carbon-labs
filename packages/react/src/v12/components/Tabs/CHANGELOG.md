@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.29.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-tabs%400.28.0...%40carbon-labs%2Freact-tabs%400.29.0) (2026-12-24)
+
+### Bug Fixes
+
+* **v12:** stop controls growing on hover by default ([#1601](https://github.com/carbon-design-system/carbon-labs/issues/1601)) ([43b1dac](https://github.com/carbon-design-system/carbon-labs/commit/43b1dac002dc16acba22f6ecc86ee81b2aefcf06))
+
+
 # [0.28.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-tabs%400.27.0...%40carbon-labs%2Freact-tabs%400.28.0) (2026-12-18)
 
 ### Features

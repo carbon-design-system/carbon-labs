@@ -59,12 +59,13 @@ describe('the header in the nav column', () => {
     expect(home).toContain('overflow:clip');
     expect(home).toContain('max-inline-size:calc(100% - 0.75rem)');
     // Each line the header's height, so a second line is wholly outside it.
-    for (const part of ['name', 'product'])
+    for (const part of ['name', 'product']) {
       expect(
         rule(
           `.cds-app-header--in-nav .cds-app-header__home .cds-app-header__${part}`
         )
       ).toContain('line-height:var(--cds-app-header-height)');
+    }
     // The end padding is an item of the row, so the words have its room.
     expect(home).toContain('padding-inline-end:0');
     expect(

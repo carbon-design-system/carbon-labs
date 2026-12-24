@@ -171,6 +171,8 @@ import './side-panel.scss';
  *            to its new place by a compositor translate. On the panel's
  *            width clock and curve, played whole from where it is, in, out
  *            and through a turn, as one layout transaction (`animateLayout`).
+ *            A page marked `data-side-panel-mat` draws its window's corners
+ *            with its `::before`, whose end moves with the clipped edge.
  *            The panel's leading edge rides the gap beyond the page's: both
  *            travel its width plus the gap on that one clock and curve, and
  *            the panel is cut at its resting box, so it shows once the page
@@ -1026,11 +1028,30 @@ const SidePanelShell = forwardRef<
       duration: Number(timing?.duration ?? step.ms),
       easing: timing?.easing ?? step.easing,
     });
+    // A window taller than what shows of it has its clip's round corners out of
+    // sight: what shows are a mat's, the page's `::before` (`data-side-panel-mat`).
+    // It moves its end with the window's edge, or that edge is drawn square.
+    let mat: Animation | undefined;
+    if (page.hasAttribute('data-side-panel-mat')) {
+      const end = right ? 'marginRight' : 'marginLeft';
+      mat = page.animate(
+        [{ [end]: `${held.clipFrom}px` }, { [end]: `${held.clipTo}px` }],
+        {
+          duration: Number(timing?.duration ?? step.ms),
+          easing: timing?.easing ?? step.easing,
+          fill: 'forwards',
+          pseudoElement: '::before',
+        }
+      );
+      slides.current.push(mat);
+    }
     if (animation.startTime != null) {
       slides.current.forEach((a) => (a.startTime = animation.startTime));
     }
     pushAnim.current = animation;
-    void animation.finished.then(settle, () => undefined);
+    // The clip canceled from outside (the shell, at a class edge): the mat goes
+    // with it, which `getAnimations` on the page would not find.
+    void animation.finished.then(settle, () => mat?.cancel());
     // The panel's reveal on the page's move: past the page's own margin, both.
     return resize
       ? null

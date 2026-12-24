@@ -1495,6 +1495,10 @@ export function AppShell({
                     id={mainColId}
                     className="cds-app-shell__main-col"
                     data-beside-nav={navColumn != null || undefined}
+                    // On the page, inset, its `::before` draws the workspace's corners: a push moves it too.
+                    data-side-panel-mat={
+                      (scope === 'page' && mainFrame === 'inset') || undefined
+                    }
                     {...modalPage}>
                     {/* The shell's fold toggle is the nav's: a SideNav in main (a lab's) keeps its own. */}
                     <AppShellFoldToggleContext.Provider value={false}>

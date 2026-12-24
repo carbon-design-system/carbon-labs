@@ -99,6 +99,8 @@ function roomOf(panel: HTMLElement, full: number): number {
 
 export function createHeldPush(): HeldPush {
   let anim: Animation | null = null;
+  // The mat round the window, moving with its edge (`data-side-panel-mat`).
+  let mat: Animation | null = null;
   // What it has its styles on.
   let held: {
     col: HTMLElement;
@@ -111,6 +113,8 @@ export function createHeldPush(): HeldPush {
   const unpin = () => {
     anim?.cancel();
     anim = null;
+    mat?.cancel();
+    mat = null;
     if (held) {
       held.win.style.clipPath = '';
       held.page.style.flex = '';
@@ -184,18 +188,30 @@ export function createHeldPush(): HeldPush {
         open ? 'in' : 'out',
         { curve: 'surface' }
       );
+      const timing: KeyframeAnimationOptions = {
+        duration: clock.ms * timeScale,
+        easing: clock.easing,
+        fill: 'forwards',
+      };
       anim = win.animate(
         [
           { clipPath: clipSide(right, live - box, radius) },
           { clipPath: clipSide(right, target - box, radius) },
         ],
-        {
-          duration: clock.ms * timeScale,
-          easing: clock.easing,
-          fill: 'forwards',
-        }
+        timing
       );
-      void anim.finished.then(settle, () => undefined);
+      // The window's corners on the page are the mat's (the clip's own are out of sight).
+      let moving: Animation | null = null;
+      if (col.hasAttribute('data-side-panel-mat')) {
+        const end = right ? 'marginRight' : 'marginLeft';
+        moving = col.animate(
+          [{ [end]: `${live - box}px` }, { [end]: `${target - box}px` }],
+          { ...timing, pseudoElement: '::before' }
+        );
+      }
+      mat = moving;
+      // The clip canceled from outside (a class edge): the mat goes with it.
+      void anim.finished.then(settle, () => moving?.cancel());
     },
     clear() {
       unpin();

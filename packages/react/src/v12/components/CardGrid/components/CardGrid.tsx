@@ -201,7 +201,10 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
       };
       // The places depend on the columns, so from the most there could be,
       // take the first count that the rule keeps for its own places.
-      let columns = cardGridColumns(width, places(MAX_SPAN), options);
+      let columns = Math.max(
+        1,
+        Math.min(Math.floor(maxColumns) || 1, places(MAX_SPAN))
+      );
       while (
         columns > 1 &&
         cardGridColumns(width, places(columns), {

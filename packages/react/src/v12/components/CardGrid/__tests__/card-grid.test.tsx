@@ -167,6 +167,22 @@ describe('CardGrid: the columns', () => {
     expect(columns()).toBe('3');
   });
 
+  it.each([
+    [1, 3, 5],
+    [2, 2, 5],
+  ])('takes four columns for spans of %i, %i and %i', (a, b, c) => {
+    width = 1400; // four fit
+    render(
+      <CardGrid data-testid="grid" style={GAP}>
+        <div data-span={a}>One</div>
+        <div data-span={b}>Two</div>
+        <div data-span={c}>Three</div>
+      </CardGrid>
+    );
+    // A span past four takes the row, so no card is left alone.
+    expect(columns()).toBe('4');
+  });
+
   it('counts a card that spans more than the grid for the grid’s columns', () => {
     width = 700; // two fit
     const wide = (rest: number) => (

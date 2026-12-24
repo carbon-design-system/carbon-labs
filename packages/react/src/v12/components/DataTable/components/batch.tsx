@@ -101,15 +101,15 @@ function isOne(run: string) {
 }
 
 /**
- * Whether the count's string says the count. It does where its digits differ in
- * `next`, the same string asked for one more. A singular string may have its
- * number written in: a 1 in it, unless that is the total.
+ * Whether the count's string says the count. It does where its digits differ
+ * between `text` and `next`, the same string asked for one more. A singular
+ * string may have its number written in: asked for over a total with no 1 in
+ * it (`apart`), a 1 still there is the count.
  */
-function saysCount(text: string, next: string, count: number, total: number) {
-  const runs = digitRuns(text);
+function saysCount(text: string, next: string, apart?: string) {
   return (
-    runs.join() !== digitRuns(next).join() ||
-    (count === 1 && total !== 1 && runs.some(isOne))
+    digitRuns(text).join() !== digitRuns(next).join() ||
+    (apart !== undefined && digitRuns(apart).some(isOne))
   );
 }
 
@@ -413,8 +413,8 @@ export const TableBatchActions = forwardRef<
     totalSelected === 1
       ? 'carbon.table.batch.item.selected'
       : 'carbon.table.batch.items.selected';
-  const countString = (n: number) =>
-    t(countId, { totalSelected: n, totalCount });
+  const countString = (n: number, of = totalCount) =>
+    t(countId, { totalSelected: n, totalCount: of });
   const counted = countString(totalSelected);
   const lead = `${totalSelected} `;
   const led = counted.startsWith(lead);
@@ -423,8 +423,7 @@ export const TableBatchActions = forwardRef<
     saysCount(
       counted,
       countString(totalSelected + 1),
-      totalSelected,
-      totalCount
+      totalSelected === 1 ? countString(1, 222) : undefined
     );
   const words = led ? counted.slice(lead.length) : counted;
   const selectAll = translateWithId

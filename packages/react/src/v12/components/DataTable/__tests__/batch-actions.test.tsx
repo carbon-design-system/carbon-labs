@@ -231,6 +231,10 @@ describe('DataTable: the selection count from translateWithId', () => {
     expect(count(selected, 200000, translate)).toBe(words);
   });
 
+  it('shows a written-in 1 once in a one-row table', () => {
+    expect(count(1, 1, () => 'Selected: 1 item')).toBe('Selected: 1 item');
+  });
+
   it.each<[string, number, number, Words]>([
     ['2 items selected', 2, 20, () => '2 items selected'],
     ['2 éléments sélectionnés', 2, 20, () => 'éléments sélectionnés'],
@@ -243,6 +247,13 @@ describe('DataTable: the selection count from translateWithId', () => {
       (n, of) => `${n === 1 ? 'item' : 'items'} selected of ${of}`,
     ],
     ['1 item selected of 1', 1, 1, (_, of) => `item selected of ${of}`],
+    // A grouped total's leading 1 is not a count written in.
+    [
+      '1 item selected of 1,234',
+      1,
+      1234,
+      (_, of) => `item selected of ${inDigits('en-US')(of)}`,
+    ],
   ])('shows “%s”, the number first', (shown, selected, total, translate) => {
     expect(count(selected, total, translate)).toBe(shown);
     expect(

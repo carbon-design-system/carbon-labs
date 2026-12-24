@@ -223,9 +223,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   // say them. With anything below zero the bars keep their share of the width.
   const charPx = CHART_DESIGN.type.sm.caption * CAPTION_CHAR;
   const totals = useMemo(() => rowValues(model, format), [model, format]);
-  const signed =
-    horizontal &&
-    model.marks.some((m) => m.value < 0 || (m.point.low ?? 0) < 0);
+  const signed = horizontal && model.signed;
   const wanted = horizontal
     ? Math.min(
         width * LABEL_MAX,

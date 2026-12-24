@@ -325,6 +325,24 @@ describe('the side of the values below zero', () => {
     expect(said().map((el) => el.textContent)).toEqual(large.map(money));
   });
 
+  it('keeps the bars their share with the negative series hidden', () => {
+    const hours = (v: number) => `${v.toLocaleString('en-US')} megawatt hours`;
+    const data: BarChartData = {
+      ...rows(
+        large.map((y) => Math.abs(y) * 1000),
+        large.map((y) => -Math.abs(y))
+      ),
+      categories: names,
+      format: { value: hours },
+    };
+    renderAt(320, data);
+    fireEvent.click(screen.getByRole('button', { name: /S1/ }));
+    const [from, to] = axis(
+      ...barModel(data, undefined, new Set(['s1'])).domain
+    );
+    expect(to - from).toBeGreaterThanOrEqual(320 * BARS - 1);
+  });
+
   it('starts a mixed row’s value past its positive piece', () => {
     renderAt(360, mixed);
     expect(value(1).textContent).toBe(money(-1445678));

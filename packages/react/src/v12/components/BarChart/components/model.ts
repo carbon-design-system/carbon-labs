@@ -73,6 +73,8 @@ export interface BarModel {
   /** The x of each slot, in order. */
   slots: number[];
   marks: BarMark[];
+  /** A value below zero somewhere in the series, hidden ones included. */
+  signed: boolean;
   /** The first projected slot, the rule just before it; -1 with nothing projected. */
   split: number;
   domain: [number, number];
@@ -294,6 +296,12 @@ export function barModel(
   const projection = data.projection ?? 'value';
   const series = drawn(data);
   const shown = series.filter((s) => !hidden?.has(s.id));
+  // Anything below zero, in a hidden series too: hiding one moves the axis,
+  // and the rows are still laid out the same way.
+  const signed = series.some(
+    (s) =>
+      bothSigns(s).size > 0 || s.points.some((p) => p.y < 0 || (p.low ?? 0) < 0)
+  );
 
   // Every x, in the order the series give them; hiding a series moves none.
   const slots: number[] = [];
@@ -426,7 +434,7 @@ export function barModel(
   // negative stack's sum, the reference and the targets.
   const least = Math.min(
     0,
-    ...series.flatMap((s) => s.points.map((p) => p.low ?? p.y)),
+    ...shown.flatMap((s) => s.points.map((p) => p.low ?? p.y)),
     ...marks.map((m) => m.lo),
     ...lines
   );
@@ -483,6 +491,7 @@ export function barModel(
     visible: shown,
     slots,
     marks,
+    signed,
     split,
     domain,
     ticks,

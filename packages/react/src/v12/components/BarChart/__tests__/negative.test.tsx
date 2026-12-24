@@ -383,6 +383,34 @@ describe('a mixed stack’s net total', () => {
   });
 });
 
+describe('a negative series hidden from the legend', () => {
+  const data: BarChartData = {
+    layout: 'stacked',
+    series: series([10, 20], [-40, -5]),
+  };
+
+  it('lets the axis close up', () => {
+    expect(barModel(data).domain[0]).toBeLessThan(0);
+    expect(barModel(data, undefined, new Set(['s1'])).domain[0]).toBe(0);
+    const range: BarChartData = {
+      projection: 'range',
+      layout: 'grouped',
+      series: [
+        ...series([10]),
+        {
+          id: 'b',
+          label: 'B',
+          points: [
+            { x: 0, y: 5, low: -30, high: 8, basis: 'projected' as const },
+          ],
+        },
+      ],
+    };
+    expect(barModel(range).domain[0]).toBeLessThan(0);
+    expect(barModel(range, undefined, new Set(['b'])).domain[0]).toBe(0);
+  });
+});
+
 describe('a value that rounds to nothing', () => {
   const dollars = {
     locale: 'en-US',

@@ -367,3 +367,66 @@ describe('a value that rounds to nothing', () => {
     expect(rowValues()).toEqual(['-0.005']);
   });
 });
+
+/** Twelve stacked series: nine of 10, then -30, 30 and -30 past the cap. */
+const capped = stack(10, 10, 10, 10, 10, 10, 10, 10, 10, -30, 30, -30);
+
+describe('Other with both signs', () => {
+  const other = (data: BarChartData) =>
+    barModel(data).marks.filter((m) => m.seriesId === 'other');
+  const spansOfOther = (data: BarChartData) =>
+    other(data).map((m) => [m.lo, m.hi]);
+
+  it('draws its gains over the baseline and its losses under it', () => {
+    expect(spansOfOther(capped)).toEqual([
+      [90, 120],
+      [-60, 0],
+    ]);
+    expect(barModel(capped).domain[0]).toBeLessThanOrEqual(-60);
+    expect(new Set(other(capped).map((m) => m.key)).size).toBe(2);
+  });
+
+  it('draws both where they cancel in the small-series fold', () => {
+    expect(spansOfOther(stack(100, 100, 3, -3))).toEqual([
+      [200, 203],
+      [-3, 0],
+    ]);
+  });
+
+  it('keeps one mark where Other has one sign', () => {
+    expect(other(stack(100, 100, 3, 2))).toHaveLength(1);
+    expect(other(stack(100, 100, -3, -2))).toHaveLength(1);
+  });
+
+  it.each(['vertical', 'horizontal'] as const)(
+    'draws both, %s',
+    (orientation) => {
+      const data = { ...capped, orientation };
+      const boxes = drawn(data);
+      const own = barModel(data).marks.flatMap((m, i) =>
+        m.seriesId === 'other' ? [boxes[i]] : []
+      );
+      expect(own).toHaveLength(2);
+      own.forEach(([from, to]) => expect(to - from).toBeGreaterThan(1));
+    }
+  );
+
+  it('says Other once, with its net value', () => {
+    mount({ ...capped, orientation: 'horizontal' });
+    expect(rowValues()).toEqual(['60']);
+    expect(screen.getAllByRole('button', { name: /Other/ })).toHaveLength(1);
+    const chart = getInstanceByDom(screen.getByRole('img'))!;
+    act(() => {
+      (chart as any).trigger('mouseover', {
+        // eslint-disable-line @typescript-eslint/no-explicit-any
+        seriesId: SERIES.hover,
+        dataIndex: 0,
+      });
+    });
+    const tip = document.querySelector('.cds-chart-hover__tip')!.textContent!;
+    expect(tip.split('Other (3)')).toHaveLength(2);
+    expect(tip).toContain('-30');
+    expect(aloud().split('Other, 3 series')).toHaveLength(2);
+    expect(aloud()).toContain('Other, 3 series, Jan to Jan: -30 to -30.');
+  });
+});

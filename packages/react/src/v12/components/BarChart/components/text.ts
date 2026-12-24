@@ -167,7 +167,7 @@ export function describePosition(
   kind?: ChartKind
 ): string {
   const label = slotLabel(model, slot, format, categories);
-  const at = marksAt(model, slot);
+  const at = marksAt(model, slot).filter((m) => !m.twin);
   // At a slot where a projection continues a measured bar, the series' last
   // part names it: the projection, the latest the reader can reach.
   const own = at.filter((m) => m.seriesId === seriesId);
@@ -215,7 +215,7 @@ export function plotSummary(
   const label = (slot: number) => slotLabel(model, slot, format, categories);
   const sentences: string[] = [];
   for (const s of model.series) {
-    const own = model.marks.filter((m) => m.seriesId === s.id);
+    const own = model.marks.filter((m) => m.seriesId === s.id && !m.twin);
     const measured = own.filter((m) => !m.projected);
     const projected = own.filter((m) => m.projected);
     if (measured.length) {
@@ -317,7 +317,7 @@ export function tooltipFor(
   ink: TooltipInk,
   categories?: readonly string[]
 ): BarTooltip | null {
-  const at = marksAt(model, slot);
+  const at = marksAt(model, slot).filter((m) => !m.twin);
   if (!at.length) {
     return null;
   }

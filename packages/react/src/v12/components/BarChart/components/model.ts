@@ -43,6 +43,10 @@ export interface BarMark {
   series: number;
   seriesId: string;
   point: ChartPoint;
+  /** What this bar adds to its stack: the point's value, or one sign of Other's. */
+  value: number;
+  /** The second bar of one point, under the baseline: the first says it. */
+  twin: boolean;
   projected: boolean;
   shape: BarShape;
   /** Its span on the value axis. */
@@ -212,11 +216,43 @@ export function plottedSeries(
   if (layout === 'single') {
     return data.series.slice(0, 1);
   }
-  return groupOverflowSeries(data.series, {
+  const { series, grouped, other } = groupOverflowSeries(data.series, {
     word: data.labels?.other ?? OTHER_WORD,
     combine: layout === 'stacked' ? 'sum' : data.otherValue,
     fold: layout === 'stacked' ? hairlineSeries(data.series) : undefined,
-  }).series;
+  });
+  return other && layout === 'stacked'
+    ? series.map((s) => (s === other ? { ...s, members: grouped } : s))
+    : series;
+}
+
+/** A stack's Other keeps the series it holds, so each sign of its sum is drawn. */
+type PlottedSeries = ChartSeries & { members?: readonly ChartSeries[] };
+
+/**
+ * Other's two sums, at each x and basis where its series have both signs:
+ * their gains and their losses, which its own point nets.
+ *
+ * @param series A series plotted.
+ * @returns The two sums by `x:basis`; empty for any other series.
+ */
+function bothSigns(series: PlottedSeries): Map<string, number[]> {
+  const sums = new Map<string, number[]>();
+  for (const s of series.members ?? []) {
+    for (const p of s.points) {
+      if (finite(p?.x) && finite(p.y)) {
+        const key = `${p.x}:${isProjected(p)}`;
+        const [up, down] = sums.get(key) ?? [0, 0];
+        sums.set(key, [up + Math.max(0, p.y), down + Math.min(0, p.y)]);
+      }
+    }
+  }
+  for (const [key, [up, down]] of sums) {
+    if (!up || !down) {
+      sums.delete(key);
+    }
+  }
+  return sums;
 }
 
 /**
@@ -291,6 +327,7 @@ export function barModel(
       const measuredAt = new Set(
         s.points.filter((p) => !isProjected(p)).map((p) => p.x)
       );
+      const signs = bothSigns(s);
       for (const point of s.points) {
         const projected = isProjected(point);
         if (projected !== basis) {
@@ -300,57 +337,66 @@ export function barModel(
         const shape: BarShape =
           projection === 'range' ? (projected ? 'range' : 'pill') : 'bar';
         const stack = layout === 'grouped' ? `${slot}:${si}` : String(slot);
-        let lo: number;
-        let hi: number;
-        let stacked = false;
-        let fromHigh = false;
-        let foot = false;
-        if (shape === 'range') {
-          [lo, hi] = [point.low ?? point.y, point.high ?? point.y];
-        } else if (shape === 'pill') {
-          [lo, hi] = [point.y, point.y];
-        } else {
-          const down = point.y < 0;
-          const ends = down ? bottoms : tops;
-          const under = ends.get(stack);
-          if (under == null) {
-            lo = Math.min(baseline, point.y);
-            hi = Math.max(baseline, point.y);
-            fromHigh = point.y < baseline;
-            foot = down;
-            // A value across the baseline from its side adds nothing to it.
-            ends.set(
-              stack,
-              down ? Math.min(baseline, point.y) : fromHigh ? baseline : point.y
-            );
+        // Other with both signs is two bars, a sum each; every other point one.
+        const parts =
+          shape === 'bar'
+            ? signs.get(`${point.x}:${projected}`)
+            : undefined;
+        for (const [n, value] of (parts ?? [point.y]).entries()) {
+          let lo: number;
+          let hi: number;
+          let stacked = false;
+          let fromHigh = false;
+          let foot = false;
+          if (shape === 'range') {
+            [lo, hi] = [point.low ?? value, point.high ?? value];
+          } else if (shape === 'pill') {
+            [lo, hi] = [value, value];
           } else {
-            lo = down ? under + point.y : under;
-            hi = down ? under : under + point.y;
-            stacked = true;
-            fromHigh = down;
-            ends.set(stack, down ? lo : hi);
+            const down = value < 0;
+            const ends = down ? bottoms : tops;
+            const under = ends.get(stack);
+            if (under == null) {
+              lo = Math.min(baseline, value);
+              hi = Math.max(baseline, value);
+              fromHigh = value < baseline;
+              foot = down;
+              // A value across the baseline from its side adds nothing to it.
+              ends.set(
+                stack,
+                down ? Math.min(baseline, value) : fromHigh ? baseline : value
+              );
+            } else {
+              lo = down ? under + value : under;
+              hi = down ? under : under + value;
+              stacked = true;
+              fromHigh = down;
+              ends.set(stack, down ? lo : hi);
+            }
           }
-        }
-        // A projection that continues a measured bar keeps its own key, so
-        // the measured one isn't taken for it.
-        const continues = projected && measuredAt.has(point.x);
-        const own = layout === 'single' ? '' : `${s.id}:`;
-        const mark: BarMark = {
-          key: `${own}${point.x}${continues ? ':projected' : ''}`,
-          slot,
-          series: si,
-          seriesId: s.id,
-          point,
-          projected,
-          shape,
-          lo,
-          hi,
-          stacked,
-          fromHigh,
-        };
-        marks.push(mark);
-        if (foot) {
-          feet.set(stack, mark);
+          // A projection that continues a measured bar keeps its own key, so
+          // the measured one isn't taken for it.
+          const continues = projected && measuredAt.has(point.x);
+          const own = layout === 'single' ? '' : `${s.id}:`;
+          const mark: BarMark = {
+            key: `${own}${point.x}${continues ? ':projected' : ''}${n ? ':below' : ''}`,
+            slot,
+            series: si,
+            seriesId: s.id,
+            point,
+            value,
+            twin: n > 0,
+            projected,
+            shape,
+            lo,
+            hi,
+            stacked,
+            fromHigh,
+          };
+          marks.push(mark);
+          if (foot) {
+            feet.set(stack, mark);
+          }
         }
       }
     }

@@ -858,7 +858,7 @@ function rowValues(model: BarModel, format: ChartFormat): RowValue[] {
     row.hi = Math.max(row.hi, m.hi);
     const stack = model.layout === 'grouped' ? m.series : 0;
     const own = (totals[m.slot] ??= new Map());
-    own.set(stack, (own.get(stack) ?? 0) + m.point.y);
+    own.set(stack, (own.get(stack) ?? 0) + m.value);
   }
   const zero = valueText(0, format);
   out.forEach((row, slot) => {

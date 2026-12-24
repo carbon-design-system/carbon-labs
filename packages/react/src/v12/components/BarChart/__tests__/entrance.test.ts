@@ -299,6 +299,17 @@ describe('the bar chart entrance in its option', () => {
     expect(lines).toHaveLength(4);
   });
 
+  it('draws no gridline for a tick outside the range', () => {
+    const { item } = drawn({
+      ...single,
+      domain: [0, 100],
+      ticks: [-5, 0, 50, 105],
+    });
+    const lines = item(SERIES.grid).children as Record<string, any>[];
+    // The range's ends and the one tick between them.
+    expect(lines).toHaveLength(3);
+  });
+
   it('keeps the stack’s gap between segments, projected ones too', () => {
     const stacked: BarChartData = {
       layout: 'stacked',

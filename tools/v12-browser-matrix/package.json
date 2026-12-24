@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/v12-browser-matrix",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - the v12 browser matrix: numeric probes (forced colors, motion level, narrow overflow, right to left, engine fallbacks, relative-color hue) run on demand against a running v12 Storybook",

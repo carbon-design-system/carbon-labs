@@ -2312,6 +2312,8 @@ export function SideNav({
     (onCollapsedChange === undefined || foldHeld || refused);
   const asked = useRef(0);
   useEffect(() => () => cancelAnimationFrame(asked.current), []);
+  /** A flyout opened because the parent left the nav folded; it may unfold yet. */
+  const fellBack = useRef(false);
   const setCollapsedRef = useLatest(setCollapsed);
   const controlledRef = useLatest(collapsedProp);
   const expandFromRail = useCallback(
@@ -2329,6 +2331,7 @@ export function SideNav({
       asked.current = requestAnimationFrame(() => {
         asked.current = requestAnimationFrame(() => {
           if (!controlledRef.current) return;
+          fellBack.current = true;
           setRefused(true);
           refuse();
         });
@@ -2384,6 +2387,16 @@ export function SideNav({
     if (fly) flyClosedAt.current = { group: fly.group, at: performance.now() };
     setFlyOpen(false);
   };
+  // A parent that answers after the flyout is up (once a save lands) unfolds
+  // the nav under it, and the menu would take its focus with it: the group's
+  // header gets it. Focus put elsewhere since is left where it is.
+  useLayoutEffect(() => {
+    if (collapsed || !fellBack.current) return;
+    fellBack.current = false;
+    if (!document.activeElement?.closest(`[data-cds-menu="${flyId}"]`)) return;
+    setFlyOpen(false);
+    flyRef.current.fly?.anchor.focus({ preventScroll: true });
+  }, [collapsed, flyId, flyRef]);
 
   /* ── the tooltip's text: in the rail every row shows its label ───────── */
 

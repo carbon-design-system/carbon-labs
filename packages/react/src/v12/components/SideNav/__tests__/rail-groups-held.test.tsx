@@ -8,7 +8,13 @@
 // @vitest-environment jsdom
 /** @jsxRuntime automatic */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import '../../../vitest.setup';
@@ -65,6 +71,52 @@ describe('SideNav rail that can’t unfold: a group opens its flyout', () => {
     expect(onCollapsedChange).toHaveBeenCalledWith(false);
     expect(await screen.findByRole('menu')).not.toBeNull();
     expect(header().getAttribute('aria-haspopup')).toBe('menu');
+  });
+
+  describe('and the parent unfolds it after all, late', () => {
+    const nav = (collapsed: boolean) => (
+      <>
+        <SideNav
+          aria-label="Main"
+          collapsed={collapsed}
+          onCollapsedChange={() => {}}>
+          {group}
+        </SideNav>
+        <button type="button">Elsewhere</button>
+      </>
+    );
+    const open = async (detail: number) => {
+      const view = render(nav(true));
+      fireEvent.click(header(), { detail });
+      const menu = await screen.findByRole('menu');
+      await waitFor(() =>
+        expect(menu.contains(document.activeElement)).toBe(true)
+      );
+      return () => view.rerender(nav(false));
+    };
+
+    it.each([
+      ['a key', 0],
+      ['the pointer', 1],
+    ])(
+      'hands the flyout’s focus to the group’s header, opened by %s',
+      async (_, detail) => {
+        const unfold = await open(detail);
+        unfold();
+        await frames();
+        expect(document.activeElement).toBe(header());
+        expect(screen.queryByRole('menu')).toBeNull();
+      }
+    );
+
+    it('leaves focus where the person has since put it', async () => {
+      const unfold = await open(0);
+      const elsewhere = screen.getByRole('button', { name: 'Elsewhere' });
+      act(() => elsewhere.focus());
+      unfold();
+      await frames();
+      expect(document.activeElement).toBe(elsewhere);
+    });
   });
 
   it('opens no flyout when the parent unfolds it', async () => {

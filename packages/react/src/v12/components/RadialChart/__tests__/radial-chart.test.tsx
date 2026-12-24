@@ -15,7 +15,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'sass';
 import React from 'react';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import type { MotionLevel } from '@carbon-labs/v12-motion';
 import { getInstanceByDom } from 'echarts/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -354,6 +361,19 @@ describe('the hover', () => {
     });
   const tip = () =>
     document.querySelector<HTMLElement>('.cds-chart-hover__tip')!;
+  const opacity = (i: number) =>
+    (
+      itemElement(getInstanceByDom(plotOf())!, 'rings', i) as {
+        childOfName?: (n: string) => { style?: { opacity?: number } };
+      } | null
+    )?.childOfName?.('fill')?.style?.opacity ?? 1;
+  /** A finger coming down. */
+  const touch = (target: Element) =>
+    act(() => {
+      const e = new Event('pointerdown', { bubbles: true });
+      Object.defineProperty(e, 'pointerType', { value: 'touch' });
+      target.dispatchEvent(e);
+    });
 
   it('shows a ring’s tooltip with no pip, and takes its series’ emphasis', async () => {
     mount();
@@ -365,13 +385,6 @@ describe('the hover', () => {
     expect(document.querySelectorAll('.cds-chart-hover__pip')).toHaveLength(0);
     // Pointing at a ring is pointing at its series: the other rings dim, as
     // under its legend chip; the ring itself stays whole.
-    const chart = getInstanceByDom(plotOf())!;
-    const opacity = (i: number) =>
-      (
-        itemElement(chart, 'rings', i) as {
-          childOfName?: (n: string) => { style?: { opacity?: number } };
-        } | null
-      )?.childOfName?.('fill')?.style?.opacity ?? 1;
     await vi.waitFor(() => expect(opacity(1)).toBeLessThan(1));
     expect(opacity(0)).toBe(1);
     trigger('mouseout', { seriesId: 'rings', dataIndex: 0 });
@@ -393,6 +406,23 @@ describe('the hover', () => {
     again({ rings: [{ ...RINGS[0], value: 50 }, ...RINGS.slice(1)] });
     expect(tip().textContent).toContain('50%');
   });
+
+  it.each([
+    ['a tap outside the plot', () => touch(document.body)],
+    ['Escape', () => fireEvent.keyDown(document.body, { key: 'Escape' })],
+  ])(
+    'gives the rings their emphasis back when %s lets a tapped ring go',
+    async (_name, letGo) => {
+      mount();
+      touch(plotOf());
+      // A finger sends no leave event after its tap.
+      trigger('mouseover', { seriesId: 'rings', dataIndex: 0 });
+      await vi.waitFor(() => expect(opacity(1)).toBeLessThan(1));
+      letGo();
+      await vi.waitFor(() => expect(tip().hidden).toBe(true));
+      await vi.waitFor(() => expect(opacity(1)).toBe(1));
+    }
+  );
 
   it('lets a pinned ring go when it leaves the data', async () => {
     const { again } = mount();

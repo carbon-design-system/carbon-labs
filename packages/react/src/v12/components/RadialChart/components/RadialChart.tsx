@@ -479,7 +479,12 @@ function PlotView({
   // at a ring is pointing at its series: the legend's emphasis, the other
   // rings dimmed and its chip lit, chip and plot on one clock. The limit's
   // tick belongs to no series.
-  const hover = useChartHover({ plot: plot.ref });
+  const hover = useChartHover({
+    plot: plot.ref,
+    // A tap's pin let go: a finger sends no leave event, so the ring's
+    // emphasis goes with its tooltip here.
+    onDismiss: () => legendRef.current?.point(null),
+  });
   const tipFor = useRef<(mark: RadialMark) => ChartHoverTarget | null>(
     () => null
   );

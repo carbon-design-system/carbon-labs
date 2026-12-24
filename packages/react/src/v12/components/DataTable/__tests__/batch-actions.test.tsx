@@ -44,8 +44,11 @@ const ROWS = [
 ];
 const HEADERS = [{ key: 'name', header: 'Name' }];
 
-/** v11's selectable table: the batch actions in the toolbar, its search beside them. */
-function Selectable() {
+/**
+ * v11's selectable table: the batch actions in the toolbar, its search beside
+ * them. `clears`: the action clears the selection. `bare`: no search.
+ */
+function Selectable({ clears = false, bare = false }) {
   return (
     <DataTable rows={ROWS} headers={HEADERS}>
       {({
@@ -58,15 +61,24 @@ function Selectable() {
         getBatchActionProps,
         getTableProps,
         getTableContainerProps,
+        selectRow,
+        selectedRows,
       }: DataTableRenderProps<(typeof ROWS)[number], unknown[]>) => (
         <TableContainer title="Things" {...getTableContainerProps()}>
           <TableToolbar {...getToolbarProps()} aria-label="Thing tools">
             <TableBatchActions {...getBatchActionProps()}>
-              <TableBatchAction onClick={() => {}}>Delete</TableBatchAction>
+              <TableBatchAction
+                onClick={() => {
+                  if (clears) selectedRows.forEach((r) => selectRow(r.id));
+                }}>
+                Delete
+              </TableBatchAction>
             </TableBatchActions>
-            <TableToolbarContent>
-              <TableToolbarSearch persistent onChange={() => {}} />
-            </TableToolbarContent>
+            {bare ? null : (
+              <TableToolbarContent>
+                <TableToolbarSearch persistent onChange={() => {}} />
+              </TableToolbarContent>
+            )}
           </TableToolbar>
           <Table {...getTableProps()} aria-label="Things">
             <TableHead>
@@ -192,5 +204,64 @@ describe('DataTable: the selection count from translateWithId', () => {
     expect(
       document.querySelector('.cds-contextual-bar__count-label')
     ).not.toBeNull();
+  });
+});
+
+describe('DataTable: focus when the batch actions go', () => {
+  // Reduced motion: the bar's exit lands within a frame or two.
+  const gone = () => act(() => new Promise((r) => setTimeout(r, 300)));
+  const press = async (name: string) => {
+    const button = screen.getByRole('button', { name });
+    act(() => button.focus());
+    await act(async () => fireEvent.click(button));
+    await gone();
+  };
+  const select = () => act(async () => fireEvent.click(rowBox('Alpha')));
+
+  it('goes to the toolbar’s first control after Cancel', async () => {
+    render(<Selectable />);
+    await select();
+    await press('Cancel');
+    expect(dock()).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+  });
+
+  it('goes there after an action that clears the selection', async () => {
+    render(<Selectable clears />);
+    await select();
+    await press('Delete');
+    expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+  });
+
+  it('goes to select-all in a toolbar with no control', async () => {
+    render(<Selectable bare />);
+    await select();
+    await press('Cancel');
+    expect(document.activeElement).toBe(
+      document.querySelector('thead input[type="checkbox"]')
+    );
+  });
+
+  it('stays where it is when it was not in the bar', async () => {
+    render(<Selectable />);
+    await select();
+    act(() => rowBox('Beta').focus());
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    );
+    await gone();
+    expect(document.activeElement).toBe(rowBox('Beta'));
+  });
+
+  it('is not moved for a pointer’s press', async () => {
+    render(<Selectable />);
+    await select();
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    const matches = cancel.matches.bind(cancel);
+    // A pointer's focus is not a visible one.
+    cancel.matches = ((selector: string) =>
+      selector !== ':focus-visible' && matches(selector)) as Element['matches'];
+    await press('Cancel');
+    expect(document.activeElement).toBe(document.body);
   });
 });

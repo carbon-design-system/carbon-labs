@@ -128,6 +128,60 @@ function reveal(box: HTMLElement, item: Element) {
 }
 
 /**
+ * Focuses the first control of the toolbar row that takes it, else the table's
+ * select-all checkbox.
+ */
+function focusAfterBar(row: HTMLElement) {
+  const table = row.closest('.cds--data-table-container') ?? row.parentElement;
+  const targets = [
+    ...Array.from(
+      row.querySelectorAll<HTMLElement>(
+        'button, input, select, textarea, a[href], [tabindex]'
+      )
+    ).filter((el) => el.tabIndex >= 0 && !el.closest('.cds-contextual-bar')),
+    ...Array.from(
+      table?.querySelectorAll<HTMLElement>(
+        'thead .cds-data-table__select input'
+      ) ?? []
+    ),
+  ];
+  // A disabled or hidden one takes no focus: on to the next.
+  targets.some((el) => {
+    el.focus();
+    return el.ownerDocument.activeElement === el;
+  });
+}
+
+/**
+ * A bar closed from the keyboard (its Cancel, or an action that clears the
+ * selection) goes from under the focus: once it has gone, and the toolbar's
+ * row shows again, the focus moves there.
+ */
+function useFocusReturn(dock: HTMLElement | null, open: boolean) {
+  const returnTo = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open) {
+      returnTo.current = null;
+      return;
+    }
+    const focused = document.activeElement;
+    if (dock) {
+      // Closing. A pointer's press leaves the focus where the browser does.
+      if (dock.contains(focused) && focused?.matches(':focus-visible')) {
+        returnTo.current = dock.parentElement;
+      }
+      return;
+    }
+    const row = returnTo.current;
+    returnTo.current = null;
+    // Unless the focus has moved on by itself.
+    if (row && (!focused || focused === document.body)) {
+      focusAfterBar(row);
+    }
+  }, [dock, open]);
+}
+
+/**
  * The actions before Cancel: where they scroll in a condensed bar, their
  * edges fading while there are more. In any other it has no box of its own.
  * Each child keeps a toolbar unit of its own, as a child of the toolbar has.
@@ -370,6 +424,7 @@ export const TableBatchActions = forwardRef<
     [ref]
   );
   useWrappedBarRoom(dock, open);
+  useFocusReturn(dock, open);
   // New actions can wrap the lines another way without changing the bar's size.
   useLayoutEffect(() => {
     if (dock) {

@@ -176,8 +176,8 @@
         "slow-01"
       ],
       "unit": {
-        "files": 19,
-        "cases": 234
+        "files": 20,
+        "cases": 235
       },
       "scenes": 0,
       "a11y": 0,
@@ -222,8 +222,8 @@
         "moderate-01"
       ],
       "unit": {
-        "files": 16,
-        "cases": 190
+        "files": 17,
+        "cases": 192
       },
       "scenes": 0,
       "a11y": 0,
@@ -403,8 +403,8 @@
         "slow-03"
       ],
       "unit": {
-        "files": 29,
-        "cases": 385
+        "files": 30,
+        "cases": 390
       },
       "scenes": 0,
       "a11y": 0,
@@ -759,8 +759,8 @@
       "blocks": [],
       "durations": [],
       "unit": {
-        "files": 10,
-        "cases": 147
+        "files": 11,
+        "cases": 148
       },
       "scenes": 0,
       "a11y": 0,
@@ -2381,8 +2381,8 @@
         "slow-03"
       ],
       "unit": {
-        "files": 29,
-        "cases": 385
+        "files": 30,
+        "cases": 390
       },
       "scenes": 0,
       "a11y": 0,

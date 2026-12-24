@@ -210,6 +210,15 @@ describe('CardGrid: the columns', () => {
     expect(grid().style.getPropertyValue('--cds-card-grid-columns')).toBe('');
   });
 
+  it('writes a bare number in a string as px, which the CSS can read', () => {
+    const html = renderToString(
+      <CardGrid style={GAP} minColumn="320">
+        {cards(2)}
+      </CardGrid>
+    );
+    expect(html).toContain('--cds-card-grid-min:320px');
+  });
+
   it('renders with no columns on a server', () => {
     const html = renderToString(<CardGrid style={GAP}>{cards(4)}</CardGrid>);
     expect(html).toContain('class="cds-card-grid"');

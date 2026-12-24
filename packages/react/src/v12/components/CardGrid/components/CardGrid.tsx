@@ -294,7 +294,12 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
       [ref]
     );
 
-    const min = typeof minColumn === 'number' ? `${minColumn}px` : minColumn;
+    // A bare number in a string is px too, as it is measured: CSS takes no
+    // length without its unit.
+    const min =
+      typeof minColumn === 'number' || /^\s*\d*\.?\d+\s*$/.test(minColumn)
+        ? `${Number(minColumn)}px`
+        : minColumn;
     return (
       <div
         {...rest}

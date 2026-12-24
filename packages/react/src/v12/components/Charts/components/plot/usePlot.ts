@@ -160,7 +160,7 @@ export interface PlotApi {
   /** The surface the fill draws on. */
   fillTier: FillTier;
   /** The plot sits in a v11 theme, for the DOM drawn beside it. */
-  classic: boolean;
+  classic?: boolean;
   /** Plays the entrance again. */
   replay(): void;
 }

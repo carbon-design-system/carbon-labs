@@ -48,7 +48,7 @@ export interface BarMark {
   /** Its span on the value axis. */
   lo: number;
   hi: number;
-  /** It sits on another mark in its stack, a gap between them. */
+  /** It meets another segment at its baseline end, a gap between them. */
   stacked: boolean;
   /** A bar below the baseline: it grows from its high end, down or left. */
   fromHigh: boolean;
@@ -139,16 +139,16 @@ function cleanPoint(point: ChartPoint): ChartPoint | null {
 
 /**
  * The share of the tallest stack a stacked series must reach at its largest
- * to be read as a segment: under it the series is a hairline in every bar at
- * any size (about 5 px on a plot 100 px tall), so it folds into Other with
- * the series past the ninth. A share, not px, so the group does not change
- * as the plot is resized.
+ * to be read as a segment, both taken by size, whatever the sign: under it
+ * the series is a hairline in every bar at any size (about 5 px on a plot
+ * 100 px tall), so it folds into Other with the series past the ninth. A
+ * share, not px, so the group does not change as the plot is resized.
  */
 export const LEGIBLE_SHARE = 0.05;
 
 /**
  * The ids of the stacked series too small to read, for Other to take: those
- * whose largest value is under `LEGIBLE_SHARE` of the tallest stack. One
+ * whose largest value, by size, is under `LEGIBLE_SHARE` of the tallest stack. One
  * such series alone stays (Other of one would hold nothing a segment
  * doesn't), unless Other is there anyway for the series past the ninth; and
  * nothing folds when fewer than two series would be left to read (a stack of
@@ -168,8 +168,8 @@ export function hairlineSeries(
   const totals = new Map<number, number>();
   for (const s of series) {
     for (const p of s.points) {
-      if (finite(p?.x) && finite(p.y) && p.y > 0) {
-        totals.set(p.x, (totals.get(p.x) ?? 0) + p.y);
+      if (finite(p?.x) && finite(p.y)) {
+        totals.set(p.x, (totals.get(p.x) ?? 0) + Math.abs(p.y));
       }
     }
   }
@@ -181,7 +181,10 @@ export function hairlineSeries(
     series
       .filter(
         (s) =>
-          Math.max(0, ...s.points.map((p) => (finite(p?.y) ? p.y : 0))) <
+          Math.max(
+            0,
+            ...s.points.map((p) => (finite(p?.y) ? Math.abs(p.y) : 0))
+          ) <
           tallest * LEGIBLE_SHARE
       )
       .map((s) => s.id)
@@ -268,19 +271,20 @@ export function barModel(
     }
   }
 
-  // Zero is the baseline; the axis reaches below it for negative values.
-  const least = Math.min(
-    0,
-    ...series.flatMap((s) => s.points.map((p) => p.low ?? p.y))
-  );
-  // A domain end that isn't a finite number is none.
+  // Zero is the baseline. A domain end that isn't a finite number is none.
   const [d0, d1] = data.domain ?? [];
-  const low = finite(d0) ? d0 : least < 0 ? -niceCeil(-least) : 0;
-  const baseline = Math.min(Math.max(0, low), finite(d1) ? d1 : Infinity);
+  const baseline = Math.min(
+    Math.max(0, finite(d0) ? d0 : 0),
+    finite(d1) ? d1 : Infinity
+  );
 
-  // Each mark, its value span stacked on the ones under it.
+  // Each mark, its value span stacked on the ones between it and the baseline.
+  // Each sign stacks on its own side: the far end of each, by stack.
   const marks: BarMark[] = [];
   const tops = new Map<string, number>();
+  const bottoms = new Map<string, number>();
+  // The negative segment on the baseline, by stack.
+  const feet = new Map<string, BarMark>();
   for (const basis of [false, true]) {
     for (const s of shown) {
       const si = series.indexOf(s);
@@ -300,30 +304,38 @@ export function barModel(
         let hi: number;
         let stacked = false;
         let fromHigh = false;
+        let foot = false;
         if (shape === 'range') {
           [lo, hi] = [point.low ?? point.y, point.high ?? point.y];
         } else if (shape === 'pill') {
           [lo, hi] = [point.y, point.y];
         } else {
-          // Stacks assume values of one sign; a lone bar may go below zero.
-          const under = tops.get(stack);
+          const down = point.y < 0;
+          const ends = down ? bottoms : tops;
+          const under = ends.get(stack);
           if (under == null) {
             lo = Math.min(baseline, point.y);
             hi = Math.max(baseline, point.y);
             fromHigh = point.y < baseline;
-            tops.set(stack, point.y < baseline ? baseline : hi);
+            foot = down;
+            // A value across the baseline from its side adds nothing to it.
+            ends.set(
+              stack,
+              down ? Math.min(baseline, point.y) : fromHigh ? baseline : point.y
+            );
           } else {
-            lo = under;
-            hi = under + point.y;
+            lo = down ? under + point.y : under;
+            hi = down ? under : under + point.y;
             stacked = true;
-            tops.set(stack, hi);
+            fromHigh = down;
+            ends.set(stack, down ? lo : hi);
           }
         }
         // A projection that continues a measured bar keeps its own key, so
         // the measured one isn't taken for it.
         const continues = projected && measuredAt.has(point.x);
         const own = layout === 'single' ? '' : `${s.id}:`;
-        marks.push({
+        const mark: BarMark = {
           key: `${own}${point.x}${continues ? ':projected' : ''}`,
           slot,
           series: si,
@@ -335,9 +347,18 @@ export function barModel(
           hi,
           stacked,
           fromHigh,
-        });
+        };
+        marks.push(mark);
+        if (foot) {
+          feet.set(stack, mark);
+        }
       }
     }
+  }
+  // Where both sides have a segment they meet at the baseline: the negative
+  // one keeps the stack's gap there.
+  for (const [stack, mark] of feet) {
+    mark.stacked = (tops.get(stack) ?? baseline) > baseline;
   }
   // Slot, then series, then measured before projected: the plot's order.
   marks.sort(
@@ -353,14 +374,22 @@ export function barModel(
   const targets = (data.target ?? []).filter(
     (t) => finite(t?.x) && finite(t.value)
   );
-  const values = marks.map((m) => m.hi);
+  const lines = targets.map((t) => t.value);
   if (reference) {
-    values.push(reference.value);
+    lines.push(reference.value);
   }
-  for (const t of targets) {
-    values.push(t.value);
-  }
-  const high = finite(d1) ? d1 : niceCeil(Math.max(0, ...values));
+  // The axis reaches below zero for negative values: each point's, each
+  // negative stack's sum, the reference and the targets.
+  const least = Math.min(
+    0,
+    ...series.flatMap((s) => s.points.map((p) => p.low ?? p.y)),
+    ...marks.map((m) => m.lo),
+    ...lines
+  );
+  const low = finite(d0) ? d0 : least < 0 ? -niceCeil(-least) : 0;
+  const top = Math.max(0, ...marks.map((m) => m.hi), ...lines);
+  // With everything at or under zero, the axis ends there.
+  const high = finite(d1) ? d1 : top === 0 && low < 0 ? 0 : niceCeil(top);
   const domain: [number, number] = [low, high];
   const ticks = data.ticks
     ? data.ticks.filter(finite)

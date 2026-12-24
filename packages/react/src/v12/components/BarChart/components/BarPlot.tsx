@@ -217,7 +217,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   // A horizontal plot's category column and the room for its values at the
   // bars' ends, from its labels at the caption's size.
   const charPx = CHART_DESIGN.type.sm.caption * CAPTION_CHAR;
-  const totals = useMemo(() => rowTotals(model), [model]);
+  const totals = useMemo(() => rowValues(model), [model]);
   const column = horizontal
     ? Math.min(
         width * LABEL_MAX,
@@ -231,8 +231,10 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
       )
     : 0;
   const valueRoom = horizontal
-    ? Math.max(0, ...totals.map((t) => valueText(t, format).length * charPx)) +
-      LABEL_GAP
+    ? Math.max(
+        0,
+        ...totals.map((t) => valueText(t.value, format).length * charPx)
+      ) + LABEL_GAP
     : 0;
   const frameLeft = Math.round(column);
   const frameRight = Math.round(valueRoom);
@@ -737,11 +739,11 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
                       style={{
                         top: middle,
                         left: Math.max(
-                          valueX(totals[i]) + VALUE_GAP,
+                          valueX(totals[i].hi) + VALUE_GAP,
                           shapeEnds[i] ?? 0
                         ),
                       }}>
-                      {valueText(totals[i], format)}
+                      {valueText(totals[i].value, format)}
                     </span>
                   ) : null}
                 </span>
@@ -811,17 +813,41 @@ const LABEL_GAP = 8;
 const VALUE_GAP = 8;
 const FULL_SPAN = { start: 0, end: 1 };
 
+/** A horizontal row: what its label says, and how far its bars reach each way. */
+interface RowValue {
+  value: number;
+  lo: number;
+  hi: number;
+}
+
 /**
- * Each slot's far end on the value axis: a horizontal row's total.
+ * Each slot's row. A stack says its total, the net one where its signs are
+ * mixed; grouped rows say their largest positive total, else their largest
+ * negative one. A range says its far end.
  *
  * @param model The model.
- * @returns The totals, by slot.
+ * @returns The rows, by slot.
  */
-function rowTotals(model: BarModel): number[] {
-  const out: number[] = [];
+function rowValues(model: BarModel): RowValue[] {
+  const out: RowValue[] = [];
+  const totals: Map<number, number>[] = [];
   for (const m of model.marks) {
-    out[m.slot] = Math.max(out[m.slot] ?? m.hi, m.hi);
+    const row = (out[m.slot] ??= { value: 0, lo: m.lo, hi: m.hi });
+    row.lo = Math.min(row.lo, m.lo);
+    row.hi = Math.max(row.hi, m.hi);
+    const stack = model.layout === 'grouped' ? m.series : 0;
+    const own = (totals[m.slot] ??= new Map());
+    own.set(stack, (own.get(stack) ?? 0) + m.point.y);
   }
+  out.forEach((row, slot) => {
+    if (model.projection === 'range') {
+      row.value = row.hi > 0 || row.lo >= 0 ? row.hi : row.lo;
+      return;
+    }
+    const sums = [...totals[slot].values()];
+    const most = Math.max(...sums);
+    row.value = most > 0 ? most : Math.min(...sums);
+  });
   return out;
 }
 

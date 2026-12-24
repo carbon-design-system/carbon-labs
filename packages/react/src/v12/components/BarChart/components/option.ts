@@ -1013,9 +1013,12 @@ export function barOption(
       : Math.abs(at(api, mark.hi) - at(api, mark.lo)) < GAP_MIN
         ? 0
         : STACK_GAP;
+    // The gap is at the baseline end: the high end of a bar below it.
+    const loGap = mark.fromHigh ? 0 : gap;
+    const hiGap = mark.fromHigh ? gap : 0;
     if (horizontal) {
-      const from = at(api, mark.lo) + gap;
-      const to = at(api, mark.hi);
+      const from = at(api, mark.lo) + loGap;
+      const to = at(api, mark.hi) - hiGap;
       return {
         x: from,
         y: across.start,
@@ -1024,8 +1027,8 @@ export function barOption(
         r: mark.shape === 'range' ? RANGE_RADIUS : 0,
       };
     }
-    const top = at(api, mark.hi);
-    const bottom = at(api, mark.lo) - gap;
+    const top = at(api, mark.hi) + hiGap;
+    const bottom = at(api, mark.lo) - loGap;
     if (mark.shape === 'pill') {
       const middle = (top + bottom) / 2;
       return {

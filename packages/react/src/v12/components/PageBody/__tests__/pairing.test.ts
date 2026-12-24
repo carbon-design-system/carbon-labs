@@ -39,6 +39,12 @@ const CASES: [string, string, boolean][] = [
   ['one box, body', box(HEADER) + BODY, true],
   ['two boxes, body', box(box(HEADER)) + BODY, true],
   ['a box with more after the header', box(HEADER + MORE) + BODY, true],
+  [
+    'two boxes, more after the header in the inner one',
+    box(box(HEADER + MORE)) + BODY,
+    true,
+  ],
+  ['two boxes, more after the inner one', box(box(HEADER) + MORE) + BODY, true],
   ['a box, other things, body', box(HEADER) + MORE + BODY, true],
   ['header, body in a box', HEADER + box(BODY), true],
   ['one box, body in a box', box(HEADER) + box(BODY), true],

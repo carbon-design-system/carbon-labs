@@ -498,6 +498,20 @@ function PlotView({
     [hover, keys]
   );
   useMarkHover(plot.chart, keys, onMarkHover);
+  // Escape under a resting mouse sends no leave event either.
+  const hovering = !!hover.target;
+  useEffect(() => {
+    if (!hovering) {
+      return;
+    }
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        legendRef.current?.point(null);
+      }
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [hovering]);
 
   const layout: RadialLayout | null =
     box.width > 0

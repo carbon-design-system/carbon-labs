@@ -424,6 +424,29 @@ describe('the hover', () => {
     }
   );
 
+  it.each([
+    [
+      'the mouse on it',
+      () => trigger('mouseover', { seriesId: 'rings', dataIndex: 0 }),
+      () => document.body,
+    ],
+    [
+      'the keyboard cursor on it',
+      () => act(() => screen.getAllByRole('option')[0].focus()),
+      () => screen.getAllByRole('option')[0],
+    ],
+  ])(
+    'gives the rings their emphasis back on Escape with %s',
+    async (_name, take, at) => {
+      mount();
+      take();
+      await vi.waitFor(() => expect(opacity(1)).toBeLessThan(1));
+      fireEvent.keyDown(at(), { key: 'Escape' });
+      await vi.waitFor(() => expect(tip().hidden).toBe(true));
+      await vi.waitFor(() => expect(opacity(1)).toBe(1));
+    }
+  );
+
   it('lets a pinned ring go when it leaves the data', async () => {
     const { again } = mount();
     act(() => {

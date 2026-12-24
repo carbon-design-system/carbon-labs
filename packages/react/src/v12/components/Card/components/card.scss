@@ -83,6 +83,32 @@ $_pad: 1rem;
   }
 }
 
+/* `outline`: the surface's hairline inside the edge. A plain card draws it as its own inset
+   shadow; a control draws it as the rollover's stroke, on the layer that paints its surface
+   (which would cover a shadow of the card's own). An inverse card stands off the page without
+   one: an inverse zone clears the line for everything in it, however deep, until a light or
+   dark zone inside it. */
+[data-theme-zone='inverse'] {
+  --_card-outline: transparent;
+}
+
+[data-theme-zone='light'],
+[data-theme-zone='dark'] {
+  --_card-outline: initial;
+}
+
+.cds-kit-card--outline.cds-kit-card--static {
+  box-shadow: inset 0 0 0 1px
+    var(--_card-outline, var(--cds-surface-rule, #{theme.$border-subtle-01}));
+}
+
+.cds-kit-card--outline.cds-kit-card--clickable {
+  --rollover-stroke: var(
+    --_card-outline,
+    var(--cds-surface-rule, #{theme.$border-subtle-01})
+  );
+}
+
 /* The card's own action (Card.tsx): one button over the whole card. A
    pointer passes through it (a press is the card's, so its text can still
    be selected), and it adds no paint and no box. */

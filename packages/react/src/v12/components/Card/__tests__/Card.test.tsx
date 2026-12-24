@@ -116,3 +116,24 @@ describe('Card', () => {
     );
   });
 });
+
+describe('Card outline', () => {
+  const classes = (el: Element | null) => (el as HTMLElement).className;
+
+  it('is off by default', () => {
+    const { container } = render(<Card title="Usage" />);
+    expect(classes(container.firstElementChild)).not.toContain('outline');
+  });
+
+  it('is a class with `outline`, on a plain card and a clickable one', () => {
+    const { container, rerender } = render(<Card title="Usage" outline />);
+    expect(classes(container.firstElementChild)).toContain(
+      'cds-kit-card--outline'
+    );
+    expect(container.firstElementChild).not.toHaveAttribute('outline');
+    rerender(<ProductiveCard title="Usage" outline onClick={() => {}} />);
+    expect(classes(container.firstElementChild)).toContain(
+      'cds-kit-card--outline'
+    );
+  });
+});

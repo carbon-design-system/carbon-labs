@@ -140,6 +140,21 @@ export const Default = {
   ),
 };
 
+/** `outline`: the hairline inside the edge, on a plain card and a clickable one. */
+export const Outline = {
+  render: () => (
+    <div style={grid}>
+      <Card outline title="Monthly usage" description="A plain card." />
+      <Card
+        outline
+        title="Quarterly plan"
+        description="A clickable card."
+        onClick={() => {}}
+      />
+    </div>
+  ),
+};
+
 /** With `onClick` the card is a control: one tab stop, Enter or Space clicks it. The hover is painted behind the content, with no growth; a press insets the surface 1px. */
 export const Clickable = {
   render: function ClickableStory() {

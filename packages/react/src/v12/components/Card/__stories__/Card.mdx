@@ -15,9 +15,13 @@ product UI, or an expressive card with media or a pictogram.
 - `ProductiveCard` has its actions at the top. `ExpressiveCard` has media or a
   pictogram, with its actions at the bottom.
 - `CardSkeleton` stands in while a card loads.
+- `outline` draws a 1px hairline inside the edge, off by default, for a card on
+  a page its fill barely differs from. A card in an inverse zone draws none.
 - `decorator` and `slug` are accepted but render nothing.
 
 <Canvas of={CardStories.Default} />
+
+<Canvas of={CardStories.Outline} />
 
 <Canvas of={CardStories.Clickable} />
 

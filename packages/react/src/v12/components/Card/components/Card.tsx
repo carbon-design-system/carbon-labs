@@ -40,6 +40,9 @@ import { cx, IN_DEVELOPMENT } from '@carbon-labs/react-util';
  *   surface   the kit's tile: `--cds-surface`, 8px corners, 16px in. Media
  *             (ExpressiveCard) bleeds to the card's edge with the card's
  *             corners on its outer side
+ *   outline   the surface's hairline inside the edge (`outline`, off by
+ *             default), for a card that must stand off a page its fill barely
+ *             differs from; an inverse card draws none
  *   clickable a card with `onClick` is a control: the tiles' quiet rollover
  *             behind the content (never over it), no growth on hover,
  *             pressing 1px in; with `shadow`, the kit's cast shadow, lit
@@ -87,7 +90,7 @@ import { cx, IN_DEVELOPMENT } from '@carbon-labs/react-util';
  * `Text`), `secondaryButton*` (`Disabled`, `Href`, `Icon`, `Text`); their `Kind`s are `primaryButtonFrame` and `secondaryButtonFrame` (`inset` · `ghost`),
  * `title`, `titleSize`. Accepted with no effect: `decorator` / `slug` (no
  * AI label). The kit adds `hoverSteps` (the tiles') and `headerActions`
- * (Tearsheet's name for the same slot).
+ * (Tearsheet's name for the same slot) and `outline`.
  * ========================================================================== */
 
 export interface CardActionIcon {
@@ -176,6 +179,8 @@ export interface CardProps extends Omit<
   productive?: boolean;
   /** The hover and press steps, `quiet` (default) or `standard`. */
   hoverSteps?: TileHoverSteps;
+  /** A 1px hairline inside the card's edge. Default false. A card in an inverse zone draws none. */
+  outline?: boolean;
   /**
    * A clickable card's cast shadow, lit from the pointer. Any
    * truthy value turns it on (the card's shadow has one elevation of its
@@ -227,6 +232,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     slug: _slug,
     productive = false,
     hoverSteps,
+    outline = false,
     shadow,
     timeScale,
     'aria-label': ariaLabel,
@@ -389,6 +395,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
         clickable && zone !== 'one' && `cds-kit-card--zone-${zone}`,
         media != null && `cds-kit-card--media-${mediaPosition}`,
         titleSize === 'large' && 'cds-kit-card--title-large',
+        outline && 'cds-kit-card--outline',
         className
       )}
       onClick={(e) => {

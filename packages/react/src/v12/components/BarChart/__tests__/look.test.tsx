@@ -227,7 +227,9 @@ describe('a status mark on a bar too short to hold it', () => {
     ['vertical', -1],
     ['horizontal', 1],
   ] as const)('sits past its end, %s %d', (orientation, sign) => {
-    mount(rows({ orientation, series: [short('a', sign)] }));
+    // Room under a bar below zero: at the domain's floor the labels are.
+    const domain = sign < 0 ? ([-20, 60] as const) : undefined;
+    mount(rows({ orientation, domain, series: [short('a', sign)] }));
     const [{ rect, points }] = shortOnes();
     const [lo, hi] = span(points, orientation === 'vertical' ? 1 : 0);
     if (orientation === 'horizontal') {
@@ -334,6 +336,61 @@ describe('a status mark on a bar too short to hold it', () => {
       });
     }
   );
+
+  describe('with no room past the bar', () => {
+    const stack = (orientation: 'vertical' | 'horizontal', values: number[]) =>
+      rows({
+        orientation,
+        domain: [0, 100],
+        series: values.map((value, i) =>
+          short(`s${i}`, value, i > 0 || values.length === 1)
+        ),
+      });
+
+    it('keeps a row’s shape on its segment, its value in the card', () => {
+      mount(stack('horizontal', [99, 1]));
+      const [{ rect, points }] = shortOnes();
+      const [lo, hi] = span(points, 0);
+      expect((lo + hi) / 2).toBeLessThanOrEqual(rect.x + rect.width);
+      // The value starts where it would with no shape in the row.
+      const left = () =>
+        document.querySelector<HTMLElement>('[data-label="value:0"]')!.style
+          .left;
+      const marked = left();
+      cleanup();
+      mount(
+        rows({
+          domain: [0, 100],
+          series: [short('s0', 99, false), short('s1', 1, false)],
+        })
+      );
+      expect(marked).toBe(left());
+    });
+
+    it.each(['vertical', 'horizontal'] as const)(
+      'takes the outermost shapes past a column, as many as fit, %s',
+      (orientation) => {
+        mount(stack(orientation, [85, 3, 3, 3, 3]));
+        const axis = orientation === 'vertical' ? 1 : 0;
+        // Outward px: the domain's end is 300, and there is 20px of room
+        // over a column, 7 beside a row.
+        const out = (px: number) => (axis ? 300 - px : px);
+        const drawn = shortOnes().map(({ points }) =>
+          span(points, axis)
+            .map(out)
+            .sort((a, b) => a - b)
+        );
+        expect(drawn).toHaveLength(4);
+        const room = axis ? 20 : 7;
+        for (const [, hi] of drawn) {
+          expect(hi).toBeLessThanOrEqual(300 + room);
+        }
+        // Their order is the stack's.
+        const middles = drawn.map(([lo, hi]) => (lo + hi) / 2);
+        expect(middles).toEqual([...middles].sort((a, b) => a - b));
+      }
+    );
+  });
 
   it('leaves a pill’s shape on the pill', () => {
     mount(

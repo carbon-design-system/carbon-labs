@@ -97,6 +97,8 @@ const RANGE_RADIUS = 5;
 const SHORT_PITCHES = 2;
 /** A status shape's half size, px, and the surface ring round it. */
 const STATUS_MARK = { min: 3, max: 4, halo: 2 };
+/** How far past the domain's end a row's status shape may reach, px. */
+const STATUS_ROOM = 7;
 /** The sliver a lifting mark opens from, px. */
 const LIFT_FROM = 3;
 
@@ -589,6 +591,10 @@ export function markPlace(
  * A longer bar's shape that would touch the line goes deeper into the bar, or,
  * where it doesn't fit there and the bar ends its column, past the line.
  *
+ * No shape goes past the canvas, or so far that a row's value would pass the
+ * card: without that room it stays on its segment. Of several past a column,
+ * the outermost go first, so their order holds.
+ *
  * @param model The model.
  * @param mark The mark.
  * @param box The mark's box.
@@ -640,19 +646,30 @@ function statusAt(
     column.every((n) => far(n) <= far(m) || allows(n));
   const marked = (m: BarMark) => short(m) && !!markStatus(model, m, kind);
   const leaves = (m: BarMark) => short(m) && under(m, marked);
+  // Past the domain's end there is room over a vertical plot's bars, and
+  // beside a row's as far as its value leaves; none under the baseline's end.
+  const spare = horizontal ? STATUS_ROOM : end ? 0 : PLOT_INSET.top;
+  const roof = away * toPx(model.domain[end ? 0 : 1]) + spare;
+  const fits = (center: number) =>
+    center + 1.25 * half + STATUS_MARK.halo <= roof;
   let at = away * (horizontal ? x : y);
   if (leaves(mark)) {
-    at = Math.max(...column.map(far)) + room;
     // The shapes past the column keep the stack's order.
-    const gone = column.filter((m) => marked(m) && leaves(m));
-    for (const m of gone.sort((a, b) => far(a) - far(b))) {
-      if (Math.abs(at - line) < clear) {
-        at = line + clear;
-      }
-      if (m === mark) {
+    const gone = column
+      .filter((m) => marked(m) && leaves(m))
+      .sort((a, b) => far(a) - far(b));
+    const top = Math.max(...column.map(far));
+    for (let from = 0; from < gone.length; from++) {
+      let next = top + room;
+      const spots = gone.slice(from).map(() => {
+        const spot = Math.abs(next - line) < clear ? line + clear : next;
+        next = spot + 2 * room;
+        return spot;
+      });
+      if (fits(spots[spots.length - 1])) {
+        at = spots[gone.indexOf(mark) - from] ?? at;
         break;
       }
-      at += 2 * room;
     }
   } else if (
     mark.shape === 'bar' &&
@@ -665,7 +682,8 @@ function statusAt(
     if (far(mark) - deeper + room <= size) {
       at = deeper;
     } else if (under(mark, () => false)) {
-      at = Math.max(far(mark) + room, line + clear);
+      const past = Math.max(far(mark) + room, line + clear);
+      at = fits(past) ? past : at;
     }
   }
   if (horizontal) {

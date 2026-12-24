@@ -265,6 +265,9 @@ export const SIDE_NAV_MOTION: SideNavMotion = {
 const ITEM = '.sel__item';
 const LINK = '.sidenav__link';
 const HEADER = '.sidenav__header';
+/** Whether a node draws anything: an app's `condition && …` passes false. */
+const draws = (node: ReactNode) =>
+  node != null && typeof node !== 'boolean' && node !== '';
 /** The pass's soft edges, px: the selector fades out over this much of a header's row, and back in. */
 const PASS_FEATHER = 4;
 
@@ -2611,7 +2614,7 @@ export function SideNav({
   // rail to pin, the mark and actions alone.
   const inOverlay = useContext(AppShellNavOverlayContext);
   const pins = pinnable && collapsible;
-  const head = pins || (inOverlay && (mark != null || actions != null));
+  const head = pins || (inOverlay && (draws(mark) || draws(actions)));
   // A pinnable nav's pin is in its head: no toggle at its foot.
   const footed = collapsible && !shellFold && !pinnable;
   const footMarked = useFootStuck(
@@ -2723,7 +2726,7 @@ export function SideNav({
               // The head: the mark in the icon column; open, the actions and the pin past it.
               <div className="sidenav__head">
                 <div className="sidenav__head-row">
-                  {mark != null && <div className="sidenav__mark">{mark}</div>}
+                  {draws(mark) && <div className="sidenav__mark">{mark}</div>}
                   <div className="sidenav__actions" {...inertProps(!expanded)}>
                     {actions}
                     {pins && (

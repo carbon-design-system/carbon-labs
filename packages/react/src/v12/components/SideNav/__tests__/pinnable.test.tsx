@@ -407,7 +407,10 @@ describe('SideNav in the overlay nav', () => {
     expect(nav.querySelector('.sidenav__pin')).toBeNull();
   });
 
-  it('draws no head with neither', () => {
-    expect(overlay({}).querySelector('.sidenav__head')).toBeNull();
+  it.each([
+    ['neither', {}],
+    ['both false', { mark: false, actions: false }],
+  ])('draws no head with %s', (_, props) => {
+    expect(overlay(props).querySelector('.sidenav__head')).toBeNull();
   });
 });

@@ -35,6 +35,10 @@
     "raw": 5793,
     "gzip": 2257
   },
+  "CardGrid": {
+    "raw": 2942,
+    "gzip": 1439
+  },
   "Charts": {
     "raw": 42813,
     "gzip": 16364
@@ -246,6 +250,10 @@
   "OptionsTile": {
     "raw": 7536,
     "gzip": 3227
+  },
+  "PageBody": {
+    "raw": 487,
+    "gzip": 309
   },
   "PageHeader": {
     "raw": 37523,

@@ -272,7 +272,7 @@
       },
       {
         "title": "Growth on hover",
-        "text": "A button doesn't grow on hover. To make one grow, set `--rollover-expand` on it.\nThe surface then grows that far past every edge, and a press returns it to rest\ninstead of pressing in.\n\n```css\n.grows-on-hover {\n  --rollover-expand: 1px;\n}\n```\n\n```jsx\n<Button className=\"grows-on-hover\">Add item</Button>\n```"
+        "text": "A button doesn't grow on hover. To make one grow, set `--rollover-expand` on the\nbutton itself, not on a container and not in a cascade layer. The surface then\ngrows that far past every edge, and a press returns it to rest instead of\npressing in.\n\n```css\n.grows-on-hover {\n  --rollover-expand: 1px;\n}\n```\n\n```jsx\n<Button className=\"grows-on-hover\">Add item</Button>\n```"
       },
       {
         "title": "Reduced motion",
@@ -924,7 +924,7 @@
     "sections": [
       {
         "title": "Parts",
-        "text": "- **Scrolling:** `Table` sits in the kit's Scroller. Cells kept on one line may\n  wrap before the table scrolls.\n- **Selection:** `TableSelectRow` and `TableSelectAll` use the kit's Checkbox.\n  Select-all is checked when every selectable row in view is selected, and mixed\n  when some are.\n- **Sorting and expanding:** a sortable `TableHeader` draws one motion icon for\n  its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.\n- **Batch actions:** `TableBatchActions` is the kit's ContextualBar, laid over\n  the toolbar row while rows are selected. Its `TableBatchAction`s are ghost\n  toolbar buttons before Cancel. In an `xs` table, two short actions such as\n  Start and Stop fit beside the count when the table is at least 350px wide; in\n  a narrower one use the default row size. In any other size, a bar too narrow\n  for one line wraps, and the table moves down under it.\n- **Batch action props:** a `TableBatchAction` with a danger `kind` is red.\n  `size`, the other `kind`s and Button's tooltip props are accepted and have no\n  effect: the bar's toolbar sets each button's size and tooltip.\n- **Small toolbar:** in an `sm` table a one-line batch actions bar is the\n  toolbar's 32px, with 24px actions.\n- **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is\n  a table whose body loads."
+        "text": "- **Scrolling:** `Table` sits in the kit's Scroller. Cells kept on one line may\n  wrap before the table scrolls.\n- **Selection:** `TableSelectRow` and `TableSelectAll` use the kit's Checkbox.\n  Select-all is checked when every selectable row in view is selected, and mixed\n  when some are.\n- **Sorting and expanding:** a sortable `TableHeader` draws one motion icon for\n  its sort. `TableExpandRow` and `TableExpandedRow` open a row's details.\n- **Batch actions:** `TableBatchActions` is the kit's ContextualBar, laid over\n  the toolbar row while rows are selected. Its `TableBatchAction`s are ghost\n  toolbar buttons before Cancel. In an `xs` table, two short actions such as\n  Start and Stop fit beside the count when the table is at least 350px wide; in\n  a narrower one use the default row size. In any other size, a bar too narrow\n  for one line wraps, and the table moves down under it.\n- **Batch action props:** a `TableBatchAction` with a danger `kind` is red.\n  `size`, the other `kind`s, Button's tooltip props, `badgeCount`,\n  `isExpressive` and `wrapperClasses` are accepted and have no effect: the bar's\n  toolbar sets each button's size and tooltip, and draws no badge or wrapper.\n- **Small toolbar:** in an `sm` table a one-line batch actions bar is the\n  toolbar's 32px, with 24px actions.\n- **Loading:** `DataTableSkeleton` stands in for the table. `DataTableReveal` is\n  a table whose body loads."
       },
       {
         "title": "Motion",
@@ -949,7 +949,7 @@
       ],
       "unit": {
         "files": 6,
-        "cases": 50
+        "cases": 60
       },
       "scenes": 1,
       "a11y": 4,

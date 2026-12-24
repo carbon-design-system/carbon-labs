@@ -6533,7 +6533,7 @@
             },
             "translateWithId": {
               "$ref": "#/$defs/event",
-              "description": "v11's strings. The count's string may start with the number; the rest rolls beside it."
+              "description": "v11's strings. A count string that says the number is shown once; one without it follows the number."
             }
           }
         },

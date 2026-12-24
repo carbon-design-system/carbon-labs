@@ -301,7 +301,9 @@ export function measuredColor(
     return own;
   }
   const hued = modelHued(model, skin);
-  if (!hued && model.projection === 'range') {
+  // Beside ranges the pills are all one gray. v12 keeps the hues where they
+  // alone tell the series apart; a v11 theme doesn't.
+  if (model.projection === 'range' && (!hued || skin.classic)) {
     const ramp = measuredRamp(theme);
     return ramp[ramp.length - 1];
   }

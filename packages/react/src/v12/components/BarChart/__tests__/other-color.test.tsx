@@ -259,6 +259,45 @@ it.each([
   }
 );
 
+// Pills beside ranges are one gray. Only v12 gives them hues, where the hues
+// alone tell the series apart.
+it.each([
+  ['four grouped series', 4, 'grouped', 'vertical'],
+  ['four stacked series', 4, 'stacked', 'vertical'],
+  ['horizontal stacks', 2, 'stacked', 'horizontal'],
+] as const)(
+  'draws %s beside ranges in one gray on v11, and in hues on v12',
+  (_, count, layout, orientation) => {
+    for (const theme of ['light', 'dark'] as const) {
+      const series = Array.from({ length: count }, (_, i) => ({
+        id: `s${i}`,
+        label: `S${i}`,
+        points: [{ x: 0, y: 10, low: 8, high: 12, basis: 'projected' }],
+      })) as ChartSeries[];
+      const model = barModel({
+        series,
+        now: -1,
+        layout,
+        orientation,
+        projection: 'range',
+      });
+      const inks = (classic: boolean) =>
+        model.series.map((_, i) =>
+          measuredColor(
+            model,
+            undefined,
+            resolveChartSkin(theme, undefined, classic),
+            theme,
+            i
+          )
+        );
+      const gray = measuredRamp(theme).at(-1);
+      expect(inks(true)).toEqual(Array(count).fill(gray));
+      expect(new Set(inks(false)).size).toBe(count);
+    }
+  }
+);
+
 // A range's key is a solid of its ink's tone: gray, the ink is the tooltip's,
 // so the tone is the ink at the tone's strength over its surface.
 it.each(['light', 'dark'] as const)(

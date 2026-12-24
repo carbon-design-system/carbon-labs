@@ -87,20 +87,30 @@ export interface TableBatchActionsProps extends HTMLAttributes<HTMLDivElement> {
   timeScale?: number;
 }
 
+/** The runs of digits in `text`, any script's. */
+const digitRuns = (text: string): string[] => text.match(/\p{Nd}+/gu) ?? [];
+
+/** A digit one alone, in any script: each script's digits run ten from its zero. */
+function isOne(run: string) {
+  const code = run.codePointAt(0)!;
+  let before = 0;
+  while (/\p{Nd}/u.test(String.fromCodePoint(code - before - 1))) {
+    before++;
+  }
+  return run === String.fromCodePoint(code) && before % 10 === 1;
+}
+
 /**
- * Whether `text` says the count: in digits of its own, grouped or not, Latin,
- * full-width or Arabic-Indic.
+ * Whether the count's string says the count. It does where its digits differ in
+ * `next`, the same string asked for one more. A singular string may have its
+ * number written in: a 1 in it, unless that is the total.
  */
-function saysCount(text: string, count: number) {
-  const plain = text
-    .normalize('NFKC')
-    // Both Arabic-Indic blocks hold their digit in the code's low four bits.
-    .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (d) =>
-      String(d.charCodeAt(0) & 0xf)
-    )
-    // The marks between groups of three: 1,234 or 1 234.
-    .replace(/(\d)[,.'’\s\u066c](?=\d{3}(?!\d))/g, '$1');
-  return new RegExp(`(?<!\\d)${count}(?!\\d)`).test(plain);
+function saysCount(text: string, next: string, count: number, total: number) {
+  const runs = digitRuns(text);
+  return (
+    runs.join() !== digitRuns(next).join() ||
+    (count === 1 && total !== 1 && runs.some(isOne))
+  );
 }
 
 /**
@@ -397,15 +407,23 @@ export const TableBatchActions = forwardRef<
   // v11's string for the count. One that starts with the number gives the words
   // beside it, the number rolling on its own; one that says it anywhere else
   // ("Selected: 2 items") rolls whole; one without it follows the number.
-  const counted = t(
+  const countId =
     totalSelected === 1
       ? 'carbon.table.batch.item.selected'
-      : 'carbon.table.batch.items.selected',
-    { totalSelected, totalCount }
-  );
+      : 'carbon.table.batch.items.selected';
+  const countString = (n: number) =>
+    t(countId, { totalSelected: n, totalCount });
+  const counted = countString(totalSelected);
   const lead = `${totalSelected} `;
   const led = counted.startsWith(lead);
-  const whole = !led && saysCount(counted, totalSelected);
+  const whole =
+    !led &&
+    saysCount(
+      counted,
+      countString(totalSelected + 1),
+      totalSelected,
+      totalCount
+    );
   const words = led ? counted.slice(lead.length) : counted;
   const selectAll = translateWithId
     ? t('carbon.table.batch.selectAll', { totalCount })

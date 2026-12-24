@@ -169,38 +169,64 @@ describe('DataTable: the batch actions', () => {
 });
 
 describe('DataTable: the selection count from translateWithId', () => {
-  const count = (total: number, words: string) => {
+  type Words = (selected: number, total: number) => string;
+  const count = (selected: number, total: number, words: Words) => {
     render(
       <TableBatchActions
         shouldShowBatchActions
-        totalSelected={total}
+        totalSelected={selected}
+        totalCount={total}
         onCancel={() => {}}
-        translateWithId={(id) =>
-          id === 'carbon.table.batch.items.selected' ? words : id
+        translateWithId={(id, args) =>
+          id.endsWith('.selected')
+            ? words(args!.totalSelected!, args!.totalCount!)
+            : id
         }>
         <TableBatchAction>Delete</TableBatchAction>
       </TableBatchActions>
     );
     return document.querySelector('.cds-contextual-bar__count')?.textContent;
   };
+  const inDigits = (locale: string) => (n: number) => n.toLocaleString(locale);
+  const indian = inDigits('en-IN');
+  const arabic = inDigits('ar-EG');
+  const devanagari = inDigits('hi-IN-u-nu-deva');
+  const thai = inDigits('th-TH-u-nu-thai');
 
-  it.each([
-    [2, '2件選択済み'],
-    [2, '已选择 2 项'],
-    [2, 'Selected: 2 items'],
-    [2, 'تم تحديد ٢ عناصر'],
-    [1234, '1,234 items selected'],
-    [1234, '1\u202f234 éléments sélectionnés'],
-  ])('says %i once in “%s”', (total, words) => {
-    expect(count(total, words)).toBe(words);
+  it.each<[string, number, Words]>([
+    ['2件選択済み', 2, (n) => `${n}件選択済み`],
+    ['已选择 2 项', 2, (n) => `已选择 ${n} 项`],
+    ['Selected: 2 items', 2, (n) => `Selected: ${n} items`],
+    ['تم تحديد ٢ عناصر', 2, (n) => `تم تحديد ${arabic(n)} عناصر`],
+    ['चुने गए: २', 2, (n) => `चुने गए: ${devanagari(n)}`],
+    ['เลือกแล้ว ๒ รายการ', 2, (n) => `เลือกแล้ว ${thai(n)} รายการ`],
+    [
+      '1,234 items selected',
+      1234,
+      (n) => `${inDigits('en-US')(n)} items selected`,
+    ],
+    ['1,00,000 items selected', 100000, (n) => `${indian(n)} items selected`],
+    // A singular string with its number written in it.
+    ['Selected: 1 item', 1, () => 'Selected: 1 item'],
+    ['१ आइटम चुना गया', 1, () => '१ आइटम चुना गया'],
+  ])('shows “%s” as written', (words, selected, translate) => {
+    expect(count(selected, 200000, translate)).toBe(words);
   });
 
-  it.each([
-    [2, '2 items selected', '2 items selected'],
-    [2, 'éléments sélectionnés', '2 éléments sélectionnés'],
-    [2, 'items selected of 20', '2 items selected of 20'],
-  ])('rolls %i beside the words of “%s”', (total, words, shown) => {
-    expect(count(total, words)).toBe(shown);
+  it.each<[string, number, number, Words]>([
+    ['2 items selected', 2, 20, () => '2 items selected'],
+    ['2 éléments sélectionnés', 2, 20, () => 'éléments sélectionnés'],
+    ['2 items selected of 20', 2, 20, (_, of) => `items selected of ${of}`],
+    ['20 items selected of 20', 20, 20, (_, of) => `items selected of ${of}`],
+    [
+      '1 item selected of 5',
+      1,
+      5,
+      (n, of) => `${n === 1 ? 'item' : 'items'} selected of ${of}`,
+    ],
+    ['1 item selected of 1', 1, 1, (_, of) => `item selected of ${of}`],
+  ])('shows “%s”, the number first', (shown, selected, total, translate) => {
+    expect(count(selected, total, translate)).toBe(shown);
     expect(
       document.querySelector('.cds-contextual-bar__count-label')
     ).not.toBeNull();

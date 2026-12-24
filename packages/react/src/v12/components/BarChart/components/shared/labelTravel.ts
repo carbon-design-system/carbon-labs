@@ -12,11 +12,13 @@
 // in place on the reduced clock. `none`: it lands at once. A resize moves
 // nothing: only a data change travels.
 // No two labels are drawn over each other on the way: see `stopLabelClashes`.
+// A change that arrives mid-travel starts each label from where it is drawn.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { chartRevealTokens, type MotionLevel } from '@carbon-labs/v12-motion';
 import {
   chartCurve,
+  endLabelMoves,
   resolveChartMotion,
   stopLabelClashes,
   type ChartLabelMove,
@@ -59,6 +61,8 @@ export function useLabelTravel(
     }
     const changed = shown.current !== data;
     shown.current = data;
+    // How far the last change's moves still had to go.
+    const under = endLabelMoves(changed ? moving.current : []);
     if (changed) {
       moving.current = [];
     }
@@ -80,8 +84,12 @@ export function useLabelTravel(
       if (!changed || level === 'none' || typeof label.animate !== 'function') {
         return;
       }
+      const [tx, ty] = under.get(label) ?? [0, 0];
       const moved =
-        !was || was.x !== now.x || was.y !== now.y || was.text !== now.text;
+        !was ||
+        was.x + tx !== now.x ||
+        was.y + ty !== now.y ||
+        was.text !== now.text;
       if (!moved) {
         return;
       }
@@ -106,8 +114,8 @@ export function useLabelTravel(
       // sides at once, so it never leaves the line.
       const [dx, dy] =
         now.line === undefined
-          ? [was.x - now.x, was.y - now.y]
-          : [0, (was.line ?? now.line) - now.line];
+          ? [was.x + tx - now.x, was.y + ty - now.y]
+          : [0, (was.line ?? now.line) + ty - now.line];
       // `translate` leaves the label's own `transform` (its alignment) be.
       const animation = label.animate(
         [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],

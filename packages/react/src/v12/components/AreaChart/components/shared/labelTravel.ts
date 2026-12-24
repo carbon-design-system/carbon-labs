@@ -14,11 +14,13 @@
 // left fades out on it. `none`: every label lands at once. A resize moves
 // nothing: only a data change travels.
 // No two labels are drawn over each other on the way: see `stopLabelClashes`.
+// A change that arrives mid-travel starts each label from where it is drawn.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { chartRevealTokens, type MotionLevel } from '@carbon-labs/v12-motion';
 import {
   chartCurve,
+  endLabelMoves,
   resolveChartMotion,
   stopLabelClashes,
   type ChartLabelMove,
@@ -61,6 +63,8 @@ export function useLabelTravel(
     }
     const changed = shown.current !== data;
     shown.current = data;
+    // How far the last change's moves still had to go.
+    const under = endLabelMoves(changed ? moving.current : []);
     if (changed) {
       // A fade still running from the last change ends with it.
       root.querySelectorAll('[data-leaving]').forEach((gone) => gone.remove());
@@ -83,8 +87,12 @@ export function useLabelTravel(
       if (!changed || level === 'none' || typeof label.animate !== 'function') {
         return;
       }
+      const [tx, ty] = under.get(label) ?? [0, 0];
       const moved =
-        !was || was.x !== now.x || was.y !== now.y || was.text !== now.text;
+        !was ||
+        was.x + tx !== now.x ||
+        was.y + ty !== now.y ||
+        was.text !== now.text;
       if (!moved) {
         return;
       }
@@ -106,8 +114,8 @@ export function useLabelTravel(
         return;
       }
       // `translate` leaves the label's own `transform` (its alignment) be.
-      const dx = was.x - now.x;
-      const dy = was.y - now.y;
+      const dx = was.x + tx - now.x;
+      const dy = was.y + ty - now.y;
       const animation = label.animate(
         [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
         timing
@@ -124,6 +132,12 @@ export function useLabelTravel(
           typeof ghost.animate !== 'function'
         ) {
           continue;
+        }
+        // Cut short on its way, it fades out where it had got to.
+        const [tx, ty] = under.get(ghost) ?? [0, 0];
+        if (tx || ty) {
+          ghost.style.left = `${was.x + tx}px`;
+          ghost.style.top = `${was.y + ty}px`;
         }
         // Out of the label set, so the next change doesn't read it as a label.
         delete ghost.dataset.label;

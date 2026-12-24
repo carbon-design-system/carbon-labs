@@ -10,6 +10,8 @@
 // point of the change follows from where it starts and where it lands: a label
 // that is leaving and would be under another goes at once, and a moving label
 // that would cross another lands at once. Every other label keeps its motion.
+// A change that arrives before the last one has landed starts from where the
+// labels are drawn: see `endLabelMoves`.
 
 /** A label that moves on a data change. */
 export interface ChartLabelMove {
@@ -19,6 +21,26 @@ export interface ChartLabelMove {
   dy: number;
   /** The move, stopped if the label would cross another. */
   animation: Animation;
+}
+
+/**
+ * Ends the last change's moves, before the next change starts its own.
+ *
+ * @param moves The last change's moves, landed or not.
+ * @returns How far each label still had to go: where it is drawn, as an offset
+ *   from where the last change laid it out.
+ */
+export function endLabelMoves(
+  moves: readonly ChartLabelMove[]
+): Map<HTMLElement, [number, number]> {
+  const under = new Map<HTMLElement, [number, number]>();
+  for (const { el, dx, dy, animation } of moves) {
+    // Read before the cancel, which forgets it. A finished move has none.
+    const progress = animation.effect?.getComputedTiming().progress ?? 1;
+    under.set(el, [dx * (1 - progress), dy * (1 - progress)]);
+    animation.cancel();
+  }
+  return under;
 }
 
 /** A label's box where it is laid out, and the offset it starts from. */

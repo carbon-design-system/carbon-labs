@@ -54,14 +54,20 @@ afterEach(() => {
 
 describe('the labels on a data change', () => {
   it('land at once where they would cross, and travel where they are clear', () => {
-    const cancel = vi.fn();
-    const animate = vi.fn(() => ({ cancel }) as unknown as Animation);
-    HTMLElement.prototype.animate = animate as never;
+    const cancels: ReturnType<typeof vi.fn>[] = [];
+    HTMLElement.prototype.animate = (() => {
+      const cancel = vi.fn();
+      cancels.push(cancel);
+      return { cancel } as unknown as Animation;
+    }) as never;
+    const stopped = (from: number) =>
+      cancels.slice(from).filter((c) => c.mock.calls.length);
     const view = render(<Labels data={[1]} at={[0, 100]} />);
     view.rerender(<Labels data={[2]} at={[10, 110]} />);
-    expect(animate).toHaveBeenCalledTimes(2);
-    expect(cancel).not.toHaveBeenCalled();
+    expect(cancels).toHaveLength(2);
+    expect(stopped(0)).toHaveLength(0);
     view.rerender(<Labels data={[3]} at={[110, 10]} />);
-    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(cancels).toHaveLength(4);
+    expect(stopped(2)).toHaveLength(2);
   });
 });

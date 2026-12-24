@@ -79,7 +79,11 @@ export {
   formatDelta,
   formatMetric,
 } from './components/format';
-export { stopLabelClashes, type ChartLabelMove } from './components/labels';
+export {
+  endLabelMoves,
+  stopLabelClashes,
+  type ChartLabelMove,
+} from './components/labels';
 export {
   useSeriesLegend,
   type SeriesLegendMode,

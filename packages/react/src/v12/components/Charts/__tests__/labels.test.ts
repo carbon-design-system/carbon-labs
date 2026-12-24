@@ -11,7 +11,11 @@
 // text over another's.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { stopLabelClashes, type ChartLabelMove } from '../components/labels';
+import {
+  endLabelMoves,
+  stopLabelClashes,
+  type ChartLabelMove,
+} from '../components/labels';
 
 /** A 40 by 16 label laid out at a place, in the root. */
 function label(root: HTMLElement, x: number, y = 0, attribute = 'data-label') {
@@ -95,5 +99,34 @@ describe('stopLabelClashes', () => {
     stopLabelClashes(at, []);
     expect(under.isConnected).toBe(false);
     expect(clear.isConnected).toBe(true);
+  });
+
+  it('lands a label that would cross one it has just landed', () => {
+    const at = root();
+    // Across the row first, and clear of the next one while that one moves.
+    const across = move(label(at, 200), -150);
+    const up = move(label(at, 100), 0, 100);
+    label(at, 100, 50, 'data-label-still');
+    stopLabelClashes(at, [across.one, up.one]);
+    expect(up.cancel).toHaveBeenCalled();
+    expect(across.cancel).toHaveBeenCalled();
+  });
+});
+
+describe('endLabelMoves', () => {
+  it('stops each move and says how far it still had to go', () => {
+    const at = root();
+    const part = move(label(at, 0), 100, -40);
+    const done = move(label(at, 100), 100);
+    const timing = (progress: number | null) =>
+      ({ getComputedTiming: () => ({ progress }) }) as AnimationEffect;
+    Object.assign(part.one.animation, { effect: timing(0.75) });
+    // A move that has finished has no progress.
+    Object.assign(done.one.animation, { effect: timing(null) });
+    const under = endLabelMoves([part.one, done.one]);
+    expect(under.get(part.one.el)).toEqual([25, -10]);
+    expect(under.get(done.one.el)).toEqual([0, 0]);
+    expect(part.cancel).toHaveBeenCalled();
+    expect(done.cancel).toHaveBeenCalled();
   });
 });

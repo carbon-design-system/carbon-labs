@@ -339,9 +339,7 @@ export function barModel(
         const stack = layout === 'grouped' ? `${slot}:${si}` : String(slot);
         // Other with both signs is two bars, a sum each; every other point one.
         const parts =
-          shape === 'bar'
-            ? signs.get(`${point.x}:${projected}`)
-            : undefined;
+          shape === 'bar' ? signs.get(`${point.x}:${projected}`) : undefined;
         for (const [n, value] of (parts ?? [point.y]).entries()) {
           let lo: number;
           let hi: number;

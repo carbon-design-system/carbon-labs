@@ -139,6 +139,9 @@ describe('a row below zero', () => {
   });
 });
 
+/** The share of the plot the bars keep at least. */
+const BARS = 0.35;
+
 /** A value's text as wide as the plot takes it to be, px. */
 const widthOf = (text: string) =>
   (text.length + 0.6 * (text.match(/[MWmw%@]/g)?.length ?? 0)) * 12 * 0.62;
@@ -184,6 +187,71 @@ function clear(data: BarChartData, width: number): string[] {
   });
 }
 
+const names = [
+  'North American enterprise accounts',
+  'EMEA',
+  'Asia Pacific and Japan region',
+  'LATAM',
+];
+const money = (v: number) =>
+  `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`;
+const energy = (v: number) => `${v.toLocaleString('en-US')} MWh`;
+const large = [1234567, -2345678, 987654, -3456789];
+
+/** Rows of long names and long values. */
+const long = (
+  values: number[],
+  format: (v: number) => string
+): BarChartData => ({
+  ...rows(values),
+  categories: names,
+  format: { value: format },
+});
+
+/** Renders at a plot's width. */
+function renderAt(width: number, data: BarChartData) {
+  dom.restore();
+  dom = installPlotDom({ width, height: 300 });
+  render(tree(data, 'none'));
+}
+
+describe.each([
+  ['money', money],
+  ['energy', energy],
+])('long values on a narrow plot: %s', (_name, format) => {
+  it.each([256, 326, 420])(
+    'keeps the bars, and draws no value over anything, at %i px',
+    (width) => {
+      const data = long(large, format);
+      renderAt(width, data);
+      const [from, to] = axis(...barModel(data).domain);
+      expect(to - from).toBeGreaterThanOrEqual(width * BARS - 1);
+      expect(column()).toBeGreaterThanOrEqual(56);
+      clear(data, width).forEach((text) =>
+        expect(large.map(format)).toContain(text)
+      );
+      // What is not drawn is still said.
+      const aloud = screen.getByRole('img').getAttribute('aria-label')!;
+      expect(aloud).toContain(format(large[0]));
+      expect(aloud).toContain(format(large[3]));
+    }
+  );
+
+  it('says every value where there is room', () => {
+    const data = long(large, format);
+    renderAt(700, data);
+    expect(clear(data, 700)).toEqual(large.map(format));
+  });
+});
+
+describe('a chart with nothing below zero on a narrow plot', () => {
+  it('is laid out as it was, however long its values', () => {
+    renderAt(326, long(large.map(Math.abs), money));
+    expect(column()).toBeCloseTo(326 * 0.35, 0);
+    expect(said()).toHaveLength(4);
+  });
+});
+
 describe('a given domain that cuts negative values off', () => {
   it.each([
     [0, 100, [40, -25, 10, -60]],
@@ -198,6 +266,8 @@ describe('a given domain that cuts negative values off', () => {
     expect(clear(data, WIDTH)).toEqual(values.map(String));
     // No bar leaves the axis.
     const [start] = axis(low, high);
-    ends().forEach(({ from }) => expect(from).toBeGreaterThanOrEqual(start - 0.5));
+    ends().forEach(({ from }) =>
+      expect(from).toBeGreaterThanOrEqual(start - 0.5)
+    );
   });
 });

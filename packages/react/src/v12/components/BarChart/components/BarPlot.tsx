@@ -216,10 +216,14 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
 
   // A horizontal plot's category column and the room for its values at the
   // bars' ends, from its labels at the caption's size. A row below zero says
-  // its value at the left end, the others at the right.
+  // its value at the left end, the others at the right. With anything below
+  // zero the two ends share the width, and the bars keep their share of it.
   const charPx = CHART_DESIGN.type.sm.caption * CAPTION_CHAR;
   const totals = useMemo(() => rowValues(model, format), [model, format]);
-  const column = horizontal
+  const signed =
+    horizontal &&
+    model.marks.some((m) => m.value < 0 || (m.point.low ?? 0) < 0);
+  const wanted = horizontal
     ? Math.min(
         width * LABEL_MAX,
         Math.max(
@@ -231,18 +235,25 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
           2 * LABEL_GAP
       )
     : 0;
-  /** The longest value on one side, px. */
-  const longest = (below: boolean) =>
-    Math.max(
-      0,
-      ...totals
-        .filter((t) => t.value < 0 === below)
-        .map((t) => valueText(t.value, format).length * charPx)
-    );
-  const valueRoom = horizontal ? longest(false) + LABEL_GAP : 0;
-  const belowRoom = horizontal && longest(true) ? longest(true) + LABEL_GAP : 0;
-  const frameLeft = Math.round(column + belowRoom);
-  const frameRight = Math.round(valueRoom);
+  /** A row's value, px: a little over where the fit of it is what counts. */
+  const textPx = (value: number) => {
+    const text = valueText(value, format);
+    const wider = signed ? (text.match(WIDE)?.length ?? 0) * WIDE_MORE : 0;
+    return (text.length + wider) * charPx;
+  };
+  /** The values said on one side, px. */
+  const widths = (below: boolean) =>
+    totals.filter((t) => t.value < 0 === below).map((t) => textPx(t.value));
+  const rooms = signed
+    ? fitRows(width, wanted, widths(true), widths(false))
+    : {
+        column: wanted,
+        below: 0,
+        above: horizontal ? Math.max(0, ...widths(false)) + LABEL_GAP : 0,
+      };
+  const { column } = rooms;
+  const frameLeft = Math.round(column + rooms.below);
+  const frameRight = Math.round(rooms.above);
   const frame = useMemo(
     () => barFrame(model, frameLeft, frameRight),
     [model, frameLeft, frameRight]
@@ -523,6 +534,18 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
       : {
           left: Math.max(valueX(row.hi) + VALUE_GAP, shapeEnds[slot] ?? 0),
         };
+  // With the two ends sharing the width, a value with no room between the
+  // categories and its bars, or past them, is left to the tooltip and the
+  // summary.
+  const rowPlaces = totals.map((row, slot) => {
+    const place = valuePlace(row, slot);
+    const fits =
+      !signed ||
+      (place.right !== undefined
+        ? width - place.right - textPx(row.value) >= column - 1
+        : place.left + textPx(row.value) <= width + 1);
+    return fits ? place : null;
+  });
 
   // The slot the pointer or the cursor is on, as the plot's hover layer
   // shows it. The tooltip points at the slot's far end.
@@ -754,14 +777,14 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
                     }}>
                     {slotLabel(model, i, format, categories)}
                   </span>
-                  {totals[i] != null ? (
+                  {rowPlaces[i] ? (
                     <span
                       className="cds-bar-chart__label cds-bar-chart__label--value"
                       // A change of side is a new label: it fades in at its
                       // place, not across the bar.
                       data-label={`value:${x}${totals[i].value < 0 ? ':below' : ''}`}
                       data-reveal=""
-                      style={{ top: middle, ...valuePlace(totals[i], i) }}>
+                      style={{ top: middle, ...rowPlaces[i] }}>
                       {valueText(totals[i].value, format)}
                     </span>
                   ) : null}
@@ -830,7 +853,52 @@ const LABEL_MAX = 0.35;
 const LABEL_GAP = 8;
 /** A value sits this far past its bar's end, px. */
 const VALUE_GAP = 8;
+/** The share of a plot the bars keep at least, where rows go below zero. */
+const BARS_MIN = 0.35;
+/** A category column cut short still has this much, px. */
+const COLUMN_MIN = 56;
+/** Letters much wider than the caption's character, and by how much of it. */
+const WIDE = /[MWmw%@]/g;
+const WIDE_MORE = 0.6;
 const FULL_SPAN = { start: 0, end: 1 };
+
+/**
+ * The room a horizontal plot with rows below zero gives each end. The
+ * categories' column is cut short first; then the longest values give up
+ * their room, until the bars keep their share.
+ *
+ * @param width The plot's width, px.
+ * @param wanted The category column the names ask for, px.
+ * @param left The widths of the values said at the left end, px.
+ * @param right The widths of those said at the right end, px.
+ * @returns The category column, and the room at each end.
+ */
+function fitRows(
+  width: number,
+  wanted: number,
+  left: number[],
+  right: number[]
+): { column: number; below: number; above: number } {
+  const least = Math.min(wanted, COLUMN_MIN);
+  const share = width * (1 - BARS_MIN);
+  // Longest last.
+  const below = [...left].sort((a, b) => a - b);
+  const above = [...right].sort((a, b) => a - b);
+  const room = (side: number[]) =>
+    side.length ? side[side.length - 1] + LABEL_GAP : 0;
+  const end = () => room(above) || LABEL_GAP;
+  while (
+    (below.length || above.length) &&
+    least + room(below) + end() > share
+  ) {
+    (room(below) >= room(above) ? below : above).pop();
+  }
+  return {
+    column: Math.max(least, Math.min(wanted, share - room(below) - end())),
+    below: room(below),
+    above: end(),
+  };
+}
 
 /** A horizontal row: what its label says, and how far its bars reach each way. */
 interface RowValue {

@@ -24,7 +24,12 @@ the data props draw the plot.
   in rows), and the value axis reaches below zero; with nothing over zero, it
   ends there. In a stack, positive and negative values stack apart, each sign
   out from the baseline, and a row with both says their net total. A row whose
-  value is below zero says it past its bars' left end.
+  value is below zero says it past its bars' left end. A given `domain` that
+  starts above a negative value cuts its bar at that end, and the words keep the
+  value.
+- **Narrow rows below zero:** the bars keep at least 35% of the plot. The
+  categories are cut short first; a value that still has no room is left to the
+  tooltip and the screen reader summary.
 - **Words:** `labels` holds every word the plot writes (the rule, the tooltip's
   names, a span of values, the legend's name), each English by default.
 - **Color:** bars are neutral by default, and color appears for a status only. A
@@ -72,9 +77,9 @@ category for one series with `categories`.
   per bar.
 - **Horizontal:** `orientation="horizontal"` turns the bars on their side: the
   categories in a column on the left and each row's total at its bar's end (the
-  left one for a total below zero). A
-  projected value at the same x as a measured one continues that bar, so a row
-  is the period so far, then the rest of it as projected. There is no rule.
+  left one for a total below zero). A projected value at the same x as a
+  measured one continues that bar, so a row is the period so far, then the rest
+  of it as projected. There is no rule.
 
 More than one series is keyed in a legend under the plot: a chip hides its
 series, and pointing at one dims the others.
@@ -94,8 +99,10 @@ group. Other is the sum of the series it holds, so a stack keeps its true total;
 for averages or rates, set `otherValue="mean"` (a stack always sums). A stack
 also folds into Other the series too small to read as a segment, those whose
 largest value is under 5% of the tallest stack, so a dozen series never leave
-hairlines in the bars; one small series alone stays as it is. `labels.other` and
-`labels.otherCount` say it in another language.
+hairlines in the bars; one small series alone stays as it is. Where a stack's
+Other holds values of both signs, it draws what they add up above the baseline
+and what they take away below it, as one series; its words keep the net value.
+`labels.other` and `labels.otherCount` say it in another language.
 
 <Canvas of={BarChartStories.TwelveSeriesGrouped} />
 

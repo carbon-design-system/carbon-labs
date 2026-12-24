@@ -434,9 +434,7 @@ describe('Other with both signs', () => {
 describe('a given domain that cuts negative values off', () => {
   it('cuts their bars at the axis’ end', () => {
     expect(
-      spans(
-        barModel({ series: series([40, -25, 10, -60]), domain: [0, 100] })
-      )
+      spans(barModel({ series: series([40, -25, 10, -60]), domain: [0, 100] }))
     ).toEqual([
       [0, 40],
       [0, 0],
@@ -460,9 +458,7 @@ describe('a given domain that cuts negative values off', () => {
         {
           id: 'a',
           label: 'A',
-          points: [
-            { x: 0, y: -60, low: -90, high: -20, basis: 'projected' },
-          ],
+          points: [{ x: 0, y: -60, low: -90, high: -20, basis: 'projected' }],
         },
       ],
     };

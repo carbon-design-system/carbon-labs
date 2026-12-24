@@ -427,13 +427,16 @@ export function areaOption(
     const s = scaleOf(api);
     const right = s.box.x + s.box.w;
     const gridColor = roleColor(skin, CHART_DESIGN.color.grid);
+    // Every part is named: a change of tick count moves a gridline to a
+    // gridline and a region's end to the same end, never one into the other.
     const bands = model.regions
-      .map((r) => {
+      .map((r, i) => {
         const a = Math.max(s.box.x, s.x(r.from));
         const b = Math.min(right, s.x(r.to));
         return b > a
           ? {
               type: 'rect',
+              name: `band:${i}`,
               shape: { x: a, y: s.box.y, width: b - a, height: s.box.h },
               style: {
                 fill: roleColor(skin, CHART_DESIGN.hover.washRole),
@@ -449,8 +452,9 @@ export function areaOption(
     const ends = neutralLines(model)
       ? bands.flatMap((band) => {
           const { x, y, width, height } = band!.shape;
-          return [x, x + width].map((at) => ({
+          return [x, x + width].map((at, side) => ({
             type: 'line',
+            name: `${band!.name}:${side}`,
             shape: { x1: crisp(at), y1: y, x2: crisp(at), y2: y + height },
             style: {
               stroke: roleColor(skin, CHART_DESIGN.color.grid),
@@ -461,17 +465,22 @@ export function areaOption(
           }));
         })
       : [];
-    const lines = [model.domain[0], ...model.ticks].map((v) => {
+    const lines = [model.domain[0], ...model.ticks].map((v, i) => {
       const y = crisp(s.y(v));
       return {
         type: 'line',
+        name: `line:${i}`,
         shape: { x1: PLOT_PAD.left, y1: y, x2: right, y2: y },
         style: { stroke: gridColor, lineWidth: 1 },
         transition: ['shape'],
         updateAnimation: travel,
       };
     });
-    return { type: 'group', children: [...bands, ...lines, ...ends] };
+    return {
+      type: 'group',
+      diffChildrenByName: true,
+      children: [...bands, ...lines, ...ends],
+    };
   };
 
   /**

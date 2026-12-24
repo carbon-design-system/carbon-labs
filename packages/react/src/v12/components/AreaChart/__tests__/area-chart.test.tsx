@@ -1273,3 +1273,73 @@ describe('the card’s width', () => {
     expect(el().getAttribute('data-width')).toBe('fill');
   });
 });
+
+describe('the grid on a change of tick count', () => {
+  /** The grid's drawn lines: its one item's line children. */
+  const lines = () =>
+    (
+      chartOf() as unknown as {
+        getModel: () => {
+          getSeries: () => {
+            id: string;
+            getData: () => {
+              getItemGraphicEl: (i: number) => {
+                childrenRef: () => {
+                  type: string;
+                  shape: { x1: number; x2: number; y1: number; y2: number };
+                  stopAnimation: (scope?: string, toLast?: boolean) => void;
+                }[];
+              };
+            };
+          }[];
+        };
+      }
+    )
+      .getModel()
+      .getSeries()
+      .find((s) => s.id === SERIES.grid)!
+      .getData()
+      .getItemGraphicEl(0)
+      .childrenRef()
+      .filter((c) => c.type === 'line')
+      .map((c) => {
+        c.stopAnimation(undefined, true);
+        return c;
+      });
+
+  it.each([
+    [3, 5],
+    [5, 3],
+    [4, 5],
+  ])(
+    'keeps each region end upright and each gridline level, %i to %i ticks',
+    (from, to) => {
+      const [lo, hi] = area.sizes.sm.data.domain!;
+      const ticked = (count: number) =>
+        propsOf(area.sizes.sm, {
+          ticks: Array.from(
+            { length: count },
+            (_, i) => lo + ((hi - lo) * (i + 1)) / count
+          ),
+        });
+      const view = mount(ticked(from));
+      const upright = lines().filter((l) => l.shape.x1 === l.shape.x2);
+      const level = lines().filter((l) => l.shape.y1 === l.shape.y2);
+      expect(upright.length).toBeGreaterThan(0);
+      view.rerender(ticked(to));
+      const now = lines();
+      for (const line of upright) {
+        if (now.includes(line)) {
+          expect(line.shape.x1).toBe(line.shape.x2);
+        }
+      }
+      for (const line of level) {
+        if (now.includes(line)) {
+          expect(line.shape.y1).toBe(line.shape.y2);
+        }
+      }
+      // The ends stay the same lines: they are not remade from gridlines.
+      expect(now.filter((l) => l.shape.x1 === l.shape.x2)).toEqual(upright);
+    }
+  );
+});

@@ -347,15 +347,11 @@ $_fold-toggle: $spacing-09;
     inline-size: $spacing-05;
   }
 
-  /* A line's first item never wraps: the logo's place, there with no logo
-     too, so that the name is never first. */
+  /* A line's first item never wraps: the logo, so on a rail it alone shows.
+     With no logo the name is first: it stays, ending in an ellipsis. */
   .cds-app-header__logo {
     align-items: center;
     block-size: $_header-h;
-
-    &:empty {
-      margin: 0;
-    }
   }
 
   .cds-app-header__name,

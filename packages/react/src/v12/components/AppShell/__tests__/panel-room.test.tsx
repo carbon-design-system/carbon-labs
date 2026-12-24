@@ -341,6 +341,27 @@ describe('the person’s place, as the shell makes room', () => {
     expect(vp.style.overflowAnchor).toBe('');
   });
 
+  // `scroll-behavior: smooth` animates a `scrollTop` write: the row
+  // would be seen to travel, and the next frame would let go of it.
+  it('puts the row back at once on a page that scrolls smoothly', async () => {
+    render(<Page />);
+    const vp = scrollable(100);
+    let at = 100;
+    Object.defineProperty(vp, 'scrollTop', {
+      configurable: true,
+      get: () => at,
+      // Smooth, a write has moved nothing yet when it is read back.
+      set: (v: number) => {
+        if (vp.style.scrollBehavior === 'auto') at = v;
+      },
+    });
+    press();
+    expect(vp.scrollTop).toBe(300);
+    await frames();
+    done();
+    expect(vp.scrollTop).toBe(100);
+  });
+
   it('lets go when the person scrolls, and leaves their place', async () => {
     render(<Page />);
     const vp = scrollable(100);

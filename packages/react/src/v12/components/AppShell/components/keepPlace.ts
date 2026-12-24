@@ -276,7 +276,7 @@ export function createPlaceKeeper(parts: () => PlaceParts | null): PlaceKeeper {
       const { scroller, want, at } = level;
       const off = topOf(el, scroller) - want;
       if (Math.abs(off) >= 0.5) {
-        scroller.scrollTop += off;
+        scrollByNow(scroller, off);
       }
       level.at = scroller.scrollTop;
       moved = moved || Math.abs(level.at - at) >= 1;
@@ -355,6 +355,17 @@ export function createPlaceKeeper(parts: () => PlaceParts | null): PlaceKeeper {
     },
     release,
   };
+}
+
+/**
+ * Scrolls at once: under `scroll-behavior: smooth` a `scrollTop` write is
+ * animated, so the kept row would be seen to travel.
+ */
+function scrollByNow(scroller: HTMLElement, by: number) {
+  const behavior = scroller.style.scrollBehavior;
+  scroller.style.scrollBehavior = 'auto';
+  scroller.scrollTop += by;
+  scroller.style.scrollBehavior = behavior;
 }
 
 /** The person doing something: the hold lets go. */

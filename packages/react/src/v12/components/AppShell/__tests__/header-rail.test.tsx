@@ -87,8 +87,9 @@ describe('Header in the nav column, on a rail', () => {
     await waitFor(() => expect(shell).toHaveAttribute('data-nav-settled'));
   });
 
-  // A line's first item never wraps: the logo's place, so never the name.
-  it('holds the logo’s place with no logo', () => {
+  // A line's first item never wraps: with no logo, the name, so a rail is
+  // never left with an empty link.
+  it('puts the name first with no logo', () => {
     render(
       <Shell
         sizeClass="medium"
@@ -96,8 +97,8 @@ describe('Header in the nav column, on a rail', () => {
       />
     );
     const link = screen.getByRole('link', { name: 'Carbon' });
-    expect(link.firstElementChild).toHaveClass('cds-app-header__logo');
-    expect(link.firstElementChild).toBeEmptyDOMElement();
+    expect(link.querySelector('.cds-app-header__logo')).toBeNull();
+    expect(link.firstElementChild).toHaveClass('cds-app-header__words');
   });
 
   // A rail's class, but nothing folds to a rail: the column is the nav at its width.

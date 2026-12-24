@@ -286,7 +286,7 @@ describe('SideNav pinnable, folding with focus on the pin', () => {
 // In the rail the head's actions and pin are out of reach until it floats, and
 // it floats as focus lands: without a mark ahead of them, on the first row.
 describe('SideNav pinnable, tabbed into from before it', () => {
-  const tabIn = (mark?: ReactNode) => {
+  const mount = (mark?: ReactNode, disabled = false) => {
     render(
       <>
         <button type="button">Before</button>
@@ -296,31 +296,74 @@ describe('SideNav pinnable, tabbed into from before it', () => {
           defaultCollapsed
           mark={mark}
           actions={<button type="button">Search</button>}>
-          <SideNavLink href="#a" renderIcon={Icon}>
+          <SideNavLink href="#a" renderIcon={Icon} disabled={disabled}>
             Overview
           </SideNavLink>
           <SideNavLink href="#b" renderIcon={Icon}>
             Projects
           </SideNavLink>
+          <SideNavLink href="#c" renderIcon={Icon}>
+            Reports
+          </SideNavLink>
         </SideNav>
       </>
     );
+  };
+  const tabIn = (mark?: ReactNode, disabled?: boolean) => {
+    mount(mark, disabled);
     act(() => screen.getByRole('button', { name: 'Before' }).focus());
   };
   const focus = (role: 'link' | 'button', name: string) =>
     act(() => screen.getByRole(role, { name }).focus());
+  /** The key goes down where focus is, then focus moves, in one task. */
+  const tab = (role: 'link' | 'button', name: string, shiftKey = false) => {
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey });
+    focus(role, name);
+  };
+  const focused = (role: 'link' | 'button', name: string) =>
+    expect(document.activeElement).toBe(screen.getByRole(role, { name }));
 
   it("goes on to the head's first control from the first row", () => {
     tabIn();
+    tab('link', 'Overview');
+    focused('button', 'Search');
+  });
+
+  it('goes on to it past a disabled first row', () => {
+    tabIn(undefined, true);
+    tab('link', 'Projects');
+    focused('button', 'Search');
+  });
+
+  // No key, and nothing named as where focus came from: a script, a window
+  // coming back.
+  it('leaves focus a script puts on the first row', () => {
+    mount();
     focus('link', 'Overview');
-    expect(document.activeElement).toBe(
-      screen.getByRole('button', { name: 'Search' })
-    );
+    focused('link', 'Overview');
+  });
+
+  it('leaves focus on the first row as its window comes back', () => {
+    tabIn();
+    tab('link', 'Overview');
+    const row = screen.getByRole('link', { name: 'Overview' });
+    act(() => row.focus());
+    fireEvent.keyDown(row, { key: 'Escape' });
+    // The window goes and comes back: the row blurs and takes focus again.
+    act(() => row.blur());
+    act(() => row.focus());
+    focused('link', 'Overview');
+  });
+
+  it('leaves Shift+Tab where it lands', () => {
+    tabIn();
+    tab('link', 'Overview', true);
+    focused('link', 'Overview');
   });
 
   it('stays on a mark that takes focus', () => {
     tabIn(<a href="#home">Home</a>);
-    focus('link', 'Home');
+    tab('link', 'Home');
     expect(document.activeElement).toBe(
       screen.getByRole('link', { name: 'Home' })
     );
@@ -328,10 +371,8 @@ describe('SideNav pinnable, tabbed into from before it', () => {
 
   it('leaves focus put on a row further in', () => {
     tabIn();
-    focus('link', 'Projects');
-    expect(document.activeElement).toBe(
-      screen.getByRole('link', { name: 'Projects' })
-    );
+    tab('link', 'Projects');
+    focused('link', 'Projects');
   });
 });
 

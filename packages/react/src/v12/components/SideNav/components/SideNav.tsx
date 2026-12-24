@@ -2180,6 +2180,23 @@ export function SideNav({
     );
   };
 
+  /** A forward Tab is moving focus: true for the task its key press is in. */
+  const tabbing = useRef(false);
+  useEffect(() => {
+    const doc = navRef.current?.ownerDocument;
+    if (!pinnable || !doc) return;
+    let timer = 0;
+    const press = (e: KeyboardEvent) => {
+      tabbing.current = e.key === 'Tab' && !e.shiftKey;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => (tabbing.current = false));
+    };
+    doc.addEventListener('keydown', press, true);
+    return () => {
+      window.clearTimeout(timer);
+      doc.removeEventListener('keydown', press, true);
+    };
+  }, [pinnable]);
   /** Tabbed into the rail at its first row: the head's first control takes focus as it floats. */
   const toHead = useRef(false);
   useLayoutEffect(() => {
@@ -2200,16 +2217,18 @@ export function SideNav({
     if (!keyed) return;
     window.clearTimeout(hoverTimer.current);
     if (!pinnable || !collapsed || hoverOpen || focusSuppressed.current) return;
-    // Coming from before the nav, the first row is reached past the head's
-    // controls, which the rail holds out of reach: they come first.
+    // Tabbing in from before the nav, the first row that takes focus is reached
+    // past the head's controls, which the rail holds out of reach: they come
+    // first. Not for focus a script puts there, or a window coming back.
     const nav = navRef.current!;
     const from = e.relatedTarget as Node | null;
     toHead.current =
-      e.target === nav.querySelector(`.sidenav__list ${ITEM}`) &&
+      tabbing.current &&
       (!from ||
         !!(
           nav.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_PRECEDING
-        ));
+        )) &&
+      e.target === tabbablesIn(nav).find((el) => el.matches(ITEM));
     setFlyOpen(false);
     setHoverOpen(true);
   };

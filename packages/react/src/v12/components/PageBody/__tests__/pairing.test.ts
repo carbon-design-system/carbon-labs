@@ -42,7 +42,7 @@ const CASES: [string, string, boolean][] = [
   [
     'two boxes, more after the header in the inner one',
     box(box(HEADER + MORE)) + BODY,
-    true,
+    false,
   ],
   ['two boxes, more after the inner one', box(box(HEADER) + MORE) + BODY, true],
   ['a box, other things, body', box(HEADER) + MORE + BODY, true],

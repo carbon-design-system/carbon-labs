@@ -103,7 +103,7 @@ describe('a page header before a body', () => {
       [
         `.cds-page-header${before}`,
         `${box} > ${header}`,
-        `${box} > :where(:not(${box})) > ${header}`,
+        `${box} > :where(:not(${box})) > ${header}:where(:last-child)`,
       ].join(', ')
     );
   });

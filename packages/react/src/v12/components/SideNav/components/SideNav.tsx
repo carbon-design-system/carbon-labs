@@ -2206,18 +2206,31 @@ export function SideNav({
     if (touched.current && (e.target as Element).closest('a[href]'))
       settleFloat();
   };
-  /** Folding to the rail: focus on a control the rail hides (the head's actions and pin, the filter) goes to the current page's row (else the first). */
+  /**
+   * Folding to the rail: focus on a control the rail hides (the head's actions
+   * and pin, the filter) goes to the current page's row, else the first. In a
+   * group, whose links are out of reach in the rail, to the group's header.
+   */
   const railFocus = () => {
     const a = document.activeElement;
+    const nav = navRef.current;
     if (
-      a instanceof HTMLElement &&
-      a.closest('.sidenav__actions, .sidenav__filter')
+      !nav ||
+      !(a instanceof HTMLElement) ||
+      !a.closest('.sidenav__actions, .sidenav__filter')
     )
-      navRef.current
-        ?.querySelector<HTMLElement>(
-          `.sidenav__list ${ITEM}[aria-current="page"], .sidenav__list ${ITEM}`
-        )
-        ?.focus({ preventScroll: true });
+      return;
+    const current = nav.querySelector<HTMLElement>(
+      `.sidenav__track ${ITEM}[aria-current="page"]`
+    );
+    const group = current?.closest(
+      '.sidenav__list:not(.sidenav__list--nested) > .sidenav__group'
+    );
+    (
+      group?.querySelector<HTMLElement>(':scope > .sidenav__header') ??
+      current ??
+      nav.querySelector<HTMLElement>(`.sidenav__list ${ITEM}`)
+    )?.focus({ preventScroll: true });
   };
   // Escape folds the floating panel; focus stays on what had it, or, from a
   // control the rail hides, goes to the current page's row.

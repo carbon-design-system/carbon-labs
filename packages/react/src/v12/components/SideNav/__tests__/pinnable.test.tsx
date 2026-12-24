@@ -9,10 +9,16 @@
 /** @jsxRuntime automatic */
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../../vitest.setup';
 import { setReducedMotion } from '../../../vitest.dom';
-import { SideNav, SideNavButton, SideNavLink } from '../components/SideNav';
+import {
+  SideNav,
+  SideNavButton,
+  SideNavGroup,
+  SideNavLink,
+} from '../components/SideNav';
 
 /** A rail needs an icon on every top-level row. */
 const Icon = () => <svg aria-hidden="true" />;
@@ -208,4 +214,70 @@ describe('SideNav pinnable', () => {
     tap(screen.getByRole('link', { name: 'Projects' }));
     expect(nav.hasAttribute('data-floating')).toBe(false);
   });
+});
+
+// Folding takes focus off a control the rail hides, to where the page is.
+describe('SideNav pinnable, folding with focus on the pin', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const foldFromPin = (rows: ReactNode) => {
+    const { container } = render(
+      <SideNav aria-label="Main" pinnable>
+        {rows}
+      </SideNav>
+    );
+    const pin = container.querySelector<HTMLButtonElement>('.sidenav__pin')!;
+    pin.focus();
+    fireEvent.click(pin, { detail: 1 });
+    expect(pin.getAttribute('aria-expanded')).toBe('false');
+  };
+  const first = (
+    <SideNavLink href="#a" renderIcon={Icon}>
+      Overview
+    </SideNavLink>
+  );
+
+  it("goes to the current page's row, not the first", () => {
+    foldFromPin(
+      <>
+        {first}
+        <SideNavLink href="#b" current renderIcon={Icon}>
+          Projects
+        </SideNavLink>
+      </>
+    );
+    expect(document.activeElement).toBe(
+      screen.getByRole('link', { name: 'Projects' })
+    );
+  });
+
+  it.each([
+    ['open', true],
+    ['shut', false],
+  ])(
+    "goes to the header of the %s group the current page's row is in",
+    (_, defaultOpen) => {
+      foldFromPin(
+        <>
+          {first}
+          <SideNavGroup
+            title="Reports"
+            renderIcon={Icon}
+            defaultOpen={defaultOpen}>
+            <SideNavLink href="#c" current>
+              Monthly
+            </SideNavLink>
+          </SideNavGroup>
+        </>
+      );
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Reports' })
+      );
+    }
+  );
 });

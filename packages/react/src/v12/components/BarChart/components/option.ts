@@ -581,9 +581,11 @@ export function markPlace(
 /**
  * A bar's status shape in its box: its center and half size. In a stack it
  * sits just inside its own segment, so the next one neither covers nor claims
- * it; elsewhere it is centered on the bar's far end. A bar too short to hold
- * it has it just past the far end of its column, clear of the reference's
- * line and of the other short bars' shapes.
+ * it; elsewhere it is centered on the bar's far end.
+ *
+ * A bar too short to hold it has it just past the far end of its column,
+ * clear of the reference's line, where nothing is between them but short
+ * segments with shapes of their own: under any other it stays on its segment.
  *
  * @param model The model.
  * @param mark The mark.
@@ -618,38 +620,43 @@ function statusAt(
     : box.y + box.height * end + (end ? -inset : inset);
   const short = (m: BarMark) =>
     m.shape === 'bar' && Math.abs(toPx(m.hi) - toPx(m.lo)) < 2 * room;
-  if (short(mark)) {
-    const column = model.marks.filter(
-      (m) =>
-        m.slot === mark.slot &&
-        m.fromHigh === mark.fromHigh &&
-        (model.layout !== 'grouped' || m.seriesId === mark.seriesId)
-    );
-    // Away from the baseline, in px.
-    const away = (horizontal ? 1 : -1) * (end ? -1 : 1);
-    const line = model.reference ? toPx(model.reference.value) : NaN;
-    // A diamond reaches a quarter past its half size.
-    const clear = 1.25 * half + STATUS_MARK.halo + 2;
-    let at =
-      away * Math.max(...column.map((m) => away * toPx(end ? m.lo : m.hi))) +
-      away * room;
-    for (const m of column) {
-      if (!markStatus(model, m, kind) || !short(m)) {
-        continue;
-      }
+  // Outward from the baseline, in px: its direction, each segment's far end
+  // and the reference's line.
+  const away = (horizontal ? 1 : -1) * (end ? -1 : 1);
+  const far = (m: BarMark) => away * toPx(end ? m.lo : m.hi);
+  const line = model.reference ? away * toPx(model.reference.value) : NaN;
+  // A diamond reaches a quarter past its half size.
+  const clear = 1.25 * half + STATUS_MARK.halo + 2;
+  const column = model.marks.filter(
+    (m) =>
+      m.slot === mark.slot &&
+      m.fromHigh === mark.fromHigh &&
+      (model.layout !== 'grouped' || m.seriesId === mark.seriesId)
+  );
+  /** Whether every segment past `m` is one that `allows`. */
+  const under = (m: BarMark, allows: (n: BarMark) => boolean) =>
+    column.every((n) => far(n) <= far(m) || allows(n));
+  const marked = (m: BarMark) => short(m) && !!markStatus(model, m, kind);
+  const leaves = (m: BarMark) => short(m) && under(m, marked);
+  let at = away * (horizontal ? x : y);
+  if (leaves(mark)) {
+    at = Math.max(...column.map(far)) + room;
+    // The shapes past the column keep the stack's order.
+    const gone = column.filter((m) => marked(m) && leaves(m));
+    for (const m of gone.sort((a, b) => far(a) - far(b))) {
       if (Math.abs(at - line) < clear) {
-        at = line + away * clear;
+        at = line + clear;
       }
       if (m === mark) {
         break;
       }
-      at += away * 2 * room;
+      at += 2 * room;
     }
-    if (horizontal) {
-      x = at;
-    } else {
-      y = at;
-    }
+  }
+  if (horizontal) {
+    x = away * at;
+  } else {
+    y = away * at;
   }
   return { x, y, half };
 }

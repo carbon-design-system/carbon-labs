@@ -266,6 +266,34 @@ describe('a status mark on a bar too short to hold it', () => {
     expect(span(first.points, 1)[1]).toBeLessThan(second.rect.y);
   });
 
+  it.each([
+    ['a taller segment', 1, 60, 30, {}],
+    ['a short one with no shape', 1, 1, 30, {}],
+  ] as const)('stays on its segment under %s', (_name, a, b, value) => {
+    mount(
+      rows({
+        orientation: 'vertical',
+        series: [short('a', a), short('b', b, false)],
+        reference: { value, label: 'Planned limit' },
+      })
+    );
+    const [{ rect, points }] = shortOnes();
+    const [lo, hi] = span(points, 1);
+    expect((lo + hi) / 2).toBeGreaterThanOrEqual(rect.y);
+    expect((lo + hi) / 2).toBeLessThanOrEqual(rect.y + rect.height);
+  });
+
+  it('leaves a short segment at the top of a taller one', () => {
+    mount(
+      rows({
+        orientation: 'vertical',
+        series: [short('a', 60, false), short('b', 1)],
+      })
+    );
+    const [{ rect, points }] = shortOnes();
+    expect(span(points, 1)[1]).toBeLessThan(rect.y);
+  });
+
   it('leaves a pill’s shape on the pill', () => {
     mount(
       rows({

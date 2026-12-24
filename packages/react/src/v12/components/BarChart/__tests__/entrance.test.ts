@@ -289,6 +289,16 @@ describe('the bar chart entrance in its option', () => {
     }
   });
 
+  it('keeps a gridline at the top of the range when the ticks stop short', () => {
+    const { item } = drawn({
+      ...single,
+      domain: [0, 600],
+      ticks: [0, 200, 400],
+    });
+    const lines = item(SERIES.grid).children as Record<string, any>[];
+    expect(lines).toHaveLength(4);
+  });
+
   it('keeps the stack’s gap between segments, projected ones too', () => {
     const stacked: BarChartData = {
       layout: 'stacked',

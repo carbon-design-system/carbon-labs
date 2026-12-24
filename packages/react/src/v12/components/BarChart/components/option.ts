@@ -1217,7 +1217,8 @@ export function barOption(
   // marks. Each line moves on the change's one clock with them.
   const gridColor = roleColor(skin, CHART_DESIGN.color.grid);
   const renderGrid = (_params: Loose, api: Loose) => {
-    const children = [...new Set([low, ...ticks])].map((v) => {
+    // The range's two ends have their lines whatever `ticks` names.
+    const children = [...new Set([low, ...ticks, high])].map((v) => {
       const p = Math.round(at(api, v) - 0.5) + 0.5;
       return {
         type: 'line',

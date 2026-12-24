@@ -512,7 +512,7 @@ export interface TableBatchActionProps extends ButtonHTMLAttributes<HTMLButtonEl
   renderIcon?: ElementType;
   /** v11's: the name of an icon-only action. */
   iconDescription?: string;
-  /** v11's: the icon alone, its text the tooltip. */
+  /** v11's: the icon alone (`renderIcon`'s, or an element child), its name the tooltip. */
   hasIconOnly?: boolean;
   disabled?: boolean;
   /** v11's: the element or component the action is drawn as. */
@@ -616,7 +616,15 @@ export const TableBatchAction = forwardRef<
   const shows = Children.toArray(children).some(
     (n) => typeof n !== 'string' || !!n.trim()
   );
-  const iconOnly = hasIconOnly && !!renderIcon;
+  // v11's other icon-only form: the icon is the child, drawn as it is.
+  const nodes = Children.toArray(children);
+  const childIcon =
+    hasIconOnly &&
+    !renderIcon &&
+    !!iconDescription &&
+    nodes.some(isValidElement) &&
+    nodes.every((n) => isValidElement(n) || !String(n).trim());
+  const iconOnly = hasIconOnly && (!!renderIcon || childIcon);
   const name = iconOnly ? iconDescription || text : text || iconDescription;
   return (
     <ToolbarButton
@@ -641,8 +649,9 @@ export const TableBatchAction = forwardRef<
       labelContent={shows && !(iconOnly && name) ? children : undefined}
       renderIcon={renderIcon}
       showLabel={!hasIconOnly && shows}
-      onClick={(e) => onClick?.(e as MouseEvent<HTMLButtonElement>)}
-    />
+      onClick={(e) => onClick?.(e as MouseEvent<HTMLButtonElement>)}>
+      {childIcon ? children : undefined}
+    </ToolbarButton>
   );
 });
 TableBatchAction.displayName = 'TableBatchAction';

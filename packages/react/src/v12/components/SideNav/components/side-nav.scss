@@ -1387,6 +1387,14 @@ $_reduced-out: var(
   box-shadow: calc(var(--sidenav-dir) * 1px) 0 0 var(--sidenav-rule);
 }
 
+/* Forced colors give the floating panel the page's fill and drop its shadow:
+   its edge is a border. */
+@media (forced-colors: active) {
+  .sidenav[data-pinnable][data-floating] > .sel.sidenav__track {
+    border-inline-end: 1px solid CanvasText;
+  }
+}
+
 .sidenav[data-pinnable] .sidenav__foot {
   --_surface: var(--sidenav-fill);
 

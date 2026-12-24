@@ -49,6 +49,7 @@ import {
   APP_SHELL_LAYOUT,
   AppShellActionsSlotContext,
   AppShellContext,
+  AppShellFoldHeldContext,
   AppShellFoldToggleContext,
   AppShellFootSlotContext,
   AppShellHeaderSlotContext,
@@ -1114,7 +1115,7 @@ export function AppShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hiddenAway]);
 
-  const navNode =
+  const navGiven =
     typeof nav === 'function'
       ? nav({
           mode: navMode,
@@ -1125,6 +1126,18 @@ export function AppShell({
           close: closeNav,
         })
       : nav;
+  // Round the nav alone: a SideNav elsewhere in the shell has a fold of its own.
+  const navNode =
+    navGiven == null ? (
+      navGiven
+    ) : (
+      <AppShellFoldHeldContext.Provider
+        value={
+          navCollapsedProp !== undefined && onNavCollapsedChange === undefined
+        }>
+        {navGiven}
+      </AppShellFoldHeldContext.Provider>
+    );
 
   const contained = scope === 'container';
   const modalPage =

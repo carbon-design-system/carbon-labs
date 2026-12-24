@@ -65,6 +65,7 @@ export type { SizeClass } from './components/useSizeClass';
 
 // The names other v12 packages take from this package's files.
 export {
+  AppShellFoldHeldContext,
   AppShellFoldToggleContext,
   AppShellWorkspaceContext,
 } from './components/context';

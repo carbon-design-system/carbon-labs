@@ -162,4 +162,50 @@ describe('SideNav pinnable', () => {
     expect(profile.hasAttribute('data-selected')).toBe(false);
     expect(nav.querySelector('[aria-current="page"]')).not.toBeNull();
   });
+
+  // A touch has no pointer to leave with, and a tapped row holds no focus.
+  it('folds the floating panel on a press outside it', () => {
+    const { nav } = pinnable();
+    const outside = document.body.appendChild(document.createElement('p'));
+    fireEvent.pointerEnter(nav, { pointerType: 'mouse' });
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+    expect(nav.hasAttribute('data-floating')).toBe(true);
+    fireEvent.pointerDown(nav.querySelector('.sidenav__head')!);
+    expect(nav.hasAttribute('data-floating')).toBe(true);
+    fireEvent.pointerDown(outside);
+    expect(nav.hasAttribute('data-floating')).toBe(false);
+    outside.remove();
+  });
+
+  // A touch leaves as it lifts, so the leave says nothing about where it went.
+  it('stays open for taps in it, and folds behind a followed link', () => {
+    const { nav } = pinnable();
+    const tap = (el: Element) => {
+      fireEvent.pointerEnter(nav, { pointerType: 'touch' });
+      fireEvent.pointerDown(el, { pointerType: 'touch' });
+      fireEvent.pointerLeave(nav, { pointerType: 'touch' });
+      fireEvent.click(el, { detail: 1 });
+      act(() => {
+        vi.runOnlyPendingTimers();
+      });
+    };
+    fireEvent.pointerEnter(nav, { pointerType: 'mouse' });
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+    const help = screen.getByRole('button', { name: 'Help' });
+    tap(help);
+    expect(nav.hasAttribute('data-floating')).toBe(true);
+    // Blank space in it takes the focus from what was tapped, to nowhere.
+    fireEvent.focus(help);
+    fireEvent.blur(help);
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+    expect(nav.hasAttribute('data-floating')).toBe(true);
+    tap(screen.getByRole('link', { name: 'Projects' }));
+    expect(nav.hasAttribute('data-floating')).toBe(false);
+  });
 });

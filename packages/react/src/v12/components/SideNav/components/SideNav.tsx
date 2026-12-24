@@ -101,7 +101,10 @@ import { useSideNavFilter, type SideNavFilterOptions } from './filter';
 import { parseCssColor } from '@carbon-labs/react-util';
 import { onThemeChange } from '@carbon-labs/react-util';
 import { createLeads, type Leads } from '@carbon-labs/v12-motion';
-import { AppShellFoldToggleContext } from '@carbon-labs/react-app-shell';
+import {
+  AppShellFoldHeldContext,
+  AppShellFoldToggleContext,
+} from '@carbon-labs/react-app-shell';
 import { useWithTimeScale } from '@carbon-labs/react-props';
 import { exitPullbackStyle } from '@carbon-labs/react-snap';
 import { ROW_KIT, useKitProps } from '@carbon-labs/react-kit-defaults';
@@ -443,10 +446,10 @@ interface NavContextValue {
   toggleFlyout: (req: FlyoutRequest) => void;
   /** A press on a header began just as that header's flyout closed (a press outside it): the click shouldn't reopen it. */
   pressClosedFlyout: (group: string) => boolean;
-  /** `railGroups="expand"`: a rail group's header opens the nav instead of its flyout. */
+  /** `railGroups="expand"`, in a nav that can unfold: a rail group's header opens the nav instead of its flyout. */
   railExpand: boolean;
-  /** Opens the nav from the rail: unfolds it, or floats a pinnable one open. */
-  expandFromRail: () => void;
+  /** Opens the nav from the rail: unfolds it, or floats a pinnable one open. `refused`: the parent left it folded. */
+  expandFromRail: (refused: () => void) => void;
 }
 
 /** The nav's state that changes as it moves: read by groups only (their links take it from GroupContext). */
@@ -1447,7 +1450,7 @@ export interface SideNavProps
   /**
    * The rail floats open over the page, on a darker fill, while the pointer
    * rests on it or a key brings focus into it; it folds again when the pointer
-   * or focus leaves, or on Escape. A pin in its head docks it open (the pinned
+   * or focus leaves, on Escape or on a press outside it. A pin in its head docks it open (the pinned
    * nav), pushing the page; pressed again, it folds back to the rail. Implies
    * `collapsible`. Default false.
    */
@@ -1455,7 +1458,9 @@ export interface SideNavProps
   /**
    * In the rail, what a group's header does: `expand` (default) opens the
    * nav (unfolds it, or floats a pinnable one open) with that group open;
-   * `flyout` opens a menu of the group's pages beside it.
+   * `flyout` opens a menu of the group's pages beside it. A nav that can't
+   * unfold (`collapsed` with no `onCollapsedChange`, or a parent that leaves
+   * it folded) opens the flyout whatever this says.
    */
   railGroups?: 'expand' | 'flyout';
   /** `pinnable`: the product's mark, at the head's start in the icon column, in every state. */
@@ -1469,7 +1474,7 @@ export interface SideNavProps
   bottom?: ReactNode;
 }
 
-/** How long the pointer rests on a pinnable rail before it floats open: the reference's dwell, read from a token. */
+/** How long the pointer rests on a pinnable rail before it floats open: a short intent delay, read from a duration token. */
 const FLOAT_INTENT: DurationName = 'moderate-01';
 /** An open popup launched from the nav (a profile menu) holds a floating nav open. */
 const POPUP_OPEN = '[aria-haspopup][aria-expanded="true"]';
@@ -1512,6 +1517,7 @@ export function SideNav({
   onFocus: onNavFocusProp,
   onBlur: onNavBlurProp,
   onKeyDown: onNavKeyDownProp,
+  onClick: onNavClickProp,
   ...rest
 }: SideNavProps) {
   // A Region's default (inset on the page, ghost in a framed region) when none is given.
@@ -2116,6 +2122,8 @@ export function SideNav({
   /** The pointer is over the nav; focus is in it (`pinnable` holds open for either). */
   const pointerIn = useRef(false);
   const focusIn = useRef(false);
+  /** The last pointer on the nav was a touch. */
+  const touched = useRef(false);
   /** Escape folded it with focus still inside: no floating again until focus leaves. */
   const focusSuppressed = useRef(false);
   /** A popup launched from the nav (its profile menu) is open: a floating nav holds open for it. */
@@ -2134,7 +2142,8 @@ export function SideNav({
   const onNavPointerEnter = (e: ReactPointerEvent<HTMLElement>) => {
     onPointerEnterProp?.(e);
     window.clearTimeout(hoverTimer.current);
-    if (e.pointerType !== 'touch') pointerIn.current = true;
+    touched.current = e.pointerType === 'touch';
+    if (!touched.current) pointerIn.current = true;
     if (
       !hovers ||
       !collapsed ||
@@ -2157,7 +2166,13 @@ export function SideNav({
     pointerIn.current = false;
     hoverSuppressed.current = false;
     if (!hoverOpen) return;
-    if (pinnable) return settleFloat();
+    // A touch leaves as it lifts, wherever it was: a floating panel stays for
+    // what was tapped in it (a group to read), until a link is followed or a
+    // press lands outside.
+    if (pinnable) {
+      if (e.pointerType !== 'touch') settleFloat();
+      return;
+    }
     hoverTimer.current = window.setTimeout(
       () => setHoverOpen(false),
       HOVER_COLLAPSE_MS
@@ -2180,9 +2195,16 @@ export function SideNav({
   const onNavBlur = (e: ReactFocusEvent<HTMLElement>) => {
     onNavBlurProp?.(e);
     if (navRef.current?.contains(e.relatedTarget as Node | null)) return;
+    const keyed = focusIn.current;
     focusIn.current = false;
     focusSuppressed.current = false;
-    if (hoverOpen) settleFloat();
+    // A tapped row's focus is lost to a tap on blank space in the panel too.
+    if (hoverOpen && (keyed || !touched.current)) settleFloat();
+  };
+  const onNavClick = (e: ReactMouseEvent<HTMLElement>) => {
+    onNavClickProp?.(e);
+    if (touched.current && (e.target as Element).closest('a[href]'))
+      settleFloat();
   };
   /** Folding to the rail: focus on a control the rail hides (the head's actions and pin, the filter) goes to the current page's row (else the first). */
   const railFocus = () => {
@@ -2239,6 +2261,23 @@ export function SideNav({
     return () => mo.disconnect();
     // The observer reads the refs; it's rebuilt only as the panel floats.
   }, [floating]);
+  // A press outside folds the floating panel: a touch has no pointer to leave
+  // with, and a tapped row holds no focus to lose. A popup launched from the
+  // nav closes first, being portalled outside it.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!floating || !nav) return;
+    const doc = nav.ownerDocument;
+    const press = (e: Event) => {
+      if (e.composedPath().includes(nav) || popupOpen()) return;
+      window.clearTimeout(hoverTimer.current);
+      pointerIn.current = false;
+      focusIn.current = false;
+      setHoverOpen(false);
+    };
+    doc.addEventListener('pointerdown', press, true);
+    return () => doc.removeEventListener('pointerdown', press, true);
+  }, [floating]);
 
   // The pin (`pinnable`): floating, it docks the panel open (the pinned nav);
   // pinned, it folds it. From a key, the panel floats on with focus on the
@@ -2261,17 +2300,43 @@ export function SideNav({
   };
 
   // A rail group's header (`railGroups="expand"`): open the nav, at once.
+  // A nav that can't unfold opens the group's flyout instead: `collapsed` with
+  // nobody to answer, a shell's fold the same, or a parent seen to leave it
+  // folded (two frames after it was asked).
+  const foldHeld = useContext(AppShellFoldHeldContext);
+  const [refused, setRefused] = useState(false);
+  if (refused && !collapsed) setRefused(false);
+  const held =
+    !pinnable &&
+    collapsedProp !== undefined &&
+    (onCollapsedChange === undefined || foldHeld || refused);
+  const asked = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(asked.current), []);
   const setCollapsedRef = useLatest(setCollapsed);
-  const expandFromRail = useCallback(() => {
-    window.clearTimeout(hoverTimer.current);
-    hoverSuppressed.current = false;
-    focusSuppressed.current = false;
-    if (pinnable) {
-      setFlyOpen(false);
-      setHoverOpen(true);
-    } else setCollapsedRef.current(false);
-  }, [pinnable, setCollapsedRef]);
-  const railExpand = railGroups === 'expand';
+  const controlledRef = useLatest(collapsedProp);
+  const expandFromRail = useCallback(
+    (refuse: () => void) => {
+      window.clearTimeout(hoverTimer.current);
+      hoverSuppressed.current = false;
+      focusSuppressed.current = false;
+      if (pinnable) {
+        setFlyOpen(false);
+        setHoverOpen(true);
+        return;
+      }
+      setCollapsedRef.current(false);
+      cancelAnimationFrame(asked.current);
+      asked.current = requestAnimationFrame(() => {
+        asked.current = requestAnimationFrame(() => {
+          if (!controlledRef.current) return;
+          setRefused(true);
+          refuse();
+        });
+      });
+    },
+    [pinnable, setCollapsedRef, controlledRef]
+  );
+  const railExpand = railGroups === 'expand' && !held;
 
   /* ── the rail's group flyout: the Menu, beside the group's icon ──────── */
 
@@ -2567,6 +2632,7 @@ export function SideNav({
           onPointerLeave={onNavPointerLeave}
           onFocus={onNavFocus}
           onBlur={onNavBlur}
+          onClick={onNavClick}
           onKeyDown={onNavKeyDown}>
           <div
             ref={rootRef}
@@ -3261,17 +3327,18 @@ export function SideNavGroup({
   const pressedClosed = useRef(false);
   const onHeaderClick = (e: ReactMouseEvent<HTMLButtonElement>) => {
     if (!railish) return toggle();
+    // No pointer behind the click (Enter, Space, assistive tech): from the header.
+    const pointer = e.detail === 0 ? null : { x: e.clientX, y: e.clientY };
     // `railGroups="expand"`: the nav opens, this group open in it.
     if (railExpand) {
       if (!open) toggle();
-      return expandFromRail();
+      return expandFromRail(() => flyout(pointer));
     }
     if (pressedClosed.current) {
       pressedClosed.current = false;
       return;
     }
-    // No pointer behind the click (Enter, Space, assistive tech): from the header.
-    flyout(e.detail === 0 ? null : { x: e.clientX, y: e.clientY });
+    flyout(pointer);
   };
 
   const revealed = open && settled;

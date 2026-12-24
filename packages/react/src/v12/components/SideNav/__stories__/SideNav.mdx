@@ -25,9 +25,12 @@ of icons. A selector glides to the current page.
 - `collapsed`, `defaultCollapsed` or `collapsible` fold the nav to icons. Every
   top-level row needs one.
 - In the rail, a group's header opens the nav on that group. With
-  `railGroups="flyout"`, it opens a menu of the group's pages.
+  `railGroups="flyout"`, it opens a menu of the group's pages. It does the same
+  in a nav that can't unfold: `collapsed` with no `onCollapsedChange`, or a
+  parent that leaves it folded.
 - With `pinnable`, the rail floats open on a pointer rest or keyboard focus. It
-  folds when both leave, or on Escape.
+  folds when both leave, on Escape, or on a press outside it. On a touch screen
+  a group's header floats it; a nav with no groups stays a rail there.
 - The pin docks the floating panel, which pushes the page. Unpinned from the
   keyboard, it floats, so focus stays on the pin.
 - AppShell's `foldTo="float"` sets this up.

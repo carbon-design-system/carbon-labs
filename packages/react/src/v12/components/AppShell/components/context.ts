@@ -120,5 +120,11 @@ export const AppShellActionsSlotContext = createContext<HTMLElement | null>(
  */
 export const AppShellFoldToggleContext = createContext<boolean>(false);
 
+/**
+ * The shell's own wiring for its nav: true while the shell's fold is the caller's with nobody to
+ * change it (`navCollapsed` without `onNavCollapsedChange`), so a folded SideNav can't unfold.
+ */
+export const AppShellFoldHeldContext = createContext<boolean>(false);
+
 /** Inside an inset workspace (AppShell `frame="inset"`): what opens there takes the workspace's defaults (a contextual bar inverse). */
 export const AppShellWorkspaceContext = createContext<boolean>(false);

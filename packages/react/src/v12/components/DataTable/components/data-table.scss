@@ -492,6 +492,12 @@ $_out: var(--cds-motion-duration-fast-01)
     transform: translateX(1rem);
   }
 
+  /* Right to left the knob starts at the right, so it slides left (as v11's
+     own rule has it, which the one above would outweigh). */
+  [dir='rtl'] & .cds--toggle__switch--checked::before {
+    transform: translateX(-1rem);
+  }
+
   /* A link's ring, 1px closer: the cell would clip it. */
   .cds-link:focus-visible {
     outline-offset: 1px;

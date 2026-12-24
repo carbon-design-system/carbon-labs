@@ -119,6 +119,32 @@ describe('a 24px table’s cells', () => {
     expect(set(inCell('md', toggle), '--tg-h')).toBe('');
   });
 
+  it('slides a Carbon toggle’s knob toward the end, in both directions', () => {
+    const knob = (dir: 'ltr' | 'rtl') => {
+      inCell(
+        'xs',
+        '<div class="cds--toggle__switch cds--toggle__switch--checked"></div>'
+      );
+      document.body.dir = dir;
+      // The knob is the switch's `::before`: its rules, matched on the switch.
+      const value = rules
+        .filter(({ selectorText }) => XS.test(selectorText))
+        .filter(({ selectorText }) => selectorText.endsWith('::before'))
+        .filter(({ selectorText }) =>
+          document
+            .querySelector('.cds--toggle__switch')!
+            .matches(selectorText.replace(/::before/g, ''))
+        )
+        .map((rule) => rule.style.getPropertyValue('transform'))
+        .filter(Boolean)
+        .pop();
+      document.body.removeAttribute('dir');
+      return value;
+    };
+    expect(knob('ltr')).toBe('translateX(1rem)');
+    expect(knob('rtl')).toBe('translateX(-1rem)');
+  });
+
   it('leaves an expanded row’s panel as it is', () => {
     document.body.innerHTML = `<table class="cds--data-table cds--data-table--xs"><tbody><tr class="cds-table-expanded"><td><button class="cds-btn cds-btn--lg">Run</button></td></tr></tbody></table>`;
     expect(set(document.querySelector('button')!, '--btn-h')).toBe('');

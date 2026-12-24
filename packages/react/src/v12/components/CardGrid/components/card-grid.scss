@@ -95,14 +95,10 @@ $steps: (
 }
 
 /* At two columns an odd count leaves one card for the last row: it takes
-   the row (`data-span-last` on the grid and `data-card-grid-last` on its last
-   child that is shown, both written by CardGrid.tsx), never one narrow card by
-   itself. */
-.cds-card-grid[data-span-last] > [data-card-grid-last],
-.cds-card-grid[data-span-last] > #{$wrapper}[data-card-grid-last] > *,
-.cds-card-grid[data-span-last]
-  > #{$wrapper}[data-card-grid-last]
-  > #{$wrapper}
-  > * {
+   the row (`data-span-last` on the grid and `data-card-grid-last` on the last
+   card that is shown, both written by CardGrid.tsx), never one narrow card by
+   itself. The mark is on the box the grid lays out, however deep in elements
+   with none. */
+.cds-card-grid[data-span-last] [data-card-grid-last] {
   grid-column: 1 / -1;
 }

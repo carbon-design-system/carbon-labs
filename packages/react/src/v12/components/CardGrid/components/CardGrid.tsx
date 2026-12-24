@@ -153,6 +153,15 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
     // The elements in the grid with no box of their own: what changes inside
     // one changes what the grid lays out.
     const wrappers = useRef<Set<Node>>(new Set());
+    // The box marked to take the row, to unmark when another does.
+    const marked = useRef<Element | null>(null);
+    const mark = useCallback((box: Element | null) => {
+      if (marked.current !== box) {
+        marked.current?.removeAttribute('data-card-grid-last');
+        marked.current = box;
+      }
+      box?.toggleAttribute('data-card-grid-last', true);
+    }, []);
 
     const measure = useCallback(() => {
       const el = grid.current;
@@ -171,6 +180,7 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
         el.removeAttribute('data-columns');
         el.removeAttribute('data-span-last');
         el.style.removeProperty('--cds-card-grid-columns');
+        mark(null);
         return;
       }
       // Not laid out (hidden): what it was set to stands until there is a
@@ -179,11 +189,10 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
         return;
       }
       wrappers.current = new Set();
-      const children = Array.from(el.children, (child) => ({
-        child,
-        spans: boxesOf(child, wrappers.current).map(spanOf),
-      }));
-      const spans = children.flatMap((entry) => entry.spans);
+      const boxes = Array.from(el.children).flatMap((child) =>
+        boxesOf(child, wrappers.current)
+      );
+      const spans = boxes.map(spanOf);
       // The places the cards take in a grid of `columns`: a card takes no
       // more than all of them, as the CSS gives it the row.
       const places = (columns: number) =>
@@ -208,14 +217,10 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
       const spansLast =
         cardGridSpansLast(columns, places(columns)) &&
         spans[spans.length - 1] === 1;
-      // The last child that is shown, marked for the CSS to give it the row
-      // (a hidden one after it does not count, and a child can be replaced).
-      const last = spansLast
-        ? children.filter((entry) => entry.spans.length > 0).pop()?.child
-        : undefined;
-      for (const { child } of children) {
-        child.toggleAttribute('data-card-grid-last', child === last);
-      }
+      // The last card shown, marked for the CSS to give it the row (a hidden
+      // one after it does not count, and a card can be replaced). The box
+      // itself: a wrapper with none cannot take a row.
+      mark(spansLast ? (boxes[boxes.length - 1] ?? null) : null);
       // The same answer is no change: a width that moves within one count of
       // columns writes nothing.
       const was = layout.current;
@@ -230,7 +235,7 @@ export const CardGrid = forwardRef<HTMLDivElement, CardGridProps>(
       } else {
         el.removeAttribute('data-span-last');
       }
-    }, [minColumn, maxColumns]);
+    }, [mark, minColumn, maxColumns]);
 
     // Before the first paint, and again when what the answer depends on
     // changes.

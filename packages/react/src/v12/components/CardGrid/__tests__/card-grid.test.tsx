@@ -354,7 +354,7 @@ const Contents = ({ children }: { children: React.ReactNode }) => (
 );
 
 const marked = () =>
-  Array.from(grid().querySelectorAll(':scope > [data-card-grid-last]'));
+  Array.from(grid().querySelectorAll('[data-card-grid-last]'));
 
 describe('CardGrid: children with no box of their own', () => {
   it('counts the span of the card inside them', () => {
@@ -386,7 +386,8 @@ describe('CardGrid: children with no box of their own', () => {
       </CardGrid>
     );
     expect(grid().hasAttribute('data-span-last')).toBe(true);
-    expect(marked()).toEqual([grid().lastElementChild]);
+    // The card, which can take the row, not the element round it.
+    expect(marked()).toEqual([screen.getByText('Three')]);
   });
 
   it('measures again when the card inside one is hidden or replaced', async () => {

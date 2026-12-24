@@ -114,17 +114,12 @@ describe('the card grid’s stylesheet', () => {
   });
 
   it('gives the last card the row when one is left alone at two columns', () => {
-    const span = { 'grid-column': '1/-1' };
-    const wrapper = ':is(.cds-chart-card-zone, .fb-skeleton-of)';
-    for (const selector of [
-      '.cds-card-grid[data-span-last] > [data-card-grid-last]',
-      `.cds-card-grid[data-span-last] > ${wrapper}[data-card-grid-last] > *`,
-      `.cds-card-grid[data-span-last] > ${wrapper}[data-card-grid-last] > ${wrapper} > *`,
-    ]) {
-      expect(rules(selector)).toEqual(span);
-    }
-    // The last child is the one marked, not the last element: a hidden one may
-    // follow it.
+    // However deep the card marked is, in elements with no box.
+    expect(
+      rules('.cds-card-grid[data-span-last] [data-card-grid-last]')
+    ).toEqual({ 'grid-column': '1/-1' });
+    // The last card shown is the one marked, not the last element: a hidden one
+    // may follow it.
     expect(css).not.toContain(':last-child');
   });
 

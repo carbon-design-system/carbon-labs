@@ -424,6 +424,59 @@ describe('the hover', () => {
     }
   );
 
+  /**
+   * The document's keydown listeners, to press a key as a browser does: React
+   * renders between one listener and the next, which may take that next one
+   * off. `fireEvent` runs them all against one render.
+   */
+  const keyListeners = () => {
+    const on = new Set<EventListener>();
+    const add = document.addEventListener.bind(document);
+    const remove = document.removeEventListener.bind(document);
+    vi.spyOn(document, 'addEventListener').mockImplementation((t, f, o) => {
+      if (t === 'keydown') {
+        on.add(f as EventListener);
+      }
+      add(t, f, o);
+    });
+    vi.spyOn(document, 'removeEventListener').mockImplementation((t, f, o) => {
+      if (t === 'keydown') {
+        on.delete(f as EventListener);
+      }
+      remove(t, f, o);
+    });
+    return async (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+      for (const listener of [...on]) {
+        if (on.has(listener)) {
+          await act(async () => listener(event));
+        }
+      }
+    };
+  };
+
+  it('keeps the tooltip and the dimming together through Escape', async () => {
+    const press = keyListeners();
+    mount();
+    const ring = { seriesId: 'rings', dataIndex: 0 };
+    trigger('mouseover', ring);
+    await vi.waitFor(() => expect(opacity(1)).toBeLessThan(1));
+    await press('Escape');
+    await vi.waitFor(() => expect(tip().hidden).toBe(true));
+    await vi.waitFor(() => expect(opacity(1)).toBe(1));
+    // A click on the ring it stays hidden for dims nothing again.
+    trigger('click', ring);
+    await act(() => new Promise((done) => setTimeout(done, 400)));
+    expect(tip().hidden).toBe(true);
+    expect(opacity(1)).toBe(1);
+    // Once the pointer has left, both come back.
+    trigger('mouseout', ring);
+    trigger('mouseover', ring);
+    expect(tip().hidden).toBe(false);
+    await vi.waitFor(() => expect(opacity(1)).toBeLessThan(1));
+    vi.restoreAllMocks();
+  });
+
   it.each([
     [
       'the mouse on it',

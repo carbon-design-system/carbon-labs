@@ -479,39 +479,28 @@ function PlotView({
   // at a ring is pointing at its series: the legend's emphasis, the other
   // rings dimmed and its chip lit, chip and plot on one clock. The limit's
   // tick belongs to no series.
+  // A finger sends no leave event after its tap, nor does a resting mouse on
+  // Escape: the ring's emphasis goes with its tooltip.
+  const unpoint = () => legendRef.current?.point(null);
   const hover = useChartHover({
     plot: plot.ref,
-    // A tap's pin let go: a finger sends no leave event, so the ring's
-    // emphasis goes with its tooltip here.
-    onDismiss: () => legendRef.current?.point(null),
+    onDismiss: unpoint,
+    onHide: unpoint,
   });
   const tipFor = useRef<(mark: RadialMark) => ChartHoverTarget | null>(
     () => null
   );
   const onMarkHover = useCallback<OnMarkHover>(
     (mark) => {
-      hover.show(mark ? tipFor.current(mark) : null, 'pointer');
+      // A ring is pointed at only while its tooltip shows.
+      const shown = hover.show(mark ? tipFor.current(mark) : null, 'pointer');
       legendRef.current?.point(
-        mark?.kind === 'ring' ? (keys[mark.index] ?? null) : null
+        shown && mark?.kind === 'ring' ? (keys[mark.index] ?? null) : null
       );
     },
     [hover, keys]
   );
   useMarkHover(plot.chart, keys, onMarkHover);
-  // Escape under a resting mouse sends no leave event either.
-  const hovering = !!hover.target;
-  useEffect(() => {
-    if (!hovering) {
-      return;
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) {
-        legendRef.current?.point(null);
-      }
-    };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [hovering]);
 
   const layout: RadialLayout | null =
     box.width > 0

@@ -494,7 +494,7 @@ $_out: var(--cds-motion-duration-fast-01)
 
   /* Right to left the knob starts at the right, so it slides left (as v11's
      own rule has it, which the one above would outweigh). */
-  [dir='rtl'] & .cds--toggle__switch--checked::before {
+  .cds--toggle__switch--checked:dir(rtl)::before {
     transform: translateX(-1rem);
   }
 

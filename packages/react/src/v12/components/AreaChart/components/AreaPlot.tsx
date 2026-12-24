@@ -607,6 +607,7 @@ export const AreaPlot = forwardRef<PlotHandle, AreaPlotProps>(function AreaPlot(
               return text ? (
                 <span
                   key={`region:${id}`}
+                  data-label-still=""
                   className="cds-area-chart__label cds-area-chart__label--region"
                   style={{ left: a, top: s.box.y - 3 }}>
                   {text}

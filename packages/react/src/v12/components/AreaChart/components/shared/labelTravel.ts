@@ -13,10 +13,16 @@
 // that moved or changed fades in place on the reduced clock, and one that
 // left fades out on it. `none`: every label lands at once. A resize moves
 // nothing: only a data change travels.
+// No two labels are drawn over each other on the way: see `stopLabelClashes`.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { chartRevealTokens, type MotionLevel } from '@carbon-labs/v12-motion';
-import { chartCurve, resolveChartMotion } from '@carbon-labs/react-charts';
+import {
+  chartCurve,
+  resolveChartMotion,
+  stopLabelClashes,
+  type ChartLabelMove,
+} from '@carbon-labs/react-charts';
 import type { RevealClock } from '@carbon-labs/react-charts/plot';
 
 /** Where a label was drawn, and what it said. */
@@ -44,6 +50,7 @@ export function useLabelTravel(
 ): void {
   const drawn = useRef(new Map<string, Drawn>());
   const shown = useRef(data);
+  const moving = useRef<ChartLabelMove[]>([]);
 
   // Every commit: a data change travels from the last places; anything else
   // only records them.
@@ -57,6 +64,7 @@ export function useLabelTravel(
     if (changed) {
       // A fade still running from the last change ends with it.
       root.querySelectorAll('[data-leaving]').forEach((gone) => gone.remove());
+      moving.current = [];
     }
     const next = new Map<string, Drawn>();
     const clock = travel();
@@ -98,13 +106,13 @@ export function useLabelTravel(
         return;
       }
       // `translate` leaves the label's own `transform` (its alignment) be.
-      label.animate(
-        [
-          { translate: `${was.x - now.x}px ${was.y - now.y}px` },
-          { translate: '0 0' },
-        ],
+      const dx = was.x - now.x;
+      const dy = was.y - now.y;
+      const animation = label.animate(
+        [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
         timing
       );
+      moving.current.push({ el: label, dx, dy, animation });
     });
     // A label the data no longer has fades out where it was, on the change's clock.
     if (changed && level !== 'none') {
@@ -137,5 +145,6 @@ export function useLabelTravel(
       }
     }
     drawn.current = next;
+    stopLabelClashes(root, moving.current);
   });
 }

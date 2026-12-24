@@ -11,10 +11,16 @@
 // data fades in on that clock. Reduced: a label that moved or changed fades
 // in place on the reduced clock. `none`: it lands at once. A resize moves
 // nothing: only a data change travels.
+// No two labels are drawn over each other on the way: see `stopLabelClashes`.
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { chartRevealTokens, type MotionLevel } from '@carbon-labs/v12-motion';
-import { chartCurve, resolveChartMotion } from '@carbon-labs/react-charts';
+import {
+  chartCurve,
+  resolveChartMotion,
+  stopLabelClashes,
+  type ChartLabelMove,
+} from '@carbon-labs/react-charts';
 import type { RevealClock } from '@carbon-labs/react-charts/plot';
 
 /** Where a label was drawn, and what it said. */
@@ -42,6 +48,7 @@ export function useLabelTravel(
 ): void {
   const drawn = useRef(new Map<string, Drawn>());
   const shown = useRef(data);
+  const moving = useRef<ChartLabelMove[]>([]);
 
   // Every commit: a data change travels from the last places; anything else
   // only records them.
@@ -52,6 +59,9 @@ export function useLabelTravel(
     }
     const changed = shown.current !== data;
     shown.current = data;
+    if (changed) {
+      moving.current = [];
+    }
     const next = new Map<string, Drawn>();
     const clock = travel();
     const { fade } = resolveChartMotion('reduced');
@@ -94,13 +104,18 @@ export function useLabelTravel(
       }
       // A label on a line travels only as its line does: it changes ends and
       // sides at once, so it never leaves the line.
-      const from =
+      const [dx, dy] =
         now.line === undefined
-          ? `${was.x - now.x}px ${was.y - now.y}px`
-          : `0px ${(was.line ?? now.line) - now.line}px`;
+          ? [was.x - now.x, was.y - now.y]
+          : [0, (was.line ?? now.line) - now.line];
       // `translate` leaves the label's own `transform` (its alignment) be.
-      label.animate([{ translate: from }, { translate: '0 0' }], timing);
+      const animation = label.animate(
+        [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
+        timing
+      );
+      moving.current.push({ el: label, dx, dy, animation });
     });
     drawn.current = next;
+    stopLabelClashes(root, moving.current);
   });
 }

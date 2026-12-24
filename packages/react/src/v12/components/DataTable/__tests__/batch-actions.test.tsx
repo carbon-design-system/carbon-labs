@@ -54,6 +54,7 @@ function Selectable({
   bare = false,
   v11 = false,
   loose = false,
+  noAll = false,
 }) {
   const SelectAll = (
     v11 ? DataTable.TableSelectAll : TableSelectAll
@@ -93,7 +94,7 @@ function Selectable({
             <Table {...getTableProps()} aria-label="Things">
               <TableHead>
                 <TableRow>
-                  <SelectAll {...getSelectionProps()} />
+                  {noAll ? null : <SelectAll {...getSelectionProps()} />}
                   {headers.map((header) => {
                     const { key, ...props } = getHeaderProps({ header });
                     return (
@@ -330,6 +331,30 @@ describe('DataTable: focus when the batch actions go', () => {
     expect(document.activeElement).toBe(
       screen.getAllByRole('table')[1]!.querySelector('thead input')
     );
+  });
+
+  it('takes no select-all from a table after its own', async () => {
+    render(
+      <div>
+        <Selectable bare loose noAll />
+        <Table aria-label="Others">
+          <TableHead>
+            <TableRow>
+              <TableSelectAll
+                id="others"
+                name="others"
+                aria-label="Select the others"
+                checked={false}
+                onSelect={() => {}}
+              />
+            </TableRow>
+          </TableHead>
+        </Table>
+      </div>
+    );
+    await select();
+    await press('Cancel');
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('stays where it is when it was not in the bar', async () => {

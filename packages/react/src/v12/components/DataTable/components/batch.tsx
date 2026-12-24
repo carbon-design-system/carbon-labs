@@ -142,7 +142,11 @@ function reveal(box: HTMLElement, item: Element) {
  * select-all checkbox: this package's or Carbon's, the first after the row.
  */
 function focusAfterBar(row: HTMLElement) {
-  const table = row.closest('.cds--data-table-container') ?? row.parentElement;
+  const scope = row.closest('.cds--data-table-container') ?? row.parentElement;
+  // This toolbar's table: the first after its row.
+  const table = Array.from(scope?.querySelectorAll('table') ?? []).find(
+    (el) => row.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
   const targets = [
     ...Array.from(
       row.querySelectorAll<HTMLElement>(
@@ -151,10 +155,8 @@ function focusAfterBar(row: HTMLElement) {
     ).filter((el) => el.tabIndex >= 0 && !el.closest('.cds-contextual-bar')),
     ...Array.from(
       table?.querySelectorAll<HTMLElement>(
-        'thead :is(.cds-data-table__select, .cds--table-column-checkbox) input'
+        ':scope > thead :is(.cds-data-table__select, .cds--table-column-checkbox) input'
       ) ?? []
-    ).filter(
-      (el) => row.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
     ),
   ];
   // A disabled or hidden one takes no focus: on to the next.
@@ -621,6 +623,8 @@ export const TableBatchAction = forwardRef<
     hasIconOnly &&
     !renderIcon &&
     !!iconDescription &&
+    // An element with words of its own is a label, not an icon.
+    !text &&
     nodes.some(isValidElement) &&
     nodes.every((n) => isValidElement(n) || !String(n).trim());
   const iconOnly = hasIconOnly && (!!renderIcon || childIcon);

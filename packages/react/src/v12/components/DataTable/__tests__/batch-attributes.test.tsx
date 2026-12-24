@@ -289,6 +289,19 @@ describe('TableBatchAction: attributes', () => {
     expect(button('Delete rows')).toBeInTheDocument();
   });
 
+  it('keeps an element with words of its own as words, not as the icon', () => {
+    render(
+      <Bar>
+        <TableBatchAction hasIconOnly iconDescription="Remove rows">
+          <span>Delete rows</span>
+        </TableBatchAction>
+      </Bar>
+    );
+    expect(
+      button('Delete rows').querySelector('.cds-toolbar__label')
+    ).toHaveTextContent('Delete rows');
+  });
+
   it('draws an icon given as the child, named by iconDescription', () => {
     render(
       <Bar>

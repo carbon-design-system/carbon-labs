@@ -332,3 +332,38 @@ describe('what a negative row says', () => {
     expect(said).toContain('S3, Jan to Jan: -3 to -3.');
   });
 });
+
+/** The plot's accessible name. */
+const aloud = () => screen.getByRole('img').getAttribute('aria-label')!;
+
+describe('a value that rounds to nothing', () => {
+  const dollars = {
+    locale: 'en-US',
+    value: { style: 'currency' as const, currency: 'USD' },
+  };
+
+  it.each([
+    ['signs netting to nothing', stack(0.3, -0.1, -0.2), '0'],
+    ['a tiny negative', stack(-0.0004), '0'],
+    [
+      'a tiny negative, its own format',
+      { ...stack(-0.4), format: { value: (v: number) => v.toFixed(0) } },
+      '0',
+    ],
+    [
+      'a tiny negative, as money',
+      { ...stack(-0.0004), format: dollars },
+      '$0.00',
+    ],
+  ])('is written as zero: %s', (_name, data, zero) => {
+    mount({ ...data, orientation: 'horizontal' });
+    expect(rowValues()).toEqual([zero]);
+    // No "-0" or "-$0.00"; a "-0.1" is a value of its own.
+    expect(aloud()).not.toMatch(/-\$?0(\.00)?(?!\.?\d)/);
+  });
+
+  it('keeps the sign of a value that shows', () => {
+    mount({ ...stack(-0.004, -0.001), orientation: 'horizontal' });
+    expect(rowValues()).toEqual(['-0.005']);
+  });
+});

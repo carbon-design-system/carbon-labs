@@ -218,7 +218,7 @@ export const BarPlot = forwardRef<PlotHandle, BarPlotProps>(function BarPlot(
   // bars' ends, from its labels at the caption's size. A row below zero says
   // its value at the left end, the others at the right.
   const charPx = CHART_DESIGN.type.sm.caption * CAPTION_CHAR;
-  const totals = useMemo(() => rowValues(model), [model]);
+  const totals = useMemo(() => rowValues(model, format), [model, format]);
   const column = horizontal
     ? Math.min(
         width * LABEL_MAX,
@@ -842,12 +842,14 @@ interface RowValue {
 /**
  * Each slot's row. A stack says its total, the net one where its signs are
  * mixed; grouped rows say their largest positive total, else their largest
- * negative one. A range says its far end.
+ * negative one. A range says its far end. A value written as zero is zero,
+ * not below it.
  *
  * @param model The model.
+ * @param format The format.
  * @returns The rows, by slot.
  */
-function rowValues(model: BarModel): RowValue[] {
+function rowValues(model: BarModel, format: ChartFormat): RowValue[] {
   const out: RowValue[] = [];
   const totals: Map<number, number>[] = [];
   for (const m of model.marks) {
@@ -858,14 +860,18 @@ function rowValues(model: BarModel): RowValue[] {
     const own = (totals[m.slot] ??= new Map());
     own.set(stack, (own.get(stack) ?? 0) + m.point.y);
   }
+  const zero = valueText(0, format);
   out.forEach((row, slot) => {
     if (model.projection === 'range') {
       row.value = row.hi > 0 || row.lo >= 0 ? row.hi : row.lo;
-      return;
+    } else {
+      const sums = [...totals[slot].values()];
+      const most = Math.max(...sums);
+      row.value = most > 0 ? most : Math.min(...sums);
     }
-    const sums = [...totals[slot].values()];
-    const most = Math.max(...sums);
-    row.value = most > 0 ? most : Math.min(...sums);
+    if (valueText(row.value, format) === zero) {
+      row.value = 0;
+    }
   });
   return out;
 }

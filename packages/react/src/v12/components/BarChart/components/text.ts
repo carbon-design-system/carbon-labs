@@ -103,15 +103,27 @@ export function slotLabel(
   return formatChartX(x, format);
 }
 
+/** A number's text without its sign: a minus, or accounting's parentheses. */
+const unsigned = (text: string) =>
+  text.replace(/[-\u2212()\u061C\u200E\u200F]/g, '');
+
 /**
- * A value through the format.
+ * A value through the format. One below zero that rounds to nothing is
+ * written as zero, not "-0".
  *
  * @param value The value.
  * @param format The format.
  * @returns The text.
  */
 export function valueText(value: number, format: ChartFormat): string {
-  return formatChartNumber(value, format.value, format.locale);
+  const write = (v: number) =>
+    formatChartNumber(v, format.value, format.locale);
+  const text = write(value);
+  if (value > 0) {
+    return text;
+  }
+  const zero = write(0);
+  return unsigned(text) === unsigned(zero) ? zero : text;
 }
 
 /**

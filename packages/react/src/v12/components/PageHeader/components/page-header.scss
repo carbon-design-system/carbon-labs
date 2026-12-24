@@ -390,9 +390,10 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 }
 
 /* Before a PageBody (page-body.scss sets these), a header with no breadcrumb
-   and no action bar keeps no breadcrumb row: the title 16px from its top, and
-   nothing under the subtitle. Children and tags keep a space under them. On
-   its own it is as before. */
+   and no action bar keeps no breadcrumb row: the title 16px from its top. Under
+   the subtitle, 8px where the header draws a line or band (any but `ghost`),
+   else nothing. Children and tags keep a space under them. On its own it is as
+   before. */
 .cds-page-header--expanded.cds-page-header--no-crumbs:not(
     :has(.cds-page-header__bar)
   ) {
@@ -406,6 +407,24 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 
   .cds-page-header__details {
     padding-block-end: var(--_page-header-details-pad, 1rem);
+  }
+
+  /* `:where`, so the children's, tags' and tabs' rules below still win. */
+  &:where(:not(.cds-page-header--ghost)) .cds-page-header__details {
+    padding-block-end: max(
+      var(--_page-header-details-pad, 1rem),
+      #{$spacing-03}
+    );
+  }
+
+  /* Forced colors draw the line under a ghost header too (below). */
+  @media (forced-colors: active) {
+    .cds-page-header__details {
+      padding-block-end: max(
+        var(--_page-header-details-pad, 1rem),
+        #{$spacing-03}
+      );
+    }
   }
 
   .cds-page-header__details:has(

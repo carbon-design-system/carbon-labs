@@ -30,10 +30,13 @@ expands again at the top.
 - Its layout follows its own width. Below 672px the page actions go under the
   title, and the collapsed row has no breadcrumb.
 - At rest, before a `PageBody`, with no breadcrumb, action bar, tabs or
-  `toolbar`, a title and subtitle are 76px tall. A title alone is 56px, a title
-  with tags and no subtitle 84px, and a subtitle that wraps to two lines makes
-  it 96px. Below 672px the page actions take their own row, so a title and
-  subtitle with actions are 124px.
+  `toolbar`, a title and subtitle are 84px tall: 8px under the subtitle, over
+  the line or band the header draws. A `ghost` header draws neither, so it keeps
+  no space there and is 76px (forced colors draw a line under it too, so it then
+  keeps the same 8px). A title alone is 56px, a title with tags and no subtitle
+  84px, and a subtitle that wraps to two lines makes it 104px (96px `ghost`).
+  Below 672px the page actions take their own row, so a title and subtitle with
+  actions are 132px (124px `ghost`).
 - Page actions given as descriptions fold into a "Page actions" menu when they
   don't fit. The action bar's trailing items go to an overflow menu. In the
   collapsed row the two share 40% of the width (25% below 672px). With a

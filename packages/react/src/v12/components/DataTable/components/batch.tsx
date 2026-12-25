@@ -76,7 +76,7 @@ export interface TableBatchActionsProps extends HTMLAttributes<HTMLDivElement> {
   onCancel: MouseEventHandler<HTMLButtonElement>;
   /** v11's: shows Select all. */
   onSelectAll?: MouseEventHandler<HTMLButtonElement>;
-  /** v11's strings. The count's string may start with the number; the rest rolls beside it. */
+  /** v11's strings. A count string that says the number is shown once; one without it follows the number. */
   translateWithId?(
     id: TableBatchActionsMessageId,
     args?: { totalSelected?: number; totalCount?: number }
@@ -85,6 +85,32 @@ export interface TableBatchActionsProps extends HTMLAttributes<HTMLDivElement> {
   'aria-label'?: string;
   /** A lab's slow motion for the bar, its count and its swap. Default 1. */
   timeScale?: number;
+}
+
+/** The runs of digits in `text`, any script's. */
+const digitRuns = (text: string): string[] => text.match(/\p{Nd}+/gu) ?? [];
+
+/** A digit one alone, in any script: each script's digits run ten from its zero. */
+function isOne(run: string) {
+  const code = run.codePointAt(0)!;
+  let before = 0;
+  while (/\p{Nd}/u.test(String.fromCodePoint(code - before - 1))) {
+    before++;
+  }
+  return run === String.fromCodePoint(code) && before % 10 === 1;
+}
+
+/**
+ * Whether the count's string says the count. It does where its digits differ
+ * between `text` and `next`, the same string asked for one more. A singular
+ * string may have its number written in: asked for over a total with no 1 in
+ * it (`apart`), a 1 still there is the count.
+ */
+function saysCount(text: string, next: string, apart?: string) {
+  return (
+    digitRuns(text).join() !== digitRuns(next).join() ||
+    (apart !== undefined && digitRuns(apart).some(isOne))
+  );
 }
 
 /**
@@ -109,6 +135,64 @@ function reveal(box: HTMLElement, item: Element) {
     style.direction === 'rtl'
       ? Math.ceil(at.right - view.right + lead)
       : Math.floor(at.left - view.left - lead);
+}
+
+/**
+ * Focuses the first control of the toolbar row that takes it, else the table's
+ * select-all checkbox: this package's or Carbon's, the first after the row.
+ */
+function focusAfterBar(row: HTMLElement) {
+  const scope = row.closest('.cds--data-table-container') ?? row.parentElement;
+  // This toolbar's table: the first after its row.
+  const table = Array.from(scope?.querySelectorAll('table') ?? []).find(
+    (el) => row.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+  const targets = [
+    ...Array.from(
+      row.querySelectorAll<HTMLElement>(
+        'button, input, select, textarea, a[href], [tabindex]'
+      )
+    ).filter((el) => el.tabIndex >= 0 && !el.closest('.cds-contextual-bar')),
+    ...Array.from(
+      table?.querySelectorAll<HTMLElement>(
+        ':scope > thead :is(.cds-data-table__select, .cds--table-column-checkbox) input'
+      ) ?? []
+    ),
+  ];
+  // A disabled or hidden one takes no focus: on to the next.
+  targets.some((el) => {
+    el.focus();
+    return el.ownerDocument.activeElement === el;
+  });
+}
+
+/**
+ * A bar closed from the keyboard (its Cancel, or an action that clears the
+ * selection) goes from under the focus: once it has gone, and the toolbar's
+ * row shows again, the focus moves there.
+ */
+function useFocusReturn(dock: HTMLElement | null, open: boolean) {
+  const returnTo = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open) {
+      returnTo.current = null;
+      return;
+    }
+    const focused = document.activeElement;
+    if (dock) {
+      // Closing. A pointer's press leaves the focus where the browser does.
+      if (dock.contains(focused) && focused?.matches(':focus-visible')) {
+        returnTo.current = dock.parentElement;
+      }
+      return;
+    }
+    const row = returnTo.current;
+    returnTo.current = null;
+    // Unless the focus has moved on by itself.
+    if (row && (!focused || focused === document.body)) {
+      focusAfterBar(row);
+    }
+  }, [dock, open]);
 }
 
 /**
@@ -324,16 +408,26 @@ export const TableBatchActions = forwardRef<
     id: TableBatchActionsMessageId,
     args: { totalSelected?: number; totalCount?: number } = {}
   ) => translateWithId?.(id, args) ?? STRINGS[id];
-  // The count's words: v11's string for it, less its number (which rolls on its own).
-  const words = (n: number) => {
-    const s = t(
-      n === 1
-        ? 'carbon.table.batch.item.selected'
-        : 'carbon.table.batch.items.selected',
-      { totalSelected: n, totalCount }
+  // v11's string for the count. One that starts with the number gives the words
+  // beside it, the number rolling on its own; one that says it anywhere else
+  // ("Selected: 2 items") rolls whole; one without it follows the number.
+  const countId =
+    totalSelected === 1
+      ? 'carbon.table.batch.item.selected'
+      : 'carbon.table.batch.items.selected';
+  const countString = (n: number, of = totalCount) =>
+    t(countId, { totalSelected: n, totalCount: of });
+  const counted = countString(totalSelected);
+  const lead = `${totalSelected} `;
+  const led = counted.startsWith(lead);
+  const whole =
+    !led &&
+    saysCount(
+      counted,
+      countString(totalSelected + 1),
+      totalSelected === 1 ? countString(1, 222) : undefined
     );
-    return s.startsWith(`${n} `) ? s.slice(`${n} `.length) : s;
-  };
+  const words = led ? counted.slice(lead.length) : counted;
   const selectAll = translateWithId
     ? t('carbon.table.batch.selectAll', { totalCount })
     : `${STRINGS['carbon.table.batch.selectAll']} (${totalCount})`;
@@ -351,6 +445,7 @@ export const TableBatchActions = forwardRef<
     [ref]
   );
   useWrappedBarRoom(dock, open);
+  useFocusReturn(dock, open);
   // New actions can wrap the lines another way without changing the bar's size.
   useLayoutEffect(() => {
     if (dock) {
@@ -368,7 +463,11 @@ export const TableBatchActions = forwardRef<
       className={['cds-data-table__batch', className]
         .filter(Boolean)
         .join(' ')}>
-      <ContextualBar.Count value={totalSelected} label={words} />
+      <ContextualBar.Count
+        value={totalSelected}
+        format={whole ? () => counted : undefined}
+        label={whole ? undefined : words}
+      />
       <span className="cds-data-table__batch-actions">
         <Toolbar aria-label={label} size="sm" overflow="none">
           <BatchActionsScroll>
@@ -400,11 +499,12 @@ TableBatchActions.displayName = 'TableBatchActions';
 
 /**
  * v11's props: its own, and any button attribute or handler for the element.
- * A danger `kind` keeps its red. `size`, the other `kind`s and Button's tooltip
+ * A danger `kind` keeps its red. `size`, the other `kind`s, Button's tooltip
  * props (`autoAlign`, `closeOnActivation`, `defaultOpen`, `enterDelayMs`,
  * `leaveDelayMs`, `tooltipAlignment`, `tooltipDropShadow`,
- * `tooltipHighContrast`, `tooltipPosition`) are accepted and have no effect:
- * the bar's toolbar sets each button's size and tooltip.
+ * `tooltipHighContrast`, `tooltipPosition`), and `badgeCount`, `isExpressive`
+ * and `wrapperClasses` are accepted and have no effect: the bar's toolbar sets
+ * each button's size and tooltip, and draws it without a badge or a wrapper.
  */
 export interface TableBatchActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The action's text: its label beside the icon (v11's), and its name. */
@@ -413,7 +513,7 @@ export interface TableBatchActionProps extends ButtonHTMLAttributes<HTMLButtonEl
   renderIcon?: ElementType;
   /** v11's: the name of an icon-only action. */
   iconDescription?: string;
-  /** v11's: the icon alone, its text the tooltip. */
+  /** v11's: the icon alone (`renderIcon`'s, or an element child), its name the tooltip. */
   hasIconOnly?: boolean;
   disabled?: boolean;
   /** v11's: the element or component the action is drawn as. */
@@ -517,7 +617,17 @@ export const TableBatchAction = forwardRef<
   const shows = Children.toArray(children).some(
     (n) => typeof n !== 'string' || !!n.trim()
   );
-  const iconOnly = hasIconOnly && !!renderIcon;
+  // v11's other icon-only form: the icon is the child, drawn as it is.
+  const nodes = Children.toArray(children);
+  const childIcon =
+    hasIconOnly &&
+    !renderIcon &&
+    !!iconDescription &&
+    // An element with words of its own is a label, not an icon.
+    !text &&
+    nodes.some(isValidElement) &&
+    nodes.every((n) => isValidElement(n) || !String(n).trim());
+  const iconOnly = hasIconOnly && (!!renderIcon || childIcon);
   const name = iconOnly ? iconDescription || text : text || iconDescription;
   return (
     <ToolbarButton
@@ -542,8 +652,9 @@ export const TableBatchAction = forwardRef<
       labelContent={shows && !(iconOnly && name) ? children : undefined}
       renderIcon={renderIcon}
       showLabel={!hasIconOnly && shows}
-      onClick={(e) => onClick?.(e as MouseEvent<HTMLButtonElement>)}
-    />
+      onClick={(e) => onClick?.(e as MouseEvent<HTMLButtonElement>)}>
+      {childIcon ? children : undefined}
+    </ToolbarButton>
   );
 });
 TableBatchAction.displayName = 'TableBatchAction';

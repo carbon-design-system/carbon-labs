@@ -289,6 +289,41 @@ describe('TableBatchAction: attributes', () => {
     expect(button('Delete rows')).toBeInTheDocument();
   });
 
+  it('keeps an element with words of its own as words, not as the icon', () => {
+    render(
+      <Bar>
+        <TableBatchAction hasIconOnly iconDescription="Remove rows">
+          <span>Delete rows</span>
+        </TableBatchAction>
+      </Bar>
+    );
+    expect(
+      button('Delete rows').querySelector('.cds-toolbar__label')
+    ).toHaveTextContent('Delete rows');
+  });
+
+  it('draws an icon given as the child, named by iconDescription', () => {
+    render(
+      <Bar>
+        <TableBatchAction hasIconOnly iconDescription="Download">
+          <svg data-testid="glyph" aria-hidden="true" />
+        </TableBatchAction>
+        <TableBatchAction hasIconOnly iconDescription="Delete rows">
+          Delete
+        </TableBatchAction>
+      </Bar>
+    );
+    const icon = button('Download');
+    expect(icon).toContainElement(screen.getByTestId('glyph'));
+    // An icon alone, its name the tooltip.
+    expect(icon.querySelector('.cds-toolbar__label')).toBeNull();
+    expect(icon).toHaveAttribute('aria-labelledby');
+    // Text with no icon stays as text.
+    expect(
+      button('Delete').querySelector('.cds-toolbar__label')
+    ).toHaveTextContent('Delete');
+  });
+
   // v11's own action and this one, given the same props, read the same.
   const said = 'Cannot be undone';
   it.each([

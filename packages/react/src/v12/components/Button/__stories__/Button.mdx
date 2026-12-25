@@ -48,9 +48,10 @@ Tab stop.
 
 ## Growth on hover
 
-A button doesn't grow on hover. To make one grow, set `--rollover-expand` on it.
-The surface then grows that far past every edge, and a press returns it to rest
-instead of pressing in.
+A button doesn't grow on hover. To make one grow, set `--rollover-expand` on the
+button itself, not on a container and not in a cascade layer. The surface then
+grows that far past every edge, and a press returns it to rest instead of
+pressing in.
 
 ```css
 .grows-on-hover {

@@ -119,6 +119,40 @@ describe('a 24px table’s cells', () => {
     expect(set(inCell('md', toggle), '--tg-h')).toBe('');
   });
 
+  it('slides a Carbon toggle’s knob toward the end, in both directions', () => {
+    /** The knob’s slide in a table set `table` inside a page set `page`. */
+    const knob = (page: 'ltr' | 'rtl', table: 'ltr' | 'rtl') => {
+      inCell(
+        'xs',
+        '<div class="cds--toggle__switch cds--toggle__switch--checked"></div>'
+      );
+      document.documentElement.dir = page;
+      document.body.dir = table;
+      const track = document.querySelector('.cds--toggle__switch')!;
+      // jsdom has no `:dir()`: it is the nearest `dir`, as a browser has it.
+      const reaches = (selector: string) =>
+        (!selector.includes(':dir(rtl)') ||
+          track.closest('[dir]')!.getAttribute('dir') === 'rtl') &&
+        track.matches(selector.replace(/:dir\(rtl\)|::before/g, ''));
+      // The knob is the switch's `::before`: its rules, matched on the switch.
+      const value = rules
+        .filter(({ selectorText }) => XS.test(selectorText))
+        .filter(({ selectorText }) => selectorText.endsWith('::before'))
+        .filter(({ selectorText }) => reaches(selectorText))
+        .map((rule) => rule.style.getPropertyValue('transform'))
+        .filter(Boolean)
+        .pop();
+      document.documentElement.removeAttribute('dir');
+      document.body.removeAttribute('dir');
+      return value;
+    };
+    expect(knob('ltr', 'ltr')).toBe('translateX(1rem)');
+    expect(knob('rtl', 'rtl')).toBe('translateX(-1rem)');
+    expect(knob('ltr', 'rtl')).toBe('translateX(-1rem)');
+    // A left-to-right table on a right-to-left page.
+    expect(knob('rtl', 'ltr')).toBe('translateX(1rem)');
+  });
+
   it('leaves an expanded row’s panel as it is', () => {
     document.body.innerHTML = `<table class="cds--data-table cds--data-table--xs"><tbody><tr class="cds-table-expanded"><td><button class="cds-btn cds-btn--lg">Run</button></td></tr></tbody></table>`;
     expect(set(document.querySelector('button')!, '--btn-h')).toBe('');
@@ -190,6 +224,61 @@ describe('a 24px selection bar', () => {
     expect(scroll.getAttribute('tabindex')).toBe('-1');
     // Nothing that holds Cancel scrolls.
     expect(set(actions, 'overflow')).toBe('');
+  });
+
+  it('paints a filled danger action inside the bar’s outline', () => {
+    const { container } = render(
+      <>
+        {(['xs', 'sm'] as const).map((size) => (
+          <div
+            key={size}
+            className={`cds--table-toolbar cds--table-toolbar--${size}`}>
+            <TableBatchActions
+              shouldShowBatchActions
+              totalSelected={1}
+              onCancel={() => {}}>
+              <TableBatchAction {...{ kind: 'danger' }}>
+                Delete
+              </TableBatchAction>
+              <TableBatchAction
+                {...{ kind: 'danger' }}
+                hasIconOnly
+                renderIcon={() => <svg />}
+                iconDescription="Remove"
+              />
+              <TableBatchAction>Stop</TableBatchAction>
+            </TableBatchActions>
+          </div>
+        ))}
+      </>
+    );
+    /** The margins the rules give the button's painted surface, `::before`. */
+    const margins = (button: Element) => {
+      const out: Record<string, string> = {};
+      for (const { selectorText, style } of rules) {
+        if (
+          selectorText.endsWith('::before') &&
+          button.matches(selectorText.replace(/::before/g, ''))
+        ) {
+          for (const side of ['margin', 'margin-block']) {
+            const value = style.getPropertyValue(side);
+            if (value) out[side] = value;
+          }
+        }
+      }
+      return out;
+    };
+    const [xs, sm] = Array.from(
+      container.querySelectorAll('.cds--table-toolbar')
+    ).map((toolbar) => Array.from(toolbar.querySelectorAll('button')));
+    // The bar's outline is 2px; an icon alone stays round.
+    expect(margins(xs![0]!)).toEqual({ 'margin-block': '0.125rem' });
+    expect(margins(xs![1]!)).toEqual({
+      margin: '0.125rem',
+      'margin-block': '0.125rem',
+    });
+    expect(margins(xs![2]!)).toEqual({});
+    expect(margins(sm![0]!)).toEqual({});
   });
 
   it('gives that window no box in a taller toolbar', () => {

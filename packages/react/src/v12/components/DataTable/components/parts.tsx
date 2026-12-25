@@ -34,6 +34,7 @@ import {
   useKitDefaults,
   type ContainerCorners,
 } from '@carbon-labs/react-kit-defaults';
+import { TableBatchAction, TableBatchActions } from './batch';
 // Here, not in index.ts: the kit's .ts files are side-effect free, so a bundler
 // reads index.ts's re-exports straight through and drops its own CSS import.
 import './data-table.scss';
@@ -408,11 +409,14 @@ function KitDataTable<R, C extends unknown[]>({
   );
 }
 
-/** v11's DataTable (its statics too), its select-all counted over the rows in view, with `corners`. */
-export const DataTable = Object.assign(
-  KitDataTable,
-  CdsDataTable
-) as unknown as (<R, C extends unknown[]>(
+/**
+ * v11's DataTable (its statics too, the batch actions this package's), its
+ * select-all counted over the rows in view, with `corners`.
+ */
+export const DataTable = Object.assign(KitDataTable, CdsDataTable, {
+  TableBatchAction,
+  TableBatchActions,
+}) as unknown as (<R, C extends unknown[]>(
   props: DataTableProps<R, C> & DataTableCornersProps
 ) => ReactElement | null) &
   typeof CdsDataTable;

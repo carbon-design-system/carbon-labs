@@ -1,0 +1,139 @@
+import{j as e,M as r,a as i,A as l}from"./blocks-Mk4TyRVP.js";import{useMDXComponents as s}from"./index-Dwkd7htw.js";import{c,a}from"./storybook-cdn-CgJvVEy4.js";import p from"./style-picker.single.stories-B_umaBtB.js";import{p as m}from"./package-nXkiajmY.js";import"./preload-helper-PPVm8Dsz.js";import"./iframe-CaeWdkjg.js";import"./search-skeleton-R2nIl4zW.js";import"./decorate-CpR45XrY.js";import"./property-C1eMfKue.js";import"./search-Bfgf9avI.js";import"./icon-loader-DToouwCW.js";import"./index-5ye9LRw6.js";import"./directive-jorct-Oe.js";import"./unsafe-html-Cxs7-7yo.js";import"./focus-WUFgLhGE.js";import"./host-listener-DN1-XIwx.js";import"./collection-helpers-CZMNkt7h.js";import"./if-non-empty-b2_pzYb-.js";import"./if-defined-6F1txSag.js";import"./class-map-C7ctsU8h.js";import"./16-D5maUdCH.js";import"./16-B4-6OwK9.js";import"./16-BOkopndP.js";import"./16-DOn1njS0.js";import"./icon-button-lFG_TWo7.js";import"./button-1KmlpRoF.js";import"./definition-tooltip-0VYFb7hU.js";import"./floating-ui.dom-BdWhvGDE.js";import"./query-BYlH-2gt.js";import"./state-DFSvYV_T.js";import"./button-skeleton-vRIb_0Ed.js";import"./_story.defs-J2IvuhNW.js";import"./link-LNtLVnYT.js";import"./16-Bjd1Ud1c.js";import"./16-BpKA4nzT.js";import"./16-D0aIqdwb.js";import"./16-0nG14jWc.js";import"./radio-group-manager-BQxoLa7_.js";import"./settings-D3xmXH_j.js";import"./consume-HDN0FlyS.js";import"./16-z4EPQvwm.js";import"./operational-tag-C-raWqEI.js";import"./16-DSflTaDq.js";import"./v4-Dnyct6Ft.js";function o(t){const n={a:"a",blockquote:"blockquote",code:"code",h1:"h1",h2:"h2",h3:"h3",h4:"h4",img:"img",li:"li",p:"p",pre:"pre",strong:"strong",ul:"ul",...s(),...t.components};return e.jsxs(e.Fragment,{children:[e.jsx(r,{of:p}),`
+`,e.jsx(n.h1,{id:"style-picker",children:"Style Picker"}),`
+`,e.jsxs(n.ul,{children:[`
+`,e.jsxs(n.li,{children:[e.jsx(n.strong,{children:"Initiative owner(s):"})," Carbon for IBM Products"]}),`
+`,e.jsxs(n.li,{children:[e.jsx(n.strong,{children:"Status:"})," Draft"]}),`
+`,e.jsxs(n.li,{children:[e.jsx(n.strong,{children:"Target library:"})," Carbon for IBM Products"]}),`
+`,e.jsxs(n.li,{children:[e.jsx(n.strong,{children:"Target library maintainer(s) / PR Reviewer(s):"})," N/A"]}),`
+`,e.jsxs(n.li,{children:[e.jsx(n.strong,{children:"Support channel:"})," ",e.jsx(n.code,{children:"#carbon-labs"})]}),`
+`]}),`
+`,e.jsxs(n.blockquote,{children:[`
+`,e.jsxs(n.p,{children:[`💡 Check our
+`,e.jsx(n.a,{href:"https://stackblitz.com/github/carbon-design-system/carbon-labs/tree/main/examples/web-components/style-picker",rel:"nofollow",children:"Stackblitz"}),`
+example implementation.`]}),`
+`]}),`
+`,e.jsx(n.p,{children:e.jsx(n.a,{href:"https://stackblitz.com/github/carbon-design-system/carbon-labs/tree/main/examples/web-components/style-picker",rel:"nofollow",children:e.jsx(n.img,{src:"https://developer.stackblitz.com/img/open_in_stackblitz.svg",alt:"Edit carbon-labs"})})}),`
+`,e.jsx(n.h2,{id:"overview",children:"Overview"}),`
+`,e.jsx(n.p,{children:`The style picker allows users to customize icons, colors, or shapes in their UI,
+based on their preferences or requirements.`}),`
+`,e.jsx(n.h2,{id:"getting-started",children:"Getting started"}),`
+`,e.jsx(n.p,{children:"Here's a quick example to get you started."}),`
+`,e.jsx(n.h3,{id:"js-via-import",children:"JS (via import)"}),`
+`,e.jsx(n.pre,{children:e.jsx(n.code,{className:"language-javascript",children:`import '@carbon-labs/wc-style-picker/es/index.js';
+`})}),`
+`,e.jsx(n.h3,{id:"styles",children:"Styles"}),`
+`,e.jsxs(n.p,{children:["You'll also need to import the theming tokens from ",e.jsx(n.code,{children:"@carbon/styles"}),` either from
+npm or from our CDN helpers. Checkout our Stackblitz example above to see how
+that is implemented.`]}),`
+`,e.jsx(i,{children:`${c({components:["style-picker"]},m)}`}),`
+`,e.jsx(i,{children:`${a()}`}),`
+`,e.jsx(n.h3,{id:"html",children:"HTML"}),`
+`,e.jsx(n.h4,{id:"single-variant-with-color-options",children:"Single variant with color options"}),`
+`,e.jsx(n.pre,{children:e.jsx(n.code,{className:"language-html",children:`<clabs-style-picker
+  align="right"
+  ?open=\${false}
+  heading="Choose color">
+  <cds-icon-button
+    slot="trigger"
+    kind="ghost"
+    @click=\${toggleButton}>
+    \${ColorPalette16({ slot: 'icon' })}
+    <span slot="tooltip-content">Color palette</span>
+  </cds-icon-button>
+  <clabs-style-picker-section>
+    \${colors.map(
+      (group) =>
+        html\`<clabs-style-picker-group heading=\${group.label}>
+          \${group.items.map(
+            (item) => html\`
+              <clabs-style-picker-option
+                value=\${item.color}
+                label=\${item.label}
+                ?selected=\${item.label === 'Blue 60'}
+                @clabs-style-picker-option-select=\${(ev) =>
+                  changeColor(ev)}>
+                <clabs-style-picker-color
+                  color=\${item.color}
+                  label=\${item.label}></clabs-style-picker-color>
+              </clabs-style-picker-option>
+            \`
+          )}
+        </clabs-style-picker-group> \`
+    )}
+  </clabs-style-picker-section>
+</clabs-style-picker>
+`})}),`
+`,e.jsx(n.h4,{id:"single-variant-with-icon-options",children:"Single variant with icon options"}),`
+`,e.jsx(n.pre,{children:e.jsx(n.code,{className:"language-html",children:`<clabs-style-picker
+  .align="right"
+  ?open=\${false}
+  heading="Choose icon">
+  <cds-icon-button
+    slot="trigger"
+    kind="ghost"
+    @click=\${toggleButton}>
+    \${ColorPalette16({ slot: 'icon' })}
+    <span slot="tooltip-content">Icon list</span>
+  </cds-icon-button>
+    <clabs-style-picker-section>
+    \${icons.map(
+      (item) =>
+        html\`
+          <clabs-style-picker-option
+            value=\${item.value}
+            label=\${item.label}
+            ?selected=\${item.value === 'apple'}
+            @clabs-style-picker-option-select=\${(ev) =>
+              changeIcon(ev)}>
+            <clabs-style-picker-icon>
+              \${item.renderIcon()}
+            </clabs-style-picker-icon>
+          </clabs-style-picker-option>
+        \`
+    )}
+  </clabs-style-picker-section>
+</clabs-style-picker>
+`})}),`
+`,e.jsx(n.h4,{id:"single-variant-with-pictogram-options",children:"Single variant with pictogram options"}),`
+`,e.jsx(n.pre,{children:e.jsx(n.code,{className:"language-html",children:`<clabs-style-picker
+  .align="right"
+  ?open=\${false}
+  heading="Choose pictogram">
+  <cds-icon-button
+    slot="trigger"
+    kind="ghost"
+    @click=\${toggleButton}>
+    \${ColorPalette16({ slot: 'icon' })}
+    <span slot="tooltip-content">Pictogram list</span>
+  </cds-icon-button>
+  <clabs-style-picker-section size="lg">
+    \${pictograms.map(
+      (group) =>
+        html\`<clabs-style-picker-group heading=\${group.label}>
+          \${group.items.map(
+            (item) => html\`
+              <clabs-style-picker-option
+                value=\${item.value}
+                label=\${item.label}
+                ?selected=\${item.label === 'Bangalore'}
+                @clabs-style-picker-option-select=\${(ev) =>
+                  changePictogram(ev)}>
+                \${renderCarbonPictogram({
+                  ...item.pictogram,
+                  attrs: {
+                    ...item.pictogram.attrs,
+                    width: '3rem',
+                    height: '3rem',
+                    'aria-label': item.label,
+                  },
+                })}
+              </clabs-style-picker-option>
+            \`
+          )}
+        </clabs-style-picker-group> \`
+    )}
+  </clabs-style-picker-section>
+</clabs-style-picker>
+`})}),`
+`,e.jsx(n.h3,{id:"clabs-style-picker-attributes-and-properties",children:"<clabs-style-picker> attributes and properties"}),`
+`,e.jsx(l,{of:"clabs-style-picker"})]})}function ie(t={}){const{wrapper:n}={...s(),...t.components};return n?e.jsx(n,{...t,children:e.jsx(o,{...t})}):o(t)}export{ie as default};

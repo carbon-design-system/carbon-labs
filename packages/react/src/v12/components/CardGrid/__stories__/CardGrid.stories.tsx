@@ -129,7 +129,14 @@ export const Default = {
 export const NoOrphan = {
   args: { minColumn: '16rem', maxColumns: 4 },
   render: (args: CardGridProps) => (
-    <div style={{ display: 'grid', gap: 32 }}>
+    // The track may shrink: an `auto` one takes the widest demo's own width,
+    // so none narrows with the page.
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 32,
+      }}>
       {[
         [4, 960, '4 cards, three columns fit'],
         [5, 1280, '5 cards, four columns fit'],

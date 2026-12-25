@@ -129,6 +129,19 @@ export class ClabsRovingTabindex extends LitElement {
   }
 
   private handleKeyDown = (event: KeyboardEvent) => {
+    if (
+      event
+        .composedPath()
+        .some(
+          (node) =>
+            node instanceof HTMLElement &&
+            (node.localName === 'cds-menu' ||
+              node.localName === 'cds-menu-item')
+        )
+    ) {
+      return;
+    }
+
     switch (event.key) {
       case 'ArrowRight':
         event.preventDefault();

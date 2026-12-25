@@ -350,6 +350,35 @@ export const HorizontalStacked = {
   args: { dataset: CHART_FIXTURES.bar.horizontalStacked.title, size: 'sm' },
 };
 
+/** Seats gained and lost, in each series' rows. */
+const SEATS: ChartSeries[] = (
+  [
+    ['new', 'New', [120, 45, -15, 30]],
+    ['expansion', 'Expansion', [60, 20, -25, 80]],
+    ['churn', 'Churn', [-40, -90, -60, 0]],
+  ] as const
+).map(([id, label, values]) => ({
+  id,
+  label,
+  points: values.map((y, x) => ({ x, y })),
+}));
+
+/** Stacked rows with values below zero: each sign stacks on its own side, a mixed row says its net total and a row below zero says its value on the left, or past the right end where the card is narrow. */
+export const HorizontalNegative = {
+  render: (args: BarArgs) => (
+    <BarChartStory
+      title="Net change in seats"
+      size={args.size}
+      state={args.state}
+      theme={args.theme}
+      orientation="horizontal"
+      layout="stacked"
+      categories={['North', 'South', 'East', 'West']}
+      series={SEATS}
+    />
+  ),
+};
+
 /** The small card. */
 export const Small = { args: { size: 'sm' } };
 

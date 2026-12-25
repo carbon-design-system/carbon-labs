@@ -103,7 +103,8 @@ export interface PipGeometry {
 /**
  * The marks that carry a pip in a slot, one value each: every bar of a
  * group or a range's pill, and for a stack its far segment (a pip on each
- * segment would be ten on a tall stack), one per basis.
+ * segment would be ten on a tall stack), one per basis and side of the
+ * baseline.
  *
  * @param model The model.
  * @param slot The slot.
@@ -114,11 +115,12 @@ export function pipMarks(model: BarModel, slot: number): BarMark[] {
   if (model.layout !== 'stacked') {
     return at;
   }
-  const far = new Map<boolean, BarMark>();
+  const far = new Map<string, BarMark>();
   for (const m of at) {
-    const best = far.get(m.projected);
-    if (!best || m.hi > best.hi) {
-      far.set(m.projected, m);
+    const side = `${m.projected}:${m.fromHigh}`;
+    const best = far.get(side);
+    if (!best || (m.fromHigh ? m.lo < best.lo : m.hi > best.hi)) {
+      far.set(side, m);
     }
   }
   return [...far.values()];

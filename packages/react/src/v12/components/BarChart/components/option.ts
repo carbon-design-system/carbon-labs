@@ -713,14 +713,17 @@ function statusAt(
  * @param model The model.
  * @param toPx A value's place on the value axis, px.
  * @param kind The chart's kind.
+ * @param toward Which way the values go past them: 1 right, -1 left.
  * @returns The px each row's value starts at or past, by slot.
  */
 export function statusEnds(
   model: BarModel,
   toPx: (value: number) => number,
-  kind?: ChartKind
+  kind?: ChartKind,
+  toward: 1 | -1 = 1
 ): number[] {
   const out: number[] = [];
+  const further = toward > 0 ? Math.max : Math.min;
   if (!model.marks.some((m) => asStatus(m.point.kind))) {
     return out;
   }
@@ -739,7 +742,8 @@ export function statusEnds(
         toPx,
         kind
       );
-      out[m.slot] = Math.max(out[m.slot] ?? 0, x + 1.25 * half + 3);
+      const reach = x + toward * (1.25 * half + 3);
+      out[m.slot] = further(out[m.slot] ?? reach, reach);
     }
   }
   return out;
@@ -1013,9 +1017,12 @@ export function barOption(
       : Math.abs(at(api, mark.hi) - at(api, mark.lo)) < GAP_MIN
         ? 0
         : STACK_GAP;
+    // The gap is at the baseline end: the high end of a bar below it.
+    const loGap = mark.fromHigh ? 0 : gap;
+    const hiGap = mark.fromHigh ? gap : 0;
     if (horizontal) {
-      const from = at(api, mark.lo) + gap;
-      const to = at(api, mark.hi);
+      const from = at(api, mark.lo) + loGap;
+      const to = at(api, mark.hi) - hiGap;
       return {
         x: from,
         y: across.start,
@@ -1024,8 +1031,8 @@ export function barOption(
         r: mark.shape === 'range' ? RANGE_RADIUS : 0,
       };
     }
-    const top = at(api, mark.hi);
-    const bottom = at(api, mark.lo) - gap;
+    const top = at(api, mark.hi) + hiGap;
+    const bottom = at(api, mark.lo) - loGap;
     if (mark.shape === 'pill') {
       const middle = (top + bottom) / 2;
       return {

@@ -686,6 +686,7 @@
         "v12-barchart--twelve-series-stacked",
         "v12-barchart--horizontal",
         "v12-barchart--horizontal-stacked",
+        "v12-barchart--horizontal-negative",
         "v12-barchart--small",
         "v12-barchart--medium",
         "v12-barchart--large",

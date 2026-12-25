@@ -10,7 +10,8 @@
 // clock and easing, so a label at a mark's end rides with the mark. A label new to the
 // data fades in on that clock. Reduced: a label that moved or changed fades
 // in place on the reduced clock. `none`: it lands at once. A resize moves
-// nothing: only a data change travels.
+// nothing: only a data change travels. A label that changes side (`data-side`)
+// fades in at its new place as a new one does, on a data change or a resize.
 // No two labels are drawn over each other on the way: see `stopLabelClashes`.
 // A change that arrives mid-travel starts each label from where it is drawn.
 
@@ -32,6 +33,8 @@ interface Drawn {
   /** The y of the line it rides (`data-line`), px. */
   line?: number;
   text: string;
+  /** The side it is placed from (`data-side`). */
+  side?: string;
 }
 
 /**
@@ -78,15 +81,22 @@ export function useLabelTravel(
         y: label.offsetTop,
         line: line === undefined ? undefined : Number(line),
         text: label.textContent ?? '',
+        side: label.dataset.side,
       };
       next.set(key, now);
       const was = drawn.current.get(key);
-      if (!changed || level === 'none' || typeof label.animate !== 'function') {
+      const swapped = !!was && was.side !== now.side;
+      if (
+        !(changed || swapped) ||
+        level === 'none' ||
+        typeof label.animate !== 'function'
+      ) {
         return;
       }
       const [tx, ty] = under.get(label) ?? [0, 0];
       const moved =
         !was ||
+        swapped ||
         was.x + tx !== now.x ||
         was.y + ty !== now.y ||
         was.text !== now.text;
@@ -106,7 +116,7 @@ export function useLabelTravel(
         easing,
         fill: 'backwards' as const,
       };
-      if (!was) {
+      if (!was || swapped) {
         label.animate([{ opacity: 0 }, { opacity: 1 }], timing);
         return;
       }

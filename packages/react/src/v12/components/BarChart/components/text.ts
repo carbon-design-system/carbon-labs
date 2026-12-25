@@ -29,7 +29,7 @@ import {
   solidFillColor,
   type ChartHoverRow,
 } from '@carbon-labs/react-charts/plot';
-import { marksAt, type BarMark, type BarModel } from './model';
+import { marksAt, type BarMark, type BarModel, netTotal } from './model';
 import { fillKeyOf } from './option';
 import { BAR_STATUSES, markStatus, statusSvg, asStatus } from './status';
 import type { BarLabels } from './types';
@@ -40,6 +40,7 @@ export const BAR_LABELS: BarLabels = {
   projected: 'Projected',
   range: 'Likely range',
   target: 'Target',
+  total: 'Total',
   success: 'Good',
   warning: 'Warning',
   danger: 'Critical',
@@ -103,15 +104,27 @@ export function slotLabel(
   return formatChartX(x, format);
 }
 
+/** A number's text without its sign: a minus, or accounting's parentheses. */
+const unsigned = (text: string) =>
+  text.replace(/[-\u2212()\u061C\u200E\u200F]/g, '');
+
 /**
- * A value through the format.
+ * A value through the format. One below zero that rounds to nothing is
+ * written as zero, not "-0".
  *
  * @param value The value.
  * @param format The format.
  * @returns The text.
  */
 export function valueText(value: number, format: ChartFormat): string {
-  return formatChartNumber(value, format.value, format.locale);
+  const write = (v: number) =>
+    formatChartNumber(v, format.value, format.locale);
+  const text = write(value);
+  if (value > 0) {
+    return text;
+  }
+  const zero = write(0);
+  return unsigned(text) === unsigned(zero) ? zero : text;
 }
 
 /**
@@ -126,10 +139,15 @@ function markValue(
   format: ChartFormat,
   words: BarLabels
 ): string {
+  const { low, high, y } = mark.point;
   if (mark.shape === 'range') {
-    return words.span(valueText(mark.lo, format), valueText(mark.hi, format));
+    // The point's own bounds: the mark's span stops at the domain's end.
+    return words.span(
+      valueText(low ?? y, format),
+      valueText(high ?? y, format)
+    );
   }
-  return valueText(mark.point.y, format);
+  return valueText(y, format);
 }
 
 /**
@@ -155,7 +173,7 @@ export function describePosition(
   kind?: ChartKind
 ): string {
   const label = slotLabel(model, slot, format, categories);
-  const at = marksAt(model, slot);
+  const at = marksAt(model, slot).filter((m) => !m.twin);
   // At a slot where a projection continues a measured bar, the series' last
   // part names it: the projection, the latest the reader can reach.
   const own = at.filter((m) => m.seriesId === seriesId);
@@ -180,6 +198,10 @@ export function describePosition(
   if (status) {
     parts.push(words[status]!);
   }
+  const net = netTotal(model, slot);
+  if (net != null) {
+    parts.push(`${words.total} ${valueText(net, format)}`);
+  }
   return parts.filter(Boolean).join(', ');
 }
 
@@ -203,7 +225,7 @@ export function plotSummary(
   const label = (slot: number) => slotLabel(model, slot, format, categories);
   const sentences: string[] = [];
   for (const s of model.series) {
-    const own = model.marks.filter((m) => m.seriesId === s.id);
+    const own = model.marks.filter((m) => m.seriesId === s.id && !m.twin);
     const measured = own.filter((m) => !m.projected);
     const projected = own.filter((m) => m.projected);
     if (measured.length) {
@@ -223,6 +245,13 @@ export function plotSummary(
           .join(', ')}.`
       );
     }
+  }
+  const nets = model.slots.flatMap((_, slot) => {
+    const net = netTotal(model, slot);
+    return net == null ? [] : [`${label(slot)} ${valueText(net, format)}`];
+  });
+  if (nets.length) {
+    sentences.push(`${words.total}: ${nets.join(', ')}.`);
   }
   if (model.reference) {
     sentences.push(
@@ -305,7 +334,7 @@ export function tooltipFor(
   ink: TooltipInk,
   categories?: readonly string[]
 ): BarTooltip | null {
-  const at = marksAt(model, slot);
+  const at = marksAt(model, slot).filter((m) => !m.twin);
   if (!at.length) {
     return null;
   }
@@ -409,6 +438,14 @@ export function tooltipFor(
         });
       }
     }
+  }
+  const net = netTotal(model, slot);
+  if (net != null) {
+    rows.push({
+      swatch: swatchSvg('none', projectedInk),
+      label: words.total!,
+      value: valueText(net, format),
+    });
   }
   const target = model.target.find((t) => t.slot === slot);
   if (target) {

@@ -95,6 +95,8 @@ export interface BarLabels {
   range: string;
   /** A stacked bar's target, in the tooltip. Default "Target". */
   target: string;
+  /** A mixed stack's net total, in the tooltip and aloud. Default "Total". */
+  total?: string;
   /** A success status, in the key, the tooltip and aloud. Default "Good". */
   success?: string;
   /** A warning status. Default "Warning". */

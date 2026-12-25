@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.34.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-data-table%400.33.0...%40carbon-labs%2Freact-data-table%400.34.0) (2026-12-25)
+
+### Bug Fixes
+
+* **v12-data-table:** selection bar and 24px row defects ([#1605](https://github.com/carbon-design-system/carbon-labs/issues/1605)) ([089ef79](https://github.com/carbon-design-system/carbon-labs/commit/089ef79bb8c6788aa3695afc9e20b2f17a22e776))
+
+
 # [0.33.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-data-table%400.32.0...%40carbon-labs%2Freact-data-table%400.33.0) (2026-12-24)
 
 **Note:** Version bump only for package @carbon-labs/react-data-table

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.16.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-bar-chart%400.15.0...%40carbon-labs%2Freact-bar-chart%400.16.0) (2026-12-25)
+
+### Bug Fixes
+
+* **v12-bar-chart:** draw and label negative values ([#1606](https://github.com/carbon-design-system/carbon-labs/issues/1606)) ([84a0191](https://github.com/carbon-design-system/carbon-labs/commit/84a0191cf8bfeb98cdb8dbbed96f3bac2fea910d))
+
+
 # [0.15.0](https://github.com/carbon-design-system/carbon-labs/compare/%40carbon-labs%2Freact-bar-chart%400.14.0...%40carbon-labs%2Freact-bar-chart%400.15.0) (2026-12-25)
 
 **Note:** Version bump only for package @carbon-labs/react-bar-chart

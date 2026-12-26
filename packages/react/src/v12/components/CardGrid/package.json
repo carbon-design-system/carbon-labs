@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-card-grid",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - CardGrid for React (v12): cards in columns set from the grid's own width, equal heights per row and no orphan",

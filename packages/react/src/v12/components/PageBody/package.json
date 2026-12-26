@@ -1,6 +1,6 @@
 {
   "name": "@carbon-labs/react-page-body",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Carbon Labs - PageBody for React (v12): the body under a page header, with the page's inline gutter and the gap between its sections",

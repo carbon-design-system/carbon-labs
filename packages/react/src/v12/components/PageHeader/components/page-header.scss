@@ -32,6 +32,10 @@ $_bar-gap: $spacing-01;
 /* The ghost icon buttons' 8px round their 16px icon (sm, 32px: the header's
    size), so the last icon is flush with the edge's text. */
 $_bar-end: -$spacing-03;
+// The inset the grid's rows start and end at.
+$_inset: var(--cds-page-header-inset, var(--_page-header-gutter, #{$_x}));
+// The bar reaches past the inset, and no further than the header's own edge.
+$_bar-reach: max(#{$_bar-end}, calc(-1 * #{$_inset}));
 /* The least width the title keeps in the compact row beside a toolbar. */
 $_title-floor: 8rem;
 /* IBM Products' split of each row (its `$left-section-std-width` and
@@ -215,10 +219,7 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
     'details details'
     'nav nav';
   grid-template-columns: $_split-wide;
-  padding-inline: var(
-    --cds-page-header-inset,
-    var(--_page-header-gutter, #{$_x})
-  );
+  padding-inline: $_inset;
 }
 
 /* Compact (the header's own size class, < 672px): the page actions under
@@ -465,7 +466,7 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
   justify-content: flex-end;
   gap: $_bar-gap;
   grid-area: bar;
-  margin-inline-end: $_bar-end;
+  margin-inline-end: $_bar-reach;
 }
 
 /* ── the title row ────────────────────────────────────────────────────── */
@@ -676,10 +677,14 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 
 .cds-page-header__nav {
   grid-area: nav;
-  /* The tabs start on the title's text. */
-  margin-inline: calc(-1 * #{$_x});
+  /* The tabs start on the title's text, their row across the header (by the body's gutter,
+     before a PageBody). */
+  margin-inline: calc(-1 * var(--_page-header-gutter, #{$_x}));
   min-inline-size: 0;
-  padding-inline: var(--cds-page-header-inset, #{$_x});
+  padding-inline: var(
+    --cds-page-header-inset,
+    var(--_page-header-gutter, #{$_x})
+  );
 }
 
 /* ── the fit's copy ──────────────────────────────────────────────────── */
@@ -744,7 +749,7 @@ $_split-narrow: minmax(0, 3fr) minmax(0, 1fr);
 
 .cds-page-header__sizer-bar {
   gap: $_bar-gap;
-  margin-inline-end: $_bar-end;
+  margin-inline-end: $_bar-reach;
 }
 
 @media (forced-colors: active) {

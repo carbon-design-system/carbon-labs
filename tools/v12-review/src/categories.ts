@@ -84,6 +84,8 @@ export const CATEGORIES: Category[] = [
     names: [
       'Tile',
       'Card',
+      'CardGrid',
+      'PageBody',
       'OptionsTile',
       'Accordion',
       'PageHeader',

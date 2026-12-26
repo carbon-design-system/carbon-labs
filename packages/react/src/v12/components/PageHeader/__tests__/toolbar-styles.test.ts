@@ -105,3 +105,29 @@ describe('the header with a toolbar', () => {
     }
   });
 });
+
+// With an inset under 8px the bar's own 8px reach took it past the header's
+// edge, and the page scrolled sideways.
+describe('the action bar at the edge', () => {
+  const inset =
+    'var(--cds-page-header-inset, var(--_page-header-gutter, 1rem))';
+  const declared = (selector: string, property: string) =>
+    rules
+      .filter((r) => r.head === selector)
+      .flatMap((r) => r.body.split(';'))
+      .map((d) => d.trim())
+      .filter((d) => d.startsWith(`${property}:`))
+      .map((d) => d.slice(property.length + 1).trim());
+
+  // The sizer's copy too: the fit reads the bar's room from it.
+  it('reaches 8px past the inset, and no further than the header’s edge', () => {
+    expect(declared('.cds-page-header__grid', 'padding-inline')).toEqual([
+      inset,
+    ]);
+    for (const bar of ['bar', 'sizer-bar']) {
+      expect(declared(`.cds-page-header__${bar}`, 'margin-inline-end')).toEqual(
+        [`max(-0.5rem, -1 * ${inset})`]
+      );
+    }
+  });
+});

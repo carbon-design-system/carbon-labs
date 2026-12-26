@@ -1,0 +1,59 @@
+{
+  "name": "@carbon-labs/react-card-grid",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Carbon Labs - CardGrid for React (v12): cards in columns set from the grid's own width, equal heights per row and no orphan",
+  "labs": {
+    "status": "draft",
+    "title": "V12 card grid"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/carbon-design-system/carbon-labs",
+    "directory": "packages/react/src/v12/components/CardGrid"
+  },
+  "types": "./es/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./es/index.d.ts",
+      "import": "./es/index.js",
+      "require": "./lib/index.js"
+    },
+    "./es/*": "./es/*",
+    "./lib/*": "./lib/*",
+    "./scss/*": "./scss/*"
+  },
+  "files": [
+    "es",
+    "lib",
+    "scss",
+    "telemetry.yml"
+  ],
+  "sideEffects": [
+    "*.scss",
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node ../../../../tasks/build.js",
+    "clean": "rimraf es lib scss",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@carbon-labs/react-util": "workspace:*",
+    "@carbon/react": "^1.118.0",
+    "@ibm/telemetry-js": "^1.10.2"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@carbon-labs/react-charts": "workspace:*",
+    "@carbon-labs/react-status-card": "workspace:*",
+    "@carbon-labs/utilities": "0.28.0",
+    "@testing-library/react": "^16.1.0",
+    "jsdom": "^26.0.0",
+    "vitest": "^4.0.0"
+  }
+}

@@ -4729,6 +4729,57 @@
       "stateColors": []
     },
     {
+      "key": "v12/labs/card-grid",
+      "id": "labs/card-grid",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "unmapped"
+      },
+      "title": "V12/CardGrid",
+      "stories": [
+        "v12-cardgrid--default",
+        "v12-cardgrid--no-orphan",
+        "v12-cardgrid--spans",
+        "v12-cardgrid--chart-cards"
+      ],
+      "docs": "v12-cardgrid--overview",
+      "props": {
+        "minColumn": {
+          "figma": "TEXT"
+        },
+        "gap": {
+          "figma": "VARIANT",
+          "values": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09"
+          ]
+        },
+        "children": {
+          "figma": "SLOT"
+        }
+      },
+      "notMapped": [
+        "count",
+        "maxColumns",
+        "width"
+      ],
+      "state": [
+        "rest"
+      ],
+      "motion": [],
+      "reduced": {},
+      "departures": [],
+      "stateColors": []
+    },
+    {
       "key": "v12/labs/chat-input",
       "id": "labs/chat-input",
       "kind": "component",
@@ -5510,6 +5561,50 @@
           }
         }
       ]
+    },
+    {
+      "key": "v12/labs/page-body",
+      "id": "labs/page-body",
+      "kind": "component",
+      "status": "draft",
+      "figma": {
+        "status": "unmapped"
+      },
+      "title": "V12/PageBody",
+      "stories": [
+        "v12-pagebody--default",
+        "v12-pagebody--flush",
+        "v12-pagebody--gutter"
+      ],
+      "docs": "v12-pagebody--overview",
+      "props": {
+        "inset": {
+          "figma": "VARIANT",
+          "values": [
+            "page",
+            "flush"
+          ]
+        },
+        "gap": {
+          "figma": "VARIANT",
+          "values": [
+            "compact",
+            "default",
+            "spacious"
+          ]
+        },
+        "children": {
+          "figma": "SLOT"
+        }
+      },
+      "notMapped": [],
+      "state": [
+        "rest"
+      ],
+      "motion": [],
+      "reduced": {},
+      "departures": [],
+      "stateColors": []
     },
     {
       "key": "v12/labs/reasoning-trace",

@@ -589,6 +589,25 @@
       ]
     },
     {
+      "key": "v12/labs/card-grid",
+      "id": "labs/card-grid",
+      "title": "V12/CardGrid",
+      "name": "CardGrid",
+      "status": "draft",
+      "docs": "v12-cardgrid--overview",
+      "firstSentence": "Cards in columns set from the grid's own width, every card as tall as its row, and, with cards of one column each, no card alone on the last row.",
+      "summary": "Cards in columns set from the grid's own width, every card as tall as its row, and, with cards of one column each, no card alone on the last row. Its children are the cards. ```tsx <CardGrid minColumn=\"20rem\" maxColumns={4} gap=\"05\"> <StatusCard width=\"fill\" /> <ChartCard width=\"fill\" /> </CardGrid> ```",
+      "sections": [
+        "Columns",
+        "Rows",
+        "Spans",
+        "Gap",
+        "Motion",
+        "Reduced motion",
+        "Accessibility"
+      ]
+    },
+    {
       "key": "v12/labs/chat-input",
       "id": "labs/chat-input",
       "title": "V12/ChatInput",
@@ -763,6 +782,21 @@
         "How it differs from Carbon's Button",
         "Proposals",
         "Getting started"
+      ]
+    },
+    {
+      "key": "v12/labs/page-body",
+      "id": "labs/page-body",
+      "title": "V12/PageBody",
+      "name": "PageBody",
+      "status": "draft",
+      "docs": "v12-pagebody--overview",
+      "firstSentence": "The body under a page header: the page's gutter at its sides, and its sections a gap apart.",
+      "summary": "The body under a page header: the page's gutter at its sides, and its sections a gap apart. ```tsx <PageHeader title=\"Deployments\" /> <PageBody> <CardGrid></CardGrid> <DataTable … /> </PageBody> ```",
+      "sections": [
+        "Layout",
+        "With a PageHeader",
+        "Motion"
       ]
     },
     {

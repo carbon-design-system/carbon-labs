@@ -2877,6 +2877,86 @@
       ]
     },
     {
+      "name": "@carbon-labs/react-card-grid",
+      "folder": "CardGrid",
+      "labsStatus": "draft",
+      "motion": [],
+      "components": [
+        {
+          "name": "CardGrid",
+          "required": [],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "children": {
+              "$ref": "#/$defs/node",
+              "description": "The cards."
+            },
+            "gap": {
+              "enum": [
+                "01",
+                "02",
+                "03",
+                "04",
+                "05",
+                "06",
+                "07",
+                "08",
+                "09"
+              ],
+              "description": "The space between cards: a spacing step. Default `05`."
+            },
+            "id": {
+              "type": "string"
+            },
+            "maxColumns": {
+              "type": "number",
+              "description": "The most columns. Default 4."
+            },
+            "minColumn": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "description": "The least width of a column: a number of px, or a string in `rem` or `px`. Default `20rem`."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "@carbon-labs/react-charts",
       "folder": "Charts",
       "labsStatus": "draft",
@@ -24065,6 +24145,68 @@
             },
             "warnText": {
               "$ref": "#/$defs/node"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "@carbon-labs/react-page-body",
+      "folder": "PageBody",
+      "labsStatus": "draft",
+      "motion": [],
+      "components": [
+        {
+          "name": "PageBody",
+          "required": [],
+          "props": {
+            "aria-describedby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that describes the object."
+            },
+            "aria-label": {
+              "type": "string",
+              "description": "Defines a string value that labels the current element."
+            },
+            "aria-labelledby": {
+              "type": "string",
+              "description": "Identifies the element (or elements) that labels the current element."
+            },
+            "gap": {
+              "enum": [
+                "compact",
+                "default",
+                "spacious"
+              ],
+              "description": "The space between sections and above the first: `compact` 16px, `default` 24px, `spacious` 32px. Default: from the kit's density."
+            },
+            "id": {
+              "type": "string"
+            },
+            "inset": {
+              "enum": [
+                "flush",
+                "page"
+              ],
+              "description": "`page` (default): the page's gutter at its sides. `flush`: none, for a body in a box that has its own."
+            },
+            "onBlur": {
+              "$ref": "#/$defs/event"
+            },
+            "onChange": {
+              "$ref": "#/$defs/event"
+            },
+            "onClick": {
+              "$ref": "#/$defs/event"
+            },
+            "onFocus": {
+              "$ref": "#/$defs/event"
+            },
+            "onKeyDown": {
+              "$ref": "#/$defs/event"
+            },
+            "onSubmit": {
+              "$ref": "#/$defs/event"
             }
           }
         }

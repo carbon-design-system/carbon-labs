@@ -1,0 +1,104 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+/* PageBody (PageBody.tsx). The gutter and the gap are `--cds-page-gutter` and
+   `--cds-page-gap` where they are set, else the values here: a 16px gutter at
+   every size, and a gap by the shell's size class and the density. A prop wins
+   over both.
+
+   A PageHeader paired with a body takes the body's gutter, so its title is on
+   the sections' edge (the end of this file). */
+
+@use '@carbon/react/scss/spacing' as *;
+
+/* The bodies a header pairs with: a `flush` one has no gutter to share. */
+$_body: ".cds-page-body:not([data-inset='flush'])";
+
+.cds-page-body {
+  --_page-gutter: var(--cds-page-gutter, 1rem);
+  --_page-gap: var(--cds-page-gap, 1.5rem);
+
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: var(--_page-gap) var(--_page-gutter) 4rem;
+  gap: var(--_page-gap);
+  min-inline-size: 0;
+}
+
+.cds-page-body[data-density='compact'] {
+  --_page-gap: var(--cds-page-gap, 1rem);
+}
+
+.cds-page-body[data-density='spacious'] {
+  --_page-gap: var(--cds-page-gap, 2rem);
+}
+
+/* A compact shell (or the body's own size class): after the density's, so it wins. */
+[data-size-class='compact'] .cds-page-body,
+.cds-page-body[data-size-class='compact'] {
+  --_page-gap: var(--cds-page-gap, 1rem);
+}
+
+/* The props, last: they win over the size class, the density and the properties.
+   Twice the class, so they also win over the size class's rule above. */
+.cds-page-body.cds-page-body[data-gap='compact'] {
+  --_page-gap: 1rem;
+}
+
+.cds-page-body.cds-page-body[data-gap='default'] {
+  --_page-gap: 1.5rem;
+}
+
+.cds-page-body.cds-page-body[data-gap='spacious'] {
+  --_page-gap: 2rem;
+}
+
+.cds-page-body.cds-page-body[data-inset='flush'] {
+  --_page-gutter: 0px;
+}
+
+/* The pairing: the header, or a box round it (up to two: a sticky wrapper, a
+   Region), is a sibling before the body, or before a box round the body. The
+   value is only the header's fallback: `--cds-page-header-inset` still wins
+   (page-header.scss). CSS alone, so it holds from the first paint.
+
+   A box is found by a `:has()` on whatever holds the header, and each element
+   that one is tried on can restyle everything in it after any small write to
+   the DOM. So it is tried on as few as can pair:
+   - not for a header the body follows itself, the usual page (`:not()` on the
+     header, read before what holds it);
+   - not on a last child, which nothing follows: a page's one wrapper;
+   - not past a box that pairs already;
+   - not two boxes up unless the header ends the inner one. Unlike the three
+     above, this changes what pairs: a header with more after it there does
+     not.
+   It still is where no body follows a header whose boxes have something after
+   them. The list of types and `[class]` is what the box may be, so that the
+   `:has()` is on a named element (v12-styles' has-anchor test). */
+@function _paired($body) {
+  $before: ':has(~ #{$body}, ~ * > #{$body})';
+  $box: ':where(div, header, section, article, aside, nav, main, form, [class]):where(:not(:last-child))#{$before}';
+  $header: '.cds-page-header:where(:not(#{$before}))';
+
+  @return '.cds-page-header#{$before}, #{$box} > #{$header}, #{$box} > :where(:not(#{$box})) > #{$header}:where(:last-child)';
+}
+
+#{_paired($_body)} {
+  --_page-header-gutter: var(--cds-page-gutter, 1rem);
+  /* With no breadcrumb and no action bar (page-header.scss): no breadcrumb row, 8px in its
+     place, so with the title's own 8px the title is 16px down, as every page's is. 4px to the
+     subtitle and no pad of its own under it: a ghost header is 76px, one that draws its line or
+     band 84px (page-header.scss keeps 8px there). The body's gap follows. Children or tags keep
+     8px under them. */
+  --_page-header-crumbs: #{$spacing-03};
+  --_page-header-title-pad: #{$spacing-03} #{$spacing-02};
+  --_page-header-details-pad: 0px;
+  --_page-header-rows-pad: #{$spacing-03};
+  /* Over tabs the details keep their 8px. */
+  --_page-header-nav-pad: #{$spacing-03};
+}

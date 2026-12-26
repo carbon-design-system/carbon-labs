@@ -331,6 +331,52 @@
       "reduced": "at-once"
     }
   },
+  "V12/CardGrid": {
+    "title": "CardGrid",
+    "summary": "Cards in columns set from the grid's own width, every card as tall as its row,\nand, with cards of one column each, no card alone on the last row. Its children\nare the cards.\n\n```tsx\n<CardGrid minColumn=\"20rem\" maxColumns={4} gap=\"05\">\n  <StatusCard width=\"fill\" />\n  <ChartCard width=\"fill\" />\n</CardGrid>\n```",
+    "sections": [
+      {
+        "title": "Columns",
+        "text": "- **From its own width:** the most columns of at least `minColumn` that fit,\n  never more than `maxColumns`. A panel that pushes the page narrows the grid,\n  and the columns follow; the window's width is not read.\n- **No orphan:** a count of cards that would leave one alone on the last row\n  takes fewer columns: 4 cards are 2 + 2, not 3 + 1, and 5 are 3 + 2, not 4 + 1.\n  It stops at two. At two columns an odd count's last card spans the row. A\n  `hidden` card takes no place.\n- **The rule:** `cardGridColumns(width, count, { minColumn, maxColumns, gap })`\n  is the same rule on its own, in px, and `cardGridSpansLast(columns, count)`\n  says whether the last card spans.\n- **Set before the first paint:** the grid measures itself in a layout effect\n  and keeps its columns with a `ResizeObserver`, so a width that moves the count\n  changes it once, in the next frame. Rendered on a server, or where it cannot\n  measure, it is the CSS's own columns: as many of at least `minColumn` as fit,\n  the cards filling the row. A grid that is hidden when it mounts, as in a\n  closed panel, has those for the first frame it is shown."
+      },
+      {
+        "title": "Rows",
+        "text": "Every card in a row is as tall as the row. A `ChartCard` or `StatusCard` with\n`width=\"fill\"` fills its column, and in a grid its plot takes the room the row\ngives it, never less than its size's height.\n\n`ChartCard`s in a row line up best when they carry the same content under the\nplot."
+      },
+      {
+        "title": "Spans",
+        "text": "A child with `data-span=\"2\"` (1 to 6) takes that many columns. A grid with fewer\ncolumns than the child asks for gives it the whole row.\n\nWith spans, the no-orphan rule counts places, not cards: a child that spans two\ntakes two, and one that spans more than the grid has takes what it has. It\nchooses the columns from that count, and the last card spans the row only at two\ncolumns, when one place is left over and that card takes one. It does not work\nout which row each card lands on, so a card can still be left on a row by\nitself, or a row with a gap: cards of 1, 2 and 1 in two columns are three rows,\nthe first and last half empty. Order and size the spans to fill the rows.\n\nA `ChartCard` with a `theme` or in its loading state has elements with no box\nround it, and the grid reads through them. It counts through a\n`display: contents` element of your own too, but does not apply a `data-span`\nheld inside one."
+      },
+      {
+        "title": "Gap",
+        "text": "`gap` is a spacing step, `01` to `09`, `05` (16px) by default."
+      },
+      {
+        "title": "Motion",
+        "text": "None. The grid changes its columns at once; a card that moves with it takes its\nown motion."
+      },
+      {
+        "title": "Reduced motion",
+        "text": "Nothing changes."
+      },
+      {
+        "title": "Accessibility",
+        "text": "A plain `div`: the cards keep their own roles and names, and their order in the\npage is the order of the children, whatever the columns."
+      }
+    ],
+    "facts": {
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 3,
+        "cases": 48
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
+    }
+  },
   "V12/Charts": {
     "title": "Charts",
     "summary": "The base the v12 chart family is built on: the shared data types, motion,\ncolors, card, series legend and keyboard cursor, with nothing that draws a plot.\nThe plot's shared pieces are at `@carbon-labs/react-charts/plot`. Each chart\nfamily is its own package on top of it.",
@@ -2238,6 +2284,36 @@
       "reduced": "mixed"
     }
   },
+  "V12/PageBody": {
+    "title": "PageBody",
+    "summary": "The body under a page header: the page's gutter at its sides, and its sections a\ngap apart.\n\n```tsx\n<PageHeader title=\"Deployments\" />\n<PageBody>\n  <CardGrid></CardGrid>\n  <DataTable … />\n</PageBody>\n```",
+    "sections": [
+      {
+        "title": "Layout",
+        "text": "- **Gutter:** 16px at each side, at every size. `--cds-page-gutter` sets another\n  (`2rem` for 32px). `inset=\"flush\"` has none, for a body in a box that has its\n  own.\n- **Gap:** between sections and above the first: 24px; 16px compact, 32px\n  spacious. `gap` sets it, else the density (`KitDefaults density`). A compact\n  shell is 16px whatever the density, unless `gap` says otherwise.\n- **Under the last section:** 64px.\n- **Lining up the header:** a `PageHeader` before the body takes the body's\n  gutter, so the title is on the sections' edge (below).\n\n| Custom property     | Sets                     | Default              |\n| ------------------- | ------------------------ | -------------------- |\n| `--cds-page-gutter` | The inset at the sides   | `1rem`               |\n| `--cds-page-gap`    | The space between blocks | `1.5rem`, by density |"
+      },
+      {
+        "title": "With a PageHeader",
+        "text": "With no inset set, a header before the body takes the body's gutter: 16px, or\n`--cds-page-gutter` set on a box round them both. `--cds-page-header-inset`, set\non the header or round it, still wins. A header before a `flush` body keeps its\nown 16px.\n\nSuch a header with no breadcrumb and no action bar also keeps no breadcrumb row:\nits title is 16px in and 16px from the top. With a subtitle, a header that draws\nits line or band keeps 8px under it and is 84px tall; a ghost header keeps\nnothing there and is 76px. The body's gap follows. Children or tags keep 8px\nunder them either way.\n\nIt is CSS, so it holds from the first paint. It applies when:\n\n- the header, or up to two boxes round it (such as a sticky wrapper), is a\n  sibling before the body;\n- the body is that sibling, or is one box inside a later sibling;\n- the box beside the body is a `div`, `header`, `section`, `article`, `aside`,\n  `nav`, `main` or `form`, or has a class;\n- with two boxes, the header is the last element in the inner one.\n\nThe last two rules leave some arrangements out. Each has a close one that pairs:\n\n- **Something follows the header in the inner of two boxes**, a hidden element\n  included. Move it out of the inner box, to follow that box in the outer one,\n  or drop the inner box so that both are in one.\n- **The box beside the body is another element with no class**, such as a custom\n  element, a `span` or a `figure`. Give it a class, any class, or use a `div`.\n\nOtherwise the header keeps its own 16px. Where the body has another gutter, set\n`--cds-page-header-inset` yourself: for a body deeper than that (such as inside\na scroll container the header is outside of), and for `--cds-page-gutter` set on\nthe body itself.\n\nThe title can move when the body mounts (to the body's gutter, and up where the\nheader has no breadcrumb), so render the body from the start, with what loads\ninside it, rather than in its place once loaded."
+      },
+      {
+        "title": "Motion",
+        "text": "None: it is layout."
+      }
+    ],
+    "facts": {
+      "status": "draft",
+      "blocks": [],
+      "durations": [],
+      "unit": {
+        "files": 3,
+        "cases": 22
+      },
+      "scenes": 0,
+      "a11y": 0,
+      "reduced": null
+    }
+  },
   "V12/PageHeader": {
     "title": "PageHeader",
     "summary": "The top of a page: a breadcrumb, a title and subtitle, page actions, an action\nbar and tabs. It sticks as the page scrolls, collapses to one compact row, and\nexpands again at the top.",
@@ -2265,7 +2341,7 @@
       "durations": [],
       "unit": {
         "files": 10,
-        "cases": 110
+        "cases": 111
       },
       "scenes": 3,
       "a11y": 0,
@@ -3877,7 +3953,7 @@
       },
       {
         "title": "ToolbarRow",
-        "text": "`ToolbarRow` is the row over a table, a grid or a list: `start` holds what\nnarrows it (search, filters, a view switch) and `end` what acts on it. A narrow\nrow goes to two lines, and the wrapped group starts at the start edge. On two\nlines, a search field that is all its group holds fills its line.\n\nIts controls take `size`, `sm` (default) or `xs`, when they have no size of\ntheir own. They get it from `KitDefaults`, so it reaches the components that\ntake their size from the kit. `Toolbar` keeps its own `size`.\n\nThe size also reaches every overlay declared inside `ToolbarRow`: the controls\nof a menu, popover or modal written there take it too, unless the overlay sets a\ndensity of its own. Declare an overlay outside the row to keep its own sizes.\n\nIt is layout only, with no role and no arrow keys. Use `Toolbar` for controls\nthat share one tab stop."
+        "text": "`ToolbarRow` is the row over a table, a grid or a list: `start` holds what\nnarrows it (search, filters, a view switch) and `end` what acts on it. A narrow\nrow goes to two lines, and the wrapped group starts at the start edge. On two\nlines, a search field that is all its group holds fills its line.\n\nIts controls take `size`, `sm` (default) or `xs`, when they have no size of\ntheir own. They get it from `KitDefaults`, so it reaches the components that\ntake their size from the kit. `Toolbar` keeps its own `size`.\n\nThe size also reaches every overlay declared inside `ToolbarRow`, or inside a\n`PageHeader`'s `toolbar`: the controls of a menu, popover or modal written there\ntake it too, unless the overlay sets a density of its own. Declare an overlay\noutside the row to keep its own sizes.\n\nIt is layout only, with no role and no arrow keys. Use `Toolbar` for controls\nthat share one tab stop."
       },
       {
         "title": "Keyboard",

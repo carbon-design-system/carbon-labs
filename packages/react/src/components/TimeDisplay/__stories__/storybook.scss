@@ -1,0 +1,73 @@
+/**
+ * @license
+ *
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+@use '@carbon/react/scss/spacing' as *;
+
+#storybook-root {
+  margin: auto;
+  inline-size: 80%;
+  margin-block-start: $spacing-08;
+}
+
+.clabs--time-display-story__formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-07;
+}
+
+.clabs--time-display-story__format-name {
+  margin-block-end: $spacing-03;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}
+
+.clabs--time-display-story__prose {
+  font-family: sans-serif;
+  font-size: 1rem;
+}
+
+.clabs--time-display-story__note {
+  margin-block-end: $spacing-05;
+  color: #525252;
+  font-family: sans-serif;
+  font-size: 0.875rem;
+}
+
+.clabs--time-display-story__urgency-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  inline-size: 100%;
+  max-inline-size: 320px;
+  padding: $spacing-06;
+  transition: border-color 0.3s;
+}
+
+.clabs--time-display-story__urgency-card--urgent {
+  border-color: #da1e28;
+}
+
+.clabs--time-display-story__progress {
+  background: #e0e0e0;
+  block-size: 4px;
+  border-radius: 2px;
+  margin-block-start: $spacing-05;
+}
+
+.clabs--time-display-story__progress-fill {
+  background: #0f62fe;
+  block-size: 100%;
+  border-radius: 2px;
+  transition: inline-size 0.5s;
+}
+
+@each $percent in (0, 33, 66, 100) {
+  .clabs--time-display-story__progress-fill--#{$percent} {
+    inline-size: #{$percent}#{'%'};
+  }
+}

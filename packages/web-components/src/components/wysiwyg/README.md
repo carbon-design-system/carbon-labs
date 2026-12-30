@@ -21,11 +21,15 @@ extensibility, accessibility, and seamless integration with Carbon components.
 - **Rich Text Editing** - Bold, italic, underline, strikethrough, inline code
 - **Typography** - Six heading levels and paragraph formatting
 - **Lists** - Bullet lists, numbered lists, and interactive task lists
-- **Tables** - Full table editing with merge/split and row/column operations
+- **Tables** - Full table editing with merge/split and row/column operations,
+  from the toolbar or a right-click menu
 - **Styling** - Text alignment, colors using Carbon tokens, highlighting
 - **Search** - Real-time in-editor search with match highlighting
 - **Code & Quotes** - Code blocks and blockquotes
 - **Media** - Insert and edit links and images with resizing
+- **Font Size** - Font sizes from 12px to 32px
+- **File Attachments** - Upload or drop files alongside the document
+- **Read-only** - Show content without the toolbar or editing
 - **Source Editing** - Toggle between visual, HTML, and Markdown modes
 - **History** - Full undo/redo with keyboard shortcuts
 - **Accessible** - Keyboard navigation, ARIA labels, screen reader support
@@ -114,6 +118,8 @@ import {
   Blocks, // Code blocks and blockquotes
   Insert, // Links and images
   Typeface, // Font family selection
+  FontSize, // Font size selection
+  FileUpload, // File attachments
 } from '@carbon-labs/wc-wysiwyg/es/index.js';
 ```
 
@@ -144,6 +150,8 @@ import {
   Blocks,
   Insert,
   Typeface,
+  FontSize,
+  FileUpload,
 } from '@carbon-labs/wc-wysiwyg/es/index.js';
 
 const editor = document.querySelector('clabs-wysiwyg');
@@ -163,6 +171,8 @@ editor.extensions = [
   Blocks,
   Insert,
   Typeface,
+  FontSize,
+  FileUpload,
 ];
 ```
 
@@ -170,11 +180,12 @@ editor.extensions = [
 
 ### Properties
 
-| Property      | Type                   | Default | Description                |
-| ------------- | ---------------------- | ------- | -------------------------- |
-| `content`     | `string`               | `''`    | HTML content of the editor |
-| `extensions`  | `Array<Extension>`     | `[]`    | Array of extension objects |
-| `toolbarSize` | `'sm' \| 'md' \| 'lg'` | `'md'`  | Size of toolbar buttons    |
+| Property      | Type                   | Default | Description                            |
+| ------------- | ---------------------- | ------- | -------------------------------------- |
+| `content`     | `string`               | `''`    | HTML content of the editor             |
+| `extensions`  | `Array<Extension>`     | `[]`    | Array of extension objects             |
+| `toolbarSize` | `'sm' \| 'md' \| 'lg'` | `'md'`  | Size of toolbar buttons                |
+| `readonly`    | `boolean`              | `false` | Disables editing and hides the toolbar |
 
 ### Events
 
@@ -199,6 +210,20 @@ editor.addEventListener('content-change', (event) => {
   console.log('HTML:', content);
   console.log('Markdown:', markdown);
 });
+```
+
+#### `files-change`
+
+Fired by the `FileUpload` extension when the attachment list changes.
+Attachments are not stored in the document HTML.
+
+**Event Detail:**
+
+```typescript
+{
+  files: File[];
+  attachments: { id: string; name: string; size: number }[];
+}
 ```
 
 ### Methods
@@ -273,6 +298,7 @@ Complete table editing capabilities.
 - Add/delete rows and columns
 - Merge/split cells
 - Resizable columns
+- Right-click context menu for row, column, and cell actions
 
 ### Alignment
 
@@ -359,6 +385,25 @@ Font family selection.
 - IBM Plex Serif
 - IBM Plex Mono
 - Common system fonts
+
+### FontSize
+
+Font size selection.
+
+**Features:**
+
+- 12px to 32px
+- Dropdown selector
+
+### FileUpload
+
+File attachments shown in a strip below the editor.
+
+**Features:**
+
+- Toolbar upload and drag-and-drop
+- `files-change` event
+- Optional `FileUpload.accept` to filter the file picker
 
 ## Creating Custom Extensions
 

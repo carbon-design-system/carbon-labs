@@ -7,8 +7,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { LitElement, html } from 'lit';
+import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import type { PropertyValues } from 'lit';
 import { Editor } from '@tiptap/core';
 import { createRef, ref } from 'lit/directives/ref.js';
 import type { Ref } from 'lit/directives/ref.js';
@@ -41,6 +42,9 @@ class Wysiwyg extends LitElement {
   @property({ type: String, reflect: true, attribute: 'toolbar-size' })
   toolbarSize: ToolbarSize = 'md';
 
+  @property({ type: Boolean, reflect: true })
+  readonly = false;
+
   public editor: Editor | null = null;
   private editorRef: Ref<HTMLDivElement> = createRef();
   private toolbarRef: Ref<HTMLDivElement> = createRef();
@@ -54,6 +58,7 @@ class Wysiwyg extends LitElement {
         element: this.editorRef.value,
         extensions: [Document, Paragraph, Text, ...this.extensions],
         content: this.content,
+        editable: !this.readonly,
         editorProps: {
           attributes: {
             'aria-label': 'Rich text editor',
@@ -86,6 +91,16 @@ class Wysiwyg extends LitElement {
   }
 
   /**
+   * Syncs readonly into the editor.
+   * @param {PropertyValues} changedProperties - Changed properties
+   */
+  updated(changedProperties: PropertyValues) {
+    if (changedProperties.has('readonly')) {
+      this.editor?.setEditable(!this.readonly);
+    }
+  }
+
+  /**
    * Cleans up the editor when the component is removed.
    */
   disconnectedCallback() {
@@ -100,16 +115,20 @@ class Wysiwyg extends LitElement {
     return html`
       <cds-layer>
         <div class="${BASE_CLASS}__container">
-          <div
-            class="${BASE_CLASS}__toolbar"
-            data-floating-menu-container
-            ${ref(this.toolbarRef)}>
-            <clabs-roving-tabindex>
-              ${this.extensions.map((ext) =>
-                ext.toolbarRender?.(this.editor, this.toolbarSize)
-              )}
-            </clabs-roving-tabindex>
-          </div>
+          ${this.readonly
+            ? nothing
+            : html`
+                <div
+                  class="${BASE_CLASS}__toolbar"
+                  data-floating-menu-container
+                  ${ref(this.toolbarRef)}>
+                  <clabs-roving-tabindex>
+                    ${this.extensions.map((ext) =>
+                      ext.toolbarRender?.(this.editor, this.toolbarSize)
+                    )}
+                  </clabs-roving-tabindex>
+                </div>
+              `}
           <cds-layer>
             <div class="${BASE_CLASS}__editor" ${ref(this.editorRef)}></div>
           </cds-layer>

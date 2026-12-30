@@ -79,6 +79,15 @@ that is implemented.
 </script>
 ```
 
+### Read-only
+
+Set `readonly` to disable editing and hide the toolbar. Selection and copy still
+work, and attached files are shown without delete controls.
+
+```html
+<clabs-wysiwyg readonly content="<p>Read-only content</p>"></clabs-wysiwyg>
+```
+
 ## Extensions
 
 The editor's functionality is provided through extensions. Each extension adds
@@ -191,6 +200,24 @@ specific features and toolbar controls.
       </td>
       <td>Clipboard operations</td>
       <td>Copy, cut, and paste controls</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>
+        <code>FontSize</code>
+      </td>
+      <td>Font size selection</td>
+      <td>12px to 32px</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>
+        <code>FileUpload</code>
+      </td>
+      <td>File attachments</td>
+      <td>
+        Toolbar upload, drag-and-drop, and a <code>files-change</code> event
+      </td>
     </tr>
   </tbody>
 </table>
